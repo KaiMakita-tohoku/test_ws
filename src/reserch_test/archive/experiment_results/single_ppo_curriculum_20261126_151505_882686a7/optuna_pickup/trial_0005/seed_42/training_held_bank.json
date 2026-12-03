@@ -1,0 +1,510 @@
+[
+  {
+    "schema": 1,
+    "origin": "current_single_policy",
+    "seed": -1,
+    "physics": {
+      "dt": 0.1,
+      "arm_dt": 0.02,
+      "max_speed": 1.0,
+      "max_yaw_rate": 1.2,
+      "acceleration": 0.8,
+      "angular_acceleration": 2.0,
+      "joint_speed": 2.0,
+      "joint_acceleration": 4.0,
+      "shoulder_bend": [
+        -1.5707963267948966,
+        1.5707963267948966
+      ],
+      "shoulder_revolve": [
+        -3.141592653589793,
+        3.141592653589793
+      ],
+      "elbow_twist": [
+        -3.141592653589793,
+        3.141592653589793
+      ],
+      "table_size": [
+        1.0,
+        0.6
+      ],
+      "table_height": 0.75,
+      "object_size": [
+        0.04,
+        0.04,
+        0.09
+      ],
+      "tool_offset": 0.11,
+      "opening": 0.09,
+      "detector_length": 0.08,
+      "detector_height": 0.07,
+      "pinch_length": 0.05,
+      "pinch_centre_tolerance": 0.008,
+      "finger_thickness": 0.005,
+      "finger_length": 0.07,
+      "sweep_resolution": 0.002,
+      "minimum_grasp_speed": 0.2,
+      "reference_max_seconds": 6.0,
+      "reference_max_depth": 9,
+      "allow_reverse": false
+    },
+    "drive": {
+      "axle_offset": [
+        0.03968412017527032,
+        0.00044245463320574663
+      ],
+      "track": 0.5979999983012029,
+      "heading_offset": 0.000851052604598459,
+      "wheel_signs": {
+        "Left_Wheel": -1.0,
+        "Right_Wheel": 1.0
+      },
+      "base_pose": [
+        0.3762190872597291,
+        -0.8147308639046922,
+        0.011538086399555999
+      ],
+      "wheel_angles": {
+        "Left_Wheel": 0.0,
+        "Right_Wheel": 0.0
+      },
+      "speed": 0.32738566398620605,
+      "yaw_rate": 0.08728757500648499,
+      "time": 14.859999999999772
+    },
+    "arm": {
+      "q": [
+        -1.4606330406617225,
+        0.32464948809806266,
+        -0.47392510239063323,
+        -0.08569618738107457,
+        0.0
+      ],
+      "qd": [
+        0.7928193873447402,
+        0.8532545367480211,
+        1.1408413892421654,
+        0.5038759633433056,
+        0.0
+      ],
+      "qdd": [
+        -0.20160116925110116,
+        -0.8143480731958597,
+        -0.6590065907390266,
+        0.239925971210198,
+        0.0
+      ],
+      "target": [
+        -0.4648377021961112,
+        -0.27933177828406275,
+        1.7901168179851146
+      ],
+      "accepted_target": [
+        -0.4648377021961112,
+        -0.013043332267102359,
+        0.8700880605345483
+      ],
+      "last_requested": [
+        -0.4648377021961112,
+        -0.27933177828406275,
+        1.7901168179851146
+      ],
+      "_velocity_intent": [
+        2.0,
+        -2.0,
+        2.0
+      ],
+      "_acceleration_intent": [
+        11.92625239088585,
+        -28.89494112276757,
+        15.074111675968998
+      ]
+    },
+    "reference": {
+      "q": [
+        -1.4606330406617225,
+        0.32464948809806266,
+        -0.08569618738107457
+      ],
+      "velocity": [
+        0.7928193873447402,
+        0.8532545367480211,
+        0.5038759633433056
+      ],
+      "acceleration": [
+        -0.20160116925110116,
+        -0.8143480731958597,
+        0.239925971210198
+      ]
+    },
+    "plan": {
+      "coeff": [
+        [
+          -1.5086132972832333,
+          0.27223696199192515,
+          -0.11555768781890463
+        ],
+        [
+          1.6598559114789373,
+          1.8286824557428532,
+          1.012697603365512
+        ],
+        [
+          -0.6061980176054218,
+          -0.8045688148423457,
+          0.27842816839307405
+        ],
+        [
+          2.297214534813858,
+          -11.411191232520341,
+          2.9449873581622272
+        ],
+        [
+          -4.196380687291591,
+          16.494957615301175,
+          -5.847820893198465
+        ],
+        [
+          1.8892838536913397,
+          -6.393160317940368,
+          2.5973535116311033
+        ]
+      ],
+      "goal": [
+        -0.4648377021961112,
+        -0.013043332267102359,
+        0.8700880605345483
+      ],
+      "duration": 2.05586797091005
+    },
+    "elapsed": 0.06,
+    "audit": {
+      "replan_accepted": true,
+      "continuing_safe_plan": false,
+      "target_restriction_rad": 0.9577904003581161,
+      "velocity_restriction_rad_s": 3.440455437308528,
+      "acceleration_restriction_rad_s2": 33.994964384671036,
+      "replan_attempts": 4,
+      "certification_segments": 43,
+      "accepted_duration_s": 2.05586797091005,
+      "planning_seconds": 0.31203323137015104,
+      "goal_projection_scale": 0.6529269530094818,
+      "requested_goal_feasible": false,
+      "goal_projection_scales": [
+        1.0,
+        0.5172162115573883,
+        0.5172162115573883
+      ],
+      "swivel_projection_scale": 1.0,
+      "bend_twist_projection_scale": 0.5172162115573883,
+      "projected_goal_rad": [
+        -0.4648377021961112,
+        -0.013043332267102359,
+        0.8700880605345483
+      ],
+      "projection_method": "independent_swivel_coupled_bend_twist",
+      "certification_backend": "cuda:0",
+      "target_error_rad": 2.2079574627585856,
+      "max_joint_speed_rad_s": 1.1408413892421654,
+      "max_joint_acceleration_rad_s2": 0.8143480731958597
+    },
+    "projection": 0.6529269530094818,
+    "gripper": {
+      "state": "HOLD",
+      "detected": true,
+      "ever_detected": true,
+      "progress": 1.0,
+      "opening": 0.0751618916250032,
+      "escaped": false,
+      "closed": true,
+      "geometric_grasp": true,
+      "normal_entry": true,
+      "penetration": null,
+      "previous_relative": [
+        0.054869660048939346,
+        0.017092458774450633
+      ],
+      "previous_yaw": -0.024732711266783447,
+      "entry_state": {
+        "departing": false,
+        "entry_count": 1,
+        "exit_count": 0,
+        "post_entry_contact": false,
+        "contact_parts": []
+      },
+      "attached_relative": [
+        0.054869660048939346,
+        0.017092458774450633
+      ],
+      "attached_relative_yaw": -0.024732711266783447
+    },
+    "object_xy": [
+      0.14999999999999997,
+      -0.275
+    ],
+    "object_yaw": 1.5707963267948966,
+    "previous_action": [
+      -1.0,
+      0.6044663190841675,
+      -0.14796243607997894,
+      -0.1778281331062317,
+      0.5698118805885315
+    ],
+    "grasp_speed": 0.32738566398620605,
+    "grasp_time": 14.859999999999772
+  },
+  {
+    "schema": 1,
+    "origin": "current_single_policy",
+    "seed": -2,
+    "physics": {
+      "dt": 0.1,
+      "arm_dt": 0.02,
+      "max_speed": 1.0,
+      "max_yaw_rate": 1.2,
+      "acceleration": 0.8,
+      "angular_acceleration": 2.0,
+      "joint_speed": 2.0,
+      "joint_acceleration": 4.0,
+      "shoulder_bend": [
+        -1.5707963267948966,
+        1.5707963267948966
+      ],
+      "shoulder_revolve": [
+        -3.141592653589793,
+        3.141592653589793
+      ],
+      "elbow_twist": [
+        -3.141592653589793,
+        3.141592653589793
+      ],
+      "table_size": [
+        1.0,
+        0.6
+      ],
+      "table_height": 0.75,
+      "object_size": [
+        0.04,
+        0.04,
+        0.09
+      ],
+      "tool_offset": 0.11,
+      "opening": 0.09,
+      "detector_length": 0.08,
+      "detector_height": 0.07,
+      "pinch_length": 0.05,
+      "pinch_centre_tolerance": 0.008,
+      "finger_thickness": 0.005,
+      "finger_length": 0.07,
+      "sweep_resolution": 0.002,
+      "minimum_grasp_speed": 0.2,
+      "reference_max_seconds": 6.0,
+      "reference_max_depth": 9,
+      "allow_reverse": false
+    },
+    "drive": {
+      "axle_offset": [
+        0.03968412017527032,
+        0.00044245463320574663
+      ],
+      "track": 0.5979999983012029,
+      "heading_offset": 0.000851052604598459,
+      "wheel_signs": {
+        "Left_Wheel": -1.0,
+        "Right_Wheel": 1.0
+      },
+      "base_pose": [
+        -0.17294384785054295,
+        -0.8774751708615786,
+        -0.49571162227928023
+      ],
+      "wheel_angles": {
+        "Left_Wheel": 0.0,
+        "Right_Wheel": 0.0
+      },
+      "speed": 0.23318401336669925,
+      "yaw_rate": -0.4021776616573333,
+      "time": 5.399999999999973
+    },
+    "arm": {
+      "q": [
+        -1.4689832263353406,
+        0.7978536288819098,
+        0.18964053730577923,
+        0.34093908540351087,
+        0.0
+      ],
+      "qd": [
+        0.38637706680697087,
+        0.1951228155169194,
+        0.43892938014632754,
+        -0.5869413510710628,
+        0.0
+      ],
+      "qdd": [
+        2.7988493940986827,
+        -0.12117826169266158,
+        -0.20523760723672102,
+        -1.3223794332794057,
+        0.0
+      ],
+      "target": [
+        2.1017986069998313,
+        0.5227551673081514,
+        -0.9157646217065727
+      ],
+      "accepted_target": [
+        2.1017986069998313,
+        0.5227551673081514,
+        -0.9157646217065727
+      ],
+      "last_requested": [
+        2.1017986069998313,
+        0.5227551673081514,
+        -0.9157646217065727
+      ],
+      "_velocity_intent": [
+        2.0,
+        -2.0,
+        -2.0
+      ],
+      "_acceleration_intent": [
+        19.095270695198156,
+        -22.03500861373889,
+        -15.629411992762913
+      ]
+    },
+    "reference": {
+      "q": [
+        -1.4689832263353406,
+        0.7978536288819098,
+        0.34093908540351087
+      ],
+      "velocity": [
+        0.38637706680697087,
+        0.1951228155169194,
+        -0.5869413510710628
+      ],
+      "acceleration": [
+        2.7988493940986827,
+        -0.12117826169266158,
+        -1.3223794332794057
+      ]
+    },
+    "plan": {
+      "coeff": [
+        [
+          -1.4930940928067546,
+          0.7778582538574953,
+          0.3924382519796409
+        ],
+        [
+          0.3171094653804899,
+          0.7132746669334126,
+          -1.531900004805184
+        ],
+        [
+          19.170291010398714,
+          -0.27110904691371196,
+          -10.32812198952008
+        ],
+        [
+          -23.464602825413227,
+          -6.017351726352766,
+          27.093737260529174
+        ],
+        [
+          6.124358257141282,
+          8.719416492966307,
+          -23.616522901708457
+        ],
+        [
+          1.4477367922993283,
+          -3.3993334731825824,
+          7.07460476181833
+        ]
+      ],
+      "goal": [
+        2.1017986069998313,
+        0.5227551673081514,
+        -0.9157646217065727
+      ],
+      "duration": 3.505020382311421
+    },
+    "elapsed": 0.09999999999999999,
+    "audit": {
+      "replan_accepted": true,
+      "continuing_safe_plan": false,
+      "target_restriction_rad": 0.0,
+      "velocity_restriction_rad_s": 3.0690516273015476,
+      "acceleration_restriction_rad_s2": 30.829863583533943,
+      "replan_attempts": 1,
+      "certification_segments": 13,
+      "accepted_duration_s": 3.505020382311421,
+      "planning_seconds": 0.2554379003122449,
+      "goal_projection_scale": 1.0,
+      "requested_goal_feasible": true,
+      "goal_projection_scales": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "swivel_projection_scale": 1.0,
+      "bend_twist_projection_scale": 1.0,
+      "projected_goal_rad": [
+        2.1017986069998313,
+        0.5227551673081514,
+        -0.9157646217065727
+      ],
+      "projection_method": "independent_swivel_coupled_bend_twist",
+      "certification_backend": "cuda:0",
+      "target_error_rad": 3.795453368479313,
+      "max_joint_speed_rad_s": 0.5869413510710628,
+      "max_joint_acceleration_rad_s2": 2.7988493940986827
+    },
+    "projection": 1.0,
+    "gripper": {
+      "state": "HOLD",
+      "detected": true,
+      "ever_detected": true,
+      "progress": 1.0,
+      "opening": 0.08508012751421401,
+      "escaped": false,
+      "closed": true,
+      "geometric_grasp": true,
+      "normal_entry": true,
+      "penetration": null,
+      "previous_relative": [
+        0.0617112694489077,
+        0.01493339514172047
+      ],
+      "previous_yaw": 1.004729610849612,
+      "entry_state": {
+        "departing": false,
+        "entry_count": 1,
+        "exit_count": 0,
+        "post_entry_contact": false,
+        "contact_parts": []
+      },
+      "attached_relative": [
+        0.0617112694489077,
+        0.01493339514172047
+      ],
+      "attached_relative_yaw": 1.004729610849612
+    },
+    "object_xy": [
+      0.1500000000000001,
+      -0.2749999999999998
+    ],
+    "object_yaw": 1.5707963267948966,
+    "previous_action": [
+      -1.0,
+      1.0,
+      0.6690232753753662,
+      0.33279627561569214,
+      -0.2914969325065613
+    ],
+    "grasp_speed": 0.23318401336669925,
+    "grasp_time": 5.399999999999973
+  }
+]

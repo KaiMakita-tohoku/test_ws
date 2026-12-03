@@ -1,0 +1,90 @@
+{
+  "pickup_probe": {
+    "kind": "pickup_probe",
+    "filename": "best_pickup_probe_single_ppo.zip",
+    "phase": "Phase1",
+    "training_timesteps": 32768,
+    "optimizer_step": 5120,
+    "score_name": "normal_pickup_rate",
+    "score": 0.0,
+    "positive_validation_success": false,
+    "rank_fields": [
+      "normal_pickup_rate"
+    ],
+    "rank": [
+      0.0
+    ],
+    "selection_seeds": [
+      80000,
+      80001,
+      80002,
+      80003,
+      80004,
+      80005,
+      80006,
+      80007,
+      80008,
+      80009,
+      80010,
+      80011,
+      80012,
+      80013,
+      80014,
+      80015,
+      80016,
+      80017,
+      80018,
+      80019
+    ],
+    "training_seed": 42,
+    "selection_metrics": {
+      "episodes": 20,
+      "normal_pickup_rate": 0.0,
+      "original_start_episodes": 20,
+      "initially_held_episodes": 0,
+      "normal_pickup_count": 0,
+      "body_collision_rate": 0.7,
+      "finger_penetration_rate": 0.0,
+      "grasp_time_mean_s": null,
+      "episode_return_mean": -24.61327100782118,
+      "episode_reward_component_mean": {
+        "timeout": -0.5621656537055969,
+        "distance": -7.1836708817701425,
+        "collision": -7.4597855567932125,
+        "failure_tail": -4.687078858059584,
+        "reach": 2.511522970882484,
+        "insertion": -0.002154156864608777,
+        "finger_penetration": 0.0,
+        "pickup": 0.0,
+        "failure": 0.0,
+        "heading": -3.260896097668269,
+        "transport": 0.0,
+        "time": -3.9690427738422316,
+        "success": 0.0
+      },
+      "left_finger_penetration_rate": 0.0,
+      "right_finger_penetration_rate": 0.0,
+      "root_penetration_rate": 0.0,
+      "grasp_speed_mean_m_s": null,
+      "pre_grasp_lateral_mean_m": null,
+      "pre_grasp_lateral_abs_mean_m": null,
+      "transport_arrival_rate": 0.0,
+      "placement_success_rate": 0.0,
+      "training_objective_success_rate": 0.0,
+      "minimum_destination_distance_mean_m": 2.789520568126358,
+      "pre_contact_heading_abs_mean_deg": null,
+      "terminal_heading_abs_mean_deg": 42.31699381113081,
+      "holding_failure_rate": 0.0,
+      "timeout_rate": 0.3,
+      "out_of_bounds_rate": 0.0,
+      "termination_counts": {
+        "body_collision": 14,
+        "timeout": 6
+      }
+    },
+    "pickup_only": true,
+    "checkpoint_sha256": "7db9f0176cc1f975f89fa5559b3c4b7fbefc49c5a06dfe7788aa0f148852e6fe",
+    "model_weights_sha256": "dc5c3e8e53c6d2477ab2d008c6cbe93aba8516ace5ae4dec020ba159f453c8ef",
+    "runtime_sha256": "f2ed18b3ff421aea3701dd19383cec32a7e8fe68563b75d6e956343df3a3217d"
+  }
+}

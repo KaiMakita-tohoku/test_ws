@@ -1,0 +1,71 @@
+device: cpu robots: 64 output: /tmp/tmp3il3a3jk/single_ppo_curriculum_v5_20261201_124839_e6d00072
+内蔵コード読込: {'reused': False, 'removed_modules': 0}
+ログ保存先: /tmp/tmp3il3a3jk/single_ppo_curriculum_v5_20261201_124839_e6d00072/experiment_logs
+{
+  "allow_reverse": {
+    "grasp": null,
+    "transport": true
+  },
+  "destination_table_pose": {
+    "grasp": null,
+    "transport": [
+      3.0,
+      -2.0,
+      0.0
+    ]
+  },
+  "duration": {
+    "grasp": 15.0,
+    "transport": 45.0
+  },
+  "placement_angular_speed": {
+    "grasp": null,
+    "transport": 0.1
+  },
+  "placement_hold_seconds": {
+    "grasp": null,
+    "transport": 0.5
+  },
+  "placement_margin": {
+    "grasp": null,
+    "transport": 0.01
+  },
+  "placement_speed": {
+    "grasp": null,
+    "transport": 0.05
+  },
+  "release_at_delivery": {
+    "grasp": null,
+    "transport": true
+  },
+  "reward_pickup": {
+    "grasp": null,
+    "transport": 5.0
+  },
+  "reward_transport": {
+    "grasp": null,
+    "transport": 12.0
+  },
+  "transport_reward_scale": {
+    "grasp": null,
+    "transport": 1.5
+  },
+  "workspace": {
+    "grasp": [
+      -3.0,
+      3.0,
+      -3.0,
+      3.0
+    ],
+    "transport": [
+      -3.0,
+      5.0,
+      -4.0,
+      3.0
+    ]
+  }
+}
+Possible causes: [{'change': 'forward-only -> signed reverse action', 'risk': 'same action changes speed; early policy often moves too slowly for minimum_grasp_speed=.2'}, {'change': 'grasp terminal success +30 -> intermediate pickup +5', 'risk': 'weaker immediate reinforcement and longer delayed placement credit'}, {'change': '15s ->45s horizon, whole task', 'risk': 'larger search space; same transition budget produces fewer complete attempts'}, {'change': 'one table ->two tables; LiDAR86 ->goal-conditioned96', 'risk': 'extra obstacle and additional sensory/task learning burden'}, {'change': 'distance cost switches at pickup; transport potential starts', 'risk': 'mixed reward scales and boundary bookkeeping require validation'}, {'change': 'fresh training can use default reward coefficients rather than selected successful experiment coefficients', 'risk': 'source notebook defaults differ from saved successful run config'}]
+実験結果ZIP: /tmp/tmp3il3a3jk/single_ppo_curriculum_v5_20261201_124839_e6d00072_results.zip
+/tmp/tmp3il3a3jk/single_ppo_curriculum_v5_20261201_124839_e6d00072_results.zip
+23 flags false; bundled imports, bank and export OK

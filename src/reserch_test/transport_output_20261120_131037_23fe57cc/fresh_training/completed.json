@@ -1,0 +1,267 @@
+{
+  "task": "two_table_transport",
+  "destination_table_pose": [
+    3.0,
+    -2.0,
+    0.0
+  ],
+  "release_at_delivery": true,
+  "initialization": "fresh_random",
+  "source_model": null,
+  "resume": false,
+  "initial_num_timesteps": 0,
+  "training_seed": 42,
+  "robots": 64,
+  "n_steps_per_robot": 64,
+  "rollout_transitions": 4096,
+  "minimum_rollout_steps_per_robot": 64,
+  "planned_policy_updates": 49,
+  "reward_shaping": "pickup_then_object_transport_potentials_and_distance_cost",
+  "timeout_semantics": "intrinsic_terminal_deadline",
+  "rollout_seconds_per_robot": 6.4,
+  "requested_timesteps": 200000,
+  "expected_actual_timesteps": 200704,
+  "observation_shape": [
+    96
+  ],
+  "action_shape": [
+    5
+  ],
+  "selection_seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004
+  ],
+  "physics_device": "cuda",
+  "policy_device": "cuda",
+  "cpu_parts": [
+    "candidate_quintic_construction",
+    "goal_feasibility",
+    "reference_advance",
+    "exact_swept_finger_audit",
+    "reset"
+  ],
+  "certification_device": "cuda",
+  "certification_method": "bernstein_interval",
+  "geometry_parts": [
+    "differential_drive",
+    "five_joint_fk",
+    "body_tire_collision",
+    "lidar",
+    "camera",
+    "observation",
+    "reward"
+  ],
+  "execution_selection": {
+    "mode": "cuda",
+    "physics_device": "cuda",
+    "policy_device": "cuda",
+    "certification_device": "cuda",
+    "runtime_comparison": false
+  },
+  "reward_weight_search": {
+    "enabled": true,
+    "status": "no_success_baseline_kept",
+    "objective": "validation_success_rate",
+    "directory": "/home/makita/test_ws/src/reserch_test/transport_output_20261120_131037_23fe57cc/optuna",
+    "protocol_sha256": "a9d2c15d272b0089be3de279ceed0ef1486fec5de55558f388a12c7d72c7b3cb",
+    "trial_count": 8,
+    "baseline_trial": 0,
+    "baseline_validation_success_rate": 0.0,
+    "best_trial": 0,
+    "best_validation_success_rate": 0.0,
+    "selected_trial": 0,
+    "selected_validation_success_rate": 0.0,
+    "selected_reward_weights": {
+      "reward_pickup": 5.0,
+      "reward_transport": 12.0,
+      "reward_reach": 8.0,
+      "reward_insertion": 2.0,
+      "reward_distance": 1.0,
+      "reward_time": 0.1,
+      "reward_collision": -30.0,
+      "reward_penetration": -10.0,
+      "reward_timeout": -5.0,
+      "reward_failure": -5.0
+    },
+    "training_seeds": [
+      42
+    ],
+    "validation_seeds": [
+      3000,
+      3001,
+      3002,
+      3003,
+      3004,
+      3005,
+      3006,
+      3007,
+      3008,
+      3009,
+      3010,
+      3011,
+      3012,
+      3013,
+      3014,
+      3015,
+      3016,
+      3017,
+      3018,
+      3019
+    ],
+    "actual_training_transitions": 1605632,
+    "final_test_seeds_used": false,
+    "improvement_confirmed_on_final_test": false,
+    "complete_trials": 8,
+    "pruned_trials": 0
+  },
+  "config": {
+    "dt": 0.1,
+    "arm_dt": 0.02,
+    "duration": 45.0,
+    "max_speed": 1.0,
+    "max_yaw_rate": 1.2,
+    "acceleration": 0.8,
+    "angular_acceleration": 2.0,
+    "joint_speed": 2.0,
+    "joint_acceleration": 4.0,
+    "shoulder_bend": [
+      -1.5707963267948966,
+      1.5707963267948966
+    ],
+    "shoulder_revolve": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "initial_arm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "arm_jitter": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "start": [
+      -1.0,
+      -1.0,
+      0.0
+    ],
+    "start_jitter": [
+      0.5,
+      0.5,
+      1.5707963267948966
+    ],
+    "table_pose": [
+      0.15,
+      0.0,
+      0.0
+    ],
+    "table_size": [
+      1.0,
+      0.6
+    ],
+    "table_height": 0.75,
+    "destination_table_pose": [
+      3.0,
+      -2.0,
+      0.0
+    ],
+    "allow_reverse": true,
+    "release_at_delivery": true,
+    "placement_margin": 0.01,
+    "placement_hold_seconds": 0.5,
+    "placement_speed": 0.05,
+    "placement_angular_speed": 0.1,
+    "transport_reward_scale": 1.5,
+    "reward_pickup": 5.0,
+    "reward_transport": 12.0,
+    "object_xy": [
+      0.15,
+      -0.275
+    ],
+    "object_size": [
+      0.04,
+      0.04,
+      0.09
+    ],
+    "object_yaw": 1.5707963267948966,
+    "tool_offset": 0.11,
+    "close_seconds": 0.35,
+    "opening": 0.09,
+    "detector_length": 0.08,
+    "detector_height": 0.07,
+    "pinch_length": 0.05,
+    "pinch_centre_tolerance": 0.008,
+    "finger_thickness": 0.005,
+    "finger_length": 0.07,
+    "sweep_resolution": 0.002,
+    "camera_offset": 0.1,
+    "camera_yaw": 0.0,
+    "camera_fov_degrees": 60.0,
+    "camera_max_depth": 2.0,
+    "camera_near": 0.001,
+    "reward_penetration": -10.0,
+    "minimum_grasp_speed": 0.2,
+    "workspace": [
+      -3.0,
+      5.0,
+      -4.0,
+      3.0
+    ],
+    "reward_success": 30.0,
+    "reward_reach": 8.0,
+    "reward_insertion": 2.0,
+    "reward_distance": 1.0,
+    "distance_cost_cap": 1.0,
+    "approach_longitudinal_scale": 0.25,
+    "approach_lateral_scale": 0.08,
+    "approach_entry_margin": 0.005,
+    "reward_collision": -30.0,
+    "reward_timeout": -5.0,
+    "reward_failure": -5.0,
+    "reward_time": 0.1,
+    "seed": 42,
+    "learning_rate": 0.0003,
+    "n_steps": 1024,
+    "batch_size": 64,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "clip_range": 0.2,
+    "eval_freq": 10000,
+    "eval_episodes": 5,
+    "arm_mode": "three",
+    "elbow_twist": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "reference_max_seconds": 6.0,
+    "reference_max_depth": 9
+  },
+  "actual_timesteps": 200704,
+  "training_wall_seconds": 3190.932624427136,
+  "profile": {
+    "cpu_arm_s": 233.25827339617535,
+    "cpu_finger_s": 9.432239205110818,
+    "gpu_certificate_s": 1475.6491567729972,
+    "step_wall_s": 1931.060533377342,
+    "agent_transitions": 200704,
+    "calls": 3136,
+    "finger_audits": 6017
+  },
+  "certificate_profile": {
+    "compiled_checks": true,
+    "certificate_calls": 64593,
+    "certificate_plans": 667889,
+    "certificate_nodes": 13895387,
+    "certificate_wall_s": 1296.469017447438
+  },
+  "timings": {
+    "rollout_seconds": 2872.6435369630344,
+    "ppo_update_seconds": 239.67544258991256,
+    "evaluation_seconds": 1013.218300384935
+  }
+}

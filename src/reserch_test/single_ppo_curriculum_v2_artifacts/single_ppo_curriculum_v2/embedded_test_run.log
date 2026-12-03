@@ -1,0 +1,31 @@
+test_T01_T05_held_loss_pbrs_closed_once (single_pickplace.validation_tests.V2Tests.test_T01_T05_held_loss_pbrs_closed_once) ... ok
+test_T01_loss_same_control_step_T03_T04_reward_consistency (single_pickplace.validation_tests.V2Tests.test_T01_loss_same_control_step_T03_T04_reward_consistency) ... ok
+test_T02_termination_priority (single_pickplace.validation_tests.V2Tests.test_T02_termination_priority) ... ok
+test_T03_T04_T05_T06_terminal_and_reset (single_pickplace.validation_tests.V2Tests.test_T03_T04_T05_T06_terminal_and_reset) ... ok
+test_T07_cpu_tensor_common_transitions (single_pickplace.validation_tests.V2Tests.test_T07_cpu_tensor_common_transitions) ... ok
+test_T07_cuda_tensor_equivalence (single_pickplace.validation_tests.V2Tests.test_T07_cuda_tensor_equivalence) ... skipped 'CUDA unavailable; Colab CUDA test cell provided'
+test_T08_restore_and_reuse (single_pickplace.validation_tests.V2Tests.test_T08_restore_and_reuse) ... ok
+test_T09_observed_remaining_time_matches_actual_deadline (single_pickplace.validation_tests.V2Tests.test_T09_observed_remaining_time_matches_actual_deadline) ... ok
+test_T09_temporal_geometry (single_pickplace.validation_tests.V2Tests.test_T09_temporal_geometry) ... ok
+test_T10_seed_order_and_robot_count (single_pickplace.validation_tests.V2Tests.test_T10_seed_order_and_robot_count) ... ok
+test_T11_eval_batch_invariance_and_freeze (single_pickplace.validation_tests.V2Tests.test_T11_eval_batch_invariance_and_freeze) ... /home/makita/test_ws/.venv/lib/python3.12/site-packages/stable_baselines3/ppo/ppo.py:155: UserWarning: You have specified a mini-batch size of 64, but because the `RolloutBuffer` is of size `n_steps * n_envs = 2`, after every 0 untruncated mini-batches, there will be a truncated mini-batch of size 2
+We recommend using a `batch_size` that is a factor of `n_steps * n_envs`.
+Info: (n_steps=2 and n_envs=1)
+  warnings.warn(
+ok
+test_T11_twenty_and_sixtyfour_lanes_match (single_pickplace.validation_tests.V2Tests.test_T11_twenty_and_sixtyfour_lanes_match) ... ok
+test_T12_T13_T18_training_single_optimizer_and_logging (single_pickplace.validation_tests.V2Tests.test_T12_T13_T18_training_single_optimizer_and_logging) ... <reuse-bundle:single_pickplace.env>:264: RuntimeWarning: Held reset generation failure rate 82.2%, fallback rate 57.8%
+  if unhealthy>self.reset_warning_rate:warnings.warn(f'Held reset generation failure rate {generation_rate:.1%}, fallback rate {rate:.1%}',RuntimeWarning)
+ok
+test_T14_T15_fallback_expected_errors_only (single_pickplace.validation_tests.V2Tests.test_T14_T15_fallback_expected_errors_only) ... ok
+test_T16_invalid_config (single_pickplace.validation_tests.V2Tests.test_T16_invalid_config) ... ok
+test_T17_reservoir_fixed_fifo_independence (single_pickplace.validation_tests.V2Tests.test_T17_reservoir_fixed_fifo_independence) ... ok
+test_confirmation_success_preserves_model_and_records_counts (single_pickplace.validation_tests.V2Tests.test_confirmation_success_preserves_model_and_records_counts) ... ok
+test_confirmation_wilson_and_no_false_advancement (single_pickplace.validation_tests.V2Tests.test_confirmation_wilson_and_no_false_advancement) ... ok
+test_generation_failure_warning_and_persistent_health_stop (single_pickplace.validation_tests.V2Tests.test_generation_failure_warning_and_persistent_health_stop) ... ok
+test_reset_failure_checkpoint_saved_before_stop (single_pickplace.validation_tests.V2Tests.test_reset_failure_checkpoint_saved_before_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 70.391s
+
+OK (skipped=1)

@@ -1,0 +1,71 @@
+{
+  "pickup_probe": {
+    "kind": "pickup_probe",
+    "filename": "best_pickup_probe_single_ppo.zip",
+    "phase": "Phase1",
+    "training_timesteps": 98304,
+    "optimizer_step": 15360,
+    "score_name": "normal_pickup_rate",
+    "score": 0.1,
+    "positive_validation_success": true,
+    "rank_fields": [
+      "normal_pickup_rate"
+    ],
+    "rank": [
+      0.1
+    ],
+    "selection_seeds": [
+      80000,
+      80001,
+      80002,
+      80003,
+      80004,
+      80005,
+      80006,
+      80007,
+      80008,
+      80009,
+      80010,
+      80011,
+      80012,
+      80013,
+      80014,
+      80015,
+      80016,
+      80017,
+      80018,
+      80019
+    ],
+    "selection_metrics": {
+      "episodes": 20,
+      "normal_pickup_rate": 0.1,
+      "original_start_episodes": 20,
+      "initially_held_episodes": 0,
+      "left_finger_penetration_rate": 0.0,
+      "right_finger_penetration_rate": 0.65,
+      "root_penetration_rate": 0.0,
+      "grasp_speed_mean_m_s": 0.3041532263159752,
+      "pre_grasp_lateral_mean_m": -0.007132004984843339,
+      "pre_grasp_lateral_abs_mean_m": 0.007132004984843339,
+      "transport_arrival_rate": 0.0,
+      "placement_success_rate": 0.0,
+      "training_objective_success_rate": 0.1,
+      "minimum_destination_distance_mean_m": 2.789520568126358,
+      "pre_contact_heading_abs_mean_deg": 32.37963931201689,
+      "terminal_heading_abs_mean_deg": 37.49721979704372,
+      "holding_failure_rate": 0.0,
+      "timeout_rate": 0.0,
+      "out_of_bounds_rate": 0.0,
+      "termination_counts": {
+        "body_collision": 2,
+        "finger_penetration": 13,
+        "pickup_complete": 2,
+        "stopped_grasp": 3
+      }
+    },
+    "pickup_only": true,
+    "checkpoint_sha256": "711e563353278824b147aa6fcc74c376c8d28bd809e5af95d8985592d70dae83",
+    "model_weights_sha256": "be643088e8f7b1b1e19db766c98a988fb9a06f0142d0a010a4ed0f40fc8813f6",
+    "runtime_sha256": "1d7268bfbd729969e72f5ab3859894b66b64b1dc3da1068648e8a0653592feee"
+  }
+}

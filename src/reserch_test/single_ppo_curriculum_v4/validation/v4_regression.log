@@ -1,0 +1,21 @@
+test_export_after_additional_results (test_adaptive.AdaptiveTests.test_export_after_additional_results) ... ok
+test_hysteresis (test_adaptive.AdaptiveTests.test_hysteresis) ... ok
+test_length_correction (test_adaptive.AdaptiveTests.test_length_correction) ... ok
+test_short_cpu_runner (test_adaptive.AdaptiveTests.test_short_cpu_runner) ... [学習予算] {'phase': 'adaptive', 'requested_min_steps': 0, 'requested_max_steps': 256, 'actual_max_steps': 256, 'effective_min_steps': 0, 'rollout_unit': 128, 'rounding': 'floor max to rollout unit, minimum one rollout'}
+[学習準備] seed=42・64台の環境と単一PPOを準備しています。
+[adaptive Phase開始] 累計 0 遷移 | A/B/C=[1.0, 0.0, 0.0]
+[adaptive 学習中] 0/256 遷移（Phase上限） | 累計 0 | 0 遷移/秒 | 上限まで約 -- | 直近0話: Aの把持 --・混合配置 --
+[adaptive 学習中] 128/256 遷移（Phase上限） | 累計 128 | 12 遷移/秒 | 上限まで約 0.2 分 | 直近103話: Aの把持 92.2%・混合配置 0.0%
+[adaptive 独立評価結果] | 把持のみ評価 0.0%
+[最良モデル保存] pickup_probe: 0.0%・128遷移・best_pickup_probe_single_ppo.zip
+[adaptive 学習中] 128/256 遷移（Phase上限） | 累計 128 | 7 遷移/秒 | 上限まで約 0.3 分 | 直近0話: Aの把持 --・混合配置 --
+[adaptive 学習中] 256/256 遷移（Phase上限） | 累計 256 | 10 遷移/秒 | 上限まで約 0.0 分 | 直近62話: Aの把持 79.0%・混合配置 0.0%
+[adaptive 独立評価結果] | 把持のみ評価 0.0%
+[adaptive Phase達成] 累計 256 遷移
+[adaptive 学習終了] 累計 256 遷移
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 37.416s
+
+OK

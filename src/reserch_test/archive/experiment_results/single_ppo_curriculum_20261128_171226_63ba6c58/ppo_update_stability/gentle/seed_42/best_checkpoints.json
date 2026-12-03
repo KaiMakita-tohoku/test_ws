@@ -1,0 +1,72 @@
+{
+  "pickup_probe": {
+    "kind": "pickup_probe",
+    "filename": "best_pickup_probe_single_ppo.zip",
+    "phase": "Phase1",
+    "training_timesteps": 262144,
+    "optimizer_step": 12288,
+    "score_name": "normal_pickup_rate",
+    "score": 0.05,
+    "positive_validation_success": true,
+    "rank_fields": [
+      "normal_pickup_rate"
+    ],
+    "rank": [
+      0.05
+    ],
+    "selection_seeds": [
+      80000,
+      80001,
+      80002,
+      80003,
+      80004,
+      80005,
+      80006,
+      80007,
+      80008,
+      80009,
+      80010,
+      80011,
+      80012,
+      80013,
+      80014,
+      80015,
+      80016,
+      80017,
+      80018,
+      80019
+    ],
+    "selection_metrics": {
+      "episodes": 20,
+      "normal_pickup_rate": 0.05,
+      "original_start_episodes": 20,
+      "initially_held_episodes": 0,
+      "left_finger_penetration_rate": 0.0,
+      "right_finger_penetration_rate": 0.1,
+      "root_penetration_rate": 0.0,
+      "grasp_speed_mean_m_s": 0.2587006688117981,
+      "pre_grasp_lateral_mean_m": -0.0042514196812547325,
+      "pre_grasp_lateral_abs_mean_m": 0.0042514196812547325,
+      "transport_arrival_rate": 0.0,
+      "placement_success_rate": 0.0,
+      "training_objective_success_rate": 0.05,
+      "minimum_destination_distance_mean_m": 2.789520568126358,
+      "pre_contact_heading_abs_mean_deg": 30.14299308496867,
+      "terminal_heading_abs_mean_deg": 22.637671275022484,
+      "holding_failure_rate": 0.0,
+      "timeout_rate": 0.7,
+      "out_of_bounds_rate": 0.0,
+      "termination_counts": {
+        "body_collision": 2,
+        "finger_penetration": 2,
+        "pickup_complete": 1,
+        "stopped_grasp": 1,
+        "timeout": 14
+      }
+    },
+    "pickup_only": true,
+    "checkpoint_sha256": "2be4ef96a322ad0dd0c03ffed6b887321df4ce8ad9ae608bd9c6138900d74d85",
+    "model_weights_sha256": "14f25f7b36dfde818e86b5fdc04e064086ea27fc42654ec28013bde284f6f7d2",
+    "runtime_sha256": "1d7268bfbd729969e72f5ab3859894b66b64b1dc3da1068648e8a0653592feee"
+  }
+}

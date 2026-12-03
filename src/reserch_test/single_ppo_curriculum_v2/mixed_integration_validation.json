@@ -1,0 +1,68 @@
+{
+  "regression": {
+    "run": 70,
+    "passed": 69,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "wall_seconds": 177.425
+  },
+  "new_cpu_cases": {
+    "run": 7,
+    "passed": 7,
+    "initial_seeds_per_kind": 2,
+    "training_transitions": 640,
+    "ppo_n_epochs_fixture": 1,
+    "rollout_steps_fixture": 2,
+    "production_physics_duration_preserved": true
+  },
+  "skip_gate_case": {
+    "run": 1,
+    "passed": 1
+  },
+  "production_gpu_initial_seeds_per_kind": 100,
+  "production_gpu_rollouts": 8,
+  "production_gpu_transitions": 32768,
+  "full_gpu_integration_executed_by_codex": false,
+  "initial_300_generation_executed_by_codex": false,
+  "new_cuda_witnesses_executed_by_codex": false,
+  "production_config_changed": false,
+  "normal_curriculum_changed": false,
+  "previous_user_gpu": {
+    "source": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_v2_20261128_194003_123f0630/experiment_logs",
+    "tests": 20,
+    "status_counts": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "error": 0
+    },
+    "cuda_test_results": [
+      {
+        "timestamp_utc": "2026-11-28T10:40:21Z",
+        "event": "test_result",
+        "stage": "functional_tests",
+        "run_directory": null,
+        "test_id": "single_pickplace.validation_tests.V2Tests.test_T07_cuda_tensor_equivalence",
+        "cuda_test": true,
+        "status": "passed"
+      }
+    ],
+    "recorded_maximum_errors": {
+      "max_pose_error": 0.0,
+      "max_joint_error": 0.0,
+      "state_pose": 0.0,
+      "state_velocity": 0.0,
+      "state_time": 0.0,
+      "state_q": 0.0,
+      "state_qd": 0.0,
+      "state_qdd": 0.0,
+      "state_object_xy": 0.0,
+      "state_object_yaw": 0.0,
+      "observation_max_abs_error": 0.0,
+      "reward_max_abs_error": 0.0
+    },
+    "scope": "previous 0.2s CUDA test, before new nonzero-motion/certificate/contact witnesses and mixed integration",
+    "new_integration_executed": false
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "source_directory": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_v2_20261128_192115_ea7c6002",
+  "gpu": [
+    {
+      "id": 0,
+      "name": "NVIDIA RTX A5000",
+      "totalGlobalMem": 25278021632,
+      "computeMajor": 8,
+      "computeMinor": 6,
+      "maxThreadsPerBlock": 1024,
+      "maxThreadsPerMultiprocessor": 1536,
+      "regsPerBlock": 65536,
+      "warpSize": 32,
+      "sharedMemPerBlock": 49152,
+      "numSms": 64,
+      "regsPerMultiprocessor": 65536,
+      "sharedMemPerBlockOptin": 101376,
+      "sharedMemPerMultiprocessor": 102400
+    }
+  ],
+  "cuda_driver_version_raw": 13020,
+  "cuda_runtime_version_raw": 13020,
+  "torch_version": null,
+  "sb3_version": null,
+  "short_training": {
+    "timesteps": 256,
+    "model_initializations": 1,
+    "optimizer_replacements": 0,
+    "all_parameters_trainable": true,
+    "wall_seconds": 38.490676971618086,
+    "transitions_by_kind": {
+      "A": 256,
+      "B": 0,
+      "C": 0
+    },
+    "phase_rules": "two A-only steps-based smoke phases; not curriculum success",
+    "ppo_updates": [
+      {
+        "training_timesteps": 128,
+        "ppo_epoch_counter": 1,
+        "metrics": {
+          "train/learning_rate": 0.0003,
+          "train/entropy_loss": -7.095136642456055,
+          "train/policy_gradient_loss": -0.0011745654046535492,
+          "train/value_loss": 66.48371887207031,
+          "train/approx_kl": 4.453491419553757e-05,
+          "train/clip_fraction": 0.0,
+          "train/loss": 33.29222106933594,
+          "train/explained_variance": -0.018925070762634277,
+          "train/std": 1.0002630949020386,
+          "train/n_updates": 1.0,
+          "train/clip_range": 0.2
+        }
+      },
+      {
+        "training_timesteps": 256,
+        "ppo_epoch_counter": 2,
+        "metrics": {
+          "train/learning_rate": 0.0003,
+          "train/entropy_loss": -7.09598445892334,
+          "train/policy_gradient_loss": 0.0002955738455057144,
+          "train/value_loss": 63.21855926513672,
+          "train/approx_kl": 1.7338432371616364e-05,
+          "train/clip_fraction": 0.0,
+          "train/loss": 30.860980987548828,
+          "train/explained_variance": -0.063995361328125,
+          "train/std": 1.0002374649047852,
+          "train/n_updates": 2.0,
+          "train/clip_range": 0.2
+        }
+      }
+    ]
+  },
+  "benchmark": {
+    "before": {
+      "runtime_package": "baseline_pickplace",
+      "device": "cuda",
+      "seed": 81,
+      "robots": 64,
+      "transitions": 128,
+      "rollout_collection_seconds": 20.673198388889432,
+      "steps_per_second": 6.191591527936581,
+      "ppo_update_seconds": 0.02105395309627056,
+      "learn_seconds": 21.00819366890937,
+      "independent_evaluation_2_seeds_seconds": 1.6043514399789274,
+      "cpu_peak_rss_kib": 2430280,
+      "gpu_peak_allocated_bytes": 10848768,
+      "held_resets": [
+        {
+          "distance": 0.3,
+          "seconds": 0.031763243954628706
+        },
+        {
+          "distance": 0.7,
+          "seconds": 0.029041379224509
+        },
+        {
+          "distance": 1.5,
+          "seconds": 0.04887245828285813
+        }
+      ],
+      "note": "Short test settings, not a learning-success measurement; first CUDA compile can dominate; compare warm and cold separately"
+    },
+    "after": {
+      "runtime_package": "single_pickplace",
+      "device": "cuda",
+      "seed": 81,
+      "robots": 64,
+      "transitions": 128,
+      "rollout_collection_seconds": 1.4243710711598396,
+      "steps_per_second": 89.8642232994608,
+      "ppo_update_seconds": 0.011619256343692541,
+      "learn_seconds": 1.8400288498960435,
+      "independent_evaluation_2_seeds_seconds": 0.25622580107301474,
+      "cpu_peak_rss_kib": 2430280,
+      "gpu_peak_allocated_bytes": 10863104,
+      "held_resets": [
+        {
+          "distance": 0.3,
+          "seconds": 0.027719743084162474
+        },
+        {
+          "distance": 0.7,
+          "seconds": 0.026203210931271315
+        },
+        {
+          "distance": 1.5,
+          "seconds": 0.04505881434306502
+        }
+      ],
+      "note": "Short test settings, not a learning-success measurement; first CUDA compile can dominate; compare warm and cold separately"
+    }
+  },
+  "profile": {
+    "device": "cuda",
+    "robots": 64,
+    "steps": 4,
+    "profiled_wall_seconds": 1.4860028829425573,
+    "profiled_transitions_per_second": 172.2742283602258,
+    "cpu_peak_rss_kib": 3176064,
+    "gpu_peak_allocated_bytes": 11160064,
+    "transfer_and_sync_events": [
+      {
+        "name": "aten::_to_copy",
+        "self_cpu_time_us": 2854.5059999980326,
+        "count": 481
+      },
+      {
+        "name": "cudaMemcpyAsync",
+        "self_cpu_time_us": 13862.215999999946,
+        "count": 522
+      },
+      {
+        "name": "cudaStreamSynchronize",
+        "self_cpu_time_us": 22431.890000000232,
+        "count": 330
+      },
+      {
+        "name": "Memcpy HtoD (Pageable -> Device)",
+        "self_cpu_time_us": 0,
+        "count": 187
+      },
+      {
+        "name": "Memcpy DtoH (Device -> Pageable)",
+        "self_cpu_time_us": 0,
+        "count": 81
+      },
+      {
+        "name": "Memcpy DtoD (Device -> Device)",
+        "self_cpu_time_us": 0,
+        "count": 192
+      },
+      {
+        "name": "Memcpy DtoH (Device -> Pinned)",
+        "self_cpu_time_us": 0,
+        "count": 62
+      },
+      {
+        "name": "cudaDeviceSynchronize",
+        "self_cpu_time_us": 9.479999999981374,
+        "count": 1
+      }
+    ],
+    "profile": {
+      "cpu_arm_s": 0.07155374716967344,
+      "cpu_finger_s": 0.0,
+      "gpu_certificate_s": 0.040298201609402895,
+      "step_wall_s": 0.705319001339376,
+      "agent_transitions": 256,
+      "calls": 4,
+      "finger_audits": 0
+    },
+    "note": "profiling includes instrumentation overhead; no speedup claim from this run"
+  },
+  "derived_transfer_timing": {
+    "host_sync_wait_seconds": 0.022441370000000214,
+    "host_memcpy_call_seconds": 0.013862215999999946,
+    "device_copy_activity_sum_seconds_by_name": {
+      "Memcpy HtoD (Pageable -> Device)": 0.00018307199999999994,
+      "Memcpy DtoH (Device -> Pageable)": 9.605999999999996e-05,
+      "Memcpy DtoD (Device -> Device)": 0.00022998299999999996,
+      "Memcpy DtoH (Device -> Pinned)": 6.1088e-05
+    },
+    "note": "summed device activity durations may overlap; not critical-path latency"
+  },
+  "not_measured": [
+    "individual CUDA functional test results",
+    "CPU/GPU max errors",
+    "torch/SB3 versions",
+    "B/C rejection reasons/remaining-time distribution",
+    "full optimizer hash continuity at phase boundaries"
+  ],
+  "interpretation": [
+    "short training completed with finite PPO diagnostics",
+    "no evaluation of learned success or A/B/C curriculum progression",
+    "warm/cold CUDA preparation confounds before/after speed ratio",
+    "profile fixed actions differs from PPO sampled actions; throughput not interchangeable",
+    "PyTorch GPU allocated peak does not include all GPU process memory"
+  ],
+  "long_training_performed_for_assessment": false
+}

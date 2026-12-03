@@ -1,0 +1,308 @@
+{
+  "scene": {
+    "schema": "manipulator-scene-v1",
+    "units": "m,s,rad",
+    "table": {
+      "pose": [
+        0.15,
+        0.0,
+        0.0
+      ],
+      "size": [
+        1.0,
+        0.6
+      ],
+      "height": 0.75
+    },
+    "object": {
+      "pose": [
+        0.15,
+        -0.275,
+        1.5707963267948966
+      ],
+      "size": [
+        0.04,
+        0.04
+      ],
+      "z": 0.78
+    },
+    "goal": {
+      "pose": [
+        1.5,
+        -0.685,
+        0.0
+      ],
+      "size": [
+        0.2,
+        0.2
+      ]
+    }
+  },
+  "experiment": "stage1_combined_B",
+  "preflight": {
+    "enabled": false
+  },
+  "schema": "base-trajectory-rl-phase1-v1",
+  "environment": {
+    "task": "joint_stage1",
+    "observation_mode": "joint_camera_stage1_v1",
+    "dt": 0.1,
+    "arm_dt": 0.02,
+    "max_episode_seconds": 8.0,
+    "max_speed": 0.6,
+    "max_yaw_rate": 1.2,
+    "max_acceleration": 0.8,
+    "max_yaw_acceleration": 2.0,
+    "forward_only": true,
+    "urdf": "C:\\Users\\m-kai\\OneDrive\\Documents\\python\\urdf_zentai\\urdf\\zentai3.urdf",
+    "start_pose": [
+      0.025,
+      -0.685,
+      0.0
+    ],
+    "start_jitter": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_speed": [
+      0.0,
+      0.0
+    ],
+    "object_jitter": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "table_jitter": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "object_size": [
+      0.04,
+      0.04,
+      0.06
+    ],
+    "object_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "initial_q": [
+      0.3003331945221397,
+      1.610610280897725,
+      1.644928168090381,
+      -1.5702780991029577,
+      0.034317702811937495
+    ],
+    "joint_lower": [
+      -3.14159,
+      -3.14159,
+      -3.14159,
+      -3.14159,
+      -3.14159
+    ],
+    "joint_upper": [
+      3.14159,
+      3.14159,
+      3.14159,
+      3.14159,
+      3.14159
+    ],
+    "joint_speed": 1.0,
+    "joint_acceleration": 2.0,
+    "ee_x": [
+      -0.3,
+      0.55
+    ],
+    "ee_y": [
+      0.0,
+      0.6
+    ],
+    "ee_height": 0.78,
+    "ee_pitch": [
+      -1.2,
+      1.2
+    ],
+    "ee_yaw": [
+      -1.5707963267948966,
+      4.71238898038469
+    ],
+    "ee_speed": 0.25,
+    "ee_acceleration": 0.6,
+    "ee_angular_speed": 0.8,
+    "ee_angular_acceleration": 1.6,
+    "ik_iterations": 22,
+    "ik_position_tolerance": 0.015,
+    "ik_angle_tolerance": 0.15,
+    "roll_tolerance": 0.1,
+    "allow_roll_residual": true,
+    "arm_control_mode": "legacy",
+    "projection_height_tolerance": 1e-07,
+    "projection_roll_tolerance": 1e-06,
+    "projection_orientation_weight": 0.25,
+    "projection_iterations": 24,
+    "consistent_ik_position_tolerance": 0.001,
+    "consistent_ik_orientation_tolerance": 0.01,
+    "consistent_ik_iterations": 70,
+    "gripper_opening": 0.09,
+    "close_seconds": 0.6,
+    "detector_x": [
+      0.07,
+      0.15
+    ],
+    "grasp_x": [
+      0.085,
+      0.135
+    ],
+    "detector_height": 0.07,
+    "grasp_height": 0.065,
+    "grasp_angle_tolerance": 0.5,
+    "minimum_grasp_speed": 0.2,
+    "speed_history_seconds": 0.5,
+    "require_speed_history": false,
+    "lidar_offset": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "lidar_height": 0.45,
+    "table_thickness": 0.05,
+    "leg_width": 0.06,
+    "safe_clearance": 0.08,
+    "safety_monitor": false,
+    "safety_reaction_seconds": 0.1,
+    "base_collision_height": 0.65,
+    "arm_collision": true,
+    "arm_radius": 0.012,
+    "workspace": [
+      -2.5,
+      2.5,
+      -2.0,
+      1.5
+    ],
+    "missed_distance": 1.2,
+    "reset_attempts": 100,
+    "obstacles": [],
+    "obstacle_jitter": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rewards": {
+      "reach": 8.0,
+      "alignment": 1.0,
+      "insertion": 2.0,
+      "grasp": 30.0,
+      "motion": 0.2,
+      "collision": -30.0,
+      "clearance": 2.0,
+      "margin": 0.5,
+      "time": 0.1,
+      "failure": -5.0,
+      "ik_failure": 0.05
+    },
+    "camera": {
+      "translation": [
+        -0.1,
+        0.0,
+        0.0
+      ],
+      "rpy": [
+        -1.5707963267948966,
+        0.0,
+        -1.5707963267948966
+      ],
+      "width": 640,
+      "height": 480,
+      "horizontal_fov_deg": 60.0,
+      "fx": null,
+      "fy": null,
+      "cx": null,
+      "cy": null,
+      "near": 0.01,
+      "maximum_age": 0.2,
+      "confidence_threshold": 0.25
+    },
+    "joint_rewards": {
+      "reach": 8.0,
+      "alignment": 1.0,
+      "insertion": 2.0,
+      "grasp": 30.0,
+      "collision": -30.0,
+      "joint_limit": 0.1,
+      "joint_motion": 0.01,
+      "time": 0.1,
+      "camera_center": 0.0,
+      "failure": -5.0,
+      "clearance": 2.0,
+      "margin": 0.5,
+      "motion": 0.2,
+      "closing_progress_x": 0.5,
+      "closing_progress_y": 1.0,
+      "closing_progress_z": 1.0,
+      "closing_deficit_x": 1.0,
+      "closing_deficit_y": 1.0,
+      "closing_deficit_z": 1.0,
+      "closing_orientation": 1.0
+    },
+    "position_scale": 2.0,
+    "object_size_scale": 0.1,
+    "joint_limit_margin": 0.1,
+    "containment_reward": true,
+    "containment_scales": [
+      0.02,
+      0.01,
+      0.005
+    ],
+    "containment_clip": 4.0,
+    "curriculum_phase": "B",
+    "curriculum_offsets_lower": [
+      -0.4,
+      -0.03,
+      -0.03,
+      -0.03,
+      -0.03
+    ],
+    "curriculum_offsets_upper": [
+      0.05,
+      0.03,
+      0.03,
+      0.03,
+      0.03
+    ],
+    "curriculum_margin_lower": [
+      -0.015,
+      -0.012,
+      -0.003
+    ],
+    "curriculum_detector_gap": 0.02,
+    "curriculum_attempts": 3000,
+    "curriculum_min_deficit": 0.001
+  },
+  "ppo": {
+    "seed": 42,
+    "device": "auto",
+    "learning_rate": 0.0003,
+    "n_steps": 1024,
+    "batch_size": 64,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "ent_coef": 0.0,
+    "clip_range": 0.2,
+    "net_arch": [
+      64,
+      64
+    ],
+    "checkpoint_freq": 10000,
+    "eval_freq": 10000,
+    "eval_episodes": 5,
+    "torch_threads": 1,
+    "actor_mean_mode": "linear",
+    "action_audit_interval": 1
+  },
+  "training_origin": "fresh_PPO_or_previous_PPO_phase_only_no_teacher"
+}

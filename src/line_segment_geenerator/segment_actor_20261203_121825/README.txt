@@ -1,0 +1,1 @@
+One-step PPO, direct deterministic mean at evaluation. Geometry proxy only; no actual grasp or approach/exit validation. Oracle is candidate-set upper bound only. Actor action direction range is wider than V2 candidates. Upload ZIP for analysis.

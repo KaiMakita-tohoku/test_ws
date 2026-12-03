@@ -1,0 +1,591 @@
+--- grasp/inline_planar.manipulator_environment
++++ transport/inline_planar.manipulator_environment
+@@ -81,6 +81,7 @@
+     object: GraspObject = field(default_factory=lambda: GraspObject((.2, .78, 0.), (.06, .06)))
+     goal: Box2D = field(default_factory=lambda: Box2D((1.7, -.4, 0.), (.2, .2)))
+     table_enabled: bool = True
++    additional_tables: tuple = ()
+ 
+     def __post_init__(self):
+         if not isinstance(self.table_enabled, bool):
+@@ -97,7 +98,7 @@
+         if data.get('schema') != 'manipulator-scene-v1' or data.get('units') != 'm,s,rad':
+             raise ValueError('unsupported scene schema/units')
+         return cls(Table(**data['table']), GraspObject(**data['object']), Box2D(**data['goal']),
+-                   data.get('table_enabled', True))
++                   data.get('table_enabled', True),tuple(Table(**entry) for entry in data.get('additional_tables',())))
+ 
+     def save(self, path):
+         path = Path(path)
+@@ -126,9 +127,9 @@
+     """Names of chassis/tyres touching the table polygon at the current pose."""
+     if not scene.table_enabled:
+         return []
+-    table = scene.table.polygon()
++    tables=(scene.table,*scene.additional_tables)
+     return [name for name, polygon in robot.collision_footprints().items()
+-            if polygons_overlap(polygon, table)]
++            if any(polygons_overlap(polygon, table.polygon()) for table in tables)]
+ 
+ 
+ def motion_collisions(robot, drive, scene, speed, yaw_rate, dt,
+@@ -147,13 +148,13 @@
+                 int(np.ceil(abs(yaw_rate) * dt / max_rotation)))
+     local_polygons = {name: (polygon - robot.base_pose[:2]) @ rotation(robot.base_pose[2])
+                       for name, polygon in robot.collision_footprints().items()}
+-    table = scene.table.polygon()
++    tables=[table.polygon() for table in (scene.table,*scene.additional_tables)]
+     contacts = set()
+     first_hit = None
+     for elapsed in np.linspace(0, dt, count + 1):
+         pose = drive.state()[0] if elapsed == 0 else drive.predict(speed, yaw_rate, elapsed)[0]
+         names = [name for name, polygon in local_polygons.items()
+-                 if polygons_overlap(polygon @ rotation(pose[2]).T + pose[:2], table)]
++                 if any(polygons_overlap(polygon @ rotation(pose[2]).T + pose[:2], table) for table in tables)]
+         if names:
+             contacts.update(names)
+             if first_hit is None:
+--- grasp/inline_planar.rl.planar_grasp.config
++++ transport/inline_planar.rl.planar_grasp.config
+@@ -24,6 +24,16 @@
+     table_pose:tuple=(.15,0.,0.)
+     table_size:tuple=(1.,.6)
+     table_height:float=.75
++    destination_table_pose:tuple=(3.,-2.,0.)
++    allow_reverse:bool=True
++    release_at_delivery:bool=True
++    placement_margin:float=.01
++    placement_hold_seconds:float=.5
++    placement_speed:float=.05
++    placement_angular_speed:float=.1
++    transport_reward_scale:float=1.5
++    reward_pickup:float=5.
++    reward_transport:float=12.
+     object_xy:tuple=(.15,-.275)
+     object_size:tuple=(.04,.04,.09)
+     object_yaw:float=1.5707963267948966
+@@ -44,7 +54,7 @@
+     camera_near:float=.001
+     reward_penetration:float=-10.
+     minimum_grasp_speed:float=.2
+-    workspace:tuple=(-2.,2.,-2.,1.5)
++    workspace:tuple=(-3.,5.,-4.,3.)
+     reward_success:float=30.
+     reward_reach:float=8.
+     reward_insertion:float=2.
+@@ -72,9 +82,15 @@
+         if self.arm_mode not in ('two','three'):raise ValueError('arm_mode')
+         positive=('dt','arm_dt','duration','max_speed','max_yaw_rate','acceleration','angular_acceleration',
+                   'joint_speed','joint_acceleration','close_seconds','opening','detector_length','detector_height','pinch_length',
+-                  'distance_cost_cap','approach_longitudinal_scale','approach_lateral_scale')
++                  'distance_cost_cap','approach_longitudinal_scale','approach_lateral_scale',
++                  'placement_hold_seconds','placement_speed','placement_angular_speed','transport_reward_scale')
+         if any(not np.isfinite(getattr(self,k)) or getattr(self,k)<=0 for k in positive):raise ValueError('positive finite limits required')
+         if not np.isfinite([self.reward_distance,self.approach_entry_margin]).all() or self.reward_distance<0 or self.approach_entry_margin<0:raise ValueError('approach reward settings')
++        if len(self.destination_table_pose)!=3 or not np.isfinite(self.destination_table_pose).all():raise ValueError('destination table pose')
++        if not isinstance(self.allow_reverse,bool) or not isinstance(self.release_at_delivery,bool):raise ValueError('transport control flags')
++        if not np.isfinite([self.placement_margin,self.reward_pickup,self.reward_transport]).all() or min(self.placement_margin,self.reward_pickup,self.reward_transport)<0:raise ValueError('transport reward/margin')
++        if np.any(np.asarray(self.object_size[:2])+2*self.placement_margin>=np.asarray(self.table_size)):raise ValueError('object does not fit on destination table')
++        if not self.workspace[0]<self.destination_table_pose[0]<self.workspace[1] or not self.workspace[2]<self.destination_table_pose[1]<self.workspace[3]:raise ValueError('destination table is outside workspace')
+         if self.arm_dt>self.dt or self.minimum_grasp_speed<0 or self.minimum_grasp_speed>self.max_speed:raise ValueError('invalid periods/success speed')
+         if len(self.object_size)!=3 or not np.isfinite(self.object_size).all() or min(self.object_size)<=0:raise ValueError('object size')
+         for k in ('shoulder_bend','shoulder_revolve'):
+--- grasp/inline_planar.rl.planar_grasp.env
++++ transport/inline_planar.rl.planar_grasp.env
+@@ -4,6 +4,7 @@
+ import gymnasium as gym
+ from gymnasium import spaces
+ from .reward_shapes import entry_potential
++from .transport_task import GOAL_OBSERVATION_NAMES,goal_state,goal_observation
+ from .config import Config
+ from .arm import HeightArm
+ from ...mobile_manipulator_2d import MobileManipulator2D,DifferentialDrive2D,ARM_JOINTS,HOME_SLIDE
+@@ -81,11 +82,13 @@
+             from .twist_arm import TwistArm
+             self.arm=TwistArm(self.c)
+         else:self.arm=HeightArm(self.c)
+-        self.observation_names=TWIST_OBSERVATION_NAMES if self.twist else OBSERVATION_NAMES
++        self.observation_names=(TWIST_OBSERVATION_NAMES if self.twist else OBSERVATION_NAMES)+GOAL_OBSERVATION_NAMES
+         self.robot=MobileManipulator2D();self.drive=DifferentialDrive2D(self.robot);self.lidar=PlanarLidar()
+         c=self.c
+         self.scene=Scene(Table(c.table_pose,c.table_size,c.table_height),
+-            GraspObject((*c.object_xy,c.object_yaw),tuple(c.object_size[:2]),c.height),Box2D((2.,-1.,0.),(.1,.1)))
++            GraspObject((*c.object_xy,c.object_yaw),tuple(c.object_size[:2]),c.height),Box2D(c.destination_table_pose,c.table_size),
++            additional_tables=(Table(c.destination_table_pose,c.table_size,c.table_height),))
++        self.tables=(self.scene.table,*self.scene.additional_tables)
+         if not np.all(abs(self.scene.table.to_local(np.array(c.object_xy)))+np.abs(rotation(c.object_yaw-c.table_pose[2]))@np.array(c.object_size[:2])/2<=np.array(c.table_size)/2+1e-9):
+             raise ValueError('object is not supported by tabletop')
+         self.gripper=Pinch(c);self.action_space=spaces.Box(-1.,1.,(5 if self.twist else 4,),np.float32)
+@@ -111,7 +114,7 @@
+         c=self.c;tool,ee,yaw,relative,points=self.state();q=self.arm.reference.q
+         norm=lambda a:2*(a-self.arm.lower)/(self.arm.upper-self.arm.lower)-1
+         body=rotation(self.drive.base_pose[2]).T@(self.object_xy-self.drive.base_pose[:2])
+-        scan=self.lidar.scan(self.drive.base_pose,(self.scene.table,),self.drive.time)
++        scan=self.lidar.scan(self.drive.base_pose,self.tables,self.drive.time)
+         values=np.r_[[self.drive.speed/c.max_speed,self.drive.yaw_rate/c.max_yaw_rate],norm(q),
+             self.arm.reference.velocity/c.joint_speed,norm(self.arm.target),self.previous_action,
+             tool[:2],body,relative,np.array(c.object_size[:2])/.1,
+@@ -125,6 +128,7 @@
+         if self.twist:
+             values=np.r_[values,self.arm.reference.acceleration/c.joint_acceleration,
+                 norm(self.arm.accepted_target),self.arm.remaining/c.reference_max_seconds].astype(np.float32)
++        values=np.r_[values,goal_observation(c,self.drive.base_pose,self.object_xy,self.picked_up and self.gripper.attached_relative is not None,self.placement_elapsed)].astype(np.float32)
+         if values.shape!=self.observation_space.shape or not np.isfinite(values).all():raise RuntimeError('observation shape/finite')
+         return values
+ 
+@@ -133,6 +137,8 @@
+         if options:raise ValueError('initialization is controlled by configuration and seed')
+         c=self.c;self.gripper.reset();self.previous_action=np.zeros(self.action_space.shape[0]);self.episode_return=0.
+         self.object_xy=np.array(c.object_xy,float);self.object_yaw=float(c.object_yaw)
++        self.picked_up=False;self.delivered=False;self.placed=False;self.placement_elapsed=0.
++        self.last_object_speed=0.;self.last_object_angular_speed=0.
+         self.scene=replace(self.scene,object=replace(self.scene.object,pose=(*self.object_xy,self.object_yaw),z=c.height))
+         self.trace=[];self.base_rows=[];self.length=0.;self.reason='running';self.parts=[];self.grasp_speed=None;self.grasp_time=None
+         for _ in range(100):
+@@ -165,6 +171,12 @@
+             'closure_mode':'instant_symbolic','object_pose_world':[*self.object_xy,self.object_yaw],
+             'ee_distance_m':float(np.linalg.norm(self.state()[3])),
+             'path_length_m':float(self.length),'episode_return':float(self.episode_return)}
++        gap,supported,_=goal_state(self.c,self.object_xy,self.object_yaw)
++        result.update(pickup_success=self.picked_up,delivered=self.delivered,placed=self.placed,
++            task_phase='placed' if self.placed else 'delivered' if self.delivered else 'transport' if self.picked_up else 'pickup',
++            transport_distance_m=float(gap),destination_supported=bool(supported),
++            destination_table_pose=list(self.c.destination_table_pose),placement_elapsed_s=self.placement_elapsed,
++            object_speed_m_s=self.last_object_speed,object_angular_speed_rad_s=self.last_object_angular_speed)
+         if self.twist:result['reference_diagnostics']=dict(self.arm.audit)
+         return result
+ 
+@@ -181,16 +193,29 @@
+             normal_entry=self.gripper.normal_entry,finger_penetration=self.gripper.penetration)
+         self.trace[-1].update(object_pose_world=[*self.object_xy,self.object_yaw],object_attached=self.gripper.attached_relative is not None,
+             grasp_rule='instant_front_entry',closure_mode='instant_symbolic')
++        self.trace[-1].update(pickup_success=self.picked_up,delivered=self.delivered,placed=self.placed,
++            destination_table_pose=list(self.c.destination_table_pose),placement_elapsed_s=self.placement_elapsed,
++            task_phase='placed' if self.placed else 'delivered' if self.delivered else 'transport' if self.picked_up else 'pickup',
++            transport_distance_m=float(goal_state(self.c,self.object_xy,self.object_yaw)[0]),object_z=self.c.height)
+         self.trace[-1]['entry_state']=dict(self.gripper.entry_state)
+         if self.twist:self.trace[-1]['reference']={**self.arm.audit,'remaining_s':self.arm.remaining,
+             'accepted_target_rad':self.arm.accepted_target.tolist(),'independent_acceleration_rad_s2':self.arm.reference.acceleration.tolist()}
+ 
++    def release_object(self):
++        """Symbolic placement at unchanged table height; not contact dynamics."""
++        self.state()  # Freeze the last attached world pose before detaching.
++        grip=self.gripper;grip.attached_relative=None;grip.attached_relative_yaw=None
++        grip.geometric_grasp=False;grip.closed=False;grip.state='OPEN';grip.opening=self.c.opening
++        grip.normal_entry=False;grip.progress=0.;self.placed=True
++        self.last_object_speed=0.;self.last_object_angular_speed=0.
++
+     def step(self,action):
+         if self.done:raise RuntimeError('reset required')
+         c=self.c;action=np.asarray(action,float)
+-        if action.shape!=self.action_space.shape or not np.isfinite(action).all():raise ValueError(f'{self.action_space.shape[0]} finite actions required')
++        if action.shape!=self.action_space.shape or not np.isfinite(action).all():raise ValueError('finite action required')
+         action=np.clip(action,-1,1);self.previous_action=action.copy()
+-        desired=np.array([(action[0]+1)*c.max_speed/2,action[1]*c.max_yaw_rate])
++        speed=action[0]*c.max_speed if c.allow_reverse else (action[0]+1)*c.max_speed/2
++        desired=np.array([speed,action[1]*c.max_yaw_rate])
+         target=self.arm.lower+(action[2:]+1)*(self.arm.upper-self.arm.lower)/2
+         duration=min(c.dt,c.duration-self.drive.time);current=np.array([self.drive.speed,self.drive.yaw_rate])
+         applied=current+np.clip(desired-current,-np.array([c.acceleration,c.angular_acceleration])*duration,
+@@ -198,42 +223,57 @@
+         remaining=duration;totals={}
+         while remaining>1e-10:
+             h=min(c.arm_dt,remaining);_,_,old_yaw,old_relative,_=self.state()
+-            old_insertion=entry_potential(c,old_relative,self.object_yaw-old_yaw)
++            was_picked=self.picked_up;old_xy=self.object_xy.copy();old_object_yaw=self.object_yaw
++            old_insertion=0. if was_picked else entry_potential(c,old_relative,self.object_yaw-old_yaw)
++            old_transport=goal_state(c,self.object_xy,self.object_yaw)[2] if was_picked else 0.
+             hit=motion_collisions(self.robot,self.drive,self.scene,*applied,h,max_translation=.01,max_rotation=.01)
+             pose=self.drive.base_pose.copy();time=float(self.drive.time)
+             self.arm.step(target,h);self.drive.step(*applied,h);self.sync();self.length+=abs(applied[0])*h
+             self.base_rows.append([time,*pose,*applied])
+             _,_,yaw,relative,_=self.state()
+-            # A body collision takes priority over capturing the object.
+-            _sensor_potential=(self.gripper.sensor(relative,self.object_yaw-yaw)[1] if hit['collision'] else
+-                self.gripper.update(relative,self.object_yaw-yaw,h))
+-            insertion=entry_potential(c,relative,self.object_yaw-yaw)
+-            if self.gripper.geometric_grasp:self.state()  # synchronize attached world pose before logging/observing
+-            rewards={'reach':c.reward_reach*(np.linalg.norm(old_relative)-np.linalg.norm(relative)),
++            if not was_picked and not hit['collision']:self.gripper.update(relative,self.object_yaw-yaw,h)
++            self.state()  # Carry the captured object with the tool, including yaw.
++            capture=not was_picked and self.gripper.geometric_grasp and not hit['collision'] and self.gripper.penetration is None
++            valid_pickup=capture and applied[0]>=c.minimum_grasp_speed
++            if capture:self.grasp_speed=float(applied[0]);self.grasp_time=float(self.drive.time)
++            if valid_pickup:self.picked_up=True
++            self.last_object_speed=float(np.linalg.norm(self.object_xy-old_xy)/h)
++            dyaw=np.arctan2(np.sin(self.object_yaw-old_object_yaw),np.cos(self.object_yaw-old_object_yaw))
++            self.last_object_angular_speed=float(abs(dyaw)/h)
++            gap,supported,transport_potential=goal_state(c,self.object_xy,self.object_yaw)
++            stable=(self.picked_up and supported and abs(applied[0])<=c.placement_speed and abs(applied[1])<=c.placement_angular_speed
++                and self.last_object_speed<=c.placement_speed and self.last_object_angular_speed<=c.placement_angular_speed)
++            self.placement_elapsed=self.placement_elapsed+h if stable else 0.
++            x,y=self.drive.base_pose[:2];xmin,xmax,ymin,ymax=c.workspace
++            if hit['collision']:self.reason='body_collision';self.parts=hit['parts']
++            elif self.gripper.penetration is not None:self.reason='finger_penetration'
++            elif capture and not valid_pickup:self.reason='stopped_grasp'
++            elif not xmin<x<xmax or not ymin<y<ymax:self.reason='out_of_bounds'
++            elif self.picked_up and self.placement_elapsed>=c.placement_hold_seconds-1e-9:
++                self.delivered=True;self.reason='success'
++                if c.release_at_delivery:self.release_object()
++            elif self.drive.time>=c.duration-1e-9:self.reason='timeout'
++            insertion=0. if self.picked_up else entry_potential(c,relative,self.object_yaw-yaw)
++            transport_potential=float(transport_potential) if self.picked_up else 0.
++            rewards={'reach':0. if was_picked else c.reward_reach*(np.linalg.norm(old_relative)-np.linalg.norm(relative)),
+                 'insertion':c.reward_insertion*(insertion-old_insertion),
+-                'success':0.,'collision':0.,'timeout':0.,'failure':0.,'finger_penetration':0.,
+-                'distance':-c.reward_distance*min(np.linalg.norm(relative),c.distance_cost_cap)*h,'time':-c.reward_time*h}
+-            x,y=self.drive.base_pose[:2];xmin,xmax,ymin,ymax=c.workspace
+-            if hit['collision']:
+-                self.reason='body_collision';self.parts=hit['parts'];rewards['collision']=c.reward_collision
+-            elif self.gripper.penetration is not None:
+-                self.reason='finger_penetration';rewards['finger_penetration']=c.reward_penetration
+-            elif self.gripper.geometric_grasp:
+-                self.grasp_speed=float(applied[0]);self.grasp_time=float(self.drive.time)
+-                self.reason='success' if applied[0]>=c.minimum_grasp_speed else 'stopped_grasp'
+-                rewards['success' if self.reason=='success' else 'failure']=c.reward_success if self.reason=='success' else c.reward_failure
+-            elif not xmin<x<xmax or not ymin<y<ymax:self.reason='out_of_bounds';rewards['failure']=c.reward_failure
+-            elif self.drive.time>=c.duration-1e-9:self.reason='timeout';rewards['timeout']=c.reward_timeout
++                'pickup':c.reward_pickup if valid_pickup else 0.,
++                'transport':c.reward_transport*(transport_potential-old_transport),
++                'success':c.reward_success if self.reason=='success' else 0.,
++                'collision':c.reward_collision if self.reason=='body_collision' else 0.,
++                'timeout':c.reward_timeout if self.reason=='timeout' else 0.,
++                'failure':c.reward_failure if self.reason in ('stopped_grasp','out_of_bounds') else 0.,
++                'finger_penetration':c.reward_penetration if self.reason=='finger_penetration' else 0.,
++                'distance':-c.reward_distance*min(float(gap) if self.picked_up else np.linalg.norm(relative),c.distance_cost_cap)*h,
++                'time':-c.reward_time*h}
+             if remaining-h<=1e-10 or self.reason!='running':
+-                correction=-insertion if self.reason!='running' else (c.gamma-1)*insertion
+-                rewards['insertion']+=c.reward_insertion*correction
+-            for k,v in rewards.items():totals[k]=totals.get(k,0.)+float(v)
++                terminal=self.reason!='running'
++                rewards['insertion']+=c.reward_insertion*(-insertion if terminal else (c.gamma-1)*insertion)
++                rewards['transport']+=c.reward_transport*(-transport_potential if terminal else (c.gamma-1)*transport_potential)
++            for key,value in rewards.items():totals[key]=totals.get(key,0.)+float(value)
+             self.episode_return+=sum(rewards.values());self.log(rewards);remaining-=h
+             if self.reason!='running':break
+-        self.done=self.reason!='running';info=self.info(totals)
+-        # duration is an intrinsic, observed task deadline with a failure
+-        # reward, not an external TimeLimit interruption to bootstrap past.
+-        return self.observation(),float(sum(totals.values())),self.done,False,info
++        self.done=self.reason!='running';return self.observation(),float(sum(totals.values())),self.done,False,self.info(totals)
+ 
+     def render(self):return None
+     def close(self):pass
+--- grasp/inline_planar.rl.planar_grasp.evaluate
++++ transport/inline_planar.rl.planar_grasp.evaluate
+@@ -24,17 +24,23 @@
+ 
+ def aggregate(rows):
+     successes=[r for r in rows if r['success']]
++    pickups=[r for r in rows if r['pickup_success']]
+     return {'episodes':len(rows),'success_rate':float(np.mean([r['success'] for r in rows])),
+         'termination_counts':dict(Counter(r['reason'] for r in rows)),
+         'finger_penetration_rate':float(np.mean([r['reason']=='finger_penetration' for r in rows])),
+         'normal_entry_rate':float(np.mean([r['normal_entry'] for r in rows])),
+         'normal_entry_history_rate':float(np.mean([r.get('ever_normal_entry',r['normal_entry']) for r in rows])),
+-        'geometric_capture_rate':float(np.mean([r['geometric_grasp'] for r in rows])),
++        'geometric_capture_rate':float(np.mean([r['pickup_success'] for r in rows])),
++        'pickup_rate':float(np.mean([r['pickup_success'] for r in rows])),
++        'delivery_success_rate':float(np.mean([r['delivered'] and r['success'] for r in rows])),
++        'placement_rate':float(np.mean([r['placed'] and r['success'] for r in rows])),
++        'mean_final_transport_distance_m':float(np.mean([r['transport_distance_m'] for r in rows])),
+         'stopped_grasp_rate':float(np.mean([r['reason']=='stopped_grasp' for r in rows])),
+         'collision_rate':float(np.mean([r['collision'] for r in rows])),
+         'timeout_rate':float(np.mean([r['reason']=='timeout' for r in rows])),
+-        'mean_grasp_speed_m_s':float(np.mean([r['grasp_speed_m_s'] for r in successes])) if successes else None,
+-        'mean_grasp_time_s':float(np.mean([r['duration_s'] for r in successes])) if successes else None,
++        'mean_grasp_speed_m_s':float(np.mean([r['grasp_speed_m_s'] for r in pickups])) if pickups else None,
++        'mean_grasp_time_s':float(np.mean([r['grasp_time_s'] for r in pickups])) if pickups else None,
++        'mean_delivery_time_s':float(np.mean([r['duration_s'] for r in successes])) if successes else None,
+         'mean_duration_s':float(np.mean([r['duration_s'] for r in rows])),
+         'mean_return':float(np.mean([r['episode_return'] for r in rows])),
+         'mean_final_ee_distance_m':float(np.mean([r['ee_distance_m'] for r in rows]))}
+--- grasp/inline_planar.rl.planar_grasp.view
++++ transport/inline_planar.rl.planar_grasp.view
+@@ -8,7 +8,9 @@
+     from .fingers import boxes
+     from .camera import observe
+     from ...manipulator_environment import rotation
+-    c=env.c;ax.clear();ax.add_patch(Polygon(env.scene.table.polygon(),color='tan',alpha=.5,label='table'))
++    c=env.c;ax.clear()
++    for i,table in enumerate(env.tables):
++        ax.add_patch(Polygon(table.polygon(),color='tan' if i==0 else 'mediumpurple',alpha=.45,label='pickup table' if i==0 else 'destination table'))
+     from ...manipulator_environment import Box2D
+     object_pose=row.get('object_pose_world',env.scene.object.pose)
+     ax.add_patch(Polygon(Box2D(tuple(object_pose),tuple(c.object_size[:2])).polygon(),color='orange',label='object 40x40x90 mm'))
+@@ -42,16 +44,18 @@
+     ax.add_patch(Polygon(box,fill=False,edgecolor='cyan',label='finger sensor'))
+     path=np.array([x['base'][:2] for x in env.trace if x['t']<=row['t']+1e-8])
+     if len(path):ax.plot(*path.T,color='blue',lw=1,label='base path')
++    object_path=np.array([x['object_pose_world'][:2] for x in env.trace if x['t']<=row['t']+1e-8])
++    if len(object_path):ax.plot(*object_path.T,color='darkorange',lw=2,label='object path')
+     # One fixed camera for the entire episode, including out-of-bounds endings.
+     # Include robot overhang, the whole arm and tabletop at every recorded time.
+-    all_points=np.vstack([np.array(x['arm_points'])[:,:2] for x in env.trace]+[env.scene.table.polygon(),
++    all_points=np.vstack([np.array(x['arm_points'])[:,:2] for x in env.trace]+[table.polygon() for table in env.tables]+[
+         np.array([np.array(x['base'][:2])+offset for x in env.trace for offset in ((-.5,-.5),(.5,.5))])])
+     low=all_points.min(0)-.1;high=all_points.max(0)+.1
+     ax.set(xlim=(low[0],high[0]),ylim=(low[1],high[1]),aspect='equal',xlabel='world X [m]',ylabel='world Y [m]')
+     grip_label=(f"{row['gripper']} attached={row.get('object_attached',False)}" if row.get('closure_mode')=='instant_symbolic'
+         else f"{row['gripper']} {100*row['progress']:.0f}%")
+     ax.set_title(f"t={row['t']:.2f}s  v={row['v']:.3f}m/s  omega={row['omega']:.3f}rad/s\n"
+-                 f"sensor={row['detected']}  {grip_label}  end={row['reason']}\n"
++                 f"sensor={row['detected']}  {grip_label}  phase={row.get('task_phase','pickup')}  end={row['reason']}\n"
+                  f"camera={camera['camera_detected']} u={camera['camera_u']:+.2f} depth={camera['camera_depth']:.2f} "
+                  f"front_entry={row.get('normal_entry',False)}")
+     ax.grid();ax.legend(loc='upper right',fontsize=7)
+--- grasp/inline_planar.rl.reward_search
++++ transport/inline_planar.rl.reward_search
+@@ -11,7 +11,7 @@
+ import torch
+ from stable_baselines3.common.vec_env import VecMonitor
+ 
+-REWARD_FIELDS=frozenset(('reward_reach','reward_insertion','reward_distance','reward_time',
++REWARD_FIELDS=frozenset(('reward_pickup','reward_transport','reward_reach','reward_insertion','reward_distance','reward_time',
+     'reward_collision','reward_penetration','reward_timeout','reward_failure'))
+ NEGATIVE_FIELDS=frozenset(('reward_collision','reward_penetration','reward_timeout','reward_failure'))
+ 
+--- grasp/inline_planar.rl.multi_gpu
++++ transport/inline_planar.rl.multi_gpu
+@@ -11,6 +11,7 @@
+ from stable_baselines3.common.vec_env import VecEnv
+ from inline_planar.rl.planar_grasp.env import PlanarGraspEnv
+ from inline_planar.rl.planar_grasp.reward_shapes import entry_potential
++from inline_planar.rl.planar_grasp.transport_task import goal_state,goal_observation
+ 
+ 
+ class TensorGeometry:
+@@ -33,6 +34,9 @@
+         vertices=max(len(p) for p in self.polygons)
+         self.batched_polygons=torch.stack([torch.cat((p,p[-1:].expand(vertices-len(p),-1))) for p in self.polygons])
+         self.table=self.tensor(reference.scene.table.polygon())
++        self.tables=torch.stack([self.tensor(table.polygon()) for table in reference.tables])
++        self.table_centers=self.tensor([table.pose[:2] for table in reference.tables])
++        self.table_yaws=self.tensor([table.pose[2] for table in reference.tables])
+         self.table_center=self.tensor(self.c.table_pose[:2]);self.table_yaw=self.c.table_pose[2]
+         self.table_half=self.tensor(self.c.table_size)/2
+         self.object_corners=self.tensor([[-1,-1],[1,-1],[1,1],[-1,1]])*self.tensor(self.c.object_size[:2])/2
+@@ -96,25 +100,27 @@
+         # Pad shorter polygons by repeating their final vertex (zero-length edge).
+         polygons=self.batched_polygons;vertices=polygons.shape[1]
+         world=self.rotate(polygons[None,None,:,:,:],predicted[:,:,None,None,2])+predicted[:,:,None,None,:2]
+-        overlap=self.overlap(world.reshape(-1,vertices,2),self.table[None,:,:])
+-        overlap=overlap.reshape(len(pose),bound+1,len(self.polygons))
+-        return (overlap&(samples[None,:,None]<=count[:,None,None])).any(1)
++        table_count=len(self.tables)
++        obstacles=self.tables[None,None,None,:,:,:].expand(len(pose),bound+1,len(self.polygons),-1,-1,-1)
++        swept=world[:,:,:,None,:,:].expand(-1,-1,-1,table_count,-1,-1)
++        overlap=self.overlap(swept.reshape(-1,vertices,2),obstacles.reshape(-1,4,2))
++        overlap=overlap.reshape(len(pose),bound+1,len(self.polygons),table_count)
++        return (overlap&(samples[None,:,None,None]<=count[:,None,None,None])).any(1).any(-1)
+ 
+     def lidar(self,pose):
+-        origin=self.rotate(pose[:,:2]-self.table_center,-self.tensor(self.table_yaw))
+-        angle=pose[:,2,None]+self.angles[None,:]-self.table_yaw
++        origin=self.rotate(pose[:,None,:2]-self.table_centers[None,:,:],-self.table_yaws[None,:])
++        angle=pose[:,None,2,None]+self.angles[None,None,:]-self.table_yaws[None,:,None]
+         direction=torch.stack((torch.cos(angle),torch.sin(angle)),-1)
+         parallel=direction.abs()<1e-12
+-        outside=((origin<-self.table_half)|(origin>self.table_half))[:,None,:]&parallel
++        outside=((origin<-self.table_half)|(origin>self.table_half))[:,:,None,:]&parallel
+         denominator=torch.where(parallel,torch.ones_like(direction),direction)
+-        a=(-self.table_half-origin[:,None,:])/denominator
+-        b=(self.table_half-origin[:,None,:])/denominator
++        a=(-self.table_half-origin[:,:,None,:])/denominator
++        b=(self.table_half-origin[:,:,None,:])/denominator
+         lower=torch.where(parallel,torch.full_like(a,-torch.inf),torch.minimum(a,b))
+         upper=torch.where(parallel,torch.full_like(a,torch.inf),torch.maximum(a,b))
+         enter=lower.amax(-1).clamp_min(0);leave=upper.amin(-1).clamp_max(5)
+         distance=torch.where(outside.any(-1)|(enter>leave),torch.full_like(enter,5),enter.clamp(0,5))
+-        # The scalar LidarScan casts to float32 BEFORE normalizing by five.
+-        return distance.float()/5
++        return distance.amin(1).float()/5
+ 
+     def object_polygon(self,relative,angle):
+         return self.rotate(self.object_corners[None,:,:],angle[:,None])+relative[:,None,:]
+@@ -170,7 +176,7 @@
+     environment simulation. Arm certificates use CUDA when requested; narrow finger audits stay CPU. Different robots never collide with each other.
+     """
+     reasons=('running','success','body_collision','finger_penetration','stopped_grasp','out_of_bounds','timeout')
+-    reward_names=('reach','insertion','success','collision','timeout','failure','finger_penetration','distance','time')
++    reward_names=('reach','insertion','pickup','transport','success','collision','timeout','failure','finger_penetration','distance','time')
+     render_mode=None
+ 
+     def __init__(self,config,num_robots=16,device='cpu',auto_reset=True,certification_device=None):
+@@ -199,6 +205,10 @@
+         self.parts=torch.zeros((self.n,3),device=self.compute_device,dtype=torch.bool)
+         self.grasp_speed=t(np.full(self.n,np.nan));self.grasp_time=t(np.full(self.n,np.nan))
+         self.lower=t(self.references[0].arm.lower);self.upper=t(self.references[0].arm.upper)
++        self.picked_up=self.reason.bool();self.carrying=self.reason.bool()
++        self.delivered=self.reason.bool();self.placed=self.reason.bool()
++        self.attached_relative=t(np.zeros((self.n,2)));self.attached_yaw=t(np.zeros(self.n))
++        self.placement_elapsed=t(np.zeros(self.n));self.object_speed=t(np.zeros(self.n));self.object_angular_speed=t(np.zeros(self.n))
+         self._actions=None;self.closed=False
+         self.profile={'cpu_arm_s':0.,'cpu_finger_s':0.,'gpu_certificate_s':0.,'step_wall_s':0.,'agent_transitions':0,'calls':0,'finger_audits':0}
+         self._needs_reset=np.ones(self.n,dtype=bool)
+@@ -224,7 +234,9 @@
+             self.object_xy[index]=self.geometry.tensor(env.object_xy);self.object_yaw[index]=env.object_yaw
+         ids=torch.as_tensor(indices,device=self.compute_device,dtype=torch.long)
+         for field in (self.time,self.length,self.returns,self.reason,self.gripper_state,self.detected,self.normal,
+-                      self.penetration,self.escaped,self.progress,self.parts,self.previous_action,self.velocity,self.episode_steps):
++                      self.penetration,self.escaped,self.progress,self.parts,self.previous_action,self.velocity,self.episode_steps,
++                      self.picked_up,self.carrying,self.delivered,self.placed,self.attached_relative,self.attached_yaw,
++                      self.placement_elapsed,self.object_speed,self.object_angular_speed):
+             field[ids]=0
+         self.opening[ids]=self.c.opening;self.grasp_speed[ids]=torch.nan;self.grasp_time[ids]=torch.nan
+         self._needs_reset[indices]=False;self._read_arms()
+@@ -239,6 +251,10 @@
+         tool,local_yaw,points=self.geometry.fk(self.q)
+         ee=self.geometry.rotate(tool[:,:2],self.pose[:,2])+self.pose[:,:2]
+         yaw=self.pose[:,2]+local_yaw
++        attached_xy=ee+self.geometry.rotate(self.attached_relative,yaw)
++        attached_yaw=yaw+self.attached_yaw
++        self.object_xy=torch.where(self.carrying[:,None],attached_xy,self.object_xy)
++        self.object_yaw=torch.where(self.carrying,torch.atan2(torch.sin(attached_yaw),torch.cos(attached_yaw)),self.object_yaw)
+         relative=self.geometry.rotate(self.object_xy-ee,-yaw)
+         return tool,local_yaw,points,ee,yaw,relative
+ 
+@@ -259,7 +275,8 @@
+             column((1-self.time/c.duration).clamp_min(0)),g.lidar(self.pose).to(self.dtype),
+             g.camera(ee,yaw,self.object_xy,self.object_yaw),self.ua/c.joint_acceleration,
+             norm(self.accepted),column(self.remaining_plan/c.reference_max_seconds)),-1).float()
+-        if values.shape!=(self.n,86):raise RuntimeError('batched observation dimension')
++        values=torch.cat((values,goal_observation(c,self.pose,self.object_xy,self.carrying,self.placement_elapsed).float()),-1)
++        if values.shape!=(self.n,96):raise RuntimeError('batched observation dimension')
+         return values
+ 
+     def step_async(self,actions):
+@@ -273,7 +290,7 @@
+         begin=time.perf_counter();c=self.c;g=self.geometry;a=self._actions;self._actions=None
+         self.previous_action=a.clone();self.episode_steps+=1
+         duration=(c.duration-self.time).clamp(0,c.dt)
+-        desired=torch.stack(((a[:,0]+1)*c.max_speed/2,a[:,1]*c.max_yaw_rate),-1)
++        desired=torch.stack((a[:,0]*c.max_speed if c.allow_reverse else (a[:,0]+1)*c.max_speed/2,a[:,1]*c.max_yaw_rate),-1)
+         limits=g.tensor([c.acceleration,c.angular_acceleration])*duration[:,None]
+         applied=self.velocity+torch.maximum(torch.minimum(desired-self.velocity,limits),-limits)
+         targets=self.lower+(a[:,2:]+1)*(self.upper-self.lower)/2
+@@ -286,7 +303,9 @@
+             if not active_ids:break
+             h=remaining.clamp(0,c.arm_dt);h_cpu=h.cpu().numpy()
+             _,_,_,_,old_yaw,old_relative=current_state
+-            old_insertion=entry_potential(c,old_relative,self.object_yaw-old_yaw)
++            was_picked=self.picked_up.clone();old_object_xy=self.object_xy.clone();old_object_yaw=self.object_yaw.clone()
++            old_insertion=torch.where(was_picked,0,entry_potential(c,old_relative,self.object_yaw-old_yaw))
++            old_transport=torch.where(was_picked,goal_state(c,self.object_xy,self.object_yaw)[2],0)
+             contacts=g.collision(self.pose,applied,h)&active[:,None];hit=contacts.any(-1)
+             arm_started=time.perf_counter()
+             if self.arm_certifier is not None:
+@@ -325,7 +344,7 @@
+             nearest=old_relative+fraction[:,None]*segment
+             radius=math.hypot(c.finger_length/2+c.finger_thickness,c.opening/2+c.finger_thickness)
+             radius+=math.hypot(*c.object_size[:2])/2+1e-8
+-            near=active&~hit&(nearest.square().sum(-1)<=radius**2)
++            near=active&~hit&~was_picked&(nearest.square().sum(-1)<=radius**2)
+             near_ids=torch.nonzero(near,as_tuple=False).flatten().cpu().tolist()
+             if near_ids:
+                 finger_started=time.perf_counter()
+@@ -342,40 +361,73 @@
+                     self.detected[index]=gripper.detected
+                 self.profile['cpu_finger_s']+=time.perf_counter()-finger_started
+                 self.profile['finger_audits']+=len(near_ids)
+-            capture=self.gripper_state==2
++            capture=active&~was_picked&(self.gripper_state==2)&~hit&~self.penetration
++            valid_pickup=capture&(applied[:,0]>=c.minimum_grasp_speed)
++            self.attached_relative=torch.where(valid_pickup[:,None],relative,self.attached_relative)
++            self.attached_yaw=torch.where(valid_pickup,self.object_yaw-yaw,self.attached_yaw)
++            self.picked_up|=valid_pickup;self.carrying|=valid_pickup
++            self.grasp_speed=torch.where(capture,applied[:,0],self.grasp_speed)
++            self.grasp_time=torch.where(capture,self.time,self.grasp_time)
++            object_speed=torch.linalg.vector_norm(self.object_xy-old_object_xy,dim=-1)/h.clamp_min(1e-30)
++            yaw_change=self.object_yaw-old_object_yaw
++            angular_speed=torch.atan2(torch.sin(yaw_change),torch.cos(yaw_change)).abs()/h.clamp_min(1e-30)
++            self.object_speed=torch.where(active,object_speed,self.object_speed)
++            self.object_angular_speed=torch.where(active,angular_speed,self.object_angular_speed)
++            transport_gap,supported,transport_potential=goal_state(c,self.object_xy,self.object_yaw)
++            stable=self.carrying&supported&(applied[:,0].abs()<=c.placement_speed)&(applied[:,1].abs()<=c.placement_angular_speed)
++            stable&=(object_speed<=c.placement_speed)&(angular_speed<=c.placement_angular_speed)
++            self.placement_elapsed=torch.where(active,torch.where(stable,self.placement_elapsed+h,0),self.placement_elapsed)
++            delivered=active&self.carrying&(self.placement_elapsed>=c.placement_hold_seconds-1e-9)
+             xmin,xmax,ymin,ymax=c.workspace;x,y=self.pose[:,0],self.pose[:,1]
+             outside=(x<=xmin)|(x>=xmax)|(y<=ymin)|(y>=ymax)
+             new_reason=torch.zeros_like(self.reason)
+-            # Apply low priority first, then overwrite with the scalar precedence.
+             new_reason=torch.where(self.time>=c.duration-1e-9,6,new_reason)
++            new_reason=torch.where(delivered,1,new_reason)
+             new_reason=torch.where(outside,5,new_reason)
+-            new_reason=torch.where(capture,torch.where(applied[:,0]>=c.minimum_grasp_speed,1,4),new_reason)
++            new_reason=torch.where(capture&~valid_pickup,4,new_reason)
+             new_reason=torch.where(self.penetration,3,new_reason)
+             new_reason=torch.where(hit,2,new_reason)
+             self.reason=torch.where(active,new_reason,self.reason);self.parts|=contacts
+-            captured=active&capture&~hit&~self.penetration
+-            self.grasp_speed=torch.where(captured,applied[:,0],self.grasp_speed)
+-            self.grasp_time=torch.where(captured,self.time,self.grasp_time)
+-            # Sum raw potential differences across substeps, then apply gamma
+-            # once at the agent-step boundary. Terminal potential is zero.
++            delivered_now=active&(new_reason==1);self.delivered|=delivered_now
++            placed_now=delivered_now&c.release_at_delivery;self.placed|=placed_now
++            self.carrying&=~placed_now
++            self.gripper_state=torch.where(placed_now,0,self.gripper_state)
++            self.normal&=~placed_now;self.progress=torch.where(placed_now,0,self.progress)
++            self.opening=torch.where(placed_now,c.opening,self.opening)
++            self.object_speed=torch.where(placed_now,0,self.object_speed)
++            self.object_angular_speed=torch.where(placed_now,0,self.object_angular_speed)
++            insertion=torch.where(self.picked_up,0,insertion)
++            transport_potential=torch.where(self.picked_up,transport_potential,0)
+             final_substep=(remaining-h<=1e-10)|(new_reason!=0)
+-            potential_correction=torch.where(new_reason!=0,-insertion,(c.gamma-1)*insertion)
+-            insertion_reward=c.reward_insertion*(insertion-old_insertion+torch.where(final_substep,potential_correction,0))
+-            rewards=torch.stack((c.reward_reach*(torch.linalg.vector_norm(old_relative,dim=-1)-torch.linalg.vector_norm(relative,dim=-1)),
+-                insertion_reward,
++            insertion_correction=torch.where(new_reason!=0,-insertion,(c.gamma-1)*insertion)
++            transport_correction=torch.where(new_reason!=0,-transport_potential,(c.gamma-1)*transport_potential)
++            insertion_reward=c.reward_insertion*(insertion-old_insertion+torch.where(final_substep,insertion_correction,0))
++            transport_reward=c.reward_transport*(transport_potential-old_transport+torch.where(final_substep,transport_correction,0))
++            active_distance=torch.where(self.picked_up,transport_gap,torch.linalg.vector_norm(relative,dim=-1))
++            rewards=torch.stack((torch.where(was_picked,0,c.reward_reach*(torch.linalg.vector_norm(old_relative,dim=-1)-torch.linalg.vector_norm(relative,dim=-1))),
++                insertion_reward,torch.where(valid_pickup,c.reward_pickup,0),transport_reward,
+                 torch.where(new_reason==1,c.reward_success,0),torch.where(new_reason==2,c.reward_collision,0),
+                 torch.where(new_reason==6,c.reward_timeout,0),torch.where((new_reason==4)|(new_reason==5),c.reward_failure,0),
+                 torch.where(new_reason==3,c.reward_penetration,0),
+-                -c.reward_distance*torch.linalg.vector_norm(relative,dim=-1).clamp_max(c.distance_cost_cap)*h,-c.reward_time*h),-1)
++                -c.reward_distance*active_distance.clamp_max(c.distance_cost_cap)*h,-c.reward_time*h),-1)
+             rewards=torch.where(active[:,None],rewards,0);totals+=rewards;self.returns+=rewards.sum(-1)
+             remaining-=h
+         observations=self.observation(current_state).cpu().numpy()
++        transport_gap,supported,_=goal_state(c,self.object_xy,self.object_yaw)
+         packed=torch.cat((self.pose,self.velocity,self.time[:,None],self.length[:,None],self.returns[:,None],
+-            self.grasp_speed[:,None],self.grasp_time[:,None],torch.linalg.vector_norm(current_state[-1],dim=-1)[:,None]),-1).cpu().numpy()
++            self.grasp_speed[:,None],self.grasp_time[:,None],torch.linalg.vector_norm(current_state[-1],dim=-1)[:,None],self.object_xy,self.object_yaw[:,None],
++            self.picked_up[:,None].to(self.dtype),self.delivered[:,None].to(self.dtype),self.placed[:,None].to(self.dtype),
++            self.placement_elapsed[:,None],transport_gap[:,None],supported[:,None].to(self.dtype),
++            self.object_speed[:,None],self.object_angular_speed[:,None]),-1).cpu().numpy()
+         reason=self.reason.cpu().numpy();parts=self.parts.cpu().numpy();reward_cpu=totals.cpu().numpy()
+         done=reason!=0;infos=[]
+         for index in range(self.n):
+             gripper=self.references[index].gripper;r=int(reason[index])
++            picked,delivered,placed=map(bool,packed[index,14:17])
++            if placed:
++                gripper.attached_relative=None;gripper.attached_relative_yaw=None
++                gripper.geometric_grasp=False;gripper.closed=False;gripper.state='OPEN';gripper.opening=c.opening
++                gripper.normal_entry=False;gripper.progress=0.
+             info={'robot_index':index,'reason':self.reasons[r],'success':r==1,'collision':r==2,
+                 'collision_parts':[name for name,yes in zip(g.names,parts[index]) if yes],
+                 'gripper':gripper.state,'normal_entry':gripper.normal_entry,
+@@ -385,7 +437,14 @@
+                 'ever_post_entry_contact':gripper.entry_state.get('ever_post_entry_contact',False),
+                 'finger_penetration':gripper.penetration,'geometric_grasp':gripper.geometric_grasp,
+                 'detected':bool(observations[index,32]),'closure_complete':gripper.closed,
+-                'physical_grasp':False,'object_attached':gripper.geometric_grasp,
++                
++                'physical_grasp':False,'object_attached':gripper.attached_relative is not None,
++                'pickup_success':picked,'delivered':delivered,'placed':placed,
++                'task_phase':'placed' if placed else 'delivered' if delivered else 'transport' if picked else 'pickup',
++                'object_pose_world':list(map(float,packed[index,11:14])),
++                'destination_table_pose':list(c.destination_table_pose),'transport_distance_m':float(packed[index,18]),
++                'destination_supported':bool(packed[index,19]),'placement_elapsed_s':float(packed[index,17]),
++                'object_speed_m_s':float(packed[index,20]),'object_angular_speed_rad_s':float(packed[index,21]),
+                 'camera_detected':bool(observations[index,76]),'camera_u':float(observations[index,77]),
+                 'camera_depth':float(observations[index,78]),
+                 'grasp_rule':'instant_front_entry','closure_mode':'instant_symbolic',

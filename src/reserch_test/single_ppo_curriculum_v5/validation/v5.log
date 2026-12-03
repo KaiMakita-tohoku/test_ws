@@ -1,0 +1,82 @@
+test_boundaries (test_v5.FineTests.test_boundaries) ... ok
+test_guard_and_groups (test_v5.FineTests.test_guard_and_groups) ... ok
+test_mastery_and_lane_rehearsal (test_v5.FineTests.test_mastery_and_lane_rehearsal) ... ok
+test_real_short_training (test_v5.FineTests.test_real_short_training) ... {
+  "settings": {
+    "minimum_rollouts": 1,
+    "consecutive": 1,
+    "target_interval": 1,
+    "mastered_interval": 2,
+    "normal_interval": 2,
+    "full_interval": 16,
+    "promotion": 0.8,
+    "retention": 0.5,
+    "retention_checks": 2,
+    "allocation": "lanes",
+    "rehearsal_lanes": 8,
+    "target_lanes": 40,
+    "preview_lanes": 8,
+    "normal_lanes": 8
+  },
+  "levels": [
+    "1",
+    "2",
+    "3-4",
+    "5-8",
+    "9-16",
+    "17-32",
+    "A3"
+  ],
+  "rollouts": 2,
+  "transitions": 256,
+  "seed": 42,
+  "smoke": true,
+  "allow_fast": false,
+  "selection_seeds": [
+    20000
+  ],
+  "confirmation_seeds": [
+    100000
+  ],
+  "bank_sha256": "99d316051a46d96406324efb2545954172851afaa6c6ff24c53e47017684d9ee",
+  "snapshots": {
+    "train": {
+      "17-32": 22,
+      "9-16": 24,
+      "5-8": 12,
+      "3-4": 6,
+      "2": 3,
+      "1": 3
+    },
+    "eval": {
+      "17-32": 21,
+      "9-16": 16,
+      "5-8": 8,
+      "3-4": 4,
+      "2": 2,
+      "1": 2
+    }
+  },
+  "trajectories": {
+    "train": 3,
+    "eval": 2
+  }
+}
+[学習予算] {'phase': 'fine', 'requested_min_steps': 0, 'requested_max_steps': 256, 'actual_max_steps': 256, 'effective_min_steps': 0, 'rollout_unit': 128, 'rounding': 'floor max to rollout unit, minimum one rollout'}
+[学習準備] seed=42・64台の環境と単一PPOを準備しています。
+[fine Phase開始] 累計 0 遷移 | A/B/C=[1.0, 0.0, 0.0]
+[fine 学習中] 0/256 遷移（Phase上限） | 累計 0 | 0 遷移/秒 | 上限まで約 -- | 直近0話: Aの把持 --・混合配置 --
+[fine 学習中] 128/256 遷移（Phase上限） | 累計 128 | 15 遷移/秒 | 上限まで約 0.1 分 | 直近80話: Aの把持 83.8%・混合配置 0.0%
+[fine 独立評価結果]
+[fine 学習中] 128/256 遷移（Phase上限） | 累計 128 | 15 遷移/秒 | 上限まで約 0.1 分 | 直近0話: Aの把持 --・混合配置 --
+[fine 学習中] 256/256 遷移（Phase上限） | 累計 256 | 16 遷移/秒 | 上限まで約 0.0 分 | 直近70話: Aの把持 87.1%・混合配置 0.0%
+[fine 独立評価結果] | 把持のみ評価 0.0%
+[最良モデル保存] pickup_probe: 0.0%・256遷移・best_pickup_probe_single_ppo.zip
+[fine Phase達成] 累計 256 遷移
+[fine 学習終了] 累計 256 遷移
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 23.524s
+
+OK

@@ -1,0 +1,99 @@
+{
+  "by_requested_kind": {
+    "A": {
+      "requests": 1159,
+      "base_candidate_attempts": 1174,
+      "base_candidate_failures": 15,
+      "base_failure_reasons": {
+        "body_collision": 15
+      },
+      "attempts": 1159,
+      "failed_attempts": 0,
+      "failed_template_attempts": 0,
+      "failed_geometric_candidates": 0,
+      "fallbacks": 0,
+      "failure_reasons": {},
+      "fallback_rate": 0.0
+    },
+    "B": {
+      "requests": 84,
+      "base_candidate_attempts": 86,
+      "base_candidate_failures": 0,
+      "base_failure_reasons": {},
+      "attempts": 612,
+      "failed_attempts": 1209,
+      "failed_template_attempts": 602,
+      "failed_geometric_candidates": 607,
+      "fallbacks": 75,
+      "failure_reasons": {
+        "Held reset collides with a table": 15,
+        "Insufficient remaining placement time": 1184,
+        "candidate": 10
+      },
+      "fallback_rate": 0.8928571428571429
+    },
+    "C": {
+      "requests": 7,
+      "base_candidate_attempts": 7,
+      "base_candidate_failures": 0,
+      "base_failure_reasons": {},
+      "attempts": 7,
+      "failed_attempts": 0,
+      "failed_template_attempts": 0,
+      "failed_geometric_candidates": 0,
+      "fallbacks": 0,
+      "failure_reasons": {},
+      "fallback_rate": 0.0
+    }
+  },
+  "population_note": "all logged stages, including deliberate fault-injection tests; filter events/CSV by test_id/stage for learning-only rates",
+  "attempt_levels": "reset_attempt=template attempts (A=one reset); relocate_candidate=internal geometric candidates, failures kept separately in events",
+  "remaining_time_seconds": {
+    "B": {
+      "count": 9,
+      "values": [
+        41.9,
+        41.9,
+        42.239999999999995,
+        42.239999999999995,
+        42.239999999999995,
+        41.9,
+        41.9,
+        42.239999999999995,
+        41.9
+      ],
+      "min": 41.9,
+      "max": 42.239999999999995,
+      "mean": 42.051111111111105,
+      "quantiles": [
+        41.9,
+        41.9,
+        41.9,
+        42.239999999999995,
+        42.239999999999995
+      ]
+    },
+    "C": {
+      "count": 7,
+      "values": [
+        41.9,
+        42.239999999999995,
+        42.239999999999995,
+        42.239999999999995,
+        41.9,
+        41.9,
+        42.239999999999995
+      ],
+      "min": 41.9,
+      "max": 42.239999999999995,
+      "mean": 42.09428571428571,
+      "quantiles": [
+        41.9,
+        41.9,
+        42.239999999999995,
+        42.239999999999995,
+        42.239999999999995
+      ]
+    }
+  }
+}

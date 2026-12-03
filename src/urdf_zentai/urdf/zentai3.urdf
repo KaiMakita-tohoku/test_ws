@@ -1,0 +1,2354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<!-- zentai3 mesh-frame repair v2: assembly offset 0.22046447 -0.07572108 -1.018; wheel pivots fit to tire axles; slide geometry preserved. -->
+<robot
+  name="zentai3">
+  <link
+    name="base_link">
+    <inertial>
+      <origin xyz="-0.010199961276314 2.12066612940134e-08 0.356200012820871" rpy="0 0 0" />
+      <mass value="0.214200959507499" />
+      <inertia ixx="0.00286496560815927" ixy="2.42303645397784e-06" ixz="-1.04488581211968e-13" iyy="1.79115671751576e-05" iyz="-1.07075028375636e-14" izz="0.00286496766596163" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.22046447 0.07572108 1.018"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.22046447 0.07572108 1.018"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="Chasis_Link">
+    <inertial>
+      <origin xyz="-0.289985283469201 0.000166045437311064 0.0400258859540654" rpy="0 0 0" />
+      <mass value="4.2174457261295" />
+      <inertia ixx="0.172279960862928" ixy="-3.098993958301e-06" ixz="-0.031276047982169" iyy="0.196196833908413" iyz="-3.37943944469904e-05" izz="0.273673980585656" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.22046447 0.07572108 0.672000000000004"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Chasis_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.22046447 0.07572108 0.672000000000004"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Chasis_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Chasis"
+    type="fixed">
+    <origin
+      xyz="0 0 0.345999999999996"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="Chasis_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Right_Slide_Unit_Link">
+    <inertial>
+      <origin xyz="0.0867136888006352 -0.00281518462688591 0.0032247918040104" rpy="0 0 0" />
+      <mass value="0.537551018586303" />
+      <inertia ixx="0.000257545607245273" ixy="0.000117131216275337" ixz="-0.000196370990923863" iyy="0.0195585734150332" iyz="7.42202126203296e-06" izz="0.0194284213617435" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.646591927226213 -0.336500000582076 0.0695751067603749"
+        rpy="0.00233826829100736 -1.22172948139021 3.13910432014803" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Slide_Unit_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.646591927226213 -0.336500000582076 0.0695751067603749"
+        rpy="0.00233826829100736 -1.22172948139021 3.13910432014803" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Slide_Unit_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Slide_Unit"
+    type="prismatic">
+    <origin
+      xyz="-0.0644098949700963 -0.260646230340833 0.0406062493397108"
+      rpy="0 -1.22173047639603 -3.14074159187834" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Right_Slide_Unit_Link" />
+    <axis
+      xyz="-0.999999999999999 0 0" />
+    <limit
+      lower="0"
+      upper="0.252"
+      effort="416"
+      velocity="1.53" />
+  </joint>
+  <link
+    name="Right_Wheel_Link">
+    <inertial>
+      <origin xyz="1.70040136211915e-06 -0.00199325950956751 7.58628305378749e-09" rpy="0 0 0" />
+      <mass value="0.236141599395274" />
+      <inertia ixx="0.000261953287920068" ixy="-1.50592688634311e-07" ixz="-8.30593326532338e-12" iyy="0.000438900482042206" iyz="9.37731364812759e-12" izz="0.000261953176117805" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.211376947626867 0.37432024048878 0.783301815556745"
+        rpy="-6.04829509186635e-15 0 1.80377253170837e-14" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Wheel_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.211376947626867 0.37432024048878 0.783301815556745"
+        rpy="-6.04829509186635e-15 0 1.80377253170837e-14" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Wheel_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Wheel"
+    type="continuous">
+    <origin
+      xyz="-0.161657199226356 0.0379999991505995 3.6002178591263e-08"
+      rpy="0.00233826829106302 -1.22172948139021 3.13910432014798" />
+    <parent
+      link="Right_Slide_Unit_Link" />
+    <child
+      link="Right_Wheel_Link" />
+    <axis
+      xyz="0.000851061608732043 -0.999999637847004 0" />
+  </joint>
+  <link
+    name="Right_Wheel_Tire_Link">
+    <inertial>
+      <origin xyz="2.98039906063167e-06 -0.00350000016828688 3.79506709230866e-09" rpy="0 0 0" />
+      <mass value="0.7134" />
+      <inertia ixx="0.00233802307756459" ixy="-1.79243038121749e-06" ixz="1.60128361933025e-11" iyy="0.00444414383179054" iyz="-3.06556411718275e-11" izz="0.00233802148631965" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.211376947626867 0.37432024048878 0.783301815556745"
+        rpy="-6.04829509186635e-15 0 1.80377253170837e-14" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Wheel_Tire_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.211376947626867 0.37432024048878 0.783301815556745"
+        rpy="-6.04829509186635e-15 0 1.80377253170837e-14" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Wheel_Tire_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Wheel_Tire"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Right_Wheel_Link" />
+    <child
+      link="Right_Wheel_Tire_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Right_Slide_Unit_Steel_Parts_Link">
+    <inertial>
+      <origin xyz="0.194959568841842 -0.00830304696840825 -0.0170404445681212" rpy="0 0 0" />
+      <mass value="1.9611564776946" />
+      <inertia ixx="0.000774655856818815" ixy="-0.00035199748627653" ixz="0.000614350009049135" iyy="0.0210095825323559" iyz="0.000277479989002019" izz="0.0206663434651018" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.646591927226213 -0.336500000582076 0.0695751067603749"
+        rpy="0.00233826829100736 -1.22172948139021 3.13910432014803" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Slide_Unit_Steel_Parts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.646591927226213 -0.336500000582076 0.0695751067603749"
+        rpy="0.00233826829100736 -1.22172948139021 3.13910432014803" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Slide_Unit_Steel_Parts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Slide_Unit_Steel_Parts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Right_Slide_Unit_Link" />
+    <child
+      link="Right_Slide_Unit_Steel_Parts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Right_Wheel_Motor_Link">
+    <inertial>
+      <origin xyz="-0.161698505824899 -0.00589060077593299 -0.000125614220802692" rpy="0 0 0" />
+      <mass value="0.49" />
+      <inertia ixx="0.000343562334275204" ixy="-8.84956989174105e-07" ixz="-1.0074253664368e-06" iyy="0.000530966711663151" iyz="-3.55769292332429e-07" izz="0.000341513988082305" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.646591927226213 -0.336500000582076 0.0695751067603749"
+        rpy="0.00233826829100736 -1.22172948139021 3.13910432014803" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Wheel_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.646591927226213 -0.336500000582076 0.0695751067603749"
+        rpy="0.00233826829100736 -1.22172948139021 3.13910432014803" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Wheel_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Wheel_Motor"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Right_Slide_Unit_Link" />
+    <child
+      link="Right_Wheel_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Left_Slide_Unit_Link">
+    <inertial>
+      <origin xyz="0.0867136091512179 -0.00281518436737163 -0.00322478889712041" rpy="0 0 0" />
+      <mass value="0.537550741445784" />
+      <inertia ixx="0.000257545553740021" ixy="0.000117131412790763" ixz="0.000196371168376547" iyy="0.0195585682975468" iyz="-7.42193135270807e-06" izz="0.0194284162567672" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.646591927226215 -0.185499999417916 -0.0695751067603817"
+        rpy="-3.13925438529874 1.22172948139021 -3.13910432014798" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Slide_Unit_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.646591927226215 -0.185499999417916 -0.0695751067603817"
+        rpy="-3.13925438529874 1.22172948139021 -3.13910432014798" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Slide_Unit_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Slide_Unit"
+    type="prismatic">
+    <origin
+      xyz="-0.0648541491298544 0.261353580615303 0.0406062493397075"
+      rpy="3.14159265358977 -1.22173047639603 -3.1407415918783" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Left_Slide_Unit_Link" />
+    <axis
+      xyz="-0.999999999999999 0 0" />
+    <limit
+      lower="0"
+      upper="0.252"
+      effort="416"
+      velocity="1.53" />
+  </joint>
+  <link
+    name="Left_Wheel_Link">
+    <inertial>
+      <origin xyz="-1.6962579990278e-06 0.00199326058597134 -2.91844993549444e-09" rpy="0 0 0" />
+      <mass value="0.236141593250047" />
+      <inertia ixx="0.000261953302227618" ixy="-1.50591254506407e-07" ixz="8.33312112095147e-12" iyy="0.000438900475122671" iyz="-1.57159153065272e-12" izz="0.000261953168113309" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.210868018232191 -0.223679541249569 0.783301807229797"
+        rpy="4.76555510475773e-15 0 3.22628875757278e-15" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Wheel_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.210868018232191 -0.223679541249569 0.783301807229797"
+        rpy="4.76555510475773e-15 0 3.22628875757278e-15" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Wheel_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Wheel"
+    type="continuous">
+    <origin
+      xyz="-0.161657193264191 0.037999999150599 -4.39676441443041e-08"
+      rpy="-3.13925438529874 1.22172948139021 -3.13910432014797" />
+    <parent
+      link="Left_Slide_Unit_Link" />
+    <child
+      link="Left_Wheel_Link" />
+    <axis
+      xyz="-0.000851061608734536 0.999999637847004 0" />
+  </joint>
+  <link
+    name="Left_Wheel_Tire_Link">
+    <inertial>
+      <origin xyz="-2.97753504044495e-06 0.00349999812430393 2.56503327944918e-09" rpy="0 0 0" />
+      <mass value="0.7134" />
+      <inertia ixx="0.00233802319601112" ixy="-1.79241110223219e-06" ixz="-4.98141680181086e-11" iyy="0.0044441440302379" iyz="1.22327156756738e-11" izz="0.00233802157993369" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.210868018232191 -0.223679541249569 0.783301807229797"
+        rpy="4.76555510475773e-15 0 3.22628875757278e-15" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Wheel_Tire_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.210868018232191 -0.223679541249569 0.783301807229797"
+        rpy="4.76555510475773e-15 0 3.22628875757278e-15" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Wheel_Tire_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Wheel_Tire"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Left_Wheel_Link" />
+    <child
+      link="Left_Wheel_Tire_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Left_Slide_Unit_Steel_Parts_Link">
+    <inertial>
+      <origin xyz="0.194959558329653 -0.513696953374958 -0.0170404415583662" rpy="0 0 0" />
+      <mass value="1.96115593705721" />
+      <inertia ixx="0.000774655697034638" ixy="0.000351998141596886" ixz="0.000614350173334316" iyy="0.0210095797429415" iyz="-0.000277479958353108" izz="0.020666340740295" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.646591927226215 -0.336500000582084 0.0695751067603828"
+        rpy="0.00233826829105888 -1.22172948139021 3.13910432014797" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Slide_Unit_Steel_Parts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.646591927226215 -0.336500000582084 0.0695751067603828"
+        rpy="0.00233826829105888 -1.22172948139021 3.13910432014797" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Slide_Unit_Steel_Parts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Slide_Unit_Steel_Parts"
+    type="fixed">
+    <origin
+      xyz="0 -0.522000000000001 0"
+      rpy="-3.14159265358979 0 0" />
+    <parent
+      link="Left_Slide_Unit_Link" />
+    <child
+      link="Left_Slide_Unit_Steel_Parts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Left_Wheel_Motor_Link">
+    <inertial>
+      <origin xyz="-0.161698515111551 -0.00589059730364414 -0.000125696205297205" rpy="0 0 0" />
+      <mass value="0.49" />
+      <inertia ixx="0.000343562586716244" ixy="-8.84908321982807e-07" ixz="-1.00730283443487e-06" iyy="0.000530967256380059" iyz="-3.55788905747684e-07" izz="0.000341514230327779" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.646591927226215 -0.185499999417916 -0.0695751067603817"
+        rpy="-3.13925438529874 1.22172948139021 -3.13910432014798" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Wheel_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.646591927226215 -0.185499999417916 -0.0695751067603817"
+        rpy="-3.13925438529874 1.22172948139021 -3.13910432014798" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Wheel_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Wheel_Motor"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Left_Slide_Unit_Link" />
+    <child
+      link="Left_Wheel_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Right_Brake_Link">
+    <inertial>
+      <origin xyz="4.34722063535767e-05 -0.0221007016520009 -3.94554889403243e-06" rpy="0 0 0" />
+      <mass value="3.5" />
+      <inertia ixx="0.00417967966199517" ixy="-3.126411213663e-06" ixz="-3.33523248550051e-07" iyy="0.00717474355977583" iyz="-1.42139216848381e-07" izz="0.00418314447649209" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.03030844218423 0.362474335743559 0.587000000000001"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Brake_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.03030844218423 0.362474335743559 0.587000000000001"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Brake_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Brake"
+    type="fixed">
+    <origin
+      xyz="-0.19015602781577 -0.286753255743559 0.0850000000000032"
+      rpy="0 0 0" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Right_Brake_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Left_Brake_Link">
+    <inertial>
+      <origin xyz="2.77873572226365e-06 0.0221007401313981 -1.25827467789027e-05" rpy="0 0 0" />
+      <mass value="3.5" />
+      <inertia ixx="0.00418139706995916" ixy="-2.19069266777522e-06" ixz="1.76552538049157e-06" iyy="0.00717474527734982" iyz="-4.74290819954114e-07" izz="0.00418142548277412" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.029819924422887 -0.21152545461535 0.586999999999999"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Brake_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.029819924422887 -0.21152545461535 0.586999999999999"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Brake_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Brake"
+    type="fixed">
+    <origin
+      xyz="-0.190644545577113 0.28724653461535 0.0850000000000054"
+      rpy="0 0 0" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Left_Brake_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Arm_Base_Link">
+    <inertial>
+      <origin xyz="-4.38997507471979e-07 1.01520308045527e-08 -0.00509856823510273" rpy="0 0 0" />
+      <mass value="0.817892990660984" />
+      <inertia ixx="0.00759743337802888" ixy="-3.17122348299134e-10" ixz="4.47473034611167e-11" iyy="0.00434322304376496" iyz="3.94823604956922e-11" izz="0.0118203829852636" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.502000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Arm_Base_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.502000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Arm_Base_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Arm_Base"
+    type="fixed">
+    <origin
+      xyz="-0.220399429650029 -0.000178891925750108 0.169999999999995"
+      rpy="0 0 0.000851055916999096" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Arm_Base_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Revolve_Link">
+    <inertial>
+      <origin xyz="-1.70690263457161e-06 -0.00685219491166414 0.0770857266698336" rpy="0 0 0" />
+      <mass value="0.481635187187765" />
+      <inertia ixx="0.00245264205096605" ixy="-2.55440204053495e-08" ixz="5.75318433468982e-08" iyy="0.0020725043344035" iyz="0.000224769671676915" izz="0.00112317715116034" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Revolve_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Revolve_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Revolve"
+    type="continuous">
+    <origin
+      xyz="0 0 0.00799999999999979"
+      rpy="0 0 0" />
+    <parent
+      link="Arm_Base_Link" />
+    <child
+      link="Shoulder_Revolve_Link" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="Shoulder_Bend_Link">
+    <inertial>
+      <origin xyz="3.86317136473248e-06 -0.00208065385595008 0.120125778801793" rpy="0 0 0" />
+      <mass value="0.448728170034992" />
+      <inertia ixx="0.0112683118162202" ixy="6.14812492446525e-08" ixz="2.00335891359214e-07" iyy="0.0103916347441808" iyz="-0.000149828345167465" izz="0.00172601007245432" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Bend"
+    type="continuous">
+    <origin
+      xyz="0 0 0.143999999999999"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Revolve_Link" />
+    <child
+      link="Shoulder_Bend_Link" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+  <link
+    name="Elbow_Bend_Link">
+    <inertial>
+      <origin xyz="-8.97311732304821e-07 4.99390326413914e-08 0.0219508000552982" rpy="0 0 0" />
+      <mass value="0.136302521297289" />
+      <inertia ixx="0.000288318977772281" ixy="6.99956325328192e-09" ixz="2.45029726688841e-09" iyy="0.000253031171197614" iyz="-4.95292513211474e-10" izz="0.000272950750957337" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 9.32587340685131e-15"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Bend_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 9.32587340685131e-15"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Bend_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Bend"
+    type="continuous">
+    <origin
+      xyz="0 0 0.350000000000001"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Elbow_Bend_Link" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="Elbow_Twist_Link">
+    <inertial>
+      <origin xyz="0.00913923876525351 -1.0403477408902e-06 0.0112690708323076" rpy="0 0 0" />
+      <mass value="0.121574148675955" />
+      <inertia ixx="0.000195589537090933" ixy="4.76108218899468e-09" ixz="-4.65922428633398e-05" iyy="0.000204875152396161" iyz="1.04254706579603e-08" izz="0.000186259981634171" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Twist_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Twist_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Twist"
+    type="continuous">
+    <origin
+      xyz="0 0 0.0610000000000002"
+      rpy="0 0 0" />
+    <parent
+      link="Elbow_Bend_Link" />
+    <child
+      link="Elbow_Twist_Link" />
+    <axis
+      xyz="0 0 -0.999999999999815" />
+  </joint>
+  <link
+    name="Wrist_Twist_Link">
+    <inertial>
+      <origin xyz="3.03488338926351e-07 -8.9582596236593e-07 0.0838171036699962" rpy="0 0 0" />
+      <mass value="0.128821112013033" />
+      <inertia ixx="0.00248271456226094" ixy="-2.61806221420007e-09" ixz="-5.71829375815266e-09" iyy="0.00248271557455115" iyz="1.80786643480005e-08" izz="8.03063781993371e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.00273124740545605 -0.147069185374939 -0.050000486983558"
+        rpy="1.57051244998885 -1.56994539041992 2.61827718732807" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Wrist_Twist_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.00273124740545605 -0.147069185374939 -0.050000486983558"
+        rpy="1.57051244998885 -1.56994539041992 2.61827718732807" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Wrist_Twist_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Wrist_Twist"
+    type="continuous">
+    <origin
+      xyz="0.0500000022570176 0 0.0649999959609209"
+      rpy="1.57079604786411 -0.523599342964972 1.57079634668412" />
+    <parent
+      link="Elbow_Twist_Link" />
+    <child
+      link="Wrist_Twist_Link" />
+    <axis
+      xyz="0 0 0.999999999999594" />
+  </joint>
+  <link
+    name="Gripper_Base_Link">
+    <inertial>
+      <origin xyz="0.0336281523707229 3.79315961178327e-07 8.88446437236458e-07" rpy="0 0 0" />
+      <mass value="0.0427367670973288" />
+      <inertia ixx="8.73669905051901e-05" ixy="4.41723335645398e-10" ixz="1.14456722663184e-09" iyy="3.33010735788532e-05" iyz="-6.74713071723644e-10" izz="9.95874467229249e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.300000425321723 0.0759000421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Base_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.300000425321723 0.0759000421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Base_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Gripper_Base"
+    type="fixed">
+    <origin
+      xyz="0 0 0.250000009496617"
+      rpy="-0.510585308063703 -1.5707958427938 -1.58381018191933" />
+    <parent
+      link="Wrist_Twist_Link" />
+    <child
+      link="Gripper_Base_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Gripper_Rotate_Link">
+    <inertial>
+      <origin xyz="0.00672570002820297 3.24800713526481e-08 1.53698554879005e-07" rpy="0 0 0" />
+      <mass value="0.00729683544165439" />
+      <inertia ixx="2.60034828255226e-06" ixy="-2.61018702389628e-11" ixz="9.83649529825411e-12" iyy="2.0136255110288e-06" iyz="-2.61510399376692e-11" izz="7.6054772173746e-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.345200425321723 0.0358672271645893 -0.142654792102819"
+        rpy="-0.295847238330869 -0.000248332690833131 -0.000814141369329086" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Rotate_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 0.501960784313725 0.501960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.345200425321723 0.0358672271645893 -0.142654792102819"
+        rpy="-0.295847238330869 -0.000248332690833131 -0.000814141369329086" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Rotate_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Gripper_Robate"
+    type="continuous">
+    <origin
+      xyz="0.0452 0 0"
+      rpy="0.295847159719896 0 0" />
+    <parent
+      link="Gripper_Base_Link" />
+    <child
+      link="Gripper_Rotate_Link" />
+    <axis
+      xyz="-0.999999999999938 0 0" />
+  </joint>
+  <link
+    name="Finger_1_Link">
+    <inertial>
+      <origin xyz="0.0172380454108469 -0.00854830479421711 0.000550256668265471" rpy="0 0 0" />
+      <mass value="0.0171828799296893" />
+      <inertia ixx="5.17121767944044e-06" ixy="-1.13565216407276e-06" ixz="8.55858593320675e-08" iyy="1.10671533917658e-05" iyz="3.00894499884508e-08" izz="7.21941612979457e-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.375100425321723 -0.0758750421187054 0.126000124209278"
+        rpy="3.14159247396683 1.80862776089086e-07 0.000851172866257466" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 0.501960784313725 0.501960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.375100425321723 -0.0758750421187054 0.126000124209278"
+        rpy="3.14159247396683 1.80862776089086e-07 0.000851172866257466" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_1_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Finger_1"
+    type="prismatic">
+    <origin
+      xyz="0.0751 2.49999999995775E-05 0"
+      rpy="3.14159265358979 0 0" />
+    <parent
+      link="Gripper_Base_Link" />
+    <child
+      link="Finger_1_Link" />
+    <axis
+      xyz="0 -0.999999999999968 0" />
+    <limit
+      lower="0"
+      upper="0.0475"
+      effort="0.15375"
+      velocity="2" />
+  </joint>
+  <link
+    name="Finger_1_Linear_Guide_Block_Link">
+    <inertial>
+      <origin xyz="-0.00796365971332787 -0.0144986034880737 3.42979099148825e-06" rpy="0 0 0" />
+      <mass value="0.0151773266948863" />
+      <inertia ixx="1.11977098533971e-06" ixy="1.38164741991094e-10" ixz="2.88632425022534e-11" iyy="4.8684659889104e-07" iyz="-1.42405855191312e-13" izz="7.29908095548572e-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.375100425321723 -0.0758750421187054 0.126000124209278"
+        rpy="3.14159247396683 1.80862776089086e-07 0.000851172866257466" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_1_Linear_Guide_Block_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.375100425321723 -0.0758750421187054 0.126000124209278"
+        rpy="3.14159247396683 1.80862776089086e-07 0.000851172866257466" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_1_Linear_Guide_Block_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Finger_1_Linear_Guide_Block"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Finger_1_Link" />
+    <child
+      link="Finger_1_Linear_Guide_Block_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Finger_2_Link">
+    <inertial>
+      <origin xyz="0.0172380464084497 -0.00854821160577582 0.000550369386154544" rpy="0 0 0" />
+      <mass value="0.0171828810385523" />
+      <inertia ixx="5.17121645523615e-06" ixy="-1.13565197789554e-06" ixz="8.5583719028955e-08" iyy="1.10671542771908e-05" iyz="3.00884855874678e-08" izz="7.21941832702317e-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.375100425321723 0.0759250421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 0.501960784313725 0.501960784313725 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.375100425321723 0.0759250421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Finger_2"
+    type="prismatic">
+    <origin
+      xyz="0.0751 -2.50000000000059E-05 0"
+      rpy="0 0 0" />
+    <parent
+      link="Gripper_Base_Link" />
+    <child
+      link="Finger_2_Link" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="0"
+      upper="0.0475"
+      effort="0.15375"
+      velocity="2" />
+  </joint>
+  <link
+    name="Finger_2_Linear_Guide_Block_Link">
+    <inertial>
+      <origin xyz="-0.00796366028118428 -0.0145014125899969 -3.43428009186467e-06" rpy="0 0 0" />
+      <mass value="0.0151773410529361" />
+      <inertia ixx="1.1197717980704e-06" ixy="-1.3847315463345e-10" ixz="-2.88044743659259e-11" iyy="4.86846907326502e-07" iyz="2.12490944588107e-13" izz="7.29908851198024e-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.375100425321723 0.0759250421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_2_Linear_Guide_Block_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.375100425321723 0.0759250421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Finger_2_Linear_Guide_Block_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Finger_2_Linear_Guide_Block"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Finger_2_Link" />
+    <child
+      link="Finger_2_Linear_Guide_Block_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Gripper_Motor_Link">
+    <inertial>
+      <origin xyz="0.0249513196206442 4.53413379940606e-08 -1.11063805428697e-06" rpy="0 0 0" />
+      <mass value="0.19" />
+      <inertia ixx="6.62543109092865e-05" ixy="1.71276006656772e-09" ixz="8.35675752922258e-10" iyy="5.82951421994897e-05" iyz="-1.25482678013389e-09" izz="5.831551226954e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.300000425321723 0.0759000421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.300000425321723 0.0759000421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Gripper_Motor"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Gripper_Base_Link" />
+    <child
+      link="Gripper_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Gripper_Rail_Link">
+    <inertial>
+      <origin xyz="0.064370794069511 5.72349996851062e-08 4.57917500695494e-08" rpy="0 0 0" />
+      <mass value="0.0331374368817745" />
+      <inertia ixx="5.78608754603943e-05" ixy="-1.26009926949635e-12" ixz="-2.14391165861974e-14" iyy="1.98836651484732e-07" iyz="-7.12490751359426e-13" izz="5.77843049800816e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.300000425321723 0.0759000421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Rail_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.300000425321723 0.0759000421187046 -0.126000124209278"
+        rpy="-1.79622964690521e-07 -1.80862775867041e-07 -0.000851172866257443" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Gripper_Rail_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Gripper_Rail"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Gripper_Base_Link" />
+    <child
+      link="Gripper_Rail_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Lower_Arm_Frame_Link">
+    <inertial>
+      <origin xyz="3.25449362904363e-08 1.25015914201099e-08 0.0759994718317229" rpy="0 0 0" />
+      <mass value="0.05" />
+      <inertia ixx="0.000473384733894545" ixy="-4.18790988237137e-12" ixz="-4.1033471904856e-11" iyy="0.000473384723894207" iyz="8.39232497026824e-11" izz="3.92693956569349e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.00273124740545605 -0.147069185374939 -0.050000486983558"
+        rpy="1.57051244998885 -1.56994539041992 2.61827718732807" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Lower_Arm_Frame_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.00273124740545605 -0.147069185374939 -0.050000486983558"
+        rpy="1.57051244998885 -1.56994539041992 2.61827718732807" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Lower_Arm_Frame_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Lower_Arm_Frame"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Wrist_Twist_Link" />
+    <child
+      link="Lower_Arm_Frame_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Wrist_Twist_Bearing_Link">
+    <inertial>
+      <origin xyz="-2.60764363669395e-06 -2.29533894439666e-07 -0.00600061660220368" rpy="0 0 0" />
+      <mass value="0.15" />
+      <inertia ixx="0.000123819244326331" ixy="-1.23729933226295e-08" ixz="-4.78114865034828e-10" iyy="0.000123830164740324" iyz="-1.13254846696537e-10" izz="0.000245555679791764" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0.00273124740545605 -0.147069185374939 -0.050000486983558"
+        rpy="1.57051244998885 -1.56994539041992 2.61827718732807" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Wrist_Twist_Bearing_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.756862745098039 0.768627450980392 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0.00273124740545605 -0.147069185374939 -0.050000486983558"
+        rpy="1.57051244998885 -1.56994539041992 2.61827718732807" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Wrist_Twist_Bearing_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Wrist_Twist_Bearing"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Wrist_Twist_Link" />
+    <child
+      link="Wrist_Twist_Bearing_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Elbow_Twist_Bearings_Link">
+    <inertial>
+      <origin xyz="-7.00176385530583e-07 5.011253005476e-07 -0.00873860723302998" rpy="0 0 0" />
+      <mass value="0.118140826855434" />
+      <inertia ixx="7.24842347007715e-05" ixy="-6.54151030046092e-10" ixz="-6.37681378150352e-10" iyy="7.24848386282919e-05" iyz="1.0975860890431e-09" izz="0.000116692808222651" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Twist_Bearings_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.756862745098039 0.768627450980392 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Twist_Bearings_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Twist_Bearings"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Elbow_Twist_Link" />
+    <child
+      link="Elbow_Twist_Bearings_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Elbow_Twist_AlminumParts_Link">
+    <inertial>
+      <origin xyz="-0.0431874930635183 -2.4135294293833e-08 0.0548755484784938" rpy="0 0 0" />
+      <mass value="0.0709189623402233" />
+      <inertia ixx="0.000131259391025938" ixy="5.45020544181118e-11" ixz="1.31408367782659e-05" iyy="8.87286020037129e-05" iyz="-4.52807324799816e-11" izz="9.60187773929773e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Twist_AlminumParts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Twist_AlminumParts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Twist_AlminumParts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Elbow_Twist_Link" />
+    <child
+      link="Elbow_Twist_AlminumParts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Wrist_Twist_Motor_Link">
+    <inertial>
+      <origin xyz="-0.0717486920809973 1.56099783857714e-07 0.0649999117447097" rpy="0 0 0" />
+      <mass value="0.262" />
+      <inertia ixx="9.14118110817337e-05" ixy="2.84506779592094e-10" ixz="3.5267070361129e-10" iyy="8.96740408317455e-05" iyz="3.24891156477853e-09" izz="8.96696117963243e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Wrist_Twist_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 -0.0609999999999908"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Wrist_Twist_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Wrist_Twist_Motor"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Elbow_Twist_Link" />
+    <child
+      link="Wrist_Twist_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Elbow_Bend_SUS304Parts_Link">
+    <inertial>
+      <origin xyz="-4.86748686267677e-07 -2.53451788526308e-11 -0.0153429588090999" rpy="0 0 0" />
+      <mass value="0.103021372731512" />
+      <inertia ixx="0.000153420829072324" ixy="-3.78080365665498e-12" ixz="1.92690453067117e-10" iyy="0.000228113500408724" iyz="-4.73293926788435e-13" izz="0.000168832605080489" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 9.32587340685131e-15"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Bend_SUS304Parts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 9.32587340685131e-15"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Bend_SUS304Parts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Bend_SUS304Parts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Elbow_Bend_Link" />
+    <child
+      link="Elbow_Bend_SUS304Parts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Elbow_Bend_Bearings_Link">
+    <inertial>
+      <origin xyz="4.45353619115673e-07 -9.00351621282585e-07 2.01087009356319e-06" rpy="0 0 0" />
+      <mass value="0.0589648954138223" />
+      <inertia ixx="9.4801481481896e-05" ixy="1.43464771338549e-10" ixz="7.88337234317928e-10" iyy="3.19957581546169e-05" iyz="-1.79470381112143e-10" izz="9.48038997284326e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 9.32587340685131e-15"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Bend_Bearings_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.756862745098039 0.768627450980392 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 9.32587340685131e-15"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Bend_Bearings_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Bend_Bearings"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Elbow_Bend_Link" />
+    <child
+      link="Elbow_Bend_Bearings_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Elbow_Motor_1_Link">
+    <inertial>
+      <origin xyz="-2.31035581915484e-05 0.0271996539904915 -4.43181773840133e-08" rpy="0 0 0" />
+      <mass value="0.0398674398180087" />
+      <inertia ixx="1.80156665864915e-05" ixy="7.1577407594701e-09" ixz="4.29996952587354e-11" iyy="9.80997185869302e-06" iyz="1.20661531521674e-10" izz="1.80156948894598e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Motor_1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Motor_1_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Motor_1"
+    type="continuous">
+    <origin
+      xyz="0 -0.0758999999303269 0.349999999271023"
+      rpy="0 0 -0.000851055917057965" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Elbow_Motor_1_Link" />
+    <axis
+      xyz="0.000851055814263009 -0.999999637851935 0" />
+    <limit
+      effort="29.2"
+      velocity="33.5" />
+  </joint>
+  <link
+    name="Elbow_Motor_2_Link">
+    <inertial>
+      <origin xyz="2.29560865029981e-05 -0.0271996543215081 -1.50600217625807e-07" rpy="0 0 0" />
+      <mass value="0.0398674398888179" />
+      <inertia ixx="1.80155922999277e-05" ixy="7.13250516775367e-09" ixz="-2.08880420143832e-11" iyy="9.80997179091877e-06" iyz="-1.51054506984268e-10" izz="1.80157692110283e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Motor_2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Motor_2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Motor_2"
+    type="continuous">
+    <origin
+      xyz="0 0.0759000001112227 0.350000020200595"
+      rpy="0 0 -0.000851055917057965" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Elbow_Motor_2_Link" />
+    <axis
+      xyz="0.000851055814263009 -0.999999637851935 0" />
+    <limit
+      effort="29.2"
+      velocity="33.5" />
+  </joint>
+  <link
+    name="Upper_Arm_Frame_Link">
+    <inertial>
+      <origin xyz="-4.46865244502258e-07 1.13564603380201e-08 0.174999984353791" rpy="0 0 0" />
+      <mass value="0.075" />
+      <inertia ixx="0.000551349091845343" ixy="2.15127155802928e-11" ixz="2.98059948797047e-19" iyy="0.000460149101487833" iyz="3.52582419308392e-19" izz="0.000230248239899305" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Upper_Arm_Frame_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Upper_Arm_Frame_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Upper_Arm_Frame"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Upper_Arm_Frame_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Bend_SUS304Parts_Link">
+    <inertial>
+      <origin xyz="1.68033325670662e-06 1.17658218887461e-05 0.175003050859228" rpy="0 0 0" />
+      <mass value="0.217410463106219" />
+      <inertia ixx="0.00328005371450807" ixy="-5.37148641075331e-09" ixz="-7.04406033579178e-08" iyy="0.00357359735063419" iyz="-7.71479114663125e-09" izz="0.000589699445405758" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_SUS304Parts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_SUS304Parts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Bend_SUS304Parts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Shoulder_Bend_SUS304Parts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Bend_AlminumParts_Link">
+    <inertial>
+      <origin xyz="-4.47660205444106e-07 -1.08614212823687e-08 0.00654358502557235" rpy="0 0 0" />
+      <mass value="0.108804505554798" />
+      <inertia ixx="0.000753916040612968" ixy="3.36269386845386e-07" ixz="-2.17908942585487e-12" iyy="0.000200750841677953" iyz="5.33600833934547e-12" izz="0.000754012062776084" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_AlminumParts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_AlminumParts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Bend_AlminumParts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Shoulder_Bend_AlminumParts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Elbow_Motors_Link">
+    <inertial>
+      <origin xyz="-4.49660335062233e-07 -1.57980417994381e-09 1.70727606640594e-05" rpy="0 0 0" />
+      <mass value="1.08" />
+      <inertia ixx="0.00596164716428731" ixy="1.7307971703152e-06" ixz="5.03803743161433e-13" iyy="0.00104850420176148" iyz="-2.98711889324787e-12" izz="0.0059607351732141" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Motors_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Elbow_Motors_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Elbow_Motors"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Elbow_Motors_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Bearings_Link">
+    <inertial>
+      <origin xyz="-2.58421027885586e-07 -0.019951148785729 0.216986827798837" rpy="0 0 0" />
+      <mass value="0.0775780654228953" />
+      <inertia ixx="0.00243843911154166" ixy="2.9988653653629e-09" ixz="2.04514850570972e-08" iyy="0.00227130276341421" iyz="-0.000335855789018878" izz="0.000199399441659402" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bearings_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.756862745098039 0.768627450980392 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.35000000000001"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bearings_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Bearings"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Bend_Link" />
+    <child
+      link="Shoulder_Bearings_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Revolve_SUS304Parts_Link">
+    <inertial>
+      <origin xyz="2.14704638764101e-06 -0.00666716601068399 0.0782678732167046" rpy="0 0 0" />
+      <mass value="0.218437696685957" />
+      <inertia ixx="0.000378930412566871" ixy="1.98864547694576e-08" ixz="6.31427708357585e-09" iyy="0.000434206066442612" iyz="-9.96407788013723e-06" izz="0.000433146186901064" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Revolve_SUS304Parts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Revolve_SUS304Parts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Revolve_SUS304Parts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Revolve_Link" />
+    <child
+      link="Shoulder_Revolve_SUS304Parts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Brake_Link">
+    <inertial>
+      <origin xyz="-1.81247799908211e-05 -0.0267260227780212 0.0712178816752119" rpy="0 0 0" />
+      <mass value="0.8" />
+      <inertia ixx="0.000405192497998758" ixy="-7.07261654758238e-08" ixz="-5.43209160239586e-07" iyy="0.000703638472235575" iyz="-1.08485728258785e-07" izz="0.000404561547112394" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Brake_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Brake_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Brake"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Revolve_Link" />
+    <child
+      link="Shoulder_Brake_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Bend_Motor_Link">
+    <inertial>
+      <origin xyz="-9.74069556427969e-05 0.0221971643790513 0.14409194395611" rpy="0 0 0" />
+      <mass value="0.57" />
+      <inertia ixx="0.000381644660066739" ixy="-9.65767130188329e-07" ixz="-1.17818418707404e-06" iyy="0.000621190358709101" iyz="9.05123274189553e-07" izz="0.000381525820203166" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Bend_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Bend_Motor"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Revolve_Link" />
+    <child
+      link="Shoulder_Bend_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Cover_Link">
+    <inertial>
+      <origin xyz="3.02915983725269e-07 -0.0148500002505943 0.161514413937264" rpy="0 0 0" />
+      <mass value="0.069159925189447" />
+      <inertia ixx="4.32625394818238e-05" ixy="2.01362178719587e-13" ixz="-1.16750437330923e-09" iyy="0.00010681822753136" iyz="-2.93989056265032e-13" izz="9.2719159100533e-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Cover_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.494000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Cover_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Cover"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Shoulder_Revolve_Link" />
+    <child
+      link="Shoulder_Cover_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Shoulder_Revolve_Motor_Link">
+    <inertial>
+      <origin xyz="0.000133128877481911 -3.54106647249751e-06 -0.0178028567007186" rpy="0 0 0" />
+      <mass value="0.57" />
+      <inertia ixx="0.000382763363371897" ixy="-5.94246509562556e-08" ixz="1.32292363516886e-06" iyy="0.000380407002353498" iyz="-4.28840368477548e-08" izz="0.000621190210672591" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.502000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Revolve_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.502000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Shoulder_Revolve_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Shoulder_Revolve_Motor"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Arm_Base_Link" />
+    <child
+      link="Shoulder_Revolve_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="BA6590_Link">
+    <inertial>
+      <origin xyz="-4.48778727305428e-07 -1.91295203284493e-09 0.0054999839106094" rpy="0 0 0" />
+      <mass value="0.088" />
+      <inertia ixx="6.7789709057442e-05" ixy="-1.4659464193082e-12" ixz="3.15474145882402e-19" iyy="6.77897045125352e-05" iyz="-7.15030245370878e-20" izz="0.000135209324049279" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.502000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/BA6590_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.756862745098039 0.768627450980392 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-4.4521400691111e-07 0.0758999997916901 0.502000000000009"
+        rpy="0 0 -0.000851055916999096" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/BA6590_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="BA6590"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Arm_Base_Link" />
+    <child
+      link="BA6590_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Caster_Link">
+    <inertial>
+      <origin xyz="-0.000563317879998191 5.56035340921896e-07 2.64868924286126e-08" rpy="0 0 0" />
+      <mass value="1.00104028889508" />
+      <inertia ixx="0.00131126291883675" ixy="4.97593315330863e-09" ixz="4.2807388802083e-10" iyy="0.000688771501276332" iyz="-6.79533105523003e-10" izz="0.000688778740474065" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.0754999938143159 0.259800067278831 0.968"
+        rpy="0 0 1.56994523557256" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Caster_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.0754999938143159 0.259800067278831 0.968"
+        rpy="0 0 1.56994523557256" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Caster_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Caster"
+    type="continuous">
+    <origin
+      xyz="-0.480200185810669 0 -0.295999999999996"
+      rpy="0 0 -1.56994523557256" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Caster_Link" />
+    <axis
+      xyz="-1 0 0" />
+    <dynamics damping="0" friction="0" />
+  </joint>
+  <link
+    name="Chasis_Steel_Parts_Link">
+    <inertial>
+      <origin xyz="-0.132604769605858 0.000277188363922509 0.083549480817825" rpy="0 0 0" />
+      <mass value="2.13108589301655" />
+      <inertia ixx="0.144953064362718" ixy="9.24737586713642e-05" ixz="0.000943638747358641" iyy="0.0109270500856951" iyz="-4.61328915817163e-05" izz="0.149091859544936" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.22046447 0.07572108 0.672000000000004"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Chasis_Steel_Parts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.776470588235294 0.756862745098039 0.737254901960784 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.22046447 0.07572108 0.672000000000004"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Chasis_Steel_Parts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Chasis_Steel_Parts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Chasis_Steel_Parts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Chasis_Plastic_Parts_Link">
+    <inertial>
+      <origin xyz="-0.286046085996432 0.000165247999500352 -0.0324836615429532" rpy="0 0 0" />
+      <mass value="0.293727836822149" />
+      <inertia ixx="0.0221750545917656" ixy="6.85522014879684e-06" ixz="-0.00669990956505739" iyy="0.0141234207437708" iyz="-5.70235816948834e-06" izz="0.0194031750689652" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.22046447 0.07572108 0.672000000000004"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Chasis_Plastic_Parts_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.894117647058823 0.894117647058823 0.894117647058823 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.22046447 0.07572108 0.672000000000004"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Chasis_Plastic_Parts_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Chasis_Plastic_Parts"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Chasis_Plastic_Parts_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Left_Slide_Motor_Link">
+    <inertial>
+      <origin xyz="0.000136347622961069 -0.0521027373178695 9.69390803702192e-05" rpy="0 0 0" />
+      <mass value="0.57" />
+      <inertia ixx="0.000381524492540489" ixy="7.01146308336796e-07" ixz="1.17731424208137e-06" iyy="0.000621191796349851" iyz="9.66787727493042e-07" izz="0.00038164467799536" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.029819924422887 -0.21152545461535 0.586999999999999"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Slide_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.029819924422887 -0.21152545461535 0.586999999999999"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Left_Slide_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Left_Slide_Motor"
+    type="fixed">
+    <origin
+      xyz="-0.190644545577113 0.28724653461535 0.0850000000000054"
+      rpy="0 0 0" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Left_Slide_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="Right_Slide_Motor_Link">
+    <inertial>
+      <origin xyz="4.76487084389593e-05 0.0521028929525413 -9.69791930833111e-05" rpy="0 0 0" />
+      <mass value="0.57" />
+      <inertia ixx="0.000381527580365938" ixy="-1.10910044751275e-06" ixz="-1.17895595057404e-06" iyy="0.000621188729365977" iyz="9.64761697955553e-07" izz="0.000381644706088182" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="-0.03030844218423 0.362474335743559 0.587000000000001"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Slide_Motor_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.866666666666667 0.909803921568627 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="-0.03030844218423 0.362474335743559 0.587000000000001"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://zentai3/meshes/Right_Slide_Motor_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="Right_Slide_Motor"
+    type="fixed">
+    <origin
+      xyz="-0.19015602781577 -0.286753255743559 0.0850000000000032"
+      rpy="0 0 0" />
+    <parent
+      link="Chasis_Link" />
+    <child
+      link="Right_Slide_Motor_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>

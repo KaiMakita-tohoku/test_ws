@@ -1,0 +1,161 @@
+{
+  "hardware": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "conditions": {
+    "device": "cpu",
+    "robots": 64,
+    "rollout_steps": 2,
+    "n_epochs": 1,
+    "duration": 0.2,
+    "seed": 81,
+    "evaluation_seed_count": 2,
+    "torch_threads": 1
+  },
+  "metrics": {
+    "steps_per_second": {
+      "before": 20.2637825576221,
+      "after": 20.772965218604465
+    },
+    "collection_4_steps_seconds": {
+      "before": 12.633376778103411,
+      "after": 12.323710038792342
+    },
+    "one_rollout_collection_estimate_seconds": {
+      "before": 6.316688389051706,
+      "after": 6.161855019396171
+    },
+    "learn_128_seconds": {
+      "before": 50.6536322790198,
+      "after": 50.917068482842296
+    },
+    "ppo_update_seconds": {
+      "before": 0.012089131865650415,
+      "after": 0.01184091717004776
+    },
+    "independent_evaluation_2_seeds_seconds": {
+      "before": 11.454644017852843,
+      "after": 0.43795657297596335
+    },
+    "cpu_peak_tracemalloc_bytes": {
+      "before": 96122782,
+      "after": 87156739
+    },
+    "process_peak_rss_kib": {
+      "before": 941264,
+      "after": 917780
+    },
+    "gpu_peak_allocated_bytes": {
+      "before": null,
+      "after": null
+    },
+    "cpu_gpu_sync_seconds": {
+      "before": null,
+      "after": null
+    }
+  },
+  "held_reset_total_seconds": {
+    "before": 0.13954855361953378,
+    "after": 0.09678379818797112
+  },
+  "held_reset_physical_states_equal": true,
+  "limitations": [
+    "One short sample, no statistical speedup claim",
+    "tracemalloc overhead included symmetrically",
+    "evaluation parallelism intentionally reduced 64 -> 2",
+    "training resets use corrected per-episode RNG; workload is matched by config/steps, not identical post-reset trajectories",
+    "host may share resources; wall times are indicative",
+    "CUDA hardware unavailable; no GPU memory or synchronization measurement",
+    "one-rollout collection is an estimate from fixed-action collection; PPO update is measured separately on a real collected buffer"
+  ],
+  "a_replay_comparison": {
+    "initial_observations": 0.0,
+    "terminal_observations": 0.0,
+    "returns": 4.76837158203125e-07,
+    "reasons_equal": true
+  },
+  "actual_ppo_rollout": {
+    "before": {
+      "version": "v1",
+      "robots": 64,
+      "seed": 81,
+      "rollout_steps": 2,
+      "transitions": 128,
+      "collection_seconds": 9.071888755075634,
+      "steps_per_second": 14.109520459935672,
+      "ppo_update_seconds": 0.011338256765156984,
+      "tracemalloc_enabled": false,
+      "scope": "one actual collected PPO rollout; initial reset excluded"
+    },
+    "after": {
+      "version": "v2",
+      "robots": 64,
+      "seed": 81,
+      "rollout_steps": 2,
+      "transitions": 128,
+      "collection_seconds": 8.643091633915901,
+      "steps_per_second": 14.80951555548965,
+      "ppo_update_seconds": 0.011385526973754168,
+      "tracemalloc_enabled": false,
+      "scope": "one actual collected PPO rollout; initial reset excluded"
+    }
+  },
+  "embedded_before_after_benchmark": {
+    "before": {
+      "runtime_package": "baseline_pickplace",
+      "device": "cpu",
+      "seed": 81,
+      "robots": 64,
+      "transitions": 128,
+      "rollout_collection_seconds": 9.24231144739315,
+      "steps_per_second": 13.849349346055979,
+      "ppo_update_seconds": 0.009862373117357492,
+      "learn_seconds": 9.567353753373027,
+      "independent_evaluation_2_seeds_seconds": 1.9625493548810482,
+      "cpu_peak_rss_kib": 848724,
+      "gpu_peak_allocated_bytes": null,
+      "held_resets": [
+        {
+          "distance": 0.3,
+          "seconds": 0.028126461897045374
+        },
+        {
+          "distance": 0.7,
+          "seconds": 0.029744246043264866
+        },
+        {
+          "distance": 1.5,
+          "seconds": 0.04510947875678539
+        }
+      ],
+      "note": "Short test settings, not a learning-success measurement; first CUDA compile can dominate; compare warm and cold separately"
+    },
+    "after": {
+      "runtime_package": "single_pickplace",
+      "device": "cpu",
+      "seed": 81,
+      "robots": 64,
+      "transitions": 128,
+      "rollout_collection_seconds": 8.662539353594184,
+      "steps_per_second": 14.776267647995317,
+      "ppo_update_seconds": 0.006998315919190645,
+      "learn_seconds": 8.893398720305413,
+      "independent_evaluation_2_seeds_seconds": 0.11870097741484642,
+      "cpu_peak_rss_kib": 853332,
+      "gpu_peak_allocated_bytes": null,
+      "held_resets": [
+        {
+          "distance": 0.3,
+          "seconds": 0.028940140269696712
+        },
+        {
+          "distance": 0.7,
+          "seconds": 0.024651220999658108
+        },
+        {
+          "distance": 1.5,
+          "seconds": 0.04286626912653446
+        }
+      ],
+      "note": "Short test settings, not a learning-success measurement; first CUDA compile can dominate; compare warm and cold separately"
+    }
+  }
+}

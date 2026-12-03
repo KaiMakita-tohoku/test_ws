@@ -1,0 +1,273 @@
+{
+  "protocol": {
+    "variants": [
+      [
+        "baseline",
+        0.0003,
+        10,
+        null
+      ],
+      [
+        "gentle",
+        0.0001,
+        3,
+        null
+      ],
+      [
+        "gentle_kl",
+        0.0001,
+        3,
+        0.01
+      ]
+    ],
+    "training_seeds": [
+      42,
+      142
+    ],
+    "selection_seeds": [
+      80000,
+      80001,
+      80002,
+      80003,
+      80004,
+      80005,
+      80006,
+      80007,
+      80008,
+      80009,
+      80010,
+      80011,
+      80012,
+      80013,
+      80014,
+      80015,
+      80016,
+      80017,
+      80018,
+      80019
+    ],
+    "holdout_seeds": [
+      90000,
+      90001,
+      90002,
+      90003,
+      90004,
+      90005,
+      90006,
+      90007,
+      90008,
+      90009,
+      90010,
+      90011,
+      90012,
+      90013,
+      90014,
+      90015,
+      90016,
+      90017,
+      90018,
+      90019
+    ],
+    "steps": 397312,
+    "robots": 64,
+    "reward_coefficients_fixed": true,
+    "holdout_used_for_selection": false,
+    "new_model_per_independent_run": true
+  },
+  "runs": [
+    {
+      "variant": "baseline",
+      "seed": 42,
+      "best_pickup_rate": 0.1,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.1,
+      "best_timestep": 98304,
+      "post_peak_mean_pickup_rate": 0.01363636363636364,
+      "selection_curve": [
+        0.0,
+        0.05,
+        0.1,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_weight_hash": "d02568e7bb216fbde1b6620841cc937b8cc48d3ebb2a657504d217628234efd1",
+      "final_holdout_pickup_rate": 0.0,
+      "best_holdout_pickup_rate": 0.0,
+      "directory": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_20261128_171226_63ba6c58/ppo_update_stability/baseline/seed_42"
+    },
+    {
+      "variant": "baseline",
+      "seed": 142,
+      "best_pickup_rate": 0.1,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.1,
+      "best_timestep": 98304,
+      "post_peak_mean_pickup_rate": 0.022727272727272728,
+      "selection_curve": [
+        0.0,
+        0.0,
+        0.1,
+        0.0,
+        0.0,
+        0.05,
+        0.05,
+        0.0,
+        0.0,
+        0.05,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_weight_hash": "a113f3a68c1c3c077f6c3ece099645e9751ca1f108344568f8a9636f93ceefab",
+      "final_holdout_pickup_rate": 0.0,
+      "best_holdout_pickup_rate": 0.0,
+      "directory": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_20261128_171226_63ba6c58/ppo_update_stability/baseline/seed_142"
+    },
+    {
+      "variant": "gentle",
+      "seed": 42,
+      "best_pickup_rate": 0.05,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.05,
+      "best_timestep": 262144,
+      "post_peak_mean_pickup_rate": 0.008333333333333333,
+      "selection_curve": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_weight_hash": "d02568e7bb216fbde1b6620841cc937b8cc48d3ebb2a657504d217628234efd1",
+      "final_holdout_pickup_rate": 0.0,
+      "best_holdout_pickup_rate": 0.0,
+      "directory": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_20261128_171226_63ba6c58/ppo_update_stability/gentle/seed_42"
+    },
+    {
+      "variant": "gentle",
+      "seed": 142,
+      "best_pickup_rate": 0.15,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.15,
+      "best_timestep": 98304,
+      "post_peak_mean_pickup_rate": 0.013636363636363636,
+      "selection_curve": [
+        0.0,
+        0.0,
+        0.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_weight_hash": "a113f3a68c1c3c077f6c3ece099645e9751ca1f108344568f8a9636f93ceefab",
+      "final_holdout_pickup_rate": 0.0,
+      "best_holdout_pickup_rate": 0.0,
+      "directory": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_20261128_171226_63ba6c58/ppo_update_stability/gentle/seed_142"
+    },
+    {
+      "variant": "gentle_kl",
+      "seed": 42,
+      "best_pickup_rate": 0.0,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.0,
+      "best_timestep": 32768,
+      "post_peak_mean_pickup_rate": 0.0,
+      "selection_curve": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_weight_hash": "d02568e7bb216fbde1b6620841cc937b8cc48d3ebb2a657504d217628234efd1",
+      "final_holdout_pickup_rate": 0.0,
+      "best_holdout_pickup_rate": 0.0,
+      "directory": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_20261128_171226_63ba6c58/ppo_update_stability/gentle_kl/seed_42"
+    },
+    {
+      "variant": "gentle_kl",
+      "seed": 142,
+      "best_pickup_rate": 0.1,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.1,
+      "best_timestep": 262144,
+      "post_peak_mean_pickup_rate": 0.016666666666666666,
+      "selection_curve": [
+        0.0,
+        0.0,
+        0.05,
+        0.05,
+        0.05,
+        0.0,
+        0.0,
+        0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_weight_hash": "a113f3a68c1c3c077f6c3ece099645e9751ca1f108344568f8a9636f93ceefab",
+      "final_holdout_pickup_rate": 0.05,
+      "best_holdout_pickup_rate": 0.15,
+      "directory": "/home/makita/test_ws/src/reserch_test/single_ppo_curriculum_20261128_171226_63ba6c58/ppo_update_stability/gentle_kl/seed_142"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "best_pickup_rate": 0.1,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.1,
+      "post_peak_mean_pickup_rate": 0.018181818181818184,
+      "final_holdout_pickup_rate": 0.0,
+      "best_holdout_pickup_rate": 0.0
+    },
+    "gentle": {
+      "best_pickup_rate": 0.1,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.1,
+      "post_peak_mean_pickup_rate": 0.010984848484848484,
+      "final_holdout_pickup_rate": 0.0,
+      "best_holdout_pickup_rate": 0.0
+    },
+    "gentle_kl": {
+      "best_pickup_rate": 0.05,
+      "final_pickup_rate": 0.0,
+      "peak_to_final_drop": 0.05,
+      "post_peak_mean_pickup_rate": 0.008333333333333333,
+      "final_holdout_pickup_rate": 0.025,
+      "best_holdout_pickup_rate": 0.075
+    }
+  }
+}

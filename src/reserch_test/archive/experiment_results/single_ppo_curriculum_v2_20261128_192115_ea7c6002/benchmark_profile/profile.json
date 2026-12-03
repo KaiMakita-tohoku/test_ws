@@ -1,0 +1,61 @@
+{
+  "device": "cuda",
+  "robots": 64,
+  "steps": 4,
+  "profiled_wall_seconds": 1.4860028829425573,
+  "profiled_transitions_per_second": 172.2742283602258,
+  "cpu_peak_rss_kib": 3176064,
+  "gpu_peak_allocated_bytes": 11160064,
+  "transfer_and_sync_events": [
+    {
+      "name": "aten::_to_copy",
+      "self_cpu_time_us": 2854.5059999980326,
+      "count": 481
+    },
+    {
+      "name": "cudaMemcpyAsync",
+      "self_cpu_time_us": 13862.215999999946,
+      "count": 522
+    },
+    {
+      "name": "cudaStreamSynchronize",
+      "self_cpu_time_us": 22431.890000000232,
+      "count": 330
+    },
+    {
+      "name": "Memcpy HtoD (Pageable -> Device)",
+      "self_cpu_time_us": 0,
+      "count": 187
+    },
+    {
+      "name": "Memcpy DtoH (Device -> Pageable)",
+      "self_cpu_time_us": 0,
+      "count": 81
+    },
+    {
+      "name": "Memcpy DtoD (Device -> Device)",
+      "self_cpu_time_us": 0,
+      "count": 192
+    },
+    {
+      "name": "Memcpy DtoH (Device -> Pinned)",
+      "self_cpu_time_us": 0,
+      "count": 62
+    },
+    {
+      "name": "cudaDeviceSynchronize",
+      "self_cpu_time_us": 9.479999999981374,
+      "count": 1
+    }
+  ],
+  "profile": {
+    "cpu_arm_s": 0.07155374716967344,
+    "cpu_finger_s": 0.0,
+    "gpu_certificate_s": 0.040298201609402895,
+    "step_wall_s": 0.705319001339376,
+    "agent_transitions": 256,
+    "calls": 4,
+    "finger_audits": 0
+  },
+  "note": "profiling includes instrumentation overhead; no speedup claim from this run"
+}

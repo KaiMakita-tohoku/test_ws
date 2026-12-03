@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.8)
+project(zentai3)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY config launch meshes urdf textures mujoco DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/joint_control_gui.py DESTINATION lib/${PROJECT_NAME} RENAME joint_control_gui)
+install(PROGRAMS scripts/view_mujoco.py DESTINATION lib/${PROJECT_NAME} RENAME mujoco_viewer)
+install(FILES scripts/generate_mjcf.py scripts/repair_urdf.py scripts/update_material_inertias.py DESTINATION share/${PROJECT_NAME}/scripts)
+ament_package()

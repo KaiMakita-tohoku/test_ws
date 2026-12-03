@@ -1,0 +1,708 @@
+{
+  "metrics": {
+    "episodes": 1,
+    "normal_pickup_rate": 0.0,
+    "original_start_episodes": 1,
+    "initially_held_episodes": 0,
+    "normal_pickup_count": 0,
+    "body_collision_rate": 0.0,
+    "finger_penetration_rate": 0.0,
+    "grasp_time_mean_s": null,
+    "episode_return_mean": -4.7210432537185865,
+    "episode_reward_component_mean": {},
+    "left_finger_penetration_rate": 0.0,
+    "right_finger_penetration_rate": 0.0,
+    "root_penetration_rate": 0.0,
+    "grasp_speed_mean_m_s": null,
+    "pre_grasp_lateral_mean_m": null,
+    "pre_grasp_lateral_abs_mean_m": null,
+    "transport_arrival_rate": 0.0,
+    "placement_success_rate": 0.0,
+    "training_objective_success_rate": 0.0,
+    "minimum_destination_distance_mean_m": null,
+    "pre_contact_heading_abs_mean_deg": null,
+    "terminal_heading_abs_mean_deg": 94.71621677713755,
+    "holding_failure_rate": 0.0,
+    "timeout_rate": 1.0,
+    "out_of_bounds_rate": 0.0,
+    "termination_counts": {
+      "timeout": 1
+    },
+    "sensor_success_rate": 0.0,
+    "dual_confirmed_success_rate": 0.0,
+    "truth_success_rate": 0.0,
+    "collision_parts": {},
+    "mean_drive_m_s_mean": 0.2296514874696732,
+    "max_drive_m_s_mean": 0.3482574373483658,
+    "discounted_return_mean": -4.626489612352465,
+    "predicted_clearance_min_m_mean": 0.0,
+    "stop_fraction_mean": 0.0,
+    "collision_free_reach_mean": 0.0,
+    "collision_free_fast_approach_mean": 0.0,
+    "forecast_episode_counts": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+    },
+    "discounted_return_by_reason": {
+      "timeout": {
+        "count": 1,
+        "mean": -4.626489612352465
+      }
+    },
+    "progress_cancel_mean": 0.0,
+    "success_time_mean": 0.0,
+    "grasp_time_mean": 0.0,
+    "value_error_mae_mean": 15.983564140981702,
+    "truth_pickup_rate": 0.0,
+    "success_duration_mean_s": null,
+    "false_success_count": 0,
+    "min_goal_gap_after_grasp_mean_m": null,
+    "success_given_grasp": null,
+    "stopped_seconds_mean": 0.0,
+    "minimum_ee_m_mean": 1.149484373413641,
+    "minimum_grasp_distance_m_mean": 1.6018951906365528,
+    "camera_detected_ever_mean": 0.0,
+    "ir_detected_ever_mean": 0.0,
+    "ir_tip_ever_mean": 0.0,
+    "ir_rear_ever_mean": 0.0,
+    "ever_normal_entry_mean": 0.0,
+    "region_reached_mean": 0.0,
+    "projection_step_fraction_mean": 0.0,
+    "duration_s_mean": 0.5000000000000001
+  },
+  "episodes": [
+    {
+      "robot_index": 0,
+      "reason": "timeout",
+      "success": false,
+      "collision": false,
+      "collision_parts": [],
+      "gripper": "OPEN",
+      "normal_entry": false,
+      "ever_normal_entry": false,
+      "normal_entry_count": 0,
+      "normal_exit_count": 0,
+      "post_entry_contact": false,
+      "ever_post_entry_contact": false,
+      "finger_penetration": null,
+      "geometric_grasp": false,
+      "detected": false,
+      "closure_complete": false,
+      "physical_grasp": false,
+      "object_attached": false,
+      "pickup_success": false,
+      "delivered": false,
+      "placed": false,
+      "task_phase": "pickup",
+      "object_pose_world": [
+        0.15,
+        -0.275,
+        1.5707963267948966
+      ],
+      "destination_table_pose": [
+        3.0,
+        -2.0,
+        0.0
+      ],
+      "transport_distance_m": 2.776403113441776,
+      "destination_supported": false,
+      "placement_elapsed_s": 0.0,
+      "object_speed_m_s": 0.0,
+      "object_angular_speed_rad_s": 0.0,
+      "camera_detected": false,
+      "camera_u": 0.0,
+      "camera_depth": 0.0,
+      "grasp_rule": "instant_front_entry",
+      "closure_mode": "instant_symbolic",
+      "grasp_speed_m_s": null,
+      "grasp_time_s": null,
+      "duration_s": 0.5000000000000001,
+      "path_length_m": 0.11482574373483655,
+      "episode_return": -4.7210432537185865,
+      "ee_distance_m": 1.149484373413641,
+      "reward_components": {
+        "base": 0.0,
+        "ee": 0.1398383293975538,
+        "orientation": 0.0,
+        "insertion": 0.0,
+        "transport": 0.0,
+        "camera_center": 0.0,
+        "ir_first": 0.0,
+        "camera_first": 0.0,
+        "grasp": 0.0,
+        "goal": 0.0,
+        "terminal": -5.0,
+        "time": -0.019999999999999983,
+        "clearance": 0.0,
+        "camera_loss": 0.0,
+        "velocity": 0.016233246079689578,
+        "legacy_tail": 0.0,
+        "stall": 0.0,
+        "prediction": 0.0,
+        "progress_cancel": 0.0,
+        "success_time": 0.0,
+        "grasp_time": 0.0,
+        "clearance_static": 0.0,
+        "clearance_linear": 0.0,
+        "clearance_angular": 0.0,
+        "obstacle_entry": 0.0
+      },
+      "reference_diagnostics": {
+        "replan_accepted": true,
+        "continuing_safe_plan": false,
+        "target_restriction_rad": 0.0,
+        "velocity_restriction_rad_s": 1.8543505756540788,
+        "acceleration_restriction_rad_s2": 18.78193272263459,
+        "replan_attempts": 1,
+        "certification_segments": 1,
+        "accepted_duration_s": 1.3145121045113968,
+        "planning_seconds": 0.008194958791136742,
+        "goal_projection_scale": 1.0,
+        "requested_goal_feasible": true,
+        "goal_projection_scales": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "swivel_projection_scale": 1.0,
+        "bend_twist_projection_scale": 1.0,
+        "projected_goal_rad": [
+          -1.3169280303784903,
+          -0.015506560059039831,
+          0.4048480428831507
+        ],
+        "projection_rejections": [],
+        "projection_method": "independent_swivel_coupled_bend_twist",
+        "target_error_rad": 1.093963882275193,
+        "max_joint_speed_rad_s": 1.1922394166623116,
+        "max_joint_acceleration_rad_s2": 1.81992880754247
+      },
+      "terminated": true,
+      "truncated": false,
+      "TimeLimit.truncated": false,
+      "arrived": false,
+      "minimum_destination_distance_m": null,
+      "pre_grasp_lateral_m": null,
+      "episode_deadline_s": 0.5,
+      "gripper_target_angle_error_rad": 1.6531098377937423,
+      "pre_contact_heading_error_rad": null,
+      "left_finger_penetration": false,
+      "right_finger_penetration": false,
+      "root_penetration": false,
+      "episode": {
+        "r": -4.7210432537185865,
+        "l": 5
+      },
+      "camera_v": 0.0,
+      "ir_break_detected": false,
+      "ir_tip_detected": false,
+      "ir_rear_detected": false,
+      "close_request": false,
+      "sensor_grasp": false,
+      "sensor_grasp_this_step": false,
+      "sensor_grasp_ever": false,
+      "grasp_reward_blocked_by_safety": false,
+      "truth_held": false,
+      "truth_goal": false,
+      "normal_pickup_new": false,
+      "initially_held": false,
+      "initial_kind": "A",
+      "requested_initial_kind": "A",
+      "phase": "transport",
+      "initial_state": {
+        "evaluation_seed": 20000,
+        "template_id": null,
+        "requested_initial_kind": "A",
+        "initial_kind": "A",
+        "initially_held": false,
+        "base_pose": [
+          -0.9732105730191295,
+          -0.5980014524411277,
+          -1.4964635830764457
+        ],
+        "base_velocity": [
+          0.0,
+          0.0
+        ],
+        "joint_q": [
+          0.0,
+          0.0,
+          -0.8448962869662169,
+          0.0,
+          0.0
+        ],
+        "joint_qd": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "joint_qdd": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "arm_reference_q": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "arm_plan": null,
+        "object_pose": [
+          0.15,
+          -0.275,
+          1.5707963267948966
+        ],
+        "attachment": null,
+        "destination": [
+          1.5,
+          -2.0
+        ],
+        "initial_time_s": 0.0,
+        "remaining_time_s": 0.5,
+        "generation_failures": 0,
+        "fallback": false,
+        "initial_transport_distance_m": 2.789520568126358,
+        "initial_state_hash": "619892ab9d0a4ad5e954988abf70e2c2a4276e9c29588b9b386c338667977fe5"
+      },
+      "region_reached": false,
+      "region_error": 0.4582438149578475,
+      "idle_seconds": 0.0,
+      "base_goal_gap_m": 2.6264031134417762,
+      "lidar_clearance_m": 0.36998153699796466,
+      "base_speed": 0.3482574373483658,
+      "potential": [
+        5.0591461637656945,
+        0.07930869008913129,
+        0.0023196072423512133,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "potential_terminal_adjusted": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ee_xyz": [
+        -0.8574326973838797,
+        -0.8285283958063865,
+        0.795
+      ],
+      "ee_yaw_rad": -1.1506931830846694,
+      "opening_m": 0.09,
+      "object_sensor_xy": [
+        0.15,
+        -0.275
+      ],
+      "object_shape_yaw_rad": 1.5707963267948966,
+      "lidar_ranges_m": [
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        3.779554557897069,
+        5.0,
+        5.0,
+        1.6080829390058013,
+        0.980634513902595,
+        0.7428056397378956,
+        0.8598229073632886,
+        1.0587891457908527,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "transport_goal_xy": [
+        1.5,
+        -2.0
+      ],
+      "progress_audit": [
+        0.15607157547724337,
+        0.15607157547724337,
+        0.15607157547724337,
+        0.22921621452876073,
+        0.22921621452876073,
+        0.22921621452876073,
+        0.22921621452876073
+      ],
+      "recovery_audit": [
+        0.023306388232925634,
+        0.0,
+        0.0,
+        0.0342291802255037,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "previous_minima": [
+        1.149484373413641,
+        1.6018951906365528
+      ],
+      "grasp_relative_xy": [
+        -0.09451128309996848,
+        1.1455923978837101
+      ],
+      "grasp_distance_m": 1.6018951906365528,
+      "approach_audit": [
+        0.1398383293975538,
+        0.20537508135302218,
+        0.1398383293975538,
+        0.1398383293975538,
+        0.1398383293975538,
+        0.1398383293975538,
+        0.20537508135302218,
+        0.20537508135302218,
+        0.20537508135302218,
+        0.20537508135302218,
+        0.016233246079689578,
+        0.02384113317573855,
+        0.016233246079689578,
+        0.016233246079689578,
+        0.016233246079689578,
+        0.016233246079689578,
+        0.02384113317573855,
+        0.02384113317573855,
+        0.02384113317573855,
+        0.02384113317573855
+      ],
+      "entry_increment": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v7_legacy_stall": 0.0,
+      "clearance_audit": [
+        0.0,
+        -7.318634459624861e-10,
+        7.318548197389908e-10,
+        -3.1628823257483204e-05,
+        3.162882324885698e-05
+      ],
+      "v6_pbrs_state": [
+        5.0591461637656945,
+        0.07930869008913129,
+        0.0023196072423512133,
+        0.0,
+        0.0
+      ],
+      "positive_progress_components": {
+        "base": 0.0,
+        "ee": 0.1398383293975538,
+        "orientation": 0.0,
+        "insertion": 0.0,
+        "transport": 0.0,
+        "velocity": 0.016233246079689578
+      },
+      "base_angular_velocity": 0.41021736860275265,
+      "best_progress": [
+        -2.0754132957986,
+        -6.896906240481846,
+        0.0,
+        0.0,
+        -21.543608108970993
+      ],
+      "predicted_clearance_m": 0.0,
+      "prediction_risk": 0.0,
+      "directional_risk": 8.388414599539578e-15,
+      "obstacle_approach_m_s": 0.1448639133685244,
+      "obstacle_tangent_m_s": 0.21387625998718557,
+      "braking_distance_m": 0.013115970872777088,
+      "ee_relative_target_velocity": [
+        0.31515535670019995,
+        0.2812338000300256
+      ],
+      "holding_failure": false,
+      "training_success": false,
+      "reward": -4.863928318023682,
+      "action_vector": [
+        -0.30348512530326843,
+        0.34184780716896057,
+        -0.4191912114620209,
+        -0.00987178273499012,
+        0.12886713445186615
+      ],
+      "drive_command": -0.30348512530326843,
+      "base_pose": [
+        -0.9596024092811638,
+        -0.7120674565073362,
+        -1.3116581087951347
+      ],
+      "value": -20.518508911132812,
+      "discounted_return_to_go": -4.863928318023682,
+      "evaluation_seed": 20000,
+      "mode": "deterministic_evaluation",
+      "base_reach_gap_m": 0.4582438149578475,
+      "value_error_mae": 15.983564140981702,
+      "discounted_episode_return": -4.626489612352465,
+      "deterministic_action_mean": [
+        -0.3095146298408508,
+        0.35793726444244384,
+        -0.4455221056938171,
+        -0.007606482319533825,
+        0.12625639289617538
+      ],
+      "saturated_drive_fraction": 0.0,
+      "stopped_seconds": 0.0,
+      "minimum_grasp_distance_m": 1.6018951906365528,
+      "closest_grasp_relative_xy": [
+        -0.09451128309996848,
+        1.1455923978837101
+      ],
+      "minimum_ee_m": 1.149484373413641,
+      "camera_detected_ever": false,
+      "ir_tip_ever": false,
+      "ir_rear_ever": false,
+      "dual_confirmed_success": false,
+      "min_goal_gap_after_grasp_m": null,
+      "ir_detected_ever": false,
+      "projection_step_fraction": 0.0,
+      "reward_component_totals": {
+        "base": 0.0,
+        "ee": 0.3445769198626567,
+        "orientation": 0.0,
+        "insertion": 0.0,
+        "transport": 0.0,
+        "camera_center": 0.0,
+        "ir_first": 0.0,
+        "camera_first": 0.0,
+        "grasp": 0.0,
+        "goal": 0.0,
+        "terminal": -5.0,
+        "time": -0.09999999999999998,
+        "clearance": 0.0,
+        "camera_loss": 0.0,
+        "velocity": 0.0343798264187559,
+        "legacy_tail": 0.0,
+        "stall": 0.0,
+        "prediction": 0.0,
+        "progress_cancel": 0.0,
+        "success_time": 0.0,
+        "grasp_time": 0.0,
+        "clearance_static": 0.0,
+        "clearance_linear": 0.0,
+        "clearance_angular": 0.0,
+        "obstacle_entry": 0.0
+      },
+      "discounted_components": {
+        "base": 0.0,
+        "ee": 0.3394316859454453,
+        "orientation": 0.0,
+        "insertion": 0.0,
+        "transport": 0.0,
+        "camera_center": 0.0,
+        "ir_first": 0.0,
+        "camera_first": 0.0,
+        "grasp": 0.0,
+        "goal": 0.0,
+        "terminal": -4.900747503124999,
+        "time": -0.09900498751249998,
+        "clearance": 0.0,
+        "camera_loss": 0.0,
+        "velocity": 0.03383108694521708,
+        "legacy_tail": 0.0,
+        "stall": 0.0,
+        "prediction": 0.0,
+        "progress_cancel": 0.0,
+        "success_time": 0.0,
+        "grasp_time": 0.0,
+        "clearance_static": 0.0,
+        "clearance_linear": 0.0,
+        "clearance_angular": 0.0,
+        "obstacle_entry": 0.0
+      },
+      "near_obstacle_steps": 0,
+      "near_obstacle_speed_mean_m_s": null,
+      "near_obstacle_closing_mean_m_s": null,
+      "closest_grasp_sector": "side",
+      "ee_positive_during_entry": 0,
+      "recovery_distance_m": 0.0001388113739129171,
+      "worsening_distance_m": 0.0001388113739129171,
+      "recovery_fraction_of_worsening": 1.0,
+      "collision_time_s": null,
+      "mean_drive_m_s": 0.2296514874696732,
+      "max_drive_m_s": 0.3482574373483658,
+      "discounted_return": -4.626489612352465,
+      "predicted_clearance_min_m": 0.0,
+      "forecast_hit": false,
+      "forecast_lead_s": null,
+      "stop_fraction": 0.0,
+      "collision_free_reach": false,
+      "collision_free_fast_approach": false,
+      "lidar_clearance_m_quantiles": [
+        0.3332192222384205,
+        0.3342534810067862,
+        0.34657949877977734,
+        0.3586052242939858,
+        0.36998153699796466
+      ],
+      "predicted_clearance_m_quantiles": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "prediction_risk_quantiles": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "directional_risk_quantiles": [
+        1.4327934534726192e-16,
+        1.2078855744173984e-15,
+        6.549539219599999e-15,
+        8.388414599539578e-15,
+        2.2645245588135924e-14
+      ],
+      "obstacle_approach_m_s_quantiles": [
+        0.02239762008774608,
+        0.049397001682053826,
+        0.08849268651478318,
+        0.13009169644507912,
+        0.1448639133685244
+      ],
+      "obstacle_tangent_m_s_quantiles": [
+        0.016000304089302964,
+        0.028965947373286255,
+        0.10150802681337692,
+        0.18402882529054498,
+        0.21387625998718557
+      ],
+      "reward_sign_totals": {
+        "base": {
+          "positive": 0,
+          "negative": 0
+        },
+        "ee": {
+          "positive": 0.3445769198626567,
+          "negative": 0
+        },
+        "orientation": {
+          "positive": 0,
+          "negative": 0
+        },
+        "insertion": {
+          "positive": 0,
+          "negative": 0
+        },
+        "transport": {
+          "positive": 0,
+          "negative": 0
+        },
+        "camera_center": {
+          "positive": 0,
+          "negative": 0
+        },
+        "ir_first": {
+          "positive": 0,
+          "negative": 0
+        },
+        "camera_first": {
+          "positive": 0,
+          "negative": 0
+        },
+        "grasp": {
+          "positive": 0,
+          "negative": 0
+        },
+        "goal": {
+          "positive": 0,
+          "negative": 0
+        },
+        "terminal": {
+          "positive": 0,
+          "negative": -5.0
+        },
+        "time": {
+          "positive": 0,
+          "negative": -0.09999999999999998
+        },
+        "clearance": {
+          "positive": 0,
+          "negative": 0
+        },
+        "camera_loss": {
+          "positive": 0,
+          "negative": 0
+        },
+        "velocity": {
+          "positive": 0.0343798264187559,
+          "negative": 0
+        },
+        "legacy_tail": {
+          "positive": 0,
+          "negative": 0
+        },
+        "stall": {
+          "positive": 0,
+          "negative": 0
+        },
+        "prediction": {
+          "positive": 0,
+          "negative": 0
+        },
+        "progress_cancel": {
+          "positive": 0,
+          "negative": 0
+        },
+        "success_time": {
+          "positive": 0,
+          "negative": 0
+        },
+        "grasp_time": {
+          "positive": 0,
+          "negative": 0
+        },
+        "clearance_static": {
+          "positive": 0,
+          "negative": 0
+        },
+        "clearance_linear": {
+          "positive": 0,
+          "negative": 0
+        },
+        "clearance_angular": {
+          "positive": 0,
+          "negative": 0
+        },
+        "obstacle_entry": {
+          "positive": 0,
+          "negative": 0
+        }
+      }
+    }
+  ]
+}

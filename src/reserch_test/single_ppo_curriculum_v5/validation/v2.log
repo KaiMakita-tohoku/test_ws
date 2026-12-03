@@ -1,0 +1,189 @@
+test_certificate_and_advance_implementations_are_unchanged (test_arm_projection.ArmProjectionTests.test_certificate_and_advance_implementations_are_unchanged) ... ok
+test_failed_cpu_and_device_checks_keep_the_previous_moving_plan (test_arm_projection.ArmProjectionTests.test_failed_cpu_and_device_checks_keep_the_previous_moving_plan) ... ok
+test_feasible_endpoint_and_c2_initial_state_are_preserved (test_arm_projection.ArmProjectionTests.test_feasible_endpoint_and_c2_initial_state_are_preserved) ... ok
+test_same_candidate_is_certified_by_device_batch_algorithm (test_arm_projection.ArmProjectionTests.test_same_candidate_is_certified_by_device_batch_algorithm) ... ok
+test_stalled_witness_keeps_swivel_and_actually_advances (test_arm_projection.ArmProjectionTests.test_stalled_witness_keeps_swivel_and_actually_advances) ... ok
+test_directory_selection_prefers_current_run_then_latest_valid_task (test_best_checkpoint.BestCheckpointTests.test_directory_selection_prefers_current_run_then_latest_valid_task) ... ok
+test_disjoint_seed_evaluation_uses_saved_peak_and_preserves_selection (test_best_checkpoint.BestCheckpointTests.test_disjoint_seed_evaluation_uses_saved_peak_and_preserves_selection) ... [最良モデル評価] pickup_probe・選択時 10.0%・0遷移のモデル
+ok
+test_gentle_ppo_is_fresh_and_all_parameters_trainable (test_best_checkpoint.BestCheckpointTests.test_gentle_ppo_is_fresh_and_all_parameters_trainable) ... ok
+test_notebook_evaluation_is_opt_in (test_best_checkpoint.BestCheckpointTests.test_notebook_evaluation_is_opt_in) ... ok
+test_optuna_can_score_best_or_final_explicitly (test_best_checkpoint.BestCheckpointTests.test_optuna_can_score_best_or_final_explicitly) ... ok
+test_overlap_and_missing_historical_checkpoint_are_rejected (test_best_checkpoint.BestCheckpointTests.test_overlap_and_missing_historical_checkpoint_are_rejected) ... ok
+test_peak_survives_degradation_and_equal_score_without_rollback (test_best_checkpoint.BestCheckpointTests.test_peak_survives_degradation_and_equal_score_without_rollback) ... ok
+test_pickup_and_full_placement_scores_have_separate_snapshots (test_best_checkpoint.BestCheckpointTests.test_pickup_and_full_placement_scores_have_separate_snapshots) ... ok
+test_training_retains_peak_and_latest_without_loading_or_resetting_optimizer (test_best_checkpoint.BestCheckpointTests.test_training_retains_peak_and_latest_without_loading_or_resetting_optimizer) ... ok
+test_error_maxima_and_tests_are_saved (test_experiment_logs.ExperimentLogTests.test_error_maxima_and_tests_are_saved) ... ok
+test_failure_keeps_partial_log_and_zip (test_experiment_logs.ExperimentLogTests.test_failure_keeps_partial_log_and_zip) ... ok
+test_individual_unittest_results_are_serialized (test_experiment_logs.ExperimentLogTests.test_individual_unittest_results_are_serialized) ... ok
+test_logging_does_not_change_rng (test_experiment_logs.ExperimentLogTests.test_logging_does_not_change_rng) ... ok
+test_phase_and_ppo_logs_are_persisted (test_experiment_logs.ExperimentLogTests.test_phase_and_ppo_logs_are_persisted) ... ok
+test_actual_substep_discount_terminal_closure_and_disable_match (test_heading_reward.HeadingRewardTests.test_actual_substep_discount_terminal_closure_and_disable_match) ... ok
+test_heading_front_side_back_and_degenerate_match_numpy_torch (test_heading_reward.HeadingRewardTests.test_heading_front_side_back_and_degenerate_match_numpy_torch) ... ok
+test_invalid_weight_rejected (test_heading_reward.HeadingRewardTests.test_invalid_weight_rejected) ... ok
+test_toward_target_improves_potential_without_closed_loop_profit (test_heading_reward.HeadingRewardTests.test_toward_target_improves_potential_without_closed_loop_profit) ... ok
+test_cpu_micro_four_phases_no_loading (test_mixed_integration.MixedIntegrationTests.test_cpu_micro_four_phases_no_loading) ... [学習予算] {'phase': 'Test 1', 'requested_min_steps': 0, 'requested_max_steps': 256, 'actual_max_steps': 256, 'effective_min_steps': 0, 'rollout_unit': 128, 'rounding': 'floor max to rollout unit, minimum one rollout'}
+[学習予算] {'phase': 'Test 2', 'requested_min_steps': 0, 'requested_max_steps': 128, 'actual_max_steps': 128, 'effective_min_steps': 0, 'rollout_unit': 128, 'rounding': 'floor max to rollout unit, minimum one rollout'}
+[学習予算] {'phase': 'Test 3', 'requested_min_steps': 0, 'requested_max_steps': 128, 'actual_max_steps': 128, 'effective_min_steps': 0, 'rollout_unit': 128, 'rounding': 'floor max to rollout unit, minimum one rollout'}
+[学習予算] {'phase': 'Test 4', 'requested_min_steps': 0, 'requested_max_steps': 128, 'actual_max_steps': 128, 'effective_min_steps': 0, 'rollout_unit': 128, 'rounding': 'floor max to rollout unit, minimum one rollout'}
+[学習準備] seed=42・64台の環境と単一PPOを準備しています。
+[Test 1 Phase開始] 累計 0 遷移 | A/B/C=[1.0, 0.0, 0.0]
+[Test 1 学習中] 0/256 遷移（Phase上限） | 累計 0 | 0 遷移/秒 | 上限まで約 -- | 直近0話: Aの把持 --・混合配置 --
+[Test 1 学習中] 128/256 遷移（Phase上限） | 累計 128 | 14 遷移/秒 | 上限まで約 0.1 分 | 直近0話: Aの把持 --・混合配置 --
+[Test 1 統合テスト更新] 累計 128 遷移
+[Test 1 学習中] 128/256 遷移（Phase上限） | 累計 128 | 14 遷移/秒 | 上限まで約 0.1 分 | 直近0話: Aの把持 --・混合配置 --
+[Test 1 学習中] 256/256 遷移（Phase上限） | 累計 256 | 16 遷移/秒 | 上限まで約 0.0 分 | 直近0話: Aの把持 --・混合配置 --
+[Test 1 統合テスト更新] 累計 256 遷移
+[Test 1 Phase達成] 累計 256 遷移
+[Test 2 Phase開始] 累計 256 遷移 | A/B/C=[0.4, 0.6, 0.0]
+[Test 2 学習中] 0/128 遷移（Phase上限） | 累計 256 | 0 遷移/秒 | 上限まで約 -- | 直近0話: Aの把持 --・混合配置 --
+[Test 2 学習中] 128/128 遷移（Phase上限） | 累計 384 | 12 遷移/秒 | 上限まで約 0.0 分 | 直近1話: Aの把持 --・混合配置 0.0%
+[Test 2 統合テスト更新] 累計 384 遷移
+[Test 2 Phase達成] 累計 384 遷移
+[Test 3 Phase開始] 累計 384 遷移 | A/B/C=[0.3, 0.4, 0.3]
+[Test 3 学習中] 0/128 遷移（Phase上限） | 累計 384 | 0 遷移/秒 | 上限まで約 -- | 直近0話: Aの把持 --・混合配置 --
+[Test 3 学習中] 128/128 遷移（Phase上限） | 累計 512 | 12 遷移/秒 | 上限まで約 0.0 分 | 直近0話: Aの把持 --・混合配置 --
+[Test 3 統合テスト更新] 累計 512 遷移
+[Test 3 Phase達成] 累計 512 遷移
+[Test 4 Phase開始] 累計 512 遷移 | A/B/C=[0.7, 0.1, 0.2]
+[Test 4 学習中] 0/128 遷移（Phase上限） | 累計 512 | 0 遷移/秒 | 上限まで約 -- | 直近0話: Aの把持 --・混合配置 --
+[Test 4 学習中] 128/128 遷移（Phase上限） | 累計 640 | 18 遷移/秒 | 上限まで約 0.0 分 | 直近0話: Aの把持 --・混合配置 --
+[Test 4 統合テスト更新] 累計 640 遷移
+[Test 4 Phase達成] 累計 640 遷移
+[Test 4 学習終了] 累計 640 遷移
+ok
+test_fixed_plan_preserves_production (test_mixed_integration.MixedIntegrationTests.test_fixed_plan_preserves_production) ... ok
+test_generation_failure_no_fallback_and_partial_report (test_mixed_integration.MixedIntegrationTests.test_generation_failure_no_fallback_and_partial_report) ... ok
+test_initial_validation_cpu_two_seeds_per_kind (test_mixed_integration.MixedIntegrationTests.test_initial_validation_cpu_two_seeds_per_kind) ... ok
+test_public_route_rejects_cpu_before_training (test_mixed_integration.MixedIntegrationTests.test_public_route_rejects_cpu_before_training) ... ok
+test_skipped_unit_validation_never_passes_bundle (test_mixed_integration.MixedIntegrationTests.test_skipped_unit_validation_never_passes_bundle) ... ok
+test_training_failure_writes_report (test_mixed_integration.MixedIntegrationTests.test_training_failure_writes_report) ... ok
+test_witnesses_cpu_plumbing (test_mixed_integration.MixedIntegrationTests.test_witnesses_cpu_plumbing) ... ok
+test_actual_one_trial_constructs_fresh_trainable_ppo_without_loading_weights (test_reward_search.RewardSearchTests.test_actual_one_trial_constructs_fresh_trainable_ppo_without_loading_weights) ... [Optuna trial 0] pickup・報酬係数={'reward_heading': 2.0}
+[Optuna trial 0] seed=42・128遷移・独立成功率=0.0%
+[Optuna] 全候補0%です。係数改善が確認できないため自動採用しません。
+ok
+test_baseline_first_independent_objective_and_signs (test_reward_search.RewardSearchTests.test_baseline_first_independent_objective_and_signs) ... [Optuna trial 0] pickup・報酬係数={'reward_heading': 2.0}
+[Optuna trial 0] seed=42・128遷移・独立成功率=10.0%
+[Optuna trial 1] pickup・報酬係数={'reward_heading': 1.3160738095615376}
+[Optuna trial 1] seed=42・128遷移・独立成功率=40.0%
+ok
+test_confirmation_uses_new_seeds_and_controls_adoption (test_reward_search.RewardSearchTests.test_confirmation_uses_new_seeds_and_controls_adoption) ... [Optuna trial 0] pickup・報酬係数={'reward_heading': 2.0}
+[Optuna trial 0] seed=42・128遷移・独立成功率=10.0%
+[Optuna trial 1] pickup・報酬係数={'reward_heading': 1.3160738095615376}
+[Optuna trial 1] seed=42・128遷移・独立成功率=40.0%
+ok
+test_notebook_keeps_search_opt_in (test_reward_search.RewardSearchTests.test_notebook_keeps_search_opt_in) ... ok
+test_placement_mode_tunes_transport_with_one_curriculum_budget (test_reward_search.RewardSearchTests.test_placement_mode_tunes_transport_with_one_curriculum_budget) ... [Optuna trial 0] placement・報酬係数={'reward_transport': 12.0}
+[Optuna trial 0] seed=42・512遷移・独立成功率=10.0%
+[Optuna trial 1] placement・報酬係数={'reward_transport': 2.108628632940775}
+[Optuna trial 1] seed=42・512遷移・独立成功率=10.0%
+ok
+test_pruning_waits_for_completed_positive_startup_trials (test_reward_search.RewardSearchTests.test_pruning_waits_for_completed_positive_startup_trials) ... [Optuna trial 0] pickup・報酬係数={'reward_heading': 2.0}
+[Optuna trial 0] seed=42・128遷移・独立成功率=50.0%
+[Optuna trial 1] pickup・報酬係数={'reward_heading': 1.3160738095615376}
+[Optuna trial 1] seed=42・128遷移・独立成功率=50.0%
+[Optuna trial 2] pickup・報酬係数={'reward_heading': 2.4780704212720033}
+[Optuna trial 2] seed=42・128遷移・独立成功率=50.0%
+[Optuna trial 3] pickup・報酬係数={'reward_heading': 5.7180865159686745}
+[Optuna trial 3] seed=42・128遷移・独立成功率=0.0%
+ok
+test_resume_adds_trials_and_rejects_incompatible_budget (test_reward_search.RewardSearchTests.test_resume_adds_trials_and_rejects_incompatible_budget) ... [Optuna trial 0] pickup・報酬係数={'reward_heading': 2.0}
+[Optuna trial 0] seed=42・128遷移・独立成功率=10.0%
+[Optuna trial 1] pickup・報酬係数={'reward_heading': 1.3160738095615376}
+[Optuna trial 1] seed=42・128遷移・独立成功率=40.0%
+[Optuna trial 2] pickup・報酬係数={'reward_heading': 1.2965909262360709}
+[Optuna trial 2] seed=42・128遷移・独立成功率=40.0%
+ok
+test_safety_seed_and_range_guards_run_before_learning (test_reward_search.RewardSearchTests.test_safety_seed_and_range_guards_run_before_learning) ... ok
+test_zero_success_never_arbitrarily_changes_weights_or_prunes (test_reward_search.RewardSearchTests.test_zero_success_never_arbitrarily_changes_weights_or_prunes) ... [Optuna trial 0] pickup・報酬係数={'reward_heading': 2.0}
+[Optuna trial 0] seed=42・128遷移・独立成功率=0.0%
+[Optuna trial 1] pickup・報酬係数={'reward_heading': 1.3160738095615376}
+[Optuna trial 1] seed=42・128遷移・独立成功率=0.0%
+[Optuna trial 2] pickup・報酬係数={'reward_heading': 2.4780704212720033}
+[Optuna trial 2] seed=42・128遷移・独立成功率=0.0%
+[Optuna trial 3] pickup・報酬係数={'reward_heading': 5.7180865159686745}
+[Optuna trial 3] seed=42・128遷移・独立成功率=0.0%
+[Optuna] 全候補0%です。係数改善が確認できないため自動採用しません。
+ok
+test_automatic_selection_ignores_short_training_artifacts (test_seed_guards.SeedGuards.test_automatic_selection_ignores_short_training_artifacts) ... ok
+test_best_evaluation_rejects_training_seed_before_loading (test_seed_guards.SeedGuards.test_best_evaluation_rejects_training_seed_before_loading) ... ok
+test_multi_seed_rejects_cross_overlap_before_first_fit (test_seed_guards.SeedGuards.test_multi_seed_rejects_cross_overlap_before_first_fit) ... ok
+test_optuna_rejects_seed_overlap_and_silent_rounding (test_seed_guards.SeedGuards.test_optuna_rejects_seed_overlap_and_silent_rounding) ... ok
+test_stability_rejects_training_holdout_overlap (test_seed_guards.SeedGuards.test_stability_rejects_training_holdout_overlap) ... ok
+test_complete_fit_reuses_only_evaluation_not_training (test_stability.StabilityRegression.test_complete_fit_reuses_only_evaluation_not_training) ... [PPO更新比較 完了] baseline 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle_kl 42 best= 0.1 final= 0.1
+[PPO更新比較 完了済みを再利用] baseline 42
+[PPO更新比較 完了] gentle 42 best= 0.1 final= 0.1
+[PPO更新比較 完了済みを再利用] gentle_kl 42
+ok
+test_corrupted_completed_artifact_rejected (test_stability.StabilityRegression.test_corrupted_completed_artifact_rejected) ... [PPO更新比較 完了] baseline 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle_kl 42 best= 0.1 final= 0.1
+/home/makita/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-f01_6cec because there was an issue with the default path (/home/makita/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+ok
+test_graphs_raw_csv_and_late_mean (test_stability.StabilityRegression.test_graphs_raw_csv_and_late_mean) ... ok
+test_incomplete_fit_preserved_and_only_unfinished_restarted (test_stability.StabilityRegression.test_incomplete_fit_preserved_and_only_unfinished_restarted) ... [PPO更新比較 完了] baseline 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle_kl 42 best= 0.1 final= 0.1
+[PPO更新比較 完了済みを再利用] baseline 42
+[PPO更新比較 完了] gentle 42 best= 0.1 final= 0.1
+[PPO更新比較 完了済みを再利用] gentle_kl 42
+ok
+test_matched_budget_and_seed_split_preserved_and_completed_skipped (test_stability.StabilityRegression.test_matched_budget_and_seed_split_preserved_and_completed_skipped) ... [PPO更新比較 完了] baseline 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle 42 best= 0.1 final= 0.1
+[PPO更新比較 完了] gentle_kl 42 best= 0.1 final= 0.1
+[PPO更新比較 完了済みを再利用] baseline 42
+[PPO更新比較 完了済みを再利用] gentle 42
+[PPO更新比較 完了済みを再利用] gentle_kl 42
+ok
+test_observer_does_not_change_policy_update (test_stability.StabilityRegression.test_observer_does_not_change_policy_update) ... ok
+test_protocol_guard_and_auto_selection (test_stability.StabilityRegression.test_protocol_guard_and_auto_selection) ... ok
+test_real_epoch_and_kl_observer_restores_methods (test_stability.StabilityRegression.test_real_epoch_and_kl_observer_restores_methods) ... ok
+test_regenerated_fixed_bank_fingerprint_is_reproducible (test_stability.StabilityRegression.test_regenerated_fixed_bank_fingerprint_is_reproducible) ... ok
+test_T01_T05_held_loss_pbrs_closed_once (test_v2.V2Tests.test_T01_T05_held_loss_pbrs_closed_once) ... ok
+test_T01_loss_same_control_step_T03_T04_reward_consistency (test_v2.V2Tests.test_T01_loss_same_control_step_T03_T04_reward_consistency) ... ok
+test_T02_termination_priority (test_v2.V2Tests.test_T02_termination_priority) ... ok
+test_T03_T04_T05_T06_terminal_and_reset (test_v2.V2Tests.test_T03_T04_T05_T06_terminal_and_reset) ... ok
+test_T07_cpu_tensor_common_transitions (test_v2.V2Tests.test_T07_cpu_tensor_common_transitions) ... ok
+test_T07_cuda_tensor_equivalence (test_v2.V2Tests.test_T07_cuda_tensor_equivalence) ... skipped 'CUDA unavailable; Colab CUDA test cell provided'
+test_T08_restore_and_reuse (test_v2.V2Tests.test_T08_restore_and_reuse) ... ok
+test_T09_observed_remaining_time_matches_actual_deadline (test_v2.V2Tests.test_T09_observed_remaining_time_matches_actual_deadline) ... ok
+test_T09_temporal_geometry (test_v2.V2Tests.test_T09_temporal_geometry) ... ok
+test_T10_seed_order_and_robot_count (test_v2.V2Tests.test_T10_seed_order_and_robot_count) ... ok
+test_T11_eval_batch_invariance_and_freeze (test_v2.V2Tests.test_T11_eval_batch_invariance_and_freeze) ... /home/makita/test_ws/.venv/lib/python3.12/site-packages/stable_baselines3/ppo/ppo.py:155: UserWarning: You have specified a mini-batch size of 64, but because the `RolloutBuffer` is of size `n_steps * n_envs = 2`, after every 0 untruncated mini-batches, there will be a truncated mini-batch of size 2
+We recommend using a `batch_size` that is a factor of `n_steps * n_envs`.
+Info: (n_steps=2 and n_envs=1)
+  warnings.warn(
+ok
+test_T11_twenty_and_sixtyfour_lanes_match (test_v2.V2Tests.test_T11_twenty_and_sixtyfour_lanes_match) ... ok
+test_T12_T13_T18_training_single_optimizer_and_logging (test_v2.V2Tests.test_T12_T13_T18_training_single_optimizer_and_logging) ... /home/makita/test_ws/src/reserch_test/single_ppo_curriculum_v2/src/single_pickplace/env.py:276: RuntimeWarning: Held reset generation failure rate 82.2%, fallback rate 57.8%
+  if unhealthy>self.reset_warning_rate:warnings.warn(f'Held reset generation failure rate {generation_rate:.1%}, fallback rate {rate:.1%}',RuntimeWarning)
+ok
+test_T14_T15_fallback_expected_errors_only (test_v2.V2Tests.test_T14_T15_fallback_expected_errors_only) ... ok
+test_T16_invalid_config (test_v2.V2Tests.test_T16_invalid_config) ... ok
+test_T17_reservoir_fixed_fifo_independence (test_v2.V2Tests.test_T17_reservoir_fixed_fifo_independence) ... ok
+test_confirmation_success_preserves_model_and_records_counts (test_v2.V2Tests.test_confirmation_success_preserves_model_and_records_counts) ... ok
+test_confirmation_wilson_and_no_false_advancement (test_v2.V2Tests.test_confirmation_wilson_and_no_false_advancement) ... ok
+test_generation_failure_warning_and_persistent_health_stop (test_v2.V2Tests.test_generation_failure_warning_and_persistent_health_stop) ... ok
+test_reset_failure_checkpoint_saved_before_stop (test_v2.V2Tests.test_reset_failure_checkpoint_saved_before_stop) ... ok
+test_mp4_encodes_decodes_and_refuses_overwrite (test_video.VideoTests.test_mp4_encodes_decodes_and_refuses_overwrite) ... [動画評価] seed=30001・元初期状態から通しを再生します。
+[動画評価] 完了: timeout・0.20s
+[動画保存] 1/4 frames
+[動画保存] /tmp/tmpy2u7e9t1/episode/episode.mp4
+ok
+test_recording_cap_is_not_reported_as_environment_failure (test_video.VideoTests.test_recording_cap_is_not_reported_as_environment_failure) ... [動画評価] seed=30000・元初期状態から通しを再生します。
+[動画評価] 完了: recording_limit・0.10s
+ok
+test_recording_preserves_weights_optimizer_rng_and_mode (test_video.VideoTests.test_recording_preserves_weights_optimizer_rng_and_mode) ... [動画評価] seed=30000・元初期状態から通しを再生します。
+[動画評価] 完了: timeout・0.20s
+ok
+test_saved_single_policy_loads_with_matching_protocol (test_video.VideoTests.test_saved_single_policy_loads_with_matching_protocol) ... ok
+test_video_is_opt_in_and_render_source_is_bundled (test_video.VideoTests.test_video_is_opt_in_and_render_source_is_bundled) ... ok
+
+----------------------------------------------------------------------
+Ran 79 tests in 216.629s
+
+OK (skipped=1)

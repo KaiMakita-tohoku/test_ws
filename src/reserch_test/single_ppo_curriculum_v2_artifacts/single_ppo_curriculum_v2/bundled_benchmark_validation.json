@@ -1,0 +1,60 @@
+{
+  "before": {
+    "runtime_package": "baseline_pickplace",
+    "device": "cpu",
+    "seed": 81,
+    "robots": 64,
+    "transitions": 128,
+    "rollout_collection_seconds": 9.24231144739315,
+    "steps_per_second": 13.849349346055979,
+    "ppo_update_seconds": 0.009862373117357492,
+    "learn_seconds": 9.567353753373027,
+    "independent_evaluation_2_seeds_seconds": 1.9625493548810482,
+    "cpu_peak_rss_kib": 848724,
+    "gpu_peak_allocated_bytes": null,
+    "held_resets": [
+      {
+        "distance": 0.3,
+        "seconds": 0.028126461897045374
+      },
+      {
+        "distance": 0.7,
+        "seconds": 0.029744246043264866
+      },
+      {
+        "distance": 1.5,
+        "seconds": 0.04510947875678539
+      }
+    ],
+    "note": "Short test settings, not a learning-success measurement; first CUDA compile can dominate; compare warm and cold separately"
+  },
+  "after": {
+    "runtime_package": "single_pickplace",
+    "device": "cpu",
+    "seed": 81,
+    "robots": 64,
+    "transitions": 128,
+    "rollout_collection_seconds": 8.662539353594184,
+    "steps_per_second": 14.776267647995317,
+    "ppo_update_seconds": 0.006998315919190645,
+    "learn_seconds": 8.893398720305413,
+    "independent_evaluation_2_seeds_seconds": 0.11870097741484642,
+    "cpu_peak_rss_kib": 853332,
+    "gpu_peak_allocated_bytes": null,
+    "held_resets": [
+      {
+        "distance": 0.3,
+        "seconds": 0.028940140269696712
+      },
+      {
+        "distance": 0.7,
+        "seconds": 0.024651220999658108
+      },
+      {
+        "distance": 1.5,
+        "seconds": 0.04286626912653446
+      }
+    ],
+    "note": "Short test settings, not a learning-success measurement; first CUDA compile can dominate; compare warm and cold separately"
+  }
+}

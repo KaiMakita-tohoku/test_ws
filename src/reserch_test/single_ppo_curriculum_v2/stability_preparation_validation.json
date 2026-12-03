@@ -1,0 +1,47 @@
+{
+  "source_changes": [
+    "single_pickplace.experiment_logs",
+    "single_pickplace.training",
+    "single_pickplace.update_stability"
+  ],
+  "added_modules": [
+    "single_pickplace.stability_analysis",
+    "single_pickplace.stability_diagnostics",
+    "single_pickplace.stability_study"
+  ],
+  "default_flags": {
+    "RUN_TRAINING": false,
+    "RUN_PPO_STABILITY": false,
+    "RUN_MULTI_SEED": false,
+    "RUN_FINAL_EVALUATION": false,
+    "RUN_BEST_CHECKPOINT_EVALUATION": false,
+    "RUN_FUNCTIONAL_SMOKE": false,
+    "RUN_VIDEO": false,
+    "RUN_OPTUNA": false,
+    "RUN_OPTUNA_CONFIRMATION": false,
+    "RUN_V2_TESTS": false,
+    "RUN_SHORT_TRAINING": false,
+    "RUN_MIXED_CURRICULUM_SMOKE": false,
+    "RUN_BENCHMARK": false,
+    "RUN_PPO_STABILITY_ANALYSIS": false
+  },
+  "notebook_code_ast_valid": true,
+  "long_training_executed": false,
+  "make_model_ast_unchanged": true,
+  "environment_safety_curriculum_sources_unchanged": true,
+  "regression": {
+    "total": 79,
+    "passed": 78,
+    "skipped": 1,
+    "failed": 0,
+    "seconds": 219.42,
+    "skip_reason": "Local runtime has no CUDA"
+  },
+  "standalone": {
+    "passed": true,
+    "training_timesteps": 256,
+    "model_initializations": 1,
+    "optimizer_replacements": 0
+  },
+  "cuda_stability_study_executed": false
+}

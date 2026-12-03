@@ -1,0 +1,54 @@
+{
+  "quick": false,
+  "train": 1800,
+  "val": 240,
+  "test": 200,
+  "train_candidates": 96,
+  "eval_candidates": 512,
+  "epochs": 25,
+  "device": "cuda",
+  "torch": "2.15.0+cu132",
+  "python": "3.12.3",
+  "configs": {
+    "V1.1": [
+      "body",
+      "mse",
+      false
+    ],
+    "V2-A": [
+      "body",
+      "bce",
+      false
+    ],
+    "V2-B": [
+      "segment",
+      "mse",
+      false
+    ],
+    "V2-C": [
+      "segment",
+      "bce",
+      false
+    ],
+    "V2-D": [
+      "segment",
+      "bce",
+      true
+    ],
+    "V2-E": [
+      "segment",
+      "rank",
+      true
+    ]
+  },
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    99,
+    123
+  ],
+  "radius": 0.25,
+  "reach": 0.75
+}

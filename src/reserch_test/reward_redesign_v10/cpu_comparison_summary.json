@@ -1,0 +1,879 @@
+{
+  "n": 507,
+  "shortlist": [
+    "R10_grasp_record_positive",
+    "R10_ee_record_positive",
+    "R10_ee_record_signed"
+  ],
+  "qualifying_by_rule": {
+    "signed": [
+      "R10_ee_signed",
+      "R10_grasp_signed"
+    ],
+    "record_positive": [
+      "R10_ee_record_positive",
+      "R10_grasp_record_positive"
+    ],
+    "record_signed": [
+      "R10_ee_record_signed",
+      "R10_grasp_record_signed"
+    ]
+  },
+  "signed_stress_before_bonus": 1.1441461235885697,
+  "summary": {
+    "R10_ee_record_signed": {
+      "reapproach": {
+        "retreat_reapproach": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -1.4003210218535913
+        },
+        "avoid": {
+          "n": 20,
+          "above_reach": 9,
+          "mean_delta": 0.009168608578723383
+        },
+        "yaw_reapproach": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -2.278929129696866
+        },
+        "high_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -6.868599734554684
+        },
+        "low_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -5.613634193620457
+        },
+        "near_stop": {
+          "n": 20,
+          "above_reach": 3,
+          "mean_delta": 0.07638716754257943
+        },
+        "away": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -19.15221953411235
+        },
+        "cycle": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -8.046172705241524
+        },
+        "approach_leave": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -2.5003719645069538
+        }
+      },
+      "pairs": {
+        "stop": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 4.496062704610336
+        },
+        "direct_fast": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 13.421765931871377
+        },
+        "direct_slow": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 12.851370344477028
+        },
+        "direct_late": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 9.39639733427439
+        }
+      },
+      "early_wins": 0,
+      "early_trials": 20,
+      "safe_prefix_gap": {
+        "0.5": 0.3106609490024817,
+        "1.0": 1.0008579730479286,
+        "2.0": 2.4855280923302034,
+        "5.0": 4.538704882732197
+      },
+      "witness": [
+        89.09310204525879,
+        80.56301285778488,
+        33.1527555445971
+      ],
+      "random": {
+        "n": 20,
+        "full": {
+          "mean": -18.561140194838146,
+          "median": -18.18838639224085,
+          "std": 3.249185673286196,
+          "quantiles": {
+            "p05": -23.04569584950823,
+            "p25": -21.356812272711792,
+            "p75": -15.962436507139472,
+            "p95": -13.5350924527005
+          }
+        },
+        "prefix5": {
+          "mean": -10.17677689126889,
+          "median": -9.455593794071337,
+          "std": 5.954699231276504,
+          "quantiles": {
+            "p05": -17.811385138396798,
+            "p25": -15.760021481609357,
+            "p75": -6.852913461538494,
+            "p95": -2.7068334723554734
+          }
+        },
+        "full_positive_step_fraction": 0.4257314337066051,
+        "episodes_with_positive_progress_fraction": 0.85,
+        "approach_net": {
+          "mean": -7.453543296224465,
+          "median": -10.97085127368258,
+          "std": 10.988608247777869,
+          "quantiles": {
+            "p05": -21.066556135609233,
+            "p25": -18.612622711121265,
+            "p75": 3.7835394663707995,
+            "p95": 6.108458866484846
+          }
+        }
+      }
+    },
+    "R10_ee_signed": {
+      "reapproach": {
+        "retreat_reapproach": {
+          "n": 20,
+          "above_reach": 2,
+          "mean_delta": -1.0861862708202288
+        },
+        "avoid": {
+          "n": 20,
+          "above_reach": 16,
+          "mean_delta": 0.18835591647064068
+        },
+        "yaw_reapproach": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -2.084989782598194
+        },
+        "high_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -4.140421957207151
+        },
+        "low_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -3.8586236551740845
+        },
+        "near_stop": {
+          "n": 20,
+          "above_reach": 3,
+          "mean_delta": 0.07638716754257943
+        },
+        "away": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -19.15221953411235
+        },
+        "cycle": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -5.81633802024
+        },
+        "approach_leave": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -2.5003719645069538
+        }
+      },
+      "pairs": {
+        "stop": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 4.496062704610336
+        },
+        "direct_fast": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 13.421765931871377
+        },
+        "direct_slow": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 12.851370344477028
+        },
+        "direct_late": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 9.360631401299328
+        }
+      },
+      "early_wins": 0,
+      "early_trials": 20,
+      "safe_prefix_gap": {
+        "0.5": 0.3106609490024817,
+        "1.0": 1.0008579730479286,
+        "2.0": 2.4855280923302034,
+        "5.0": 4.538704882732197
+      },
+      "witness": [
+        89.09310204525879,
+        80.56301285778488,
+        33.1527555445971
+      ],
+      "random": {
+        "n": 20,
+        "full": {
+          "mean": -17.814498206276323,
+          "median": -17.576038739735733,
+          "std": 2.9596498986389403,
+          "quantiles": {
+            "p05": -22.697090792142593,
+            "p25": -19.243082467347136,
+            "p75": -15.732020601665859,
+            "p95": -13.519984629028787
+          }
+        },
+        "prefix5": {
+          "mean": -9.731440929676147,
+          "median": -8.896584554599512,
+          "std": 6.1342136803971,
+          "quantiles": {
+            "p05": -17.62566757799889,
+            "p25": -15.091863029831007,
+            "p75": -5.754532680082816,
+            "p95": -2.3667490363981667
+          }
+        },
+        "full_positive_step_fraction": 0.5204106525130322,
+        "episodes_with_positive_progress_fraction": 1,
+        "approach_net": {
+          "mean": -6.4569884134846145,
+          "median": -9.970799017196553,
+          "std": 10.211538937431953,
+          "quantiles": {
+            "p05": -18.732162403076057,
+            "p25": -16.1141705732656,
+            "p75": 4.036322968223325,
+            "p95": 6.108458866484846
+          }
+        }
+      }
+    },
+    "R10_ee_record_positive": {
+      "reapproach": {
+        "retreat_reapproach": {
+          "n": 20,
+          "above_reach": 2,
+          "mean_delta": -1.0461129124923376
+        },
+        "avoid": {
+          "n": 20,
+          "above_reach": 17,
+          "mean_delta": 0.19201488363165012
+        },
+        "yaw_reapproach": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -0.3043319380601902
+        },
+        "high_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -3.60296848376626
+        },
+        "low_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -3.4482434154609534
+        },
+        "near_stop": {
+          "n": 20,
+          "above_reach": 3,
+          "mean_delta": 0.07638716754257943
+        },
+        "away": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -8.167024157249932
+        },
+        "cycle": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -5.569674725204053
+        },
+        "approach_leave": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -1.0769036255434803
+        }
+      },
+      "pairs": {
+        "stop": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 4.496062704610336
+        },
+        "direct_fast": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 13.421765931871377
+        },
+        "direct_slow": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 12.851370344477028
+        },
+        "direct_late": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 9.360303736442887
+        }
+      },
+      "early_wins": 0,
+      "early_trials": 20,
+      "safe_prefix_gap": {
+        "0.5": 0.3106609490024817,
+        "1.0": 1.0008579730479286,
+        "2.0": 2.4855280923302034,
+        "5.0": 4.538704882732197
+      },
+      "witness": [
+        89.09310204525879,
+        80.56301285778488,
+        33.1527555445971
+      ],
+      "random": {
+        "n": 20,
+        "full": {
+          "mean": -10.6345756612459,
+          "median": -10.861248707244567,
+          "std": 4.943170831643845,
+          "quantiles": {
+            "p05": -17.581846493775743,
+            "p25": -14.983148916318337,
+            "p75": -7.044802139986592,
+            "p95": -2.9971934337232047
+          }
+        },
+        "prefix5": {
+          "mean": -6.426208296400891,
+          "median": -0.8867497717254316,
+          "std": 8.20122968747031,
+          "quantiles": {
+            "p05": -17.581846493775743,
+            "p25": -14.983148916318337,
+            "p75": 0.22196024708415027,
+            "p95": 2.959394290539646
+          }
+        },
+        "full_positive_step_fraction": 0.4289867981184119,
+        "episodes_with_positive_progress_fraction": 0.85,
+        "approach_net": {
+          "mean": 3.1006457925666986,
+          "median": 2.9669564392940835,
+          "std": 2.3133830571072584,
+          "quantiles": {
+            "p05": 0.0,
+            "p25": 0.9965232399565747,
+            "p75": 4.66520197223499,
+            "p95": 6.577365494921668
+          }
+        }
+      }
+    },
+    "R10_grasp_record_signed": {
+      "reapproach": {
+        "retreat_reapproach": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -2.174060600084266
+        },
+        "avoid": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -0.5135629790424071
+        },
+        "yaw_reapproach": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -4.054656577167733
+        },
+        "high_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -17.43214137548037
+        },
+        "low_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -13.98563500777405
+        },
+        "near_stop": {
+          "n": 20,
+          "above_reach": 3,
+          "mean_delta": 0.07638723342398794
+        },
+        "away": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -28.605266279870662
+        },
+        "cycle": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -17.604740598667426
+        },
+        "approach_leave": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -3.785158140125771
+        }
+      },
+      "pairs": {
+        "stop": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 6.45848086480213
+        },
+        "direct_fast": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 13.43912802031409
+        },
+        "direct_slow": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 12.871941190130844
+        },
+        "direct_late": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 9.539801310972727
+        }
+      },
+      "early_wins": 0,
+      "early_trials": 20,
+      "safe_prefix_gap": {
+        "0.5": 0.7287951407725066,
+        "1.0": 2.025927767722448,
+        "2.0": 4.407911999815552,
+        "5.0": 6.501123098366898
+      },
+      "witness": [
+        89.26673060937283,
+        80.73664142189892,
+        33.32638410871114
+      ],
+      "random": {
+        "n": 20,
+        "full": {
+          "mean": -24.3484343273571,
+          "median": -21.112388442743473,
+          "std": 7.552256106507537,
+          "quantiles": {
+            "p05": -35.464343967532166,
+            "p25": -30.200045783660272,
+            "p75": -18.97266735160852,
+            "p95": -14.268034812627342
+          }
+        },
+        "prefix5": {
+          "mean": -12.836068736397303,
+          "median": -12.435651680107977,
+          "std": 5.590366630031337,
+          "quantiles": {
+            "p05": -19.93034754311623,
+            "p25": -18.175008781573183,
+            "p75": -10.06105018196243,
+            "p95": -6.26893954243865
+          }
+        },
+        "full_positive_step_fraction": 0.3109584380076356,
+        "episodes_with_positive_progress_fraction": 0.9,
+        "approach_net": {
+          "mean": -15.468872052695762,
+          "median": -15.566645733769736,
+          "std": 18.268944863180973,
+          "quantiles": {
+            "p05": -43.8819976810523,
+            "p25": -30.097270133189948,
+            "p75": 1.3008325001131462,
+            "p95": 5.581905252872891
+          }
+        }
+      }
+    },
+    "R10_grasp_signed": {
+      "reapproach": {
+        "retreat_reapproach": {
+          "n": 20,
+          "above_reach": 2,
+          "mean_delta": -1.2179805810419082
+        },
+        "avoid": {
+          "n": 20,
+          "above_reach": 13,
+          "mean_delta": 0.1040871701989761
+        },
+        "yaw_reapproach": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -3.6818819481346083
+        },
+        "high_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -6.885409361963669
+        },
+        "low_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -6.468354178134035
+        },
+        "near_stop": {
+          "n": 20,
+          "above_reach": 3,
+          "mean_delta": 0.07638723342398794
+        },
+        "away": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -28.605266279870662
+        },
+        "cycle": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -7.330499025170905
+        },
+        "approach_leave": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -3.785158140125771
+        }
+      },
+      "pairs": {
+        "stop": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 6.45848086480213
+        },
+        "direct_fast": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 13.43912802031409
+        },
+        "direct_slow": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 12.871941190130844
+        },
+        "direct_late": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 9.417137133495002
+        }
+      },
+      "early_wins": 0,
+      "early_trials": 20,
+      "safe_prefix_gap": {
+        "0.5": 0.7287951407725066,
+        "1.0": 2.025927767722448,
+        "2.0": 4.407911999815552,
+        "5.0": 6.501123098366898
+      },
+      "witness": [
+        89.9815216817814,
+        81.45143249430748,
+        34.0411751811197
+      ],
+      "random": {
+        "n": 20,
+        "full": {
+          "mean": -20.516599259534576,
+          "median": -19.404110328883622,
+          "std": 4.966088320737044,
+          "quantiles": {
+            "p05": -27.48422037816731,
+            "p25": -25.388300371214132,
+            "p75": -16.86613369559015,
+            "p95": -13.553255782608842
+          }
+        },
+        "prefix5": {
+          "mean": -11.235773802730352,
+          "median": -11.372705351084296,
+          "std": 6.157969110308557,
+          "quantiles": {
+            "p05": -19.363600503863644,
+            "p25": -15.734852950067985,
+            "p75": -8.179005932168872,
+            "p95": -2.3901513541580286
+          }
+        },
+        "full_positive_step_fraction": 0.49223380744597833,
+        "episodes_with_positive_progress_fraction": 1,
+        "approach_net": {
+          "mean": -10.026031763471867,
+          "median": -10.822468603894416,
+          "std": 13.478503466045014,
+          "quantiles": {
+            "p05": -29.869370710523718,
+            "p25": -22.862083635352693,
+            "p75": 2.753238699891676,
+            "p95": 5.9987870505855705
+          }
+        }
+      }
+    },
+    "R10_grasp_record_positive": {
+      "reapproach": {
+        "retreat_reapproach": {
+          "n": 20,
+          "above_reach": 2,
+          "mean_delta": -1.0757059920030332
+        },
+        "avoid": {
+          "n": 20,
+          "above_reach": 13,
+          "mean_delta": 0.11673145389505256
+        },
+        "yaw_reapproach": {
+          "n": 20,
+          "above_reach": 9,
+          "mean_delta": -0.38024834722555434
+        },
+        "high_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -3.833049434976932
+        },
+        "low_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -3.8999598932239707
+        },
+        "near_stop": {
+          "n": 20,
+          "above_reach": 3,
+          "mean_delta": 0.07638723342398794
+        },
+        "away": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -10.129442317441727
+        },
+        "cycle": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -5.775153745563783
+        },
+        "approach_leave": {
+          "n": 20,
+          "above_reach": 1,
+          "mean_delta": -1.0807007120063419
+        }
+      },
+      "pairs": {
+        "stop": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 6.45848086480213
+        },
+        "direct_fast": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 13.43912802031409
+        },
+        "direct_slow": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 12.871941190130844
+        },
+        "direct_late": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 9.415997691376194
+        }
+      },
+      "early_wins": 0,
+      "early_trials": 20,
+      "safe_prefix_gap": {
+        "0.5": 0.7287951407725066,
+        "1.0": 2.025927767722448,
+        "2.0": 4.407911999815552,
+        "5.0": 6.501123098366898
+      },
+      "witness": [
+        89.993548551332,
+        81.46345936385808,
+        34.05320205067029
+      ],
+      "random": {
+        "n": 20,
+        "full": {
+          "mean": -10.059339698036643,
+          "median": -10.240888800796348,
+          "std": 5.801480456397052,
+          "quantiles": {
+            "p05": -18.083286517166698,
+            "p25": -14.415802003332791,
+            "p75": -6.350214670792728,
+            "p95": -1.25996814832983
+          }
+        },
+        "prefix5": {
+          "mean": -5.850972333191632,
+          "median": -0.8867497717254316,
+          "std": 9.155307662934346,
+          "quantiles": {
+            "p05": -18.083286517166698,
+            "p25": -14.415802003332791,
+            "p75": 2.064362438259165,
+            "p95": 5.680234384612642
+          }
+        },
+        "full_positive_step_fraction": 0.31970196223612485,
+        "episodes_with_positive_progress_fraction": 0.9,
+        "approach_net": {
+          "mean": 3.7077877562971495,
+          "median": 3.6063949797317436,
+          "std": 2.638980345717197,
+          "quantiles": {
+            "p05": 0.0,
+            "p25": 1.3036586696886936,
+            "p75": 5.665097638111895,
+            "p95": 7.58550040738073
+          }
+        }
+      }
+    },
+    "R9c_entry_07": {
+      "reapproach": {
+        "retreat_reapproach": {
+          "n": 20,
+          "above_reach": 2,
+          "mean_delta": -2.1908587359845426
+        },
+        "avoid": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -0.6110355078391895
+        },
+        "yaw_reapproach": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -4.033196744802947
+        },
+        "high_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -17.296521870547593
+        },
+        "low_tangent": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -13.850015502841275
+        },
+        "near_stop": {
+          "n": 20,
+          "above_reach": 3,
+          "mean_delta": 0.09155218212526535
+        },
+        "away": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -28.46964677493789
+        },
+        "cycle": {
+          "n": 20,
+          "above_reach": 0,
+          "mean_delta": -17.518687697880004
+        },
+        "approach_leave": {
+          "n": 20,
+          "above_reach": 2,
+          "mean_delta": -3.7666624767116645
+        }
+      },
+      "pairs": {
+        "stop": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 6.322861359869355
+        },
+        "direct_fast": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 13.572361407775947
+        },
+        "direct_slow": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 12.910349259633271
+        },
+        "direct_late": {
+          "n": 20,
+          "wins": 20,
+          "mean_delta": 9.626269163174282
+        }
+      },
+      "early_wins": 0,
+      "early_trials": 20,
+      "safe_prefix_gap": {
+        "0.5": 0.7287951407725066,
+        "1.0": 2.025927767722448,
+        "2.0": 4.4011738026628136,
+        "5.0": 6.381310341574125
+      },
+      "witness": [
+        89.26673060937283,
+        80.73664142189892,
+        33.32638410871114
+      ],
+      "random": {
+        "n": 20,
+        "full": {
+          "mean": -24.42684918682292,
+          "median": -21.112388442743473,
+          "std": 7.48248943735918,
+          "quantiles": {
+            "p05": -35.464343967532166,
+            "p25": -30.200045783660272,
+            "p75": -19.074802716951744,
+            "p95": -14.483515260896612
+          }
+        },
+        "prefix5": {
+          "mean": -12.914483595863127,
+          "median": -12.493646933406772,
+          "std": 5.657628124925482,
+          "quantiles": {
+            "p05": -20.188147132637436,
+            "p25": -18.46019810532849,
+            "p75": -10.06105018196243,
+            "p95": -6.26893954243865
+          }
+        },
+        "full_positive_step_fraction": 0.3109584380076356,
+        "episodes_with_positive_progress_fraction": 0.9,
+        "approach_net": {
+          "mean": -15.558009720825606,
+          "median": -15.566645733769736,
+          "std": 18.182408931531192,
+          "quantiles": {
+            "p05": -43.8819976810523,
+            "p25": -30.097270133189948,
+            "p75": 0.9810392395405156,
+            "p95": 5.332373565003065
+          }
+        }
+      }
+    }
+  }
+}

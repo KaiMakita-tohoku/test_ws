@@ -1,0 +1,1 @@
+Geometry proxy only; no actual grasp or approach/exit validation. Oracle is candidate upper bound. Segment models change encoder as well as coordinates. V1.1-last is last epoch; others use validation joint success. Losses of different types are not comparable. Upload this ZIP for analysis.

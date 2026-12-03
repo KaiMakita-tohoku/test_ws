@@ -1,0 +1,83 @@
+{
+  "pickup_probe": {
+    "kind": "pickup_probe",
+    "filename": "best_pickup_probe_single_ppo.zip",
+    "phase": "control",
+    "training_timesteps": 131072,
+    "optimizer_step": 6144,
+    "score_name": "normal_pickup_rate",
+    "score": 0.05,
+    "positive_validation_success": true,
+    "rank_fields": [
+      "normal_pickup_rate"
+    ],
+    "rank": [
+      0.05
+    ],
+    "selection_seeds": [
+      20000,
+      20001,
+      20002,
+      20003,
+      20004,
+      20005,
+      20006,
+      20007,
+      20008,
+      20009,
+      20010,
+      20011,
+      20012,
+      20013,
+      20014,
+      20015,
+      20016,
+      20017,
+      20018,
+      20019
+    ],
+    "training_seed": 42,
+    "selection_metrics": {
+      "episodes": 20,
+      "normal_pickup_rate": 0.05,
+      "original_start_episodes": 20,
+      "initially_held_episodes": 0,
+      "normal_pickup_count": 1,
+      "body_collision_rate": 0.0,
+      "finger_penetration_rate": 0.1,
+      "grasp_time_mean_s": 1.7800000000000011,
+      "episode_return_mean": -12.978169610568738,
+      "episode_reward_component_mean": {},
+      "left_finger_penetration_rate": 0.0,
+      "right_finger_penetration_rate": 0.1,
+      "root_penetration_rate": 0.0,
+      "grasp_speed_mean_m_s": 0.44308337569236755,
+      "pre_grasp_lateral_mean_m": 0.01973645900750573,
+      "pre_grasp_lateral_abs_mean_m": 0.01973645900750573,
+      "transport_arrival_rate": 0.0,
+      "placement_success_rate": 0.0,
+      "training_objective_success_rate": 0.05,
+      "minimum_destination_distance_mean_m": 2.789520568126358,
+      "pre_contact_heading_abs_mean_deg": 27.479448062808846,
+      "terminal_heading_abs_mean_deg": 61.50735319735171,
+      "holding_failure_rate": 0.0,
+      "timeout_rate": 0.85,
+      "out_of_bounds_rate": 0.0,
+      "termination_counts": {
+        "finger_penetration": 2,
+        "pickup_complete": 1,
+        "timeout": 17
+      },
+      "stopped_seconds_mean": 3.8299999999999215,
+      "min_ee_distance_mean": 0.25893027417029846,
+      "ever_detected_mean": 0.15,
+      "ever_normal_entry_mean": 0.05,
+      "geometric_grasp_mean": 0.05,
+      "projection_fraction_mean": 0.0011904761904761904
+    },
+    "pickup_only": true,
+    "checkpoint_sha256": "fd1d3c961e1d520661a0c69531fe58bf70de56974ca27b3b71d8bbfaaef4cc28",
+    "model_weights_sha256": "0cae7344e4b930ea42d9e0276bd9fe5c9996979ac0564c68b015cd7cdaff9c89",
+    "runtime_sha256": "62dad853dd66eb260da32c71a70bf1f11404c111d0c789b782bafab42d225296"
+  }
+}

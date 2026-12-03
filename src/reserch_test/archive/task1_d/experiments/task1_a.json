@@ -1,0 +1,48 @@
+{
+  "schema": "base-trajectory-rl-phase1-v1",
+  "experiment": "task1_a_fixed_obstacle",
+  "environment": {
+    "task": "task1",
+    "dt": 0.1,
+    "max_episode_seconds": 15.0,
+    "start_pose": [-1.4, 0.0, 0.0],
+    "start_position_jitter": [0.0, 0.0],
+    "start_yaw_jitter": 0.0,
+    "goal_position_jitter": [0.0, 0.0],
+    "goal_yaw_jitter": 0.0,
+    "rewards": {
+      "position_progress": 5.0,
+      "orientation_progress": 1.0,
+      "time_penalty_per_second": 0.1,
+      "success_bonus": 20.0,
+      "collision_penalty": -20.0
+    }
+  },
+  "ppo": {
+    "seed": 42,
+    "device": "auto"
+  },
+  "scene": {
+    "schema": "manipulator-scene-v1",
+    "units": "m,s,rad",
+    "table": {
+      "pose": [0.15, 0.0, 0.0],
+      "size": [1.0, 0.6],
+      "height": 0.75
+    },
+    "object": {
+      "pose": [0.15, -0.2, 0.0],
+      "size": [0.06, 0.06],
+      "z": 0.78
+    },
+    "goal": {
+      "pose": [1.7, 0.0, 0.0],
+      "size": [0.2, 0.2]
+    }
+  },
+  "preflight": {
+    "enabled": true,
+    "require_straight_collision": true,
+    "side": "right"
+  }
+}
