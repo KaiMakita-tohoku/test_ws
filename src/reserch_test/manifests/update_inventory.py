@@ -7,9 +7,9 @@ data=manifest/'file_inventory.json'
 rows={r['path']:r for r in json.loads(data.read_text())}
 for group in json.loads((manifest/'archive_manifest.json').read_text()):
     for f in group['files']:
-        rows[f['original']].update(category='Archive',current_path=f['archive'])
-for path in ('reward_redesign_v11','manifests','shared/tools',
-             'planar_grasp_research_history.ipynb','planar_grasp_colab_single_ppo_reward_redesign_v11.ipynb','README.md'):
+        rows.setdefault(f['original'],dict(path=f['original'],bytes=f['bytes'])).update(category='Archive',current_path=f['archive'])
+for path in ('reward_redesign_v12','manifests','shared/tools',
+             'planar_grasp_research_history.ipynb','planar_grasp_colab_single_ppo_reward_redesign_v12.ipynb','README.md'):
     base=root/path
     for p in (base.rglob('*') if base.is_dir() else [base]):
         if p.is_file() and '__pycache__' not in p.parts and p!=data:

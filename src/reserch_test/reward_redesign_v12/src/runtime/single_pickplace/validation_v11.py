@@ -34,7 +34,10 @@ def summarize(behavior,seed,trace,dt):
                 recovery_totals=recovery.sum(0).tolist(), min_grasp_distance_m=min(r['grasp_distance_m'] for r in trace),returns=modes,
                 baseline_components={k:float(v@discounts) for k,v in parts.items()},
                 trace=[dict(t=r['duration_s'],xy=r['grasp_relative_xy'],
-                            clearance=r['lidar_clearance_m'],ee_distance=r['ee_distance_m'],
+                            clearance=r['lidar_clearance_m'],pose=r.get('exploration_state',[])[:3],
+                            ee_yaw=r.get('ee_yaw_rad'),reason=r['reason'],
+                            obstacle_entry=r['reward_components']['obstacle_entry'],
+                            terminal=r['reward_components']['terminal'],ee_distance=r['ee_distance_m'],
                             grasp_distance=r['grasp_distance_m'],
                             approach=r['v11_audit'],recovery=r['recovery_audit'],other=float(other[i]))
                        for i,r in enumerate(trace)]

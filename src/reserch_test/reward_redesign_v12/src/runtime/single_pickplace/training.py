@@ -34,6 +34,16 @@ def make_model(env,config,seed=42,device='cpu',rollout_steps=64,verbose=0,target
       clip_range=config.clip_range,policy_kwargs={'net_arch':dict(pi=[64,64],vf=[64,64])},
       seed=seed,device=device,verbose=verbose,target_kl=target_kl,
       use_sde=bool(sde_freq),sde_sample_freq=sde_freq or -1)
+    # Distribution construction consumes different random draws. Reapply SB3's
+    # orthogonal gains to shared modules using a private, device-local seed.
+    from functools import partial
+    policy=model.policy
+    devices=[model.device.index or torch.cuda.current_device()] if model.device.type=='cuda' else []
+    with torch.random.fork_rng(devices=devices):
+        torch.manual_seed(seed)
+        for module,gain in ((policy.features_extractor,2**.5),(policy.mlp_extractor,2**.5),
+                            (policy.action_net,.01),(policy.value_net,1.)):
+            module.apply(partial(policy.init_weights,gain=gain))
     with torch.no_grad():
         obs=model.policy.obs_to_tensor(env.reset())[0]
         if sde_freq:

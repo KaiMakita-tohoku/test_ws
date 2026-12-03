@@ -16,10 +16,6 @@ def bundle():
     reduced['config']=json.loads((ROOT/'config.json').read_text())
     path=ROOT/'region.json'
     reduced['region']=json.loads(path.read_text()) if path.exists() else None
-    receipt=ROOT/'cpu_comparison_summary.json'
-    selection=json.loads(receipt.read_text()) if receipt.exists() else {}
-    reduced['qualified']=selection.get('shortlist',[])
-    reduced['exploration_freq']=selection.get('exploration_freq',8)
     reduced['witnesses']=archive['witnesses']
     return reduced,(ROOT/'src/bootstrap.py').read_text()
 

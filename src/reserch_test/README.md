@@ -20,3 +20,7 @@
 - [整理記録、旧パス、復元方法](manifests/cleanup_report.md)
 
 過去の報酬再設計Notebookと日時付き実験は archive へ格納し、元のパスを互換リンクとして維持した。旧ソース、現用・共有の環境／モデル、用途が確定しない資料は既存位置にある。
+
+## 現行 v12
+
+[単体Colab Notebook](planar_grasp_colab_single_ppo_reward_redesign_v12.ipynb) · [実行手順](reward_redesign_v12/README.md) · [研究記録（v12追記済み）](planar_grasp_research_history.ipynb)。報酬と学習時探索の2×2比較。v11配布版と検証資料は旧パスの互換リンクからも閲覧できる。

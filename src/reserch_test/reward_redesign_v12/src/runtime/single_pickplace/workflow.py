@@ -22,6 +22,10 @@ class TransportDiagnostics(StabilityDiagnostics):
         super().__init__(directory)
         self.rollouts=0
         self.positive=0
+        self.previous_milestones=None
+        self.episode_milestones=None
+        self.saved_success=False
+        self.saved_failure=False
 
     def _on_rollout_start(self):
         super()._on_rollout_start()
@@ -30,6 +34,12 @@ class TransportDiagnostics(StabilityDiagnostics):
         self.sign_totals={}
         self.advantage_features=[]
         self.physical_steps=[]
+        self.milestones=[]
+        self.telemetry=[]
+        self.noise_resampled_steps=[]
+        self.noise_previous=None
+        self.rising_counts=None
+        self.clean_episode_counts=None
 
     def _on_step(self):
         if not super()._on_step():
@@ -37,6 +47,37 @@ class TransportDiagnostics(StabilityDiagnostics):
         self.advantage_features.append([[abs(row['base_speed']),row['ee_distance_m'],
             row['lidar_clearance_m'],float(row['collision'])] for row in self.locals['infos']])
         self.physical_steps.append(np.asarray([[*row['exploration_state']] for row in self.locals['infos']]))
+        infos=self.locals['infos']
+        dtype=bool
+        flags=np.asarray([[r['region_error']<=1e-6,r['ee_distance_m']<=.30,r['ee_distance_m']<=.15,
+            r['ee_distance_m']<=.10,r['object_in_front'],r['current_entry'],r['ir_break_detected'],
+            r['sensor_grasp_this_step'],r['pickup_success'],r['sensor_grasp_this_step'] and
+                (r['grasp_speed_m_s'] or 0.)>=self.training_env.c.minimum_grasp_speed,
+            r['reason']=='success',r['reason']=='success' and r['truth_goal']] for r in infos],dtype=dtype)
+        safe=np.asarray([r['reason'] not in ('body_collision','finger_penetration') for r in infos])
+        if self.previous_milestones is None:
+            self.previous_milestones=np.zeros_like(flags)
+            self.episode_milestones=np.zeros_like(flags)
+        if self.rising_counts is None:
+            self.rising_counts=np.zeros((2,flags.shape[1]),dtype=int)
+            self.clean_episode_counts=np.zeros(flags.shape[1],dtype=int)
+        rising=flags&~self.previous_milestones
+        self.rising_counts+=np.stack((rising.sum(0),(rising&safe[:,None]).sum(0)))
+        self.episode_milestones|=flags
+        done=np.asarray(self.locals['dones'])
+        self.clean_episode_counts+=self.episode_milestones[done&safe].sum(0)
+        self.previous_milestones=flags&~done[:,None]
+        self.episode_milestones[done]=False
+        self.milestones.append(flags)
+        self.telemetry.append([{k:r[k] for k in (
+            'reason','ee_xyz','ee_distance_m','base_speed','joint_velocity_rad_s',
+            'arm_reference_rad','arm_reference_velocity_rad_s','close_request','opening_m','reward_components')}
+            for r in infos])
+        if self.model.use_sde:
+            noise=self.model.policy.action_dist.exploration_matrices
+            if noise is not self.noise_previous:
+                self.noise_resampled_steps.append(len(self.telemetry)-1)
+                self.noise_previous=noise
         self.capture_events+=sum(row['sensor_grasp_this_step'] for row in self.locals['infos'])
         for row in self.locals['infos']:
             self.grasp_reward_amount+=row['reward_components']['grasp']
@@ -66,6 +107,52 @@ class TransportDiagnostics(StabilityDiagnostics):
         consecutive=buffer.episode_starts[1:]==0
         physical=np.asarray(self.physical_steps)
         physical_delta=np.abs(np.diff(physical,axis=0)[consecutive])
+        ordered=('reach_radius','ee_030','ee_015','ee_010','front','finger_entry','ir',
+                 'sensor_grasp','truth_pickup','moving_grasp','transport_success','truth_transport_success')
+        roll=np.asarray(self.milestones)
+        close=np.asarray([[r['close_request'] for r in group] for group in self.telemetry])
+        opening=np.asarray([[r['opening_m'] for r in group] for group in self.telemetry])
+        ee=np.asarray([[r['ee_xyz'] for r in group] for group in self.telemetry])
+        dist=np.asarray([[r['ee_distance_m'] for r in group] for group in self.telemetry])
+        command_v=applied[:,:,0]
+        if not self.training_env.c.allow_reverse:
+            command_v=(command_v+1)/2
+        def mean_or_none(x):
+            return float(np.mean(x)) if x.size else None
+        append_jsonl(self.directory/'approach_events.jsonl',dict(steps=self.model.num_timesteps,
+            labels=ordered,step_counts=roll.sum((0,1)).tolist(),rising_counts=self.rising_counts[0].tolist(),
+            collision_free_step_rising_counts=self.rising_counts[1].tolist(),
+            collision_free_completed_episode_counts=self.clean_episode_counts.tolist(),
+            closing_changes=int((np.diff(close,axis=0)[consecutive]!=0).sum()),
+            measured_aperture_open_close_crossings=int((np.diff(opening>=self.training_env.c.opening-.005,axis=0)[consecutive]!=0).sum()),
+            command_speed_m_s=mean_or_none(command_v*self.training_env.c.max_speed),
+            measured_speed_m_s=mean_or_none(features[:,0]),
+            measured_joint_speed_abs_mean=np.abs([[r['joint_velocity_rad_s'] for r in batch] for batch in self.telemetry]).mean((0,1)).tolist(),
+            reference_joint_speed_abs_mean=np.abs([[r['arm_reference_velocity_rad_s'] for r in batch] for batch in self.telemetry]).mean((0,1)).tolist(),
+            ee_travel_m=float(np.linalg.norm(np.diff(ee,axis=0),axis=-1)[consecutive].sum()),
+            approach_m_positive=float(np.maximum(0.,-np.diff(dist,axis=0))[consecutive].sum()),
+            noise_resampled_steps=self.noise_resampled_steps))
+        for t,batch in enumerate(self.telemetry):
+            for lane,row in enumerate(batch):
+                status=row['reason']
+                success=status=='success'
+                if status=='running' or (self.saved_success if success else self.saved_failure):
+                    continue
+                start=t
+                while start>0 and not buffer.episode_starts[start,lane] and t-start<63:
+                    start-=1
+                append_jsonl(self.directory/'representative_rollout.jsonl',dict(
+                    rollout_end=self.model.num_timesteps,lane=lane,status=status,
+                    clipped_at_rollout_start=not bool(buffer.episode_starts[start,lane]),
+                    steps=[dict(observation=buffer.observations[j,lane].tolist(),
+                                applied_action=applied[j,lane].tolist(),
+                                raw_action=buffer.actions[j,lane].tolist(),
+                                actual_gae=float(buffer.advantages[j,lane]),
+                                reward=float(buffer.rewards[j,lane]),events=roll[j,lane].tolist(),
+                                physical_state=physical[j,lane].tolist(),**self.telemetry[j][lane])
+                           for j in range(start,t+1)]))
+                if success:self.saved_success=True
+                else:self.saved_failure=True
         append_jsonl(self.directory/'action_sequences.jsonl',dict(steps=self.model.num_timesteps,
             applied_lane0=applied[:,0,:].tolist(),physical_lane0=physical[:,0,:].tolist(),
             physical_delta_abs_mean=physical_delta.mean(0).tolist() if len(physical_delta) else None))
@@ -74,6 +161,7 @@ class TransportDiagnostics(StabilityDiagnostics):
             old,new=applied[:-1,:,axis][consecutive],applied[1:,:,axis][consecutive]
             lag.append(float(np.corrcoef(old,new)[0,1]) if len(old)>1 and old.std()>0 and new.std()>0 else None)
         append_jsonl(self.directory/'value_advantage.jsonl',dict(steps=self.model.num_timesteps,
+            action_sign_flip_fraction=((applied[1:]*applied[:-1])[consecutive]<0).mean(0).tolist() if consecutive.any() else None,
             action_mean=actions.mean(0).tolist(),action_std=actions.std(0).tolist(),
             action_saturation_fraction=(abs(applied)>=.999).mean((0,1)).tolist(),
             action_lag1_within_episode=lag,gaussian_std=self.model.policy.log_std.detach().exp().cpu().tolist(),

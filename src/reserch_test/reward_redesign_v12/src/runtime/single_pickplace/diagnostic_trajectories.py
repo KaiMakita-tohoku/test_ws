@@ -64,7 +64,7 @@ def collect(config,region,sensors,device,behavior,seeds,limit):
                 traces[lane].append({key:row[key] for key in (
                     'reason','duration_s','reward_components',
                     'base_speed','ee_distance_m','lidar_clearance_m',
-                    'sensor_grasp_ever','pickup_success','truth_goal','entry_increment','grasp_relative_xy','grasp_distance_m','approach_audit','progress_audit','recovery_audit','v11_audit','exploration_state')})
+                    'sensor_grasp_ever','pickup_success','truth_goal','entry_increment','grasp_relative_xy','grasp_distance_m','approach_audit','progress_audit','recovery_audit','v11_audit','exploration_state','ee_yaw_rad','base_angular_velocity')})
             done|=final
             if done.all():
                 break

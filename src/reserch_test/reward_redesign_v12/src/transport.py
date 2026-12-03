@@ -654,6 +654,12 @@ class TransportEnv(MixedTaskEnv):
             lidar_ranges_m=self.rays[index].cpu().tolist())
         info['initial_state']={**info['initial_state'],'destination':list(r.goal)}
         info['exploration_state']=[*self.pose[index].cpu().tolist(),*self.q[index].cpu().tolist(),float(self.opening[index])]
+        relative=self.relative_cache[index]
+        info['object_in_front']=bool(relative[0]>0 and relative[0]>=relative[1].abs())
+        info['current_entry']=bool(self.normal[index])
+        info['joint_velocity_rad_s']=self.qd[index].cpu().tolist()
+        info['arm_reference_rad']=self.u[index].cpu().tolist()
+        info['arm_reference_velocity_rad_s']=self.ud[index].cpu().tolist()
         info['transport_goal_xy']=list(r.goal)
         info['transport_distance_m']=float((self.pose[index,:2]-self.goal).norm())
         value=float(self.min_transport_gap[index])
