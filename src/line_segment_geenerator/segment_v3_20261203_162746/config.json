@@ -1,0 +1,40 @@
+{
+  "quick": false,
+  "steps": 600,
+  "batch": 128,
+  "seeds": [
+    123,
+    124,
+    125
+  ],
+  "methods": [
+    "Base",
+    "EntryExit",
+    "Window",
+    "Combined",
+    "Online",
+    "Robust"
+  ],
+  "conditions": [
+    "clean",
+    "noise",
+    "dropout",
+    "unknown",
+    "obstacles",
+    "combined"
+  ],
+  "n_val": 120,
+  "n_test": 200,
+  "n_candidates": 256,
+  "radius": 0.25,
+  "reach": 0.75,
+  "min_turn_radius": 0.45,
+  "speed": 0.5,
+  "dt": 0.1,
+  "grasp_time": 0.5,
+  "exit_length": 0.45,
+  "horizon": 100,
+  "device": "cuda",
+  "torch": "2.15.0+cu132",
+  "python": "3.12.3"
+}
