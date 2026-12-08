@@ -19,3 +19,33 @@
 ## v12更新
 
 v12の単体CPU起動と48件の回帰が成功してから、v11の配布Notebookと開発・検証フォルダを `archive/reward_redesign/v11/` へ移動した。旧パスはシンボリックリンク。v11の169ファイル、148,022,646 bytesのSHA-256を照合し、総照合件数は1,860件。物理削除なし。実験索引にv11 CPU検証とv12の4条件CPU短縮を追加。研究記録は既存セルを維持してv12のセルを追加した。 `history_v12_append.json` に旧セルのハッシュを保存。
+
+## v13移行
+
+12件のルート、518ファイル、234,514,868 bytesを移動。移動前のSHA-256を全件照合。物理削除なし。
+
+学習Notebookとソースは archive/reward_redesign/v12、日時付き実験は archive/experiment_results。元パスとの対応は archive_v12_plan.json と archive_manifest.json。復元時は台帳のルート単位で archive から original に移す。ノートブックは単体実行可能。
+
+## v14移行
+
+4件のルート、119ファイル、39,367,536 bytesを移動。移動前のSHA-256を全件照合。物理削除なし。
+
+学習Notebookとソースは archive/reward_redesign/v13、日時付き実験は archive/experiment_results。元パスとの対応は archive_v13_plan.json と archive_manifest.json。復元時は台帳のルート単位で archive から original に移す。ノートブックは単体実行可能。
+
+## v15移行
+
+2件のルート、47ファイル、3,574,628 bytesを移動。移動前のSHA-256を全件照合。物理削除なし。
+
+学習Notebookとソースは archive/reward_redesign/v14、日時付き実験は archive/experiment_results。元パスとの対応は archive_v14_plan.json と archive_manifest.json。復元時は台帳のルート単位で archive から original に移す。ノートブックは単体実行可能。
+
+## v16移行
+
+4件のルート、151ファイル、86,122,815 bytesを移動。移動前のSHA-256を全件照合。物理削除なし。
+
+学習Notebookとソースは archive/reward_redesign/v15、日時付き実験は archive/experiment_results。元パスとの対応は archive_v15_plan.json と archive_manifest.json。復元時は台帳のルート単位で archive から original に移す。ノートブックは単体実行可能。
+
+## v17移行
+
+4件のルート、133ファイル、78,140,763 bytesを移動。移動前のSHA-256を全件照合。物理削除なし。
+
+学習Notebookとソースは archive/reward_redesign/v16、日時付き実験は archive/experiment_results。元パスとの対応は archive_v16_plan.json と archive_manifest.json。復元時は台帳のルート単位で archive から original に移す。ノートブックは単体実行可能。

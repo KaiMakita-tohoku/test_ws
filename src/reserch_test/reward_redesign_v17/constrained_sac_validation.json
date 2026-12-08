@@ -1,0 +1,36 @@
+{
+  "lambda_zero_exact": true,
+  "cost_bounds": true,
+  "multiplier_increase_decrease": true,
+  "multiplier_caps": true,
+  "no_completion_skip": true,
+  "terminal_choice": {
+    "training": [
+      {
+        "steps": 4096,
+        "cost": 0.32275390625,
+        "multiplier": 5.0455078125
+      },
+      {
+        "steps": 8192,
+        "cost": 0.456298828125,
+        "multiplier": 5.358105468750001
+      },
+      {
+        "steps": 12288,
+        "cost": 0.166015625,
+        "multiplier": 5.090136718750001
+      },
+      {
+        "steps": 16384,
+        "cost": 0.08154296875,
+        "multiplier": 4.653222656250001
+      }
+    ],
+    "deterministic_reward": 3.0,
+    "deterministic_violation": 0.0,
+    "deterministic_safe_success": 1.0,
+    "cost_mae": 0.07338538020849228,
+    "updates": 960
+  }
+}
