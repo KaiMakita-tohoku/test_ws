@@ -8,8 +8,12 @@ venv/
 env/
 ENV/
 
-# Distribution / packaging
-build/
+# ROS / colcon workspace outputs
+/build/
+/install/
+/log/
+
+# Python packaging
 dist/
 *.egg-info/
 *.egg
@@ -36,6 +40,21 @@ htmlcov/
 *.swp
 *.swo
 
-# Local environment settings
+# Local editor, credential and agent state
+/.aws/
+/.agents/
+/.codex/
 .env
-*.zip
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.DS_Store
+Thumbs.db
+
+# Large generated diagnostics and training checkpoints.
+# Use Git LFS for selected artifacts that need to be shared.
+/src/line_segment_geenerator/segment_*/moving_traces.json.gz
+/src/line_segment_geenerator/segment_*/moving_traces.jsonl.gz
+/src/reserch_test/reward_redesign_v17_*/**/checkpoint_*.pt
+/src/reserch_test/reward_redesign_v17_*_results.zip
