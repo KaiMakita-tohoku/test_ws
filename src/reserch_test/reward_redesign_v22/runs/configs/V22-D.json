@@ -1,0 +1,76 @@
+{
+  "condition": "V22-D",
+  "weights": {
+    "distance": 2.0,
+    "direction": 1.5,
+    "entry": 1.5,
+    "safety": 30,
+    "obstacle": 1,
+    "time": 0.2,
+    "ir": 1,
+    "grasp": 30,
+    "carry": 1,
+    "goal": 60
+  },
+  "critic": "four heads",
+  "actor_advantage": {
+    "alpha": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "floor": 0.25,
+    "clip": 5.0,
+    "mode": "confidence"
+  },
+  "reward": {
+    "form": "hybrid",
+    "shape": "linear",
+    "beta": 0.06467807635838568,
+    "scale": 0.9025156681551088,
+    "progress": 3.1552697364041022,
+    "dense": 0.43155790102187214
+  },
+  "seed": 42,
+  "envs": 64,
+  "n_steps": 64,
+  "lr": 0.0001,
+  "batch": 64,
+  "epochs": 3,
+  "gamma": 0.995,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "sde_frequency": 4,
+  "episode_seconds": 45,
+  "gpu_budget": 65536,
+  "evaluation_points": [
+    0,
+    16384,
+    32768,
+    49152,
+    65536
+  ],
+  "evaluation_seeds": [
+    31000,
+    31001,
+    31002,
+    31003,
+    31004,
+    31005,
+    31006,
+    31007,
+    31008,
+    31009,
+    31010,
+    31011,
+    31012,
+    31013,
+    31014,
+    31015,
+    31016,
+    31017,
+    31018,
+    31019
+  ]
+}

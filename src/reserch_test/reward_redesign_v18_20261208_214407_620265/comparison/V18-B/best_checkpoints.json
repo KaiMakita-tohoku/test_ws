@@ -1,0 +1,350 @@
+{
+  "pickup_probe": {
+    "kind": "pickup_probe",
+    "filename": "best_pickup_probe_single_ppo.zip",
+    "phase": "transport",
+    "training_timesteps": 32768,
+    "optimizer_step": 1536,
+    "score_name": "normal_pickup_rate",
+    "score": 0.0,
+    "positive_validation_success": false,
+    "rank_fields": [
+      "normal_pickup_rate"
+    ],
+    "rank": [
+      0.0
+    ],
+    "selection_seeds": [
+      20000,
+      20001,
+      20002,
+      20003,
+      20004,
+      20005,
+      20006,
+      20007,
+      20008,
+      20009,
+      20010,
+      20011,
+      20012,
+      20013,
+      20014,
+      20015,
+      20016,
+      20017,
+      20018,
+      20019
+    ],
+    "training_seed": 42,
+    "selection_metrics": {
+      "episodes": 20,
+      "normal_pickup_rate": 0.0,
+      "original_start_episodes": 20,
+      "initially_held_episodes": 0,
+      "normal_pickup_count": 0,
+      "body_collision_rate": 1.0,
+      "finger_penetration_rate": 0.0,
+      "grasp_time_mean_s": null,
+      "episode_return_mean": -1.0391326686930689,
+      "episode_reward_component_mean": {},
+      "left_finger_penetration_rate": 0.0,
+      "right_finger_penetration_rate": 0.0,
+      "root_penetration_rate": 0.0,
+      "grasp_speed_mean_m_s": null,
+      "pre_grasp_lateral_mean_m": null,
+      "pre_grasp_lateral_abs_mean_m": null,
+      "transport_arrival_rate": 0.0,
+      "placement_success_rate": 0.0,
+      "training_objective_success_rate": 0.0,
+      "minimum_destination_distance_mean_m": null,
+      "pre_contact_heading_abs_mean_deg": null,
+      "terminal_heading_abs_mean_deg": 40.1165348010421,
+      "holding_failure_rate": 0.0,
+      "timeout_rate": 0.0,
+      "out_of_bounds_rate": 0.0,
+      "termination_counts": {
+        "body_collision": 20
+      },
+      "terminal_time_buckets": {
+        "0": {
+          "episodes": 1,
+          "reasons": {
+            "body_collision": 1
+          },
+          "mean_discounted_return": -3.116335706937146
+        },
+        "2": {
+          "episodes": 4,
+          "reasons": {
+            "body_collision": 4
+          },
+          "mean_discounted_return": 1.437250677559267
+        },
+        "5": {
+          "episodes": 2,
+          "reasons": {
+            "body_collision": 2
+          },
+          "mean_discounted_return": -0.7216823444971907
+        },
+        "15": {
+          "episodes": 9,
+          "reasons": {
+            "body_collision": 9
+          },
+          "mean_discounted_return": 2.399936321692338
+        },
+        "30": {
+          "episodes": 4,
+          "reasons": {
+            "body_collision": 4
+          },
+          "mean_discounted_return": -1.7509538118484043
+        }
+      },
+      "near_event_directions": {},
+      "near_episodes": 0,
+      "near_episodes_with_entry": 0,
+      "near_episodes_with_penetration": 0,
+      "near_speed_mean": null,
+      "terminal_settlement_mean": -2.8955348855635163,
+      "distance_record_reward_mean": 7.184774255337173,
+      "distance_deviation_reward_mean": -0.9757290580315194,
+      "sensor_success_rate": 0.0,
+      "dual_confirmed_success_rate": 0.0,
+      "truth_success_rate": 0.0,
+      "collision_parts": {
+        "Chasis_Link": 1,
+        "Left_Wheel_Tire_Link": 17,
+        "Right_Wheel_Tire_Link": 2
+      },
+      "mean_drive_m_s_mean": 0.35694519918570944,
+      "max_drive_m_s_mean": 0.43274584887549283,
+      "discounted_return_mean": 0.7892456981071483,
+      "predicted_clearance_min_m_mean": 0.0,
+      "stop_fraction_mean": 0.0,
+      "collision_free_reach_mean": 0.0,
+      "collision_free_fast_approach_mean": 0.0,
+      "forecast_episode_counts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 20,
+        "tn": 0
+      },
+      "discounted_return_by_reason": {
+        "body_collision": {
+          "count": 20,
+          "mean": 0.7892456981071483
+        }
+      },
+      "progress_cancel_mean": 0.0,
+      "success_time_mean": 0.0,
+      "grasp_time_mean": 0.0,
+      "value_error_mae_mean": 2.9424068148521387,
+      "closest_grasp_front_fraction": 0.55,
+      "recovery_fraction_of_worsening_mean": 0.943861574638655,
+      "collision_time_s_mean": 16.448999999999785,
+      "ee_reward_sign_mean": {
+        "positive": 7.184774255337173,
+        "negative": -0.9757290580315194
+      },
+      "truth_pickup_rate": 0.0,
+      "success_duration_mean_s": null,
+      "false_success_count": 0,
+      "min_goal_gap_after_grasp_mean_m": null,
+      "success_given_grasp": null,
+      "stopped_seconds_mean": 0.0,
+      "minimum_ee_m_mean": 0.44724306967232874,
+      "minimum_grasp_distance_m_mean": 0.5163437568836553,
+      "camera_detected_ever_mean": 1.0,
+      "ir_detected_ever_mean": 0.0,
+      "ir_tip_ever_mean": 0.0,
+      "ir_rear_ever_mean": 0.0,
+      "ever_normal_entry_mean": 0.0,
+      "region_reached_mean": 0.1,
+      "projection_step_fraction_mean": 0.2278179481602368,
+      "duration_s_mean": 16.448999999999785
+    },
+    "pickup_only": true,
+    "checkpoint_sha256": "38f33559e4862ffc51a76f67af9088a23ce3133af14a1f2655cb2018aebf629f",
+    "model_weights_sha256": "293a88f9b2d833b1d885b1b22c909f59734ccb789016ba4df19766afddf3f96a",
+    "runtime_sha256": "af142064fb4e1e88c5ac7d8da56ca2e58871f75b49a9af2d053e53fc7604b04f"
+  },
+  "original_start": {
+    "kind": "original_start",
+    "filename": "best_original_start_single_ppo.zip",
+    "phase": "transport",
+    "training_timesteps": 32768,
+    "optimizer_step": 1536,
+    "score_name": "placement_success_rate",
+    "score": 0.0,
+    "positive_validation_success": false,
+    "rank_fields": [
+      "placement_success_rate",
+      "transport_arrival_rate",
+      "normal_pickup_rate"
+    ],
+    "rank": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "selection_seeds": [
+      20000,
+      20001,
+      20002,
+      20003,
+      20004,
+      20005,
+      20006,
+      20007,
+      20008,
+      20009,
+      20010,
+      20011,
+      20012,
+      20013,
+      20014,
+      20015,
+      20016,
+      20017,
+      20018,
+      20019
+    ],
+    "training_seed": 42,
+    "selection_metrics": {
+      "episodes": 20,
+      "normal_pickup_rate": 0.0,
+      "original_start_episodes": 20,
+      "initially_held_episodes": 0,
+      "normal_pickup_count": 0,
+      "body_collision_rate": 1.0,
+      "finger_penetration_rate": 0.0,
+      "grasp_time_mean_s": null,
+      "episode_return_mean": -1.0391326686930689,
+      "episode_reward_component_mean": {},
+      "left_finger_penetration_rate": 0.0,
+      "right_finger_penetration_rate": 0.0,
+      "root_penetration_rate": 0.0,
+      "grasp_speed_mean_m_s": null,
+      "pre_grasp_lateral_mean_m": null,
+      "pre_grasp_lateral_abs_mean_m": null,
+      "transport_arrival_rate": 0.0,
+      "placement_success_rate": 0.0,
+      "training_objective_success_rate": 0.0,
+      "minimum_destination_distance_mean_m": null,
+      "pre_contact_heading_abs_mean_deg": null,
+      "terminal_heading_abs_mean_deg": 40.1165348010421,
+      "holding_failure_rate": 0.0,
+      "timeout_rate": 0.0,
+      "out_of_bounds_rate": 0.0,
+      "termination_counts": {
+        "body_collision": 20
+      },
+      "terminal_time_buckets": {
+        "0": {
+          "episodes": 1,
+          "reasons": {
+            "body_collision": 1
+          },
+          "mean_discounted_return": -3.116335706937146
+        },
+        "2": {
+          "episodes": 4,
+          "reasons": {
+            "body_collision": 4
+          },
+          "mean_discounted_return": 1.437250677559267
+        },
+        "5": {
+          "episodes": 2,
+          "reasons": {
+            "body_collision": 2
+          },
+          "mean_discounted_return": -0.7216823444971907
+        },
+        "15": {
+          "episodes": 9,
+          "reasons": {
+            "body_collision": 9
+          },
+          "mean_discounted_return": 2.399936321692338
+        },
+        "30": {
+          "episodes": 4,
+          "reasons": {
+            "body_collision": 4
+          },
+          "mean_discounted_return": -1.7509538118484043
+        }
+      },
+      "near_event_directions": {},
+      "near_episodes": 0,
+      "near_episodes_with_entry": 0,
+      "near_episodes_with_penetration": 0,
+      "near_speed_mean": null,
+      "terminal_settlement_mean": -2.8955348855635163,
+      "distance_record_reward_mean": 7.184774255337173,
+      "distance_deviation_reward_mean": -0.9757290580315194,
+      "sensor_success_rate": 0.0,
+      "dual_confirmed_success_rate": 0.0,
+      "truth_success_rate": 0.0,
+      "collision_parts": {
+        "Chasis_Link": 1,
+        "Left_Wheel_Tire_Link": 17,
+        "Right_Wheel_Tire_Link": 2
+      },
+      "mean_drive_m_s_mean": 0.35694519918570944,
+      "max_drive_m_s_mean": 0.43274584887549283,
+      "discounted_return_mean": 0.7892456981071483,
+      "predicted_clearance_min_m_mean": 0.0,
+      "stop_fraction_mean": 0.0,
+      "collision_free_reach_mean": 0.0,
+      "collision_free_fast_approach_mean": 0.0,
+      "forecast_episode_counts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 20,
+        "tn": 0
+      },
+      "discounted_return_by_reason": {
+        "body_collision": {
+          "count": 20,
+          "mean": 0.7892456981071483
+        }
+      },
+      "progress_cancel_mean": 0.0,
+      "success_time_mean": 0.0,
+      "grasp_time_mean": 0.0,
+      "value_error_mae_mean": 2.9424068148521387,
+      "closest_grasp_front_fraction": 0.55,
+      "recovery_fraction_of_worsening_mean": 0.943861574638655,
+      "collision_time_s_mean": 16.448999999999785,
+      "ee_reward_sign_mean": {
+        "positive": 7.184774255337173,
+        "negative": -0.9757290580315194
+      },
+      "truth_pickup_rate": 0.0,
+      "success_duration_mean_s": null,
+      "false_success_count": 0,
+      "min_goal_gap_after_grasp_mean_m": null,
+      "success_given_grasp": null,
+      "stopped_seconds_mean": 0.0,
+      "minimum_ee_m_mean": 0.44724306967232874,
+      "minimum_grasp_distance_m_mean": 0.5163437568836553,
+      "camera_detected_ever_mean": 1.0,
+      "ir_detected_ever_mean": 0.0,
+      "ir_tip_ever_mean": 0.0,
+      "ir_rear_ever_mean": 0.0,
+      "ever_normal_entry_mean": 0.0,
+      "region_reached_mean": 0.1,
+      "projection_step_fraction_mean": 0.2278179481602368,
+      "duration_s_mean": 16.448999999999785
+    },
+    "pickup_only": false,
+    "checkpoint_sha256": "38f33559e4862ffc51a76f67af9088a23ce3133af14a1f2655cb2018aebf629f",
+    "model_weights_sha256": "293a88f9b2d833b1d885b1b22c909f59734ccb789016ba4df19766afddf3f96a",
+    "runtime_sha256": "af142064fb4e1e88c5ac7d8da56ca2e58871f75b49a9af2d053e53fc7604b04f"
+  }
+}

@@ -41,6 +41,22 @@
 
 [v16単体Notebook](archive/reward_redesign/v16/planar_grasp_colab_single_ppo_reward_redesign_v16.ipynb) · [Colab手順](archive/reward_redesign/v16/reward_redesign_v16/README.md) · [設計](archive/reward_redesign/v16/reward_redesign_v16/v16_design.md)
 
-## 現行 v17
+## v17のアーカイブ
 
-[単体Colab Notebook](planar_grasp_colab_single_ppo_reward_redesign_v17.ipynb) · [実行手順](reward_redesign_v17/README.md) · [CPU検証](reward_redesign_v17/validation_report.md)
+[単体Colab Notebook](archive/reward_redesign/v17/planar_grasp_colab_single_ppo_reward_redesign_v17.ipynb) · [実行手順](archive/reward_redesign/v17/reward_redesign_v17/README.md) · [CPU検証](archive/reward_redesign/v17/reward_redesign_v17/validation_report.md)
+
+## v18の記録
+
+[単体Colab Notebook](planar_grasp_colab_single_ppo_reward_redesign_v18.ipynb) · [実行手順](reward_redesign_v18/README.md) · [CPU検証](reward_redesign_v18/validation_report.md)
+
+## v19
+
+[単体Colab Notebook](planar_grasp_colab_single_ppo_reward_redesign_v19.ipynb) · [実行手順](reward_redesign_v19/README.md) · [CPU検証](reward_redesign_v19/validation_report.md)
+
+## v20
+
+[単体Colab Notebook](planar_grasp_colab_single_ppo_reward_redesign_v20.ipynb) · [設計と実行手順](reward_redesign_v20/README.md) · [CPU検証](reward_redesign_v20/validation_report.md)
+
+## v21
+
+[実験Notebook](reward_redesign_v21/planar_grasp_single_ppo_reward_redesign_v21.ipynb) · [ローカル実行手順](reward_redesign_v21/README.md) · [CPU検証](reward_redesign_v21/reports/validation.md)

@@ -49,3 +49,9 @@ v12の単体CPU起動と48件の回帰が成功してから、v11の配布Notebo
 4件のルート、133ファイル、78,140,763 bytesを移動。移動前のSHA-256を全件照合。物理削除なし。
 
 学習Notebookとソースは archive/reward_redesign/v16、日時付き実験は archive/experiment_results。元パスとの対応は archive_v16_plan.json と archive_manifest.json。復元時は台帳のルート単位で archive から original に移す。ノートブックは単体実行可能。
+
+## v18移行
+
+4件のルート、127ファイル、1,746,704,324 bytesを移動。移動前のSHA-256を全件照合。物理削除なし。
+
+学習Notebookとソースは archive/reward_redesign/v17、日時付き実験は archive/experiment_results。元パスとの対応は archive_v17_plan.json と archive_manifest.json。復元時は台帳のルート単位で archive から original に移す。ノートブックは単体実行可能。
