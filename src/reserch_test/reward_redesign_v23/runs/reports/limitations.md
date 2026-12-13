@@ -1,0 +1,3 @@
+# limitations
+
+固定rolloutは診断用。単一学習seed、別初期状態での希少イベントへの一般化、希少経験の維持、実CUDA性能および物理的安全性の改善は別に確認が必要。Checkpoint再開時は環境をresetする。

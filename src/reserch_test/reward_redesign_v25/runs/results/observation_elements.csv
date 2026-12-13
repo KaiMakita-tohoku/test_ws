@@ -1,0 +1,44 @@
+name,start,end_exclusive,dimension,unit,normalization
+base_forward_speed,0,1,1,m/s,max_speed
+base_yaw_rate,1,2,1,rad/s,max_yaw_rate
+wheel_sine,2,4,2,1,identity
+wheel_cosine,4,6,2,1,identity
+arm_position,6,11,5,rad,pi
+arm_velocity,11,16,5,rad/s,joint_speed
+previous_applied_action,16,21,5,1,"normalized [-1,1]"
+known_object_base_xy,21,23,2,m,3
+object_relative_ee_xy,23,25,2,m,3
+goal_base_xy,25,27,2,m,3
+ee_angle_sine_cosine,27,29,2,1,identity
+ee_velocity_base_xy,29,31,2,m/s,3
+gripper_width,31,32,1,m,opening
+ir,32,33,1,bool,identity
+held,33,34,1,bool,identity
+ever_grasp,34,35,1,bool,identity
+ever_ir,35,36,1,bool,identity
+ever_camera,36,37,1,bool,identity
+ir_dwell,37,38,1,s,configured dwell; clipped at 1
+remaining_time,38,39,1,s,duration; floored at 0
+camera_detection_uv,39,42,3,1,sensor image output
+ir_tip,42,43,1,bool,identity
+ir_rear,43,44,1,bool,identity
+close_request,44,45,1,bool,identity
+ir_missing,45,46,1,s,".1; clipped to [0,1]"
+best_progress,46,51,5,potential,"max(1, component coefficient)"
+progress_or_moving_state,51,52,1,1,transport.py dual/legacy branch
+ir_short_dwell,52,53,1,s,".2; clipped to [0,1]"
+lidar_range,53,89,36,m,lidar range max
+linear_distance_record_or_idle,89,90,1,m or s,variant-dependent; transport.py
+reference_q,90,93,3,rad,pi
+reference_qd,93,96,3,rad/s,joint_speed
+reference_qdd,96,99,3,rad/s²,joint_acceleration
+reference_polynomial_1,99,117,18,rad,pi; zero for missing segment
+reference_duration_1,117,118,1,s,identity
+reference_polynomial_2,118,136,18,rad,pi; zero for missing segment
+reference_duration_2,136,137,1,s,identity
+reference_elapsed_remaining,137,139,2,s,identity
+reference_fallback,139,140,1,bool,identity
+reference_segment_count,140,141,1,count,identity
+task_phase_onehot,141,145,4,bool,identity
+ir_paid,145,146,1,bool,identity
+grasp_paid,146,147,1,bool,identity

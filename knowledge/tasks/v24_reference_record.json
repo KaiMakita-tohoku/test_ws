@@ -1,0 +1,26 @@
+{
+  "startup": ["AGENTS.md", "knowledge/index.md", "knowledge/decisions/current.md", "knowledge/tasks/current.md"],
+  "references": [
+    {"file": "knowledge/evidence/exploration.md", "reason": "v23の元評価と安全な接近の課題"},
+    {"file": "knowledge/evidence/action_space.md", "reason": "関節目標角とC2の比較範囲"},
+    {"file": "knowledge/implementation/action_adapter.md", "reason": "停止指令とアダプタの固定"},
+    {"file": "knowledge/implementation/ppo.md", "reason": "V23-D GAEとActor更新の継承"},
+    {"file": "knowledge/decisions/experiment_protocol.md", "reason": "ローカル実行、GPU承認、保存"}
+  ],
+  "source_data": [
+    "src/reserch_test/reward_redesign_v23/runs/gpu/V23-D/config.json",
+    "src/reserch_test/reward_redesign_v23/runs/gpu/V23-D/evaluation_49152.json",
+    "src/reserch_test/reward_redesign_v23/runs/gpu/V23-D/evaluation_65536.json",
+    "src/reserch_test/reward_redesign_v23/runner23.py"
+  ],
+  "updated": [
+    "knowledge/evidence/exploration.md",
+    "knowledge/evidence/action_space.md",
+    "knowledge/implementation/ppo.md",
+    "knowledge/tasks/current.md",
+    "knowledge/tasks/v24.md",
+    "knowledge/archive/completed_tasks/v24.md",
+    "knowledge/catalog.md"
+  ],
+  "unknown": ["初期版の全指示本文と全条件数値の再集計", "v24実CUDA性能", "実機または複数学習seedでの検証"]
+}

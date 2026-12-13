@@ -1,0 +1,371 @@
+{
+  "elements": [
+    {
+      "name": "base_forward_speed",
+      "start": 0,
+      "end_exclusive": 1,
+      "dimension": 1,
+      "unit": "m/s",
+      "normalization": "max_speed"
+    },
+    {
+      "name": "base_yaw_rate",
+      "start": 1,
+      "end_exclusive": 2,
+      "dimension": 1,
+      "unit": "rad/s",
+      "normalization": "max_yaw_rate"
+    },
+    {
+      "name": "wheel_sine",
+      "start": 2,
+      "end_exclusive": 4,
+      "dimension": 2,
+      "unit": "1",
+      "normalization": "identity"
+    },
+    {
+      "name": "wheel_cosine",
+      "start": 4,
+      "end_exclusive": 6,
+      "dimension": 2,
+      "unit": "1",
+      "normalization": "identity"
+    },
+    {
+      "name": "arm_position",
+      "start": 6,
+      "end_exclusive": 11,
+      "dimension": 5,
+      "unit": "rad",
+      "normalization": "pi"
+    },
+    {
+      "name": "arm_velocity",
+      "start": 11,
+      "end_exclusive": 16,
+      "dimension": 5,
+      "unit": "rad/s",
+      "normalization": "joint_speed"
+    },
+    {
+      "name": "previous_applied_action",
+      "start": 16,
+      "end_exclusive": 21,
+      "dimension": 5,
+      "unit": "1",
+      "normalization": "normalized [-1,1]"
+    },
+    {
+      "name": "known_object_base_xy",
+      "start": 21,
+      "end_exclusive": 23,
+      "dimension": 2,
+      "unit": "m",
+      "normalization": "3"
+    },
+    {
+      "name": "object_relative_ee_xy",
+      "start": 23,
+      "end_exclusive": 25,
+      "dimension": 2,
+      "unit": "m",
+      "normalization": "3"
+    },
+    {
+      "name": "goal_base_xy",
+      "start": 25,
+      "end_exclusive": 27,
+      "dimension": 2,
+      "unit": "m",
+      "normalization": "3"
+    },
+    {
+      "name": "ee_angle_sine_cosine",
+      "start": 27,
+      "end_exclusive": 29,
+      "dimension": 2,
+      "unit": "1",
+      "normalization": "identity"
+    },
+    {
+      "name": "ee_velocity_base_xy",
+      "start": 29,
+      "end_exclusive": 31,
+      "dimension": 2,
+      "unit": "m/s",
+      "normalization": "3"
+    },
+    {
+      "name": "gripper_width",
+      "start": 31,
+      "end_exclusive": 32,
+      "dimension": 1,
+      "unit": "m",
+      "normalization": "opening"
+    },
+    {
+      "name": "ir",
+      "start": 32,
+      "end_exclusive": 33,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "held",
+      "start": 33,
+      "end_exclusive": 34,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "ever_grasp",
+      "start": 34,
+      "end_exclusive": 35,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "ever_ir",
+      "start": 35,
+      "end_exclusive": 36,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "ever_camera",
+      "start": 36,
+      "end_exclusive": 37,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "ir_dwell",
+      "start": 37,
+      "end_exclusive": 38,
+      "dimension": 1,
+      "unit": "s",
+      "normalization": "configured dwell; clipped at 1"
+    },
+    {
+      "name": "remaining_time",
+      "start": 38,
+      "end_exclusive": 39,
+      "dimension": 1,
+      "unit": "s",
+      "normalization": "duration; floored at 0"
+    },
+    {
+      "name": "camera_detection_uv",
+      "start": 39,
+      "end_exclusive": 42,
+      "dimension": 3,
+      "unit": "1",
+      "normalization": "sensor image output"
+    },
+    {
+      "name": "ir_tip",
+      "start": 42,
+      "end_exclusive": 43,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "ir_rear",
+      "start": 43,
+      "end_exclusive": 44,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "close_request",
+      "start": 44,
+      "end_exclusive": 45,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "ir_missing",
+      "start": 45,
+      "end_exclusive": 46,
+      "dimension": 1,
+      "unit": "s",
+      "normalization": ".1; clipped to [0,1]"
+    },
+    {
+      "name": "best_progress",
+      "start": 46,
+      "end_exclusive": 51,
+      "dimension": 5,
+      "unit": "potential",
+      "normalization": "max(1, component coefficient)"
+    },
+    {
+      "name": "progress_or_moving_state",
+      "start": 51,
+      "end_exclusive": 52,
+      "dimension": 1,
+      "unit": "1",
+      "normalization": "transport.py dual/legacy branch"
+    },
+    {
+      "name": "ir_short_dwell",
+      "start": 52,
+      "end_exclusive": 53,
+      "dimension": 1,
+      "unit": "s",
+      "normalization": ".2; clipped to [0,1]"
+    },
+    {
+      "name": "lidar_range",
+      "start": 53,
+      "end_exclusive": 89,
+      "dimension": 36,
+      "unit": "m",
+      "normalization": "lidar range max"
+    },
+    {
+      "name": "linear_distance_record_or_idle",
+      "start": 89,
+      "end_exclusive": 90,
+      "dimension": 1,
+      "unit": "m or s",
+      "normalization": "variant-dependent; transport.py"
+    },
+    {
+      "name": "reference_q",
+      "start": 90,
+      "end_exclusive": 93,
+      "dimension": 3,
+      "unit": "rad",
+      "normalization": "pi"
+    },
+    {
+      "name": "reference_qd",
+      "start": 93,
+      "end_exclusive": 96,
+      "dimension": 3,
+      "unit": "rad/s",
+      "normalization": "joint_speed"
+    },
+    {
+      "name": "reference_qdd",
+      "start": 96,
+      "end_exclusive": 99,
+      "dimension": 3,
+      "unit": "rad/s²",
+      "normalization": "joint_acceleration"
+    },
+    {
+      "name": "reference_polynomial_1",
+      "start": 99,
+      "end_exclusive": 117,
+      "dimension": 18,
+      "unit": "rad",
+      "normalization": "pi; zero for missing segment"
+    },
+    {
+      "name": "reference_duration_1",
+      "start": 117,
+      "end_exclusive": 118,
+      "dimension": 1,
+      "unit": "s",
+      "normalization": "identity"
+    },
+    {
+      "name": "reference_polynomial_2",
+      "start": 118,
+      "end_exclusive": 136,
+      "dimension": 18,
+      "unit": "rad",
+      "normalization": "pi; zero for missing segment"
+    },
+    {
+      "name": "reference_duration_2",
+      "start": 136,
+      "end_exclusive": 137,
+      "dimension": 1,
+      "unit": "s",
+      "normalization": "identity"
+    },
+    {
+      "name": "reference_elapsed_remaining",
+      "start": 137,
+      "end_exclusive": 139,
+      "dimension": 2,
+      "unit": "s",
+      "normalization": "identity"
+    },
+    {
+      "name": "reference_fallback",
+      "start": 139,
+      "end_exclusive": 140,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "reference_segment_count",
+      "start": 140,
+      "end_exclusive": 141,
+      "dimension": 1,
+      "unit": "count",
+      "normalization": "identity"
+    },
+    {
+      "name": "task_phase_onehot",
+      "start": 141,
+      "end_exclusive": 145,
+      "dimension": 4,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "ir_paid",
+      "start": 145,
+      "end_exclusive": 146,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    },
+    {
+      "name": "grasp_paid",
+      "start": 146,
+      "end_exclusive": 147,
+      "dimension": 1,
+      "unit": "bool",
+      "normalization": "identity"
+    }
+  ],
+  "width": 147,
+  "lidar": {
+    "beams": 36,
+    "spacing_deg": 10.0,
+    "range_max": 5.0,
+    "origin": [
+      0.0,
+      0.0
+    ],
+    "yaw_rad": 0.0,
+    "plane": "base frame",
+    "update": "at simulator sensing/physics substeps, then sampled at the policy control step",
+    "explicit_delay": false
+  },
+  "control_seconds": 0.1,
+  "physics_substep_seconds": 0.02,
+  "camera_period": 0.1,
+  "previous_command": true,
+  "footprint_explicit": false,
+  "section_clearance_explicit": false,
+  "prediction_explicit": false,
+  "scalar_clearance_internal": true,
+  "notes": "Raw ranges, velocity and previous action partially overlap physically with derived features. Runtime scalar AABB clearance is an internal/diagnostic field."
+}
