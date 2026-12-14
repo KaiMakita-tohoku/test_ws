@@ -1,0 +1,2649 @@
+{
+  "summary": {
+    "n": 40,
+    "ee": 0.9140506760574045,
+    "mean_speed": 0.44022643754882373,
+    "stopped": 0.035168587326005106,
+    "unsafe": 40,
+    "entry": 0,
+    "grasp": 0,
+    "success": 0,
+    "reasons": {
+      "out_of_bounds": 14,
+      "body_collision": 25,
+      "finger_penetration": 1
+    },
+    "safe_windows": {
+      "0.3": {
+        "reached": 5,
+        "until_episode_end": 0,
+        "windows": {
+          "0.5": {
+            "not_reached": 35,
+            "violation": 5
+          },
+          "1.0": {
+            "not_reached": 35,
+            "violation": 5
+          },
+          "2.0": {
+            "not_reached": 35,
+            "violation": 5
+          }
+        }
+      },
+      "0.15": {
+        "reached": 1,
+        "until_episode_end": 0,
+        "windows": {
+          "0.5": {
+            "not_reached": 39,
+            "violation": 1
+          },
+          "1.0": {
+            "not_reached": 39,
+            "violation": 1
+          },
+          "2.0": {
+            "not_reached": 39,
+            "violation": 1
+          }
+        }
+      },
+      "0.1": {
+        "reached": 1,
+        "until_episode_end": 0,
+        "windows": {
+          "0.5": {
+            "not_reached": 39,
+            "violation": 1
+          },
+          "1.0": {
+            "not_reached": 39,
+            "violation": 1
+          },
+          "2.0": {
+            "not_reached": 39,
+            "violation": 1
+          }
+        }
+      }
+    },
+    "interventions": 0,
+    "turn": 0,
+    "reduced": 0,
+    "brake": 0,
+    "false_safe": 0,
+    "forward_maintained": 0,
+    "steps": 2820,
+    "vehicle_collisions": 25,
+    "ir_episodes": 1,
+    "fallback_count": 471,
+    "saturation_count": 2512,
+    "reason_counts": {
+      "braking_certificate": 1065,
+      "ramp_certificate": 720
+    },
+    "native_planar_rmse": 0.24107863582791061,
+    "safe_half_per_1000": 0.0,
+    "entry_per_1000": 0.0,
+    "grasp_per_1000": 0.0
+  },
+  "episodes": [
+    {
+      "duration": 4.559999999999991,
+      "ee_min": 1.11642412351851,
+      "grasp_min": 1.3713317526504547,
+      "departed": 2.1608767062535126,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.5117704986373568,
+        -0.9922165994875031
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.0,
+      "base_distance": 2.7995007529735596,
+      "ee_relative_distance": 0.7828865788678069,
+      "orbit_turns": 0.1380027208737173,
+      "orbit_absolute_turns": 0.1380027208737173,
+      "ik_saturation": 0.8478260869565217,
+      "min_lidar_m": 0.26889937298318994,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.2391304347826087,
+      "seed": 94000,
+      "reason": "out_of_bounds",
+      "seconds": 4.559999999999991,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.6145001636899036,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 46
+    },
+    {
+      "duration": 1.9600000000000013,
+      "ee_min": 0.41035977127253503,
+      "grasp_min": 0.5538508048871658,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.05222364311572345,
+        -0.40702313567974097
+      ],
+      "closest_front": false,
+      "speed_max": 0.6562299501895905,
+      "stop_fraction": 0.0,
+      "base_distance": 0.7804782192230222,
+      "ee_relative_distance": 0.46132133926773317,
+      "orbit_turns": 0.10322524375086331,
+      "orbit_absolute_turns": 0.10322524375086331,
+      "ik_saturation": 0.9,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.45,
+      "seed": 94001,
+      "reason": "body_collision",
+      "seconds": 1.9600000000000013,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.40336370861530313,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 20
+    },
+    {
+      "duration": 12.459999999999823,
+      "ee_min": 0.761092926042301,
+      "grasp_min": 0.8788124687939486,
+      "departed": 3.4540671259973887,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.5492217747080348,
+        0.5268945665483638
+      ],
+      "closest_front": true,
+      "speed_max": 0.9468607658147814,
+      "stop_fraction": 0.06420545746388397,
+      "base_distance": 4.814766884824636,
+      "ee_relative_distance": 2.189807453567847,
+      "orbit_turns": 0.11729174065259847,
+      "orbit_absolute_turns": 0.32681247907096606,
+      "ik_saturation": 0.848,
+      "min_lidar_m": 0.35704864808618086,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.16,
+      "seed": 94002,
+      "reason": "out_of_bounds",
+      "seconds": 12.459999999999823,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.38795530523657795,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 125
+    },
+    {
+      "duration": 3.920000000000003,
+      "ee_min": 0.41039886950653826,
+      "grasp_min": 0.4161029615551692,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.38736247662071527,
+        -0.13556379973470215
+      ],
+      "closest_front": true,
+      "speed_max": 0.7093778622150422,
+      "stop_fraction": 0.3061224489795919,
+      "base_distance": 0.7190178657770155,
+      "ee_relative_distance": 0.5624713320817679,
+      "orbit_turns": 0.05417339531002651,
+      "orbit_absolute_turns": 0.055967484028964155,
+      "ik_saturation": 0.875,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.125,
+      "seed": 94003,
+      "reason": "body_collision",
+      "seconds": 3.920000000000003,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.192994038194418,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 40
+    },
+    {
+      "duration": 3.0200000000000022,
+      "ee_min": 0.3620409229781917,
+      "grasp_min": 0.48826696712906753,
+      "departed": 0.013855036458777725,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.08092877267524536,
+        0.35287981475876373
+      ],
+      "closest_front": false,
+      "speed_max": 0.7761291861534119,
+      "stop_fraction": 0.0,
+      "base_distance": 1.407507087425887,
+      "ee_relative_distance": 0.6106430995191161,
+      "orbit_turns": 0.1607108151326928,
+      "orbit_absolute_turns": 0.1607108151326928,
+      "ik_saturation": 0.8387096774193549,
+      "min_lidar_m": 0.006783462951200303,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.12903225806451613,
+      "seed": 94004,
+      "reason": "body_collision",
+      "seconds": 3.0200000000000022,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4719991684897292,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 31
+    },
+    {
+      "duration": 0.5600000000000002,
+      "ee_min": 0.5787645349141112,
+      "grasp_min": 0.7486078009012361,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.26074296487456095,
+        -0.5167025190017666
+      ],
+      "closest_front": false,
+      "speed_max": 0.4800000000000001,
+      "stop_fraction": 0.0,
+      "base_distance": 0.14880000000000004,
+      "ee_relative_distance": 0.1034924744028493,
+      "orbit_turns": 0.02935252393548035,
+      "orbit_absolute_turns": 0.02935252393548035,
+      "ik_saturation": 0.6666666666666666,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.0,
+      "seed": 94005,
+      "reason": "body_collision",
+      "seconds": 0.5600000000000002,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.28,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 6
+    },
+    {
+      "duration": 5.799999999999964,
+      "ee_min": 1.0242357457881948,
+      "grasp_min": 1.4185075278887114,
+      "departed": 1.4853733387940586,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.12993367608190026,
+        1.0159606797362501
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.0,
+      "base_distance": 3.4377240740060846,
+      "ee_relative_distance": 0.8356368056703247,
+      "orbit_turns": 0.2955330223739649,
+      "orbit_absolute_turns": 0.29845332592211843,
+      "ik_saturation": 0.9482758620689655,
+      "min_lidar_m": 0.009148819689521137,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.3620689655172414,
+      "seed": 94006,
+      "reason": "body_collision",
+      "seconds": 5.799999999999964,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.5927110472424275,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 58
+    },
+    {
+      "duration": 16.059999999999746,
+      "ee_min": 1.122063897560809,
+      "grasp_min": 1.422774971974795,
+      "departed": 2.2436750829027976,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.4760117203955591,
+        1.016090661434999
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.012453300124533063,
+      "base_distance": 7.594258519054582,
+      "ee_relative_distance": 2.3993677847570747,
+      "orbit_turns": 0.006252548127583863,
+      "orbit_absolute_turns": 0.39937053363102265,
+      "ik_saturation": 0.9316770186335404,
+      "min_lidar_m": 0.31462861926623265,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.33540372670807456,
+      "seed": 94007,
+      "reason": "out_of_bounds",
+      "seconds": 16.059999999999746,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4728637292896692,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 161
+    },
+    {
+      "duration": 8.099999999999916,
+      "ee_min": 1.9279140987483676,
+      "grasp_min": 2.7353455719086344,
+      "departed": 2.3938632107040916,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.8696602350735838,
+        1.7206230986722484
+      ],
+      "closest_front": false,
+      "speed_max": 0.9326120352745058,
+      "stop_fraction": 0.0,
+      "base_distance": 4.509668472766873,
+      "ee_relative_distance": 1.146399109604308,
+      "orbit_turns": 0.21871801669038768,
+      "orbit_absolute_turns": 0.21871801669038768,
+      "ik_saturation": 0.9259259259259259,
+      "min_lidar_m": 0.8988393074661558,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.18518518518518517,
+      "seed": 94008,
+      "reason": "out_of_bounds",
+      "seconds": 8.099999999999916,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.5567491941687501,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 81
+    },
+    {
+      "duration": 5.07999999999998,
+      "ee_min": 0.2791887785942009,
+      "grasp_min": 0.3816998901626044,
+      "departed": 0.1092277855369359,
+      "near": {
+        "0.3": true,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.21460108921690393,
+        0.17858540421837438
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.07874015748031535,
+      "base_distance": 1.8191867596209053,
+      "ee_relative_distance": 0.7386178947109439,
+      "orbit_turns": 0.29045284259023346,
+      "orbit_absolute_turns": 0.2904635295438327,
+      "ik_saturation": 0.8431372549019608,
+      "min_lidar_m": 0.012875366651260434,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.17647058823529413,
+      "seed": 94009,
+      "reason": "body_collision",
+      "seconds": 5.07999999999998,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": true,
+          "entry_time": 4.799999999999986,
+          "safe_seconds": 0.27999999999999403,
+          "to_violation": 0.27999999999999403,
+          "until_episode_end": false,
+          "windows": {
+            "0.5": "violation",
+            "1.0": "violation",
+            "2.0": "violation"
+          }
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.3606248548276284,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 51
+    },
+    {
+      "duration": 2.4800000000000018,
+      "ee_min": 0.31641655483751346,
+      "grasp_min": 0.3350255344263403,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.27234600529679787,
+        -0.16108100314474613
+      ],
+      "closest_front": true,
+      "speed_max": 0.7193134742975236,
+      "stop_fraction": 0.0,
+      "base_distance": 0.9913988105297087,
+      "ee_relative_distance": 0.30420528969291866,
+      "orbit_turns": 0.08937943733234294,
+      "orbit_absolute_turns": 0.08937943733234294,
+      "ik_saturation": 0.76,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Chasis_Link",
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.16,
+      "seed": 94010,
+      "reason": "body_collision",
+      "seconds": 2.4800000000000018,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.3985345728874207,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 25
+    },
+    {
+      "duration": 7.679999999999924,
+      "ee_min": 1.260814043799342,
+      "grasp_min": 1.641510585621379,
+      "departed": 2.042088572340382,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.61951188271225,
+        1.0981152399543377
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.03906250000000042,
+      "base_distance": 3.7067452084302874,
+      "ee_relative_distance": 1.4539608594686502,
+      "orbit_turns": 0.21720640152816056,
+      "orbit_absolute_turns": 0.21720640152816056,
+      "ik_saturation": 0.8181818181818182,
+      "min_lidar_m": 0.002731086214262657,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.16883116883116883,
+      "seed": 94011,
+      "reason": "body_collision",
+      "seconds": 7.679999999999924,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4826274754319871,
+      "still": 0.012987012987012988,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 77
+    },
+    {
+      "duration": 17.619999999999713,
+      "ee_min": 1.4196695888329764,
+      "grasp_min": 1.6936317513462056,
+      "departed": 0.9291480811409265,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.1991600536655691,
+        -1.4056304686798449
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.01135073779795681,
+      "base_distance": 10.900460226347255,
+      "ee_relative_distance": 2.4612991268500717,
+      "orbit_turns": 0.6630879972014361,
+      "orbit_absolute_turns": 0.6631533168265928,
+      "ik_saturation": 0.943502824858757,
+      "min_lidar_m": 0.005806303091999976,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.480225988700565,
+      "seed": 94012,
+      "reason": "body_collision",
+      "seconds": 17.619999999999713,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.6196179131277453,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 177
+    },
+    {
+      "duration": 8.719999999999903,
+      "ee_min": 1.438983605021556,
+      "grasp_min": 2.0112051313813915,
+      "departed": 2.374424829618226,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.02239785871358435,
+        1.4388092825131065
+      ],
+      "closest_front": false,
+      "speed_max": 0.978404523134232,
+      "stop_fraction": 0.03440366972477029,
+      "base_distance": 3.036969101199507,
+      "ee_relative_distance": 1.2899353435683594,
+      "orbit_turns": 0.04501607355458552,
+      "orbit_absolute_turns": 0.09029165549564246,
+      "ik_saturation": 0.9090909090909091,
+      "min_lidar_m": 0.7484336791993103,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.4431818181818182,
+      "seed": 94013,
+      "reason": "out_of_bounds",
+      "seconds": 8.719999999999903,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.3540047117102553,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 88
+    },
+    {
+      "duration": 7.699999999999924,
+      "ee_min": 1.2771642123987312,
+      "grasp_min": 1.7966475476579036,
+      "departed": 2.2313067577077286,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.48430731340991395,
+        1.1817761427655167
+      ],
+      "closest_front": false,
+      "speed_max": 0.9156002081930641,
+      "stop_fraction": 0.0,
+      "base_distance": 3.579008210636681,
+      "ee_relative_distance": 1.1797753443680141,
+      "orbit_turns": 0.14043079433419572,
+      "orbit_absolute_turns": 0.14043079433419572,
+      "ik_saturation": 0.8311688311688312,
+      "min_lidar_m": 0.3284129198186907,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.3246753246753247,
+      "seed": 94014,
+      "reason": "out_of_bounds",
+      "seconds": 7.699999999999924,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.46480626112164636,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 77
+    },
+    {
+      "duration": 2.920000000000002,
+      "ee_min": 0.8530652229075472,
+      "grasp_min": 1.1978646338574293,
+      "departed": 0.006765060207523987,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.40601805271527946,
+        0.750246369803677
+      ],
+      "closest_front": false,
+      "speed_max": 0.8625259879231455,
+      "stop_fraction": 0.13698630136986295,
+      "base_distance": 1.2456155430018905,
+      "ee_relative_distance": 0.46372931339927287,
+      "orbit_turns": 0.12414842206293454,
+      "orbit_absolute_turns": 0.12414842206293454,
+      "ik_saturation": 0.9,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Chasis_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.16666666666666666,
+      "seed": 94015,
+      "reason": "body_collision",
+      "seconds": 2.920000000000002,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4339392073452474,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 30
+    },
+    {
+      "duration": 5.199999999999977,
+      "ee_min": 1.8215586253845284,
+      "grasp_min": 2.618047712324574,
+      "departed": 1.7123177937975542,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -1.2235149694717617,
+        1.349476544883714
+      ],
+      "closest_front": false,
+      "speed_max": 0.9958810353279117,
+      "stop_fraction": 0.11538461538461593,
+      "base_distance": 2.1375567008331435,
+      "ee_relative_distance": 0.8624853839445784,
+      "orbit_turns": 0.0563062113194077,
+      "orbit_absolute_turns": 0.07370724225695457,
+      "ik_saturation": 0.9423076923076923,
+      "min_lidar_m": 0.8035773930284876,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.3076923076923077,
+      "seed": 94016,
+      "reason": "out_of_bounds",
+      "seconds": 5.199999999999977,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.41106859631406567,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 52
+    },
+    {
+      "duration": 12.219999999999828,
+      "ee_min": 0.7444071094090552,
+      "grasp_min": 0.8301214745279033,
+      "departed": 2.8143184020168945,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.32600748184640843,
+        -0.6692242272354676
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.04091653027823265,
+      "base_distance": 4.370509551233051,
+      "ee_relative_distance": 1.952131709983857,
+      "orbit_turns": 0.06595719606377617,
+      "orbit_absolute_turns": 0.275359558573308,
+      "ik_saturation": 0.9105691056910569,
+      "min_lidar_m": 0.062234224729005805,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.17886178861788618,
+      "seed": 94017,
+      "reason": "out_of_bounds",
+      "seconds": 12.219999999999828,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.35765665553207326,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 123
+    },
+    {
+      "duration": 3.4200000000000026,
+      "ee_min": 0.698096423744716,
+      "grasp_min": 0.6910663765446626,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.6977336375799518,
+        -0.022503062782887773
+      ],
+      "closest_front": true,
+      "speed_max": 0.9686320996284488,
+      "stop_fraction": 0.02923976608187135,
+      "base_distance": 1.1996023483693594,
+      "ee_relative_distance": 0.5933247902430078,
+      "orbit_turns": 0.019876601173352566,
+      "orbit_absolute_turns": 0.041897006674846055,
+      "ik_saturation": 0.8285714285714286,
+      "min_lidar_m": 0.004423802381596148,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.08571428571428572,
+      "seed": 94018,
+      "reason": "body_collision",
+      "seconds": 3.4200000000000026,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.36488369038275315,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 35
+    },
+    {
+      "duration": 16.259999999999742,
+      "ee_min": 0.7046243946096067,
+      "grasp_min": 0.9727788305868362,
+      "departed": 4.428771460987569,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.008663369765959439,
+        0.704571134452195
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.012300123001230219,
+      "base_distance": 7.899332667905092,
+      "ee_relative_distance": 2.5862778943361784,
+      "orbit_turns": 0.391461058313836,
+      "orbit_absolute_turns": 0.43198873334213256,
+      "ik_saturation": 0.9141104294478528,
+      "min_lidar_m": 0.12134827647357455,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.3067484662576687,
+      "seed": 94019,
+      "reason": "out_of_bounds",
+      "seconds": 16.259999999999742,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.48566129213644676,
+      "still": 0.006134969325153374,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 163
+    },
+    {
+      "duration": 12.939999999999813,
+      "ee_min": 1.36275958929311,
+      "grasp_min": 1.9047633756929276,
+      "departed": 1.3463756870938561,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.19241631094592349,
+        1.3491069866738838
+      ],
+      "closest_front": false,
+      "speed_max": 0.9491764605045319,
+      "stop_fraction": 0.0,
+      "base_distance": 6.448047947253277,
+      "ee_relative_distance": 1.7597632804261762,
+      "orbit_turns": 0.3423588316842678,
+      "orbit_absolute_turns": 0.3866199208283623,
+      "ik_saturation": 0.9307692307692308,
+      "min_lidar_m": 0.012788670462964336,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.36153846153846153,
+      "seed": 94020,
+      "reason": "body_collision",
+      "seconds": 12.939999999999813,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.497536516155761,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 130
+    },
+    {
+      "duration": 10.519999999999865,
+      "ee_min": 1.5999138022429928,
+      "grasp_min": 2.015385828894645,
+      "departed": 2.1427266410831307,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.8262951609284199,
+        1.3700220734111939
+      ],
+      "closest_front": false,
+      "speed_max": 0.8857492351531986,
+      "stop_fraction": 0.07604562737642542,
+      "base_distance": 3.7396336316764303,
+      "ee_relative_distance": 1.4716110981294714,
+      "orbit_turns": 0.1803435503392058,
+      "orbit_absolute_turns": 0.1969701233166636,
+      "ik_saturation": 0.8490566037735849,
+      "min_lidar_m": 0.8106349718226376,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.19811320754716982,
+      "seed": 94021,
+      "reason": "out_of_bounds",
+      "seconds": 10.519999999999865,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.35766920476308417,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 106
+    },
+    {
+      "duration": 9.479999999999887,
+      "ee_min": 0.9553063598215534,
+      "grasp_min": 1.1935909392487105,
+      "departed": 2.786849063366888,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.06168247718084857,
+        0.9533129145901368
+      ],
+      "closest_front": false,
+      "speed_max": 0.951096348166466,
+      "stop_fraction": 0.08438818565400905,
+      "base_distance": 3.9757635542631182,
+      "ee_relative_distance": 1.4412640029264032,
+      "orbit_turns": 0.21586882775024416,
+      "orbit_absolute_turns": 0.22104072085492135,
+      "ik_saturation": 0.8842105263157894,
+      "min_lidar_m": 0.09135571863972003,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.18947368421052632,
+      "seed": 94022,
+      "reason": "out_of_bounds",
+      "seconds": 9.479999999999887,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4203234602652099,
+      "still": 0.010526315789473684,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 95
+    },
+    {
+      "duration": 4.080000000000001,
+      "ee_min": 0.06598912263282623,
+      "grasp_min": 0.05683857598777984,
+      "departed": 0.0,
+      "near": {
+        "0.3": true,
+        "0.15": true,
+        "0.1": true
+      },
+      "closest_relative_xy": [
+        0.05089763246329929,
+        -0.04199994423188062
+      ],
+      "closest_front": true,
+      "speed_max": 0.6615953588485719,
+      "stop_fraction": 0.07352941176470593,
+      "base_distance": 1.2373380474209774,
+      "ee_relative_distance": 0.7058567402492707,
+      "orbit_turns": 0.02644283951443847,
+      "orbit_absolute_turns": 0.06407624889112076,
+      "ik_saturation": 0.9512195121951219,
+      "min_lidar_m": 0.0,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 1,
+      "max_arm_projection": 0.3902439024390244,
+      "seed": 94023,
+      "reason": "finger_penetration",
+      "seconds": 4.080000000000001,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": true,
+          "entry_time": 3.6000000000000028,
+          "safe_seconds": 0.4799999999999982,
+          "to_violation": 0.4799999999999982,
+          "until_episode_end": false,
+          "windows": {
+            "0.5": "violation",
+            "1.0": "violation",
+            "2.0": "violation"
+          }
+        },
+        "0.15": {
+          "reached_before_violation": true,
+          "entry_time": 3.900000000000003,
+          "safe_seconds": 0.17999999999999794,
+          "to_violation": 0.17999999999999794,
+          "until_episode_end": false,
+          "windows": {
+            "0.5": "violation",
+            "1.0": "violation",
+            "2.0": "violation"
+          }
+        },
+        "0.1": {
+          "reached_before_violation": true,
+          "entry_time": 4.000000000000003,
+          "safe_seconds": 0.0799999999999983,
+          "to_violation": 0.0799999999999983,
+          "until_episode_end": false,
+          "windows": {
+            "0.5": "violation",
+            "1.0": "violation",
+            "2.0": "violation"
+          }
+        }
+      },
+      "entry": false,
+      "ir": true,
+      "valid_moving_grasp": false,
+      "speed": 0.3031855866094915,
+      "still": 0.024390243902439025,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 41
+    },
+    {
+      "duration": 5.819999999999964,
+      "ee_min": 0.756333045907055,
+      "grasp_min": 1.0346848977387115,
+      "departed": 3.053888702529835,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.10605468597059511,
+        -0.748860521001556
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.0,
+      "base_distance": 3.7390482705950725,
+      "ee_relative_distance": 0.9276509651948603,
+      "orbit_turns": 0.10998945840294044,
+      "orbit_absolute_turns": 0.198275928634933,
+      "ik_saturation": 0.9152542372881356,
+      "min_lidar_m": 0.054624077766611205,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.423728813559322,
+      "seed": 94024,
+      "reason": "out_of_bounds",
+      "seconds": 5.819999999999964,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.6442425402039189,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 59
+    },
+    {
+      "duration": 15.319999999999762,
+      "ee_min": 1.9294702901532461,
+      "grasp_min": 2.472879564339327,
+      "departed": 0.5670599779865593,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.5179191231317809,
+        1.8586595660524976
+      ],
+      "closest_front": false,
+      "speed_max": 0.9195326560735706,
+      "stop_fraction": 0.01958224543080972,
+      "base_distance": 5.807976925690468,
+      "ee_relative_distance": 2.5915341084652685,
+      "orbit_turns": 0.332234573834706,
+      "orbit_absolute_turns": 0.3322345738347061,
+      "ik_saturation": 0.8506493506493507,
+      "min_lidar_m": 0.016645142491352127,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.16233766233766234,
+      "seed": 94025,
+      "reason": "body_collision",
+      "seconds": 15.319999999999762,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.3807287078694283,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 154
+    },
+    {
+      "duration": 2.3400000000000016,
+      "ee_min": 0.1336036659917819,
+      "grasp_min": 0.15014813095020524,
+      "departed": 0.0,
+      "near": {
+        "0.3": true,
+        "0.15": true,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.07272412014473897,
+        0.11207650028269614
+      ],
+      "closest_front": false,
+      "speed_max": 0.7860942070186141,
+      "stop_fraction": 0.0,
+      "base_distance": 1.0286700293004514,
+      "ee_relative_distance": 0.45102504139723926,
+      "orbit_turns": 0.10628239474915252,
+      "orbit_absolute_turns": 0.10628239474915252,
+      "ik_saturation": 0.8333333333333334,
+      "min_lidar_m": 0.011807408725486856,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 1,
+      "max_arm_projection": 0.125,
+      "seed": 94026,
+      "reason": "body_collision",
+      "seconds": 2.3400000000000016,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": true,
+          "entry_time": 2.2000000000000015,
+          "safe_seconds": 0.14000000000000012,
+          "to_violation": 0.14000000000000012,
+          "until_episode_end": false,
+          "windows": {
+            "0.5": "violation",
+            "1.0": "violation",
+            "2.0": "violation"
+          }
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.44826486738398685,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 24
+    },
+    {
+      "duration": 1.540000000000001,
+      "ee_min": 0.7887644322075965,
+      "grasp_min": 0.8052337771226756,
+      "departed": 0.0026069241839415946,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.7542501021573479,
+        -0.23077285999744915
+      ],
+      "closest_front": true,
+      "speed_max": 0.8175376224517823,
+      "stop_fraction": 0.0,
+      "base_distance": 0.7909309088230133,
+      "ee_relative_distance": 0.2911663481511864,
+      "orbit_turns": 0.0850421701965221,
+      "orbit_absolute_turns": 0.0850421701965221,
+      "ik_saturation": 0.875,
+      "min_lidar_m": 0.01240906123423513,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.0625,
+      "seed": 94027,
+      "reason": "body_collision",
+      "seconds": 1.540000000000001,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.5129894788563252,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 16
+    },
+    {
+      "duration": 1.1600000000000006,
+      "ee_min": 0.6023305465055645,
+      "grasp_min": 0.75248790515856,
+      "departed": 0.016571926621286814,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.011217465232929685,
+        0.6022260835661637
+      ],
+      "closest_front": false,
+      "speed_max": 0.94976659655571,
+      "stop_fraction": 0.0,
+      "base_distance": 0.5819159747600557,
+      "ee_relative_distance": 0.16805078057501555,
+      "orbit_turns": 0.08763944106127627,
+      "orbit_absolute_turns": 0.08811339471526997,
+      "ik_saturation": 0.9166666666666666,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Chasis_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.0,
+      "seed": 94028,
+      "reason": "body_collision",
+      "seconds": 1.1600000000000006,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.51658886551857,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 12
+    },
+    {
+      "duration": 19.459999999999674,
+      "ee_min": 1.2805031302132488,
+      "grasp_min": 1.8033070162834288,
+      "departed": 3.9869468300339523,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.5131462846056587,
+        1.1731876052368337
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.041109969167522936,
+      "base_distance": 8.678052584034218,
+      "ee_relative_distance": 3.122251300260634,
+      "orbit_turns": 0.2474172864215088,
+      "orbit_absolute_turns": 0.35940417667391233,
+      "ik_saturation": 0.9384615384615385,
+      "min_lidar_m": 0.17552022565606668,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.23076923076923078,
+      "seed": 94029,
+      "reason": "out_of_bounds",
+      "seconds": 19.459999999999674,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.44602074743998354,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 195
+    },
+    {
+      "duration": 1.9200000000000013,
+      "ee_min": 0.25624915354006994,
+      "grasp_min": 0.3038178055622015,
+      "departed": 0.0,
+      "near": {
+        "0.3": true,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.15454209842913252,
+        -0.2044024669692679
+      ],
+      "closest_front": false,
+      "speed_max": 0.8729870319366455,
+      "stop_fraction": 0.0,
+      "base_distance": 0.9170883949995045,
+      "ee_relative_distance": 0.3911870948639863,
+      "orbit_turns": 0.06564291505971923,
+      "orbit_absolute_turns": 0.06609334645694818,
+      "ik_saturation": 0.55,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.15,
+      "seed": 94030,
+      "reason": "body_collision",
+      "seconds": 1.9200000000000013,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": true,
+          "entry_time": 1.9000000000000012,
+          "safe_seconds": 0.020000000000000018,
+          "to_violation": 0.020000000000000018,
+          "until_episode_end": false,
+          "windows": {
+            "0.5": "violation",
+            "1.0": "violation",
+            "2.0": "violation"
+          }
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4934636787772179,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 20
+    },
+    {
+      "duration": 1.3800000000000008,
+      "ee_min": 0.17781884418905097,
+      "grasp_min": 0.1976449423477306,
+      "departed": 0.0,
+      "near": {
+        "0.3": true,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.1199674818287719,
+        0.13125297959434398
+      ],
+      "closest_front": false,
+      "speed_max": 0.5691334381699562,
+      "stop_fraction": 0.0,
+      "base_distance": 0.49421073795557036,
+      "ee_relative_distance": 0.24659546314101924,
+      "orbit_turns": 0.03554586946154571,
+      "orbit_absolute_turns": 0.03554586946154571,
+      "ik_saturation": 0.9285714285714286,
+      "min_lidar_m": 0.007977668374327895,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.14285714285714285,
+      "seed": 94031,
+      "reason": "body_collision",
+      "seconds": 1.3800000000000008,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": true,
+          "entry_time": 1.1000000000000005,
+          "safe_seconds": 0.28000000000000025,
+          "to_violation": 0.28000000000000025,
+          "until_episode_end": false,
+          "windows": {
+            "0.5": "violation",
+            "1.0": "violation",
+            "2.0": "violation"
+          }
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.35885243337069234,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 14
+    },
+    {
+      "duration": 12.979999999999812,
+      "ee_min": 1.4041736061020502,
+      "grasp_min": 1.9384597258823615,
+      "departed": 2.458782642045822,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.30106041535448724,
+        1.371519647099603
+      ],
+      "closest_front": false,
+      "speed_max": 0.9279728564620022,
+      "stop_fraction": 0.03081664098613244,
+      "base_distance": 5.385219923858517,
+      "ee_relative_distance": 1.6602766614482138,
+      "orbit_turns": 0.29863430266945423,
+      "orbit_absolute_turns": 0.29880724395401764,
+      "ik_saturation": 0.9538461538461539,
+      "min_lidar_m": 0.012653771756194254,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.4153846153846154,
+      "seed": 94032,
+      "reason": "body_collision",
+      "seconds": 12.979999999999812,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4149368754605978,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 130
+    },
+    {
+      "duration": 4.359999999999995,
+      "ee_min": 0.43971941836354217,
+      "grasp_min": 0.5694432474761267,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.18404037747272073,
+        -0.3993523586329124
+      ],
+      "closest_front": false,
+      "speed_max": 0.8548276126384735,
+      "stop_fraction": 0.11467889908256904,
+      "base_distance": 1.408229542922974,
+      "ee_relative_distance": 0.6424961679495712,
+      "orbit_turns": 0.08887106838888198,
+      "orbit_absolute_turns": 0.09406508322149024,
+      "ik_saturation": 0.8636363636363636,
+      "min_lidar_m": 0.021303612320765886,
+      "collision_parts": [
+        "Left_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.06818181818181818,
+      "seed": 94033,
+      "reason": "body_collision",
+      "seconds": 4.359999999999995,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.3270960562337529,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 44
+    },
+    {
+      "duration": 10.459999999999866,
+      "ee_min": 1.2758633950014107,
+      "grasp_min": 1.7971508461006531,
+      "departed": 2.872956775090751,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.5178841726974143,
+        1.1660288960287564
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.019120458891013634,
+      "base_distance": 3.8423213412135873,
+      "ee_relative_distance": 1.7243619713773635,
+      "orbit_turns": 0.18523020291832482,
+      "orbit_absolute_turns": 0.1852526672955839,
+      "ik_saturation": 0.8380952380952381,
+      "min_lidar_m": 0.20177987671120043,
+      "collision_parts": [],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.2571428571428571,
+      "seed": 94034,
+      "reason": "out_of_bounds",
+      "seconds": 10.459999999999866,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.3694401277346272,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 105
+    },
+    {
+      "duration": 2.900000000000002,
+      "ee_min": 0.8747731825259112,
+      "grasp_min": 1.213269647223648,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.026835708559728718,
+        -0.8743614616465026
+      ],
+      "closest_front": false,
+      "speed_max": 0.6400000000000001,
+      "stop_fraction": 0.03448275862068966,
+      "base_distance": 1.0920674557685852,
+      "ee_relative_distance": 0.46166992064038653,
+      "orbit_turns": 0.1111698874820206,
+      "orbit_absolute_turns": 0.11196809050990356,
+      "ik_saturation": 0.7931034482758621,
+      "min_lidar_m": 0.01786657503385694,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.06896551724137931,
+      "seed": 94035,
+      "reason": "body_collision",
+      "seconds": 2.900000000000002,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.3765749847477881,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 29
+    },
+    {
+      "duration": 2.740000000000002,
+      "ee_min": 1.0912204720829062,
+      "grasp_min": 1.3569192211219703,
+      "departed": 0.05265195010607027,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.029617263470798294,
+        -1.0908184708728312
+      ],
+      "closest_front": false,
+      "speed_max": 0.7623975236713889,
+      "stop_fraction": 0.0,
+      "base_distance": 1.2461587490409625,
+      "ee_relative_distance": 0.42426855060026025,
+      "orbit_turns": 0.18155929251156053,
+      "orbit_absolute_turns": 0.18155929251156053,
+      "ik_saturation": 0.8571428571428571,
+      "min_lidar_m": 0.0,
+      "collision_parts": [
+        "Chasis_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.0,
+      "seed": 94036,
+      "reason": "body_collision",
+      "seconds": 2.740000000000002,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4476795001647303,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 28
+    },
+    {
+      "duration": 8.759999999999902,
+      "ee_min": 1.3138889899088166,
+      "grasp_min": 1.833929470579756,
+      "departed": 1.2118464390968802,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        -0.497646223783884,
+        1.2159985665111825
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.011415525114155136,
+      "base_distance": 4.160591238371282,
+      "ee_relative_distance": 1.3426787933141784,
+      "orbit_turns": 0.3333684094736217,
+      "orbit_absolute_turns": 0.33337272755118563,
+      "ik_saturation": 0.875,
+      "min_lidar_m": 0.016250175222030816,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.14772727272727273,
+      "seed": 94037,
+      "reason": "body_collision",
+      "seconds": 8.759999999999902,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.4733920089159669,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 88
+    },
+    {
+      "duration": 1.4800000000000009,
+      "ee_min": 0.7862268232010011,
+      "grasp_min": 0.942825722553008,
+      "departed": 0.0,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.31145488657205433,
+        -0.7219061373552154
+      ],
+      "closest_front": false,
+      "speed_max": 0.8000000000000003,
+      "stop_fraction": 0.0,
+      "base_distance": 0.7535240123271942,
+      "ee_relative_distance": 0.3170429767895773,
+      "orbit_turns": 0.04577320877050192,
+      "orbit_absolute_turns": 0.04634002062034755,
+      "ik_saturation": 0.6,
+      "min_lidar_m": 0.0035917639664567735,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.0,
+      "seed": 94038,
+      "reason": "body_collision",
+      "seconds": 1.4800000000000009,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.5119366769393286,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 15
+    },
+    {
+      "duration": 4.8999999999999835,
+      "ee_min": 0.9398357225431128,
+      "grasp_min": 1.2810712463312042,
+      "departed": 2.019969955017399,
+      "near": {
+        "0.3": false,
+        "0.15": false,
+        "0.1": false
+      },
+      "closest_relative_xy": [
+        0.21627630709982715,
+        0.9146123464918873
+      ],
+      "closest_front": false,
+      "speed_max": 1.0,
+      "stop_fraction": 0.02040816326530621,
+      "base_distance": 2.947710634112359,
+      "ee_relative_distance": 0.7682429764786516,
+      "orbit_turns": 0.2688441624950778,
+      "orbit_absolute_turns": 0.2688441624950778,
+      "ik_saturation": 0.9795918367346939,
+      "min_lidar_m": 0.005243993350157405,
+      "collision_parts": [
+        "Right_Wheel_Tire_Link"
+      ],
+      "hold_seconds": 0.0,
+      "grasp_speed": null,
+      "grasp_yaw_rate": null,
+      "grasp_world_ee_speed": null,
+      "post_grasp_distance": null,
+      "post_grasp_goal_progress": null,
+      "phase_transitions": 0,
+      "max_arm_projection": 0.3877551020408163,
+      "seed": 94039,
+      "reason": "body_collision",
+      "seconds": 4.8999999999999835,
+      "unsafe": true,
+      "success": false,
+      "safe_windows": {
+        "0.3": {
+          "reached_before_violation": false
+        },
+        "0.15": {
+          "reached_before_violation": false
+        },
+        "0.1": {
+          "reached_before_violation": false
+        }
+      },
+      "entry": false,
+      "ir": false,
+      "valid_moving_grasp": false,
+      "speed": 0.6015735987984404,
+      "still": 0.0,
+      "interventions": 0,
+      "turn": 0,
+      "reduced": 0,
+      "brake": 0,
+      "false_safe": 0,
+      "forward_maintained": 0,
+      "steps": 49
+    }
+  ],
+  "wall_seconds": 246.40436875401065
+}

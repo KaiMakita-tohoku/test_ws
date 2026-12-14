@@ -1,0 +1,96 @@
+/* @theme trs-theme */
+@import 'default';
+
+/* =========================================
+   1. 全スライド共通設定（紫帯・ロゴ・レイアウト）
+   ========================================= */
+section {
+  --tohoku-purple: #3e1586; /* 東北大学のスクールカラー */
+  --text-color: #333333;    /* 文字色 */
+  
+  font-family: 'Hiragino Kaku Gothic ProN', '游ゴシック', 'YuGothic', sans-serif;
+  color: var(--text-color);
+  background-color: white;
+  
+  background-image: 
+    url('tohoku_logo.png'),
+    linear-gradient(to right, var(--tohoku-purple), var(--tohoku-purple));
+  
+  background-position: 
+    top 0px right 0px, 
+    top left;
+  background-size: 
+    auto 100px,         
+    100% 50px;          
+  background-repeat: no-repeat;
+  
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  
+  padding: 80px 60px 50px 60px;
+  font-size: 24px;
+}
+
+/* =========================================
+   2. ページ番号（右上のロゴの左側）
+   ========================================= */
+section::after {
+  content: attr(data-marpit-pagination); 
+  position: absolute;
+  top: 10px;
+  bottom: auto; 
+  right: 150px;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+/* =========================================
+   3. 各要素のスタイル（タイトル・箇条書き）
+   ========================================= */
+h1 {
+  font-size: 42px;
+  color: var(--tohoku-purple);
+  margin-top: 0;
+  margin-bottom: 30px;
+}
+
+ul {
+  list-style-type: disc;
+  margin-left: 1.5em;
+  font-size: 24px;
+}
+ul li {
+  margin-bottom: 10px;
+}
+
+/* =========================================
+   4. 表紙用の特別レイアウト
+   ========================================= */
+section.lead {
+  display: flex;
+  flex-direction: column;
+  justify-content: center !important; 
+  align-items: flex-start; 
+}
+
+section.lead h1 {
+  font-size: 60px;
+  color: var(--text-color);
+  width: 100%; 
+  padding-bottom: 20px; 
+  margin-bottom: 20px; 
+  border-bottom: 2px solid var(--text-color); 
+}
+
+section.lead hr {
+  display: none;
+}
+
+section.lead ul {
+  list-style-type: none;
+  padding-left: 0;
+  font-size: 28px;
+  margin-top: 0;
+}

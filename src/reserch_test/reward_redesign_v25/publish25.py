@@ -60,7 +60,8 @@ def report():
             latest=read(folder/'latest.json') if (folder/'latest.json').exists() else {}
             steps=latest.get('steps',0)
             state='completed' if complete and complete.get('steps')==steps else 'in_progress' if latest else 'not_run'
-            records={p.stem:read(p) for p in sorted(folder.glob('evaluation_*.json'))}
+            records={p.stem:read(p) for p in sorted(folder.glob('evaluation_*.json'))
+                     if p.stem.removeprefix('evaluation_').isdigit()}
             status[suite][c]=dict(state=state,steps=steps,seconds=complete.get('seconds'),evaluations=list(records))
             if complete: out[f'{suite}/{c}']=dict(complete,evaluations=records)
     write(ROOT/'execution_status.json',status)
@@ -68,6 +69,8 @@ def report():
     write(CONFIGS/'condition_configs.json',{c:dict(SETTINGS,condition=c,
         observation_dim=147+22*static+28*dynamic,static=static,dynamic=dynamic)
         for c,(static,dynamic) in CONDITIONS.items()})
+    from summary25 import summarize_gpu
+    summarize_gpu(ROOT,CONDITIONS)
     data=derive()
     write(RESULTS/'findings.json',data)
     folder=ROOT/'reports'
@@ -175,6 +178,8 @@ def figures():
         ax.set(xlabel='World x (m)',ylabel='World y (m)',aspect='equal',title='Matched branches, seed 31005')
         ax.legend(fontsize=7)
         save(fig,'branches')
+    from summary25 import plot_gpu
+    plot_gpu(ROOT,folder)
     return folder
 
 def videos():
@@ -245,12 +250,15 @@ def videos():
                     writer.grab_frame()
             plt.close(fig)
             paths.append(path)
+    from summary25 import gpu_videos
+    paths.extend(gpu_videos(ROOT,video_settings))
     return paths
 
 def sensitivity(checkpoint):
     path=Path(checkpoint)
     learner=StablePPO.load(path,device='cpu')
-    latest=sorted((path.parent/'rollouts').glob('*.npz'))[-1]
+    step=int(path.stem.removeprefix('checkpoint_'))
+    latest=path.parent/'rollouts'/f'{step or 4096:09d}.npz'
     with np.load(latest) as d:
         obs=torch.as_tensor(d['observations'].reshape(-1,*learner.observation_space.shape)[::32]).requires_grad_()
     columns=[]
@@ -265,7 +273,7 @@ def sensitivity(checkpoint):
         values.append(gradient.abs().mean(0).tolist())
     payload=dict(checkpoint=str(path),sample_count=len(obs),actor_abs_gradients=columns,critic_abs_gradients=values,
         interpretation='Local gradients on recorded inputs; does not establish physical or causal effect.')
-    write(RESULTS/f'sensitivity_{path.parent.name}.json',payload)
+    write(RESULTS/f'sensitivity_{path.parent.name}_{step}.json',payload)
     return payload
 
 def optuna_geometry():
@@ -292,6 +300,8 @@ def archive(kind='summary'):
     if kind not in ('summary','full_logs','models_videos'): raise ValueError(kind)
     from experiment import hardware
     status=report()
+    if kind=='summary' and any(x['evaluations'] for x in status['gpu'].values()):
+        figures()
     write(ROOT/'environment_info.json',hardware())
     now=datetime.now().astimezone()
     output=HERE/f'reward_redesign_v25_{now:%Y%m%d_%H%M%S}_{kind}.zip'
@@ -308,7 +318,7 @@ def archive(kind='summary'):
         if not p.is_file() or p.name.startswith(('tmp','.')) or p.name.endswith(('-wal','-shm','-journal','.tmp')):
             continue
         path=p.relative_to(ROOT)
-        category='models_videos' if p.suffix in ('.zip','.mp4','.rng') else 'full_logs' if path.parts[0]=='raw' or p.suffix=='.npz' else 'summary'
+        category='models_videos' if p.suffix in ('.zip','.mp4','.rng') else 'full_logs' if path.parts[0]=='raw' or 'traces' in path.parts or p.suffix=='.npz' else 'summary'
         if category==kind: sources[path.as_posix()]=p
         elif category!=kind: omitted.append(path.as_posix())
     prefix='reward_redesign_v25_results/'

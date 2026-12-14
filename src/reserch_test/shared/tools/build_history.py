@@ -79,7 +79,9 @@ changes=[
 ('回避後の未払い回復、探索の負報酬','距離2種類×Record-signed・Signed-difference・Record-positive。係数6。符号差分の長滞留往復で割引利得を確認しGPU選定から除外。')]
 metrics={'衝突率':'body_collision_rate','貫通率':'finger_penetration_rate','範囲外':'out_of_bounds_rate','時間切れ':'timeout_rate','速度':'mean_drive_m_s_mean','停止秒':'stopped_seconds_mean','EE距離':'minimum_ee_m_mean','把持範囲距離':'minimum_grasp_distance_m_mean','到達半径':'region_reached_mean','カメラ':'camera_detected_ever_mean','進入':'ever_normal_entry_mean','IR':'ir_detected_ever_mean','移動把持':'normal_pickup_rate','真値把持':'truth_pickup_rate','搬送':'truth_success_rate','把持速度':'grasp_speed_mean_m_s'}
 data=[]
-paths=list(root.glob('reward_redesign_v[0-9]*_20*/**/learning_curve.json'))
+result_roots=(root,root/'archive'/'experiment_results',root/'archive'/'experiment_results'/'legacy_runs')
+paths={curve.resolve() for location in result_roots
+       for curve in location.glob('reward_redesign_v[0-9]*_20*/**/learning_curve.json')}
 for p in sorted(paths):
     v=int(re.search(r'reward_redesign_v(\d+)_',p.relative_to(root).as_posix())[1])
     if v>10:continue

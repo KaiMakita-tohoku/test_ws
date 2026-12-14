@@ -1,11 +1,11 @@
 # 現在のタスク
 
-Status: CPU validation complete
+Status: CPU validation complete, GPU approval pending
 Use: startup
 
-Version: v25
+Version: v31
 GPU approval: none
 
-V25-A〜DのCPU統合と資料作成を完了。次は結果レビューとGPU開始の判断。長時間GPU学習は未実行。
+V25-A相当のCPU統合と短縮再開を検証。長い学習予算と自然成功の定着は未検証。
 
-[タスク仕様](v25.md)
+[タスク仕様](v31.md)

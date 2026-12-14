@@ -4,6 +4,9 @@
 |---|---|---|---|---|
 | archive/completed_tasks/index.md | completed_tasks | history | 2026-12-13 | historical |
 | archive/completed_tasks/v24.md | v24のCPU段階 | completed research phase | 2026-12-13 | historical |
+| archive/completed_tasks/v29.md | v29 CPU検証完了 | completed CPU task | 2026-12-14 | completed, GPU held |
+| archive/completed_tasks/v30.md | v30 CPU物理検証完了 | completed CPU physical task | 2026-12-14 | completed, GPU held |
+| archive/completed_tasks/v31.md | v31 CPU統合検証と学習Notebook準備 | completed CPU task | 2026-12-14 | CPU complete, GPU pending |
 | archive/historical_instructions/index.md | historical_instructions | history | 2026-12-13 | historical |
 | archive/index.md | 過去の判断とタスク | history | 2026-12-13 | current |
 | archive/superseded_decisions/index.md | superseded_decisions | history | 2026-12-13 | historical |
@@ -24,11 +27,18 @@
 | evidence/experiments/v22.md | v22 | reproduction | 2026-12-13 | current |
 | evidence/experiments/v23.md | v23 | reproduction | 2026-12-13 | current |
 | evidence/experiments/v25.md | v25 | reproduction | — | CPU validation complete |
+| evidence/experiments/v26.md | v26 CPU Safety Filter検証 | v26 CPU evidence | — | provisional |
+| evidence/experiments/v27.md | v27 時間相関探索のCPU結果 | v27 exploration evidence | — | CPU verified |
+| evidence/experiments/v28.md | v28 内発的報酬のCPU比較 | intrinsic exploration evidence | — | CPU verified |
+| evidence/experiments/v29.md | v29 台車運動補償つきEE速度行動 | action_space | 2026-12-14 | CPU verified, GPU held |
+| evidence/experiments/v30.md | v30 実現可能なEE行動空間とC2認証 | action space and certification evidence | 2026-12-14 | CPU physical validation, GPU held |
+| evidence/experiments/v31.md | v31 既存角度方式の学習予算検証準備 | training budget and event retention | 2026-12-14 | CPU integration, GPU unexecuted |
 | evidence/exploration.md | exploration | exploration | 2026-12-13 | current |
 | evidence/gradient_conflict.md | gradient_conflict | gradient_conflict | 2026-12-13 | current |
 | evidence/grasp_and_transport.md | grasp_and_transport | grasp_and_transport | 2026-12-13 | current |
 | evidence/index.md | 根拠索引 | evidence | 2026-12-13 | current |
 | evidence/known_bugs.md | known_bugs | known_bugs | 2026-12-13 | current |
+| evidence/performance.md | v25 CPU環境性能の予備計測 | runtime performance | — | provisional |
 | evidence/reward_design.md | reward_design | reward_design | 2026-12-13 | current |
 | evidence/safety.md | safety | safety | 2026-12-13 | current |
 | implementation/action_adapter.md | action_adapter | action_adapter | 2026-12-13 | current |
@@ -37,8 +47,17 @@
 | implementation/logging.md | logging | logging | 2026-12-13 | current |
 | implementation/notebook_and_archive.md | notebook_and_archive | notebook_and_archive | 2026-12-13 | current |
 | implementation/observation.md | observation | observation | 2026-12-13 | current |
+| implementation/performance.md | v25環境性能の計測 | runtime performance | — | current |
 | implementation/ppo.md | ppo | ppo | 2026-12-13 | current |
 | implementation/reward.md | reward | reward | 2026-12-13 | current |
-| tasks/current.md | 現在のタスク | startup | — | CPU validation complete |
+| implementation/safety_filter.md | v26 Safety Filter | local collision avoidance | — | provisional |
+| tasks/current.md | 現在のタスク | startup | — | CPU validation complete, GPU approval pending |
+| tasks/performance_v25.md | v25独立性能調査 | runtime performance | — | C2 prototype and CPU equivalence validated |
 | tasks/v24.md | v24作業仕様 | v24 | 2026-12-13 | current |
 | tasks/v25.md | v25 作業仕様 | observation, geometric diagnostics, CPU validation | — | CPU validation complete |
+| tasks/v26.md | v26 旋回優先Safety Filter | v26 safety experiments | — | CPU validation |
+| tasks/v27.md | v27 時間相関・複数時間スケール探索 | v27 exploration | — | CPU validation complete |
+| tasks/v28.md | v28 内発的報酬探索 | v28 exploration | — | CPU validation complete |
+| tasks/v29.md | v29 台車運動補償を含むEE行動空間 | task-space action experiment | — | CPU comparison complete, GPU held |
+| tasks/v30.md | v30 実現可能なEE行動空間とC2認証 | task-space action feasibility | — | CPU physical validation complete, GPU held |
+| tasks/v31.md | v31 既存関節角度行動・学習予算と成功経験定着 | learning-budget and rare-event retention | — | CPU integration complete, GPU awaits approval |

@@ -57,6 +57,13 @@ Thumbs.db
 /src/line_segment_geenerator/segment_*/moving_traces.json.gz
 /src/line_segment_geenerator/segment_*/moving_traces.jsonl.gz
 /src/reserch_test/reward_redesign_v17_*/**/checkpoint_*.pt
-/src/reserch_test/reward_redesign_v17_*_results.zip
 /src/reserch_test/reward_redesign_v18_*/**/checkpoint_*.pt
-/src/reserch_test/reward_redesign_v18_*_results.zip
+
+# ZIP archives and checkpoints are kept locally.
+*.[zZ][iI][pP]
+
+# Large raw evaluation and replay traces. Keep these on the experiment machine.
+/src/reserch_test/reward_redesign_v25/runs/gpu/*/traces/
+/src/reserch_test/reward_redesign_v26/additional/results/exploration_45s_independent.json
+/src/reserch_test/reward_redesign_v26/additional/results/exploration_5s_selection.json
+/src/reserch_test/reward_redesign_v26/additional/results/historical_replay_45s.json

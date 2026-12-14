@@ -1,0 +1,27 @@
+{
+  "cpu_candidate": {
+    "mode": "F4",
+    "geometry": "P3",
+    "horizon": 0.8,
+    "margin": 0.02,
+    "speed_weight": 4.0,
+    "yaw_samples": 9,
+    "speed_samples": 5,
+    "timing": "fixed",
+    "refinement": "boundary"
+  },
+  "reference": {
+    "mode": "F2",
+    "geometry": "P0",
+    "horizon": 0.5,
+    "margin": 0.02,
+    "speed_weight": 4.0,
+    "yaw_samples": 9,
+    "speed_samples": 5,
+    "timing": "fixed",
+    "refinement": "none"
+  },
+  "adopted": null,
+  "gpu_recommended": false,
+  "reason": "F4 reduced braking 896→213, but body collisions 4→7 and false-safe events 3→7 increased. Retain F2 as the comparison reference."
+}

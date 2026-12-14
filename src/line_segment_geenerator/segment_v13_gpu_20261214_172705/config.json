@@ -1,0 +1,63 @@
+{
+  "backend": "torch_batched",
+  "planner": "P2",
+  "scene_bank": 1024,
+  "video_backend": "gpu_single_scene_trace",
+  "quick": false,
+  "approved": true,
+  "reward": "R2",
+  "rewards": {
+    "R0": [
+      20,
+      5,
+      0.0,
+      0.5,
+      0.1
+    ],
+    "R1": [
+      45,
+      20,
+      0.0,
+      0.2,
+      0.05
+    ],
+    "R2": [
+      45,
+      20,
+      2.0,
+      0.2,
+      0.05
+    ],
+    "R3": [
+      60,
+      25,
+      4.0,
+      0.1,
+      0.05
+    ]
+  },
+  "thresholds": [
+    0.95,
+    0.85,
+    0.7,
+    0.7,
+    0.7
+  ],
+  "approach_threshold": 0.85,
+  "mode_order": [
+    "A",
+    "C"
+  ],
+  "dt": 0.05,
+  "period": 10,
+  "rollout": 80,
+  "budget": 24,
+  "stage_transitions": 1000000,
+  "screen_n": 100,
+  "envs": 512,
+  "seeds": [
+    123,
+    124,
+    125
+  ]
+}

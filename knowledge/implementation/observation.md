@@ -12,3 +12,7 @@ v25のBは部位別・8方向のP1静的距離と有効ビットの22成分。C�
 
 Source: src/reserch_test/reward_redesign_v25/runs/configs/observation_spec.json
 Source: src/reserch_test/reward_redesign_v25/runner25.py
+
+v25 GPU比較では距離特徴の正規化前分布、無効率、飽和率と、追加入力の最適化直前の勾配、Actor・Critic感度を観測の利用診断として保存。学習構造はV23-Dを維持する。
+
+Source: src/reserch_test/reward_redesign_v25/telemetry25.py

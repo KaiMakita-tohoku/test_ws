@@ -86,8 +86,18 @@ def run_gpu(condition,folder,budget,resume):
     return train(condition,folder,device=cuda(),n=N_ENVS,steps=N_STEPS,budget=budget,seed=TRAIN_SEED,
                  seeds=SEEDS[:N_EVAL_EPISODES],points=EVAL_INTERVALS,resume=resume)
 if RUN_GPU_COMPARISON and APPROVE_GPU_COMPARISON:
-    for condition in GPU_CONDITIONS:
-        run_gpu(condition,ROOT/'gpu'/condition,TOTAL_TIMESTEPS,RESUME)
+    from preflight25 import preflight
+    if RUN_EXTENDED_TRAINING or APPROVE_EXTENDED_TRAINING:
+        raise ValueError('Extended training is outside the v25 comparison')
+    preflight(cuda(),GPU_CONDITIONS,N_ENVS,N_STEPS,TOTAL_TIMESTEPS,TRAIN_SEED,
+              SEEDS[:N_EVAL_EPISODES],EVAL_INTERVALS)
+    paths=[ROOT/'gpu'/c for c in GPU_CONDITIONS]
+    if not RESUME and any(p.exists() for p in paths):
+        raise FileExistsError('A v25 GPU condition already has a run directory')
+    for condition,folder in zip(GPU_CONDITIONS,paths):
+        if RESUME and not (folder/'latest.json').exists() and folder.exists():
+            raise FileExistsError(f'No checkpoint is available in {folder}')
+        run_gpu(condition,folder,TOTAL_TIMESTEPS,RESUME and folder.exists())
 if RUN_EXTENDED_TRAINING and APPROVE_EXTENDED_TRAINING:
     import shutil
     cuda()
@@ -116,7 +126,8 @@ if RUN_VIDEO_EXPORT:
     for output in videos():
         display(Video(str(output),embed=True))
 if RUN_RESULT_ARCHIVE:
-    print(archive(ARCHIVE_KIND))
+    for kind in ('summary','full_logs','models_videos') if ARCHIVE_KIND=='all' else (ARCHIVE_KIND,):
+        print(archive(kind))
 """)
 for i,c in enumerate(cells): c['id']=f'v25-{i}'
 Path(__file__).with_name('planar_grasp_single_ppo_reward_redesign_v25.ipynb').write_text(json.dumps(

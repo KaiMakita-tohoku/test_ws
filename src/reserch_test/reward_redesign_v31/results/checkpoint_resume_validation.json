@@ -1,0 +1,26 @@
+{
+  "scope": "CPU reference; 2 lanes × 64, one update then one resumed update",
+  "split_t": 128,
+  "final_t": 256,
+  "exact_arrays": {
+    "observations": true,
+    "actions": true,
+    "raw_reward": true,
+    "head_rewards": true,
+    "head_values": true,
+    "head_returns": true,
+    "log_probs": true,
+    "done": true,
+    "truncated": true,
+    "mixed_heads": true,
+    "minibatch_ratio": true,
+    "q": true,
+    "qd": true,
+    "qdd": true,
+    "c2_remaining": true
+  },
+  "actor_critic_popart_max_absolute_error": 0,
+  "adam_optimizers_match": true,
+  "mixing_history_matches": true,
+  "note": "Pinned Python/Torch/backend and rollout boundaries only. CUDA, cross-version and mid-rollout continuation unverified. Timing telemetry is excluded."
+}

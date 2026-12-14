@@ -6,12 +6,18 @@
 | 作業 | 追加ファイル |
 |---|---|
 | 報酬関数 | `decisions/reward_policy.md` `evidence/reward_design.md` `implementation/reward.md` |
+| 時間相関探索 | `tasks/v27.md` `evidence/exploration.md` `implementation/ppo.md` |
 | PPO探索 | `evidence/exploration.md` `evidence/action_space.md` `implementation/action_adapter.md` `implementation/ppo.md` `decisions/experiment_protocol.md` |
+| EE行動空間・台車運動補償 | `tasks/v29.md` `evidence/action_space.md` `implementation/action_adapter.md` `evidence/experiments/v29.md` |
+| C2認証とEE行動の実現可能性 | `tasks/v30.md` `evidence/experiments/v30.md` `implementation/action_adapter.md` |
 | Critic修正 | `evidence/critic_learning.md` `implementation/ppo.md` |
+| PPO学習予算・希少イベント定着 | `tasks/v31.md` `evidence/experiments/v31.md` `implementation/ppo.md` `implementation/evaluation.md` |
 | v21再現 | `evidence/experiments/index.md` `evidence/experiments/v21.md` |
 | GPU評価 | `implementation/evaluation.md` `implementation/logging.md` `decisions/experiment_protocol.md` |
 | ZIP生成 | `implementation/notebook_and_archive.md` |
+| 計算性能 | `evidence/performance.md` `implementation/performance.md` `tasks/performance_v25.md` |
 | PPO・Mixing・射影 | `decisions/training_policy.md` `evidence/advantage_mixing.md` `evidence/gradient_conflict.md` |
+| 局所Safety Filter | `tasks/v26.md` `implementation/safety_filter.md` `evidence/experiments/v26.md` |
 | 観測・安全性 | `decisions/observation_policy.md` `implementation/observation.md` `implementation/environment.md` `evidence/safety.md` |
 | 把持・既知の不具合 | `evidence/grasp_and_transport.md` `evidence/known_bugs.md` |
 

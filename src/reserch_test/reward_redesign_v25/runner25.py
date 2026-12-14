@@ -10,6 +10,7 @@ from core import actor_hash
 from experiment import save_rollout
 from risk25 import Geometry,PARTS,features
 from gymnasium.spaces import Box
+from telemetry25 import instrument,sensitivity_at
 import numpy as np
 import torch
 
@@ -49,8 +50,17 @@ def augmented(env,condition):
     old=env.observation
     def observation(state=None):
         base=old(state)
+        collect=getattr(env,'v25_sample',None)
+        start=time.perf_counter() if collect is not None else None
         velocity,previous=proprio(env,g)
-        extra=features(env.rays.detach().cpu().numpy(),velocity,previous,g,s,d)
+        rays=env.rays.detach().cpu().numpy()
+        if collect is not None and len(collect)<16:
+            extra,raw=features(rays,velocity,previous,g,s,d,return_distances=True)
+            collect.append((raw,extra))
+        else:
+            extra=features(rays,velocity,previous,g,s,d)
+        if start is not None:
+            env.v25_observation_seconds+=time.perf_counter()-start
         return torch.cat([base,torch.as_tensor(extra,device=base.device)],dim=-1)
     env.observation=observation
     return env
@@ -129,6 +139,10 @@ def evaluate(model,condition,seeds,stochastic,cfg,r,s,device='cpu',detailed=Fals
         env.close()
         rng_restore(state)
 
+def evaluation_modes(timestep,budget):
+    return ('deterministic','stochastic') if timestep in (49152,budget) else ('deterministic',)
+
+
 def train(condition,folder,device='cpu',n=64,steps=64,budget=65536,seed=42,seeds=SEEDS,points=POINTS,resume=False):
     if budget<=0 or budget%(n*steps): raise ValueError('Budget must consist of full rollouts')
     _,cfg,r,s,_=load()
@@ -153,16 +167,52 @@ def train(condition,folder,device='cpu',n=64,steps=64,budget=65536,seed=42,seeds
         atomic_save(model,folder)
     initial=actor_hash(model.policy)
     cb=Capture23()
+    geometry_diagnostics=geometry(env)
     def assess():
         if seeds:
-            modes={'deterministic':evaluate(model,condition,seeds,False,cfg,r,s,device)}
-            if model.num_timesteps==budget:
-                modes['stochastic']=evaluate(model,condition,seeds,True,cfg,r,s,device)
+            start=time.monotonic()
+            modes={}
+            verbose=folder.parent.name=='gpu'
+            for label in evaluation_modes(model.num_timesteps,budget):
+                stochastic=label=='stochastic'
+                episodes=evaluate(model,condition,seeds,stochastic,cfg,r,s,device,detailed=verbose)
+                if verbose:
+                    from telemetry25 import evaluation_trace
+                    traces=[]
+                    for episode in episodes:
+                        trace=episode.pop('trace')
+                        episode.update(evaluation_trace(trace,geometry_diagnostics))
+                        traces.append(dict(seed=episode['seed'],trace=trace))
+                    write(folder/'traces'/f'{model.num_timesteps}_{label}.json',traces)
+                    if model.num_timesteps==0:
+                        from telemetry25 import distribution_summary
+                        sample=np.array([row['obs25'] for episode in traces for row in episode['trace'][::16]],np.float32)
+                        g=geometry_diagnostics
+                        prior=sample[:,16:18].copy()
+                        prior[:,0]=(prior[:,0]+1)/2
+                        encoded,raw=features(sample[:,53:89]*g.range_max,sample[:,:2]*g.limits,
+                            prior*g.limits,g,*CONDITIONS[condition],return_distances=True)
+                        mlp=model.policy.mlp_extractor
+                        norms={key:[float(net[0].weight[:,sl].detach().norm())
+                            for sl in (slice(None,147),slice(147,None))]
+                            for key,net in [('actor',mlp.policy_net),('critic',mlp.value_net)]}
+                        write(folder/'initial_observation_diagnostics.json',dict(
+                            input_norms_existing_added=norms,gradient_norms=None,
+                            observations=distribution_summary(raw,encoded),
+                            sensitivity=sensitivity_at(model.policy,sample)))
+                modes[label]=episodes
             write(folder/f'evaluation_{model.num_timesteps}.json',modes)
+            write(folder/f'evaluation_timing_{model.num_timesteps}.json',dict(seconds=time.monotonic()-start))
     try:
-        if not model.num_timesteps and 0 in points: assess()
+        current=model.num_timesteps
+        expected_eval=folder/f'evaluation_{current}.json'
+        if (current in points or current==budget) and not expected_eval.exists():
+            assess()
         while model.num_timesteps<budget:
-            model.learn(n*steps,reset_num_timesteps=False,callback=cb)
+            with instrument(model,env) as runtime:
+                model.learn(n*steps,reset_num_timesteps=False,callback=cb)
+            runtime['transitions_per_second']=n*steps/runtime['wall_seconds']
+            cb.data['ppo']['runtime']=runtime
             if env.observation_space.shape[0]>147:
                 a=model.policy.mlp_extractor
                 extra=cb.data['observations'][...,147:]
@@ -171,6 +221,18 @@ def train(condition,folder,device='cpu',n=64,steps=64,budget=65536,seed=42,seeds
                     saturation=(abs(extra)>=1).mean(axis=(0,1)).tolist(),
                     actor_input_norm=float(a.policy_net[0].weight[:,147:].detach().norm()),
                     critic_input_norm=float(a.value_net[0].weight[:,147:].detach().norm()))
+            for key in ('before','after','before_cosine','after_cosine'):
+                field='projection_'+key
+                if field in cb.data:
+                    cb.data['ppo']['surgery'][key+'_mean']=cb.data[field].mean(axis=0).tolist()
+            policy=model.policy
+            mlp=policy.mlp_extractor
+            norms={k:[float(net[0].weight[:,sl].detach().norm()) for sl in (slice(None,147),slice(147,None))]
+                   for k,net in [('actor',mlp.policy_net),('critic',mlp.value_net)]}
+            cb.data['ppo']['input_norms_existing_added']=norms
+            if env.observation_space.shape[0]>147:
+                flat=cb.data['observations'].reshape(-1,env.observation_space.shape[0])[::32]
+                cb.data['ppo']['observation_sensitivity']=sensitivity_at(policy,flat)
             save_rollout(folder,model,cb)
             atomic_save(model,folder)
             if model.num_timesteps in points or model.num_timesteps==budget: assess()

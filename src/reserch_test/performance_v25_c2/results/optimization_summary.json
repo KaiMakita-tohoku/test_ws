@@ -1,0 +1,383 @@
+{
+  "results_seconds": {
+    "kernels": {
+      "P0": 0.014526393832056783,
+      "P1": 0.00759462366598503,
+      "P2": 0.002493200915826795,
+      "P3": 0.0019228769160690717
+    },
+    "certification": {
+      "P0": 0.9298142509942409,
+      "P1": 0.9456399919872638,
+      "P2": 0.6284949789987877
+    },
+    "environment": {
+      "P0": 9.777433918003226,
+      "P1": 8.054341841023415,
+      "P2": 4.2635961810010485
+    },
+    "ppo": {
+      "P0": 206.6774144860101,
+      "P2": 112.21022502600681
+    },
+    "mixed_candidate_work": {
+      "P0": 44.98444731690688,
+      "P1": 51.54584818385774,
+      "P2": 32.4308947219688
+    }
+  },
+  "speedup_over_baseline": {
+    "kernels": {
+      "P0": 1.0,
+      "P1": 1.912720691759609,
+      "P2": 5.826403215177523,
+      "P3": 7.554510489289674
+    },
+    "certification": {
+      "P0": 1.0,
+      "P1": 0.9832645180754622,
+      "P2": 1.4794298794168002
+    },
+    "environment": {
+      "P0": 1.0,
+      "P1": 1.2139333183257177,
+      "P2": 2.2932363908130684
+    },
+    "ppo": {
+      "P0": 1.0,
+      "P2": 1.8418768382124602
+    },
+    "mixed_candidate_work": {
+      "P0": 1.0,
+      "P1": 0.8727074808518593,
+      "P2": 1.3870862244955044
+    }
+  },
+  "numerical_equivalence": {
+    "atol": 1e-09,
+    "candidates": 10000,
+    "certifications": 10000,
+    "max_abs_error": {
+      "P1": 0,
+      "P2": 0
+    },
+    "categories": {
+      "normal": 1000,
+      "position": 1000,
+      "speed": 1000,
+      "acceleration": 1000,
+      "short": 1000,
+      "long": 1000,
+      "degenerate": 1000,
+      "reversal": 1000,
+      "archived": 1000,
+      "geometric": 1000
+    },
+    "mismatches": [],
+    "jit_cold_seconds": [
+      2.2257340680225752,
+      0.2849745780113153,
+      4.949962976999814,
+      0.310965070995735
+    ],
+    "reference_certificate_accepted": 4878
+  },
+  "regression": {
+    "seed": 42,
+    "lanes": 4,
+    "steps": 450,
+    "atol": 1e-07,
+    "variants": {
+      "P0": {
+        "mismatches": {},
+        "max_error": {},
+        "termination_events": {
+          "body_collision": 9,
+          "out_of_bounds": 10,
+          "timeout": 1
+        },
+        "continuing_certified_plan_steps": 1147,
+        "first_difference": null
+      },
+      "P1": {
+        "mismatches": {
+          "observation": 0,
+          "reward": 0,
+          "done": 0,
+          "pose": 0,
+          "q": 0,
+          "qd": 0,
+          "qdd": 0,
+          "rays": 0,
+          "ee": 0,
+          "reward_components": 0,
+          "c2": 0,
+          "termination_observation": 0,
+          "binary": 0,
+          "seconds": 0
+        },
+        "max_error": {
+          "observation": 0,
+          "reward": 0,
+          "pose": 0,
+          "q": 0,
+          "qd": 0,
+          "qdd": 0,
+          "rays": 0,
+          "ee": 0,
+          "reward_components": 0,
+          "termination_observation": 0,
+          "seconds": 0
+        },
+        "termination_events": {
+          "body_collision": 9,
+          "out_of_bounds": 10,
+          "timeout": 1
+        },
+        "continuing_certified_plan_steps": 1147,
+        "first_difference": null
+      },
+      "P2": {
+        "mismatches": {
+          "observation": 0,
+          "reward": 0,
+          "done": 0,
+          "pose": 0,
+          "q": 0,
+          "qd": 0,
+          "qdd": 0,
+          "rays": 0,
+          "ee": 0,
+          "reward_components": 0,
+          "c2": 0,
+          "termination_observation": 0,
+          "binary": 0,
+          "seconds": 0
+        },
+        "max_error": {
+          "observation": 0,
+          "reward": 0,
+          "pose": 0,
+          "q": 0,
+          "qd": 0,
+          "qdd": 0,
+          "rays": 0,
+          "ee": 0,
+          "reward_components": 0,
+          "termination_observation": 0,
+          "seconds": 0
+        },
+        "termination_events": {
+          "body_collision": 9,
+          "out_of_bounds": 10,
+          "timeout": 1
+        },
+        "continuing_certified_plan_steps": 1147,
+        "first_difference": null
+      }
+    },
+    "unverified_events": [
+      "finger penetration",
+      "normal entry",
+      "grasp",
+      "grasp loss",
+      "transport success"
+    ]
+  },
+  "legacy_regression": {
+    "passed": true,
+    "baseline_physics_equal": true,
+    "actor_mean_std_and_draw_equal": true,
+    "critic_equal": true,
+    "added_inputs_trainable": true,
+    "masked_scans_and_sectors": true,
+    "transforms_and_oriented_rectangles": true,
+    "stable_zero_yaw": true,
+    "acceleration_limited": true,
+    "swept_motion_checks": true,
+    "feature_api": "ranges, velocity, previous command, fixed body/sensor geometry",
+    "legacy_tests": 52
+  },
+  "resources": {
+    "logical": 8,
+    "physical": 4,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "quota": {
+      "cgroup": [
+        "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-com.microsoft.VSCode-3231.scope"
+      ],
+      "cpu_max": {
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/cpu.max": "max 100000",
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cpu.max": "max 100000",
+        "/sys/fs/cgroup/user.slice/user-1000.slice/cpu.max": "max 100000",
+        "/sys/fs/cgroup/user.slice/cpu.max": "max 100000"
+      }
+    },
+    "threads_current": 1,
+    "torch_intra": 1,
+    "torch_inter": 4,
+    "env_threads": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": null
+    },
+    "memory_rss_bytes": 663023616,
+    "cuda": false,
+    "loaded_native_pools": null
+  },
+  "cuda": false,
+  "device_comparison": [
+    {
+      "device": "cuda:0",
+      "status": "unmeasured",
+      "reason": "CUDA unavailable"
+    }
+  ],
+  "ppo_equivalence": {
+    "observations": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "rewards": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "actions": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:log_std": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.policy_net.0.weight": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.policy_net.0.bias": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.policy_net.2.weight": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.policy_net.2.bias": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.value_net.0.weight": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.value_net.0.bias": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.value_net.2.weight": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:mlp_extractor.value_net.2.bias": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:action_net.weight": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:action_net.bias": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:value_net.weight": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:value_net.bias": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:value_net.mu": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:value_net.sigma": {
+      "maximum": 0.0,
+      "first_difference": null
+    },
+    "policy:value_net.seen": {
+      "maximum": 0.0,
+      "first_difference": null
+    }
+  },
+  "fixed_ppo_update": {
+    "source": "V25-C rollout 4096 / checkpoint 0",
+    "device": "cpu",
+    "seconds": {
+      "P0": 1.992093153996393,
+      "P2": 1.546876461012289
+    },
+    "max_abs_error": 0.0,
+    "field_errors": {
+      "log_std": 0.0,
+      "mlp_extractor.policy_net.0.weight": 0.0,
+      "mlp_extractor.policy_net.0.bias": 0.0,
+      "mlp_extractor.policy_net.2.weight": 0.0,
+      "mlp_extractor.policy_net.2.bias": 0.0,
+      "mlp_extractor.value_net.0.weight": 0.0,
+      "mlp_extractor.value_net.0.bias": 0.0,
+      "mlp_extractor.value_net.2.weight": 0.0,
+      "mlp_extractor.value_net.2.bias": 0.0,
+      "action_net.weight": 0.0,
+      "action_net.bias": 0.0,
+      "value_net.weight": 0.0,
+      "value_net.bias": 0.0,
+      "value_net.mu": 0.0,
+      "value_net.sigma": 0.0,
+      "value_net.seen": 0.0
+    }
+  },
+  "edge_polynomials": {
+    "cases": 12,
+    "errors": {
+      "P0": 0.0,
+      "P1": 0.0,
+      "P2": 0.0
+    },
+    "scope": "Synthetic polynomial extrema with repeated and endpoint-adjacent roots"
+  },
+  "integration_status": "experimental only",
+  "cpu_usage": {
+    "P0": {
+      "average_occupied_cores": 0.9777616581378393,
+      "threads_after_step": 8,
+      "rss_bytes": 954179584
+    },
+    "P1": {
+      "average_occupied_cores": 0.9837295387032278,
+      "threads_after_step": 8,
+      "rss_bytes": 960495616
+    },
+    "P2": {
+      "average_occupied_cores": 0.9970583402959391,
+      "threads_after_step": 8,
+      "rss_bytes": 960835584
+    }
+  },
+  "first_use_seconds": {
+    "P2_kernels": 2.8216737170296255,
+    "P2_setup_plus_sample_64_bounds_batch": 2.8241669179454525,
+    "P3_extra_parallel_kernel": 4.949962976999814
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "key": "E2-0.5",
+  "profile": {
+    "name": "E2",
+    "fast": 0.2,
+    "slow": 1.0,
+    "slow_weight": 0.5,
+    "arm_slow": null
+  },
+  "backend": {
+    "name": "numba",
+    "version": "v26-c2-p2.1",
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "fastmath": false,
+    "torch_threads": 1,
+    "source_sha256": {
+      "c2_backend.py": "9408924b76d6deed3aea00ffa4c81e91eb8ddfe8927a43296244fe8052e802ba",
+      "kernels.py": "c22a2e1438ad220ce2e511b75486c32d15be88bc1b4628f77551a3a38e4d1eea",
+      "twist_arm.py": "a7e180d97922a8bb6fb5d995db12e09f914c18c78ea397ef8b0162798c472b68",
+      "twist_kinematics.py": "89dfc050971634a372923e138431db6199368a8c384edff0fbeb602fb9f63160",
+      "intervals.py": "2884bd429188841784d58fcb5591bb5323d2c22a3123eb060423ec216e9e1cc3"
+    },
+    "warm_seconds": 4.628732301003765,
+    "numba": "0.68.1",
+    "numba_threads": 1
+  },
+  "initial_actor_hash": "30b5d7a55d615d747fbf3e9383b8525743d5209ae46b9883e2099b4470626c61",
+  "transitions": 4096,
+  "rows": 4096,
+  "seconds": 135.14023215699126,
+  "transitions_per_second": 30.30925679661192,
+  "cpu_arm_seconds": 122.25171150421374,
+  "consistency": {
+    "log_prob_max_abs": 0.0,
+    "ratio_max_abs": 0.0,
+    "conditional_entropy": 5.881217002868652
+  },
+  "actor_update": 0.2613120675086975,
+  "critic_update": 6.1321611404418945,
+  "popart": 1.0,
+  "pcgrad": {
+    "mode": "pcgrad",
+    "batches_changed": 189,
+    "mean_relative_change": [
+      0.23021195945329964,
+      0.1173354137839245,
+      0.11744997112691635,
+      0.17737591593322577
+    ],
+    "mean_adam_descent_cosine": 0.08285184547033471
+  },
+  "mixing": {
+    "std": [
+      1.4827187061309814,
+      0.44368043541908264,
+      0.4502204954624176,
+      9.496603012084961
+    ],
+    "mean": [
+      -0.610135555267334,
+      -0.004621509928256273,
+      0.047273196280002594,
+      -5.646807670593262
+    ],
+    "reliability": [
+      1.0,
+      0.020000000298023225,
+      0.020000000298023225,
+      1.0
+    ],
+    "independent_event_episodes": [
+      0,
+      0
+    ],
+    "event_history": [
+      0.0,
+      0.0
+    ],
+    "floor": [
+      0.1,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "clip": [
+      5.0,
+      3.0,
+      3.0,
+      5.0
+    ],
+    "alpha": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "gate": "both",
+    "value_term_share": [
+      0.3613457977771759,
+      1.0,
+      1.0,
+      0.04797109588980675
+    ]
+  },
+  "checkpoint": {
+    "errors": {
+      "action": 0.0,
+      "value": 0.0,
+      "log_prob": 0.0
+    },
+    "conditional_state_exact": true,
+    "deterministic_retains_state": true,
+    "environment_state_restoration": false
+  }
+}

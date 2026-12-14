@@ -129,10 +129,12 @@ def prediction(ranges,velocity,previous,g,mode='P0',dt=.05,horizons=HORIZONS,can
 def encode(distance):
     return np.clip(np.where(np.isfinite(distance),distance,0)/DISTANCE_SCALE,-1,1).astype(np.float32)
 
-def features(ranges,velocity,previous,g,static_on,dynamic_on):
+def features(ranges,velocity,previous,g,static_on,dynamic_on,return_distances=False):
     blocks=[]
+    distances=[]
     if static_on:
         s=static(ranges,g)
+        distances.append(s)
         blocks.extend([encode(s),np.isfinite(s).astype(np.float32)])
     if dynamic_on:
         pred=prediction(ranges,velocity,previous,g)
@@ -141,5 +143,9 @@ def features(ranges,velocity,previous,g,static_on,dynamic_on):
         moving=np.concatenate([x['clearance'][:,:2].reshape(len(ranges),6) for x in pred],axis=1)
         center=pred[1]['clearance'][:,2:].min(-1)
         seen=np.isfinite(moving[:,:1]).astype(np.float32)
+        distances.extend([moving,center])
         blocks.extend([encode(moving),encode(center),seen])
-    return np.concatenate(blocks,axis=1) if blocks else np.empty((len(ranges),0),np.float32)
+    encoded=np.concatenate(blocks,axis=1) if blocks else np.empty((len(ranges),0),np.float32)
+    if return_distances:
+        return encoded,np.concatenate(distances,axis=1) if distances else encoded
+    return encoded

@@ -1,0 +1,241 @@
+{
+  "lanes": 64,
+  "steps": 2,
+  "warmup": 1,
+  "seed": 42,
+  "timing": {
+    "unprofiled": {
+      "seconds": 8.547880244004773,
+      "process_cpu_seconds": 8.520000000000001,
+      "per_core_system_busy_pct": [
+        99.06323185026474,
+        75.32467532457103,
+        81.5294117646237,
+        90.95182138647363,
+        82.60355029586817,
+        79.22077922074352,
+        89.80070339978393,
+        85.63015312158326
+      ],
+      "rss_bytes": 693964800,
+      "peak_note": "RSS sampled at end of run",
+      "threads": 1,
+      "voluntary_switches": 0,
+      "involuntary_switches": 330
+    },
+    "coarse": {
+      "seconds": 7.418001512007322,
+      "process_cpu_seconds": 7.369999999999997,
+      "per_core_system_busy_pct": [
+        96.21621621622897,
+        69.42934782614982,
+        70.36535859258487,
+        85.2503382950103,
+        59.562841530061284,
+        83.22056833566452,
+        58.58310626688337,
+        68.52103120761019
+      ],
+      "rss_bytes": 706265088,
+      "peak_note": "RSS sampled at end of run",
+      "threads": 1,
+      "voluntary_switches": 0,
+      "involuntary_switches": 98
+    },
+    "detail": {
+      "seconds": 7.20817012299085,
+      "process_cpu_seconds": 7.160000000000002,
+      "per_core_system_busy_pct": [
+        71.9273743015596,
+        64.71408647147469,
+        70.09735744085972,
+        93.4722222222166,
+        67.27528089875986,
+        88.57938718665098,
+        73.67688022301017,
+        54.341736694580824
+      ],
+      "rss_bytes": 708698112,
+      "peak_note": "RSS sampled at end of run",
+      "threads": 1,
+      "voluntary_switches": 0,
+      "involuntary_switches": 43
+    },
+    "cProfile": {
+      "seconds": 15.82851182599552,
+      "process_cpu_seconds": 15.8,
+      "per_core_system_busy_pct": [
+        79.30158730156641,
+        65.94663278284693,
+        83.06911857964234,
+        74.1401273885211,
+        62.52402306224781,
+        87.27848101254698,
+        71.43765903320579,
+        56.51340996166489
+      ],
+      "rss_bytes": 710553600,
+      "peak_note": "RSS sampled at end of run",
+      "threads": 1,
+      "voluntary_switches": 0,
+      "involuntary_switches": 138
+    }
+  },
+  "hardware": {
+    "logical": 8,
+    "physical": 4,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "quota": {
+      "cgroup": [
+        "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-com.microsoft.VSCode-3231.scope"
+      ],
+      "cpu_max": {
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/cpu.max": "max 100000",
+        "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/cpu.max": "max 100000",
+        "/sys/fs/cgroup/user.slice/user-1000.slice/cpu.max": "max 100000",
+        "/sys/fs/cgroup/user.slice/cpu.max": "max 100000"
+      }
+    },
+    "threads_current": 1,
+    "torch_intra": 1,
+    "torch_inter": 4,
+    "env_threads": {
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": null
+    },
+    "memory_rss_bytes": 710553600,
+    "cuda": false,
+    "loaded_native_pools": null
+  },
+  "issues": [
+    "No child process or IPC in this VecEnv; step_async queues a tensor for step_wait.",
+    "Exclusive times subtract measured nested spans. Untimed work remains assigned to the nearest timed parent.",
+    "CPU spans only. CUDA asynchronous attribution requires synchronization and a separately labelled diagnostic."
+  ],
+  "top": [
+    {
+      "mode": "detail",
+      "stage": "c2_verify",
+      "calls": 539,
+      "inclusive_s": 6.360681959165959,
+      "inclusive_mean_ms": 11.800894172849645,
+      "inclusive_median_ms": 1.0282309958711267,
+      "inclusive_p95_ms": 64.42782528174556,
+      "exclusive_s": 4.9096885835169815,
+      "exclusive_mean_ms": 9.108884199474918,
+      "exclusive_median_ms": 0.6975390133447945,
+      "exclusive_p95_ms": 49.922175810206596
+    },
+    {
+      "mode": "detail",
+      "stage": "c2_interval_bounds",
+      "calls": 5310,
+      "inclusive_s": 0.9688434785348363,
+      "inclusive_mean_ms": 0.18245639897077898,
+      "inclusive_median_ms": 0.1535059855086729,
+      "inclusive_p95_ms": 0.2308745519258082,
+      "exclusive_s": 0.9688434785348363,
+      "exclusive_mean_ms": 0.18245639897077898,
+      "exclusive_median_ms": 0.1535059855086729,
+      "exclusive_p95_ms": 0.2308745519258082
+    },
+    {
+      "mode": "detail",
+      "stage": "c2_polynomial_eval",
+      "calls": 10012,
+      "inclusive_s": 0.5116379905375652,
+      "inclusive_mean_ms": 0.05110247608245757,
+      "inclusive_median_ms": 0.044095024350099266,
+      "inclusive_p95_ms": 0.07267960754688829,
+      "exclusive_s": 0.5116379905375652,
+      "exclusive_mean_ms": 0.05110247608245757,
+      "exclusive_median_ms": 0.044095024350099266,
+      "exclusive_p95_ms": 0.07267960754688829
+    },
+    {
+      "mode": "detail",
+      "stage": "build_info_and_log_payload",
+      "calls": 2,
+      "inclusive_s": 0.284206540993182,
+      "inclusive_mean_ms": 142.103270496591,
+      "inclusive_median_ms": 142.103270496591,
+      "inclusive_p95_ms": 198.72950333956396,
+      "exclusive_s": 0.1973300690005999,
+      "exclusive_mean_ms": 98.66503450029995,
+      "exclusive_median_ms": 98.66503450029995,
+      "exclusive_p95_ms": 155.23913934448498
+    },
+    {
+      "mode": "detail",
+      "stage": "c2_project_target",
+      "calls": 167,
+      "inclusive_s": 0.15232224279316142,
+      "inclusive_mean_ms": 0.9121092382824038,
+      "inclusive_median_ms": 1.170586998341605,
+      "inclusive_p95_ms": 2.0201078936224803,
+      "exclusive_s": 0.15232224279316142,
+      "exclusive_mean_ms": 0.9121092382824038,
+      "exclusive_median_ms": 1.170586998341605,
+      "exclusive_p95_ms": 2.0201078936224803
+    },
+    {
+      "mode": "detail",
+      "stage": "c2_advance",
+      "calls": 640,
+      "inclusive_s": 0.159465834061848,
+      "inclusive_mean_ms": 0.24916536572163753,
+      "inclusive_median_ms": 0.2303354995092377,
+      "inclusive_p95_ms": 0.3943101342883892,
+      "exclusive_s": 0.1299777406384237,
+      "exclusive_mean_ms": 0.20309021974753705,
+      "exclusive_median_ms": 0.1865370140876621,
+      "exclusive_p95_ms": 0.3224189698812552
+    },
+    {
+      "mode": "detail",
+      "stage": "dynamic_risk",
+      "calls": 2,
+      "inclusive_s": 0.08115014599752612,
+      "inclusive_mean_ms": 40.57507299876306,
+      "inclusive_median_ms": 40.57507299876306,
+      "inclusive_p95_ms": 40.66669208550593,
+      "exclusive_s": 0.08115014599752612,
+      "exclusive_mean_ms": 40.57507299876306,
+      "exclusive_median_ms": 40.57507299876306,
+      "exclusive_p95_ms": 40.66669208550593
+    },
+    {
+      "mode": "detail",
+      "stage": "c2_replan",
+      "calls": 167,
+      "inclusive_s": 6.560789489041781,
+      "inclusive_mean_ms": 39.286164605040604,
+      "inclusive_median_ms": 11.741308000637218,
+      "inclusive_p95_ms": 205.5454481975171,
+      "exclusive_s": 0.04778528708266094,
+      "exclusive_mean_ms": 0.2861394436087482,
+      "exclusive_median_ms": 0.26552099734544754,
+      "exclusive_p95_ms": 0.5270391964586448
+    }
+  ],
+  "code_unchanged": false,
+  "code_sha256": {
+    "runner25.py": "c3d6761552ad3d29551b5e5e9b0633cea0cf3e6e65c0edabb549561f1711128e",
+    "risk25.py": "0c777966158b5bcccb02454979869b6fd9c32e486df9a6c6a1639dd8c894056e",
+    "telemetry25.py": "a1f7d62b1b3ce72cb30fe12717eff7e9ac0a4ea0b6630062da05cf3b46b3a8e0",
+    "benchmark_device25.py": "a10e648348e39009d3c3c0cfe373baf65309748ca7f71c724f1dd8e31e2fa82c",
+    "planar_grasp_single_ppo_reward_redesign_v25.ipynb": "efb20b1531cd4075c816d62aada4bbb1b98e3582ff6585fb61ca41d642ba8460",
+    "runs/configs/selected_observation.json": "839cccac57adbf62de47d527d698630dbec3d1630e86ff7f9b169b125736a988"
+  }
+}

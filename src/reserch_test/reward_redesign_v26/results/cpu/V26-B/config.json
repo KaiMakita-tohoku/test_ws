@@ -1,0 +1,132 @@
+{
+  "condition": "V26-B",
+  "n": 64,
+  "steps": 64,
+  "seed": 42,
+  "spec": {
+    "form": "hybrid",
+    "shape": "linear",
+    "beta": 0.06467807635838568,
+    "scale": 0.9025156681551088,
+    "progress": 3.1552697364041022,
+    "dense": 0.43155790102187214
+  },
+  "mixing": {
+    "alpha": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "floor": 0.25,
+    "clip": 5.0,
+    "mode": "confidence"
+  },
+  "smoke": false,
+  "weights": {
+    "distance": 2.0,
+    "direction": 1.5,
+    "entry": 1.5,
+    "safety": 30,
+    "obstacle": 1,
+    "time": 0.2,
+    "ir": 1,
+    "grasp": 30,
+    "carry": 1,
+    "goal": 60
+  },
+  "gamma": 0.995,
+  "gae_lambda": 0.95,
+  "lr": 0.0001,
+  "epochs": 3,
+  "batch_size": 64,
+  "sde_frequency": 4,
+  "critic": {
+    "lr": 0.0003,
+    "epochs": 5,
+    "mode": "popart",
+    "clip": 0.5
+  },
+  "normalizer": {
+    "floor": [
+      0.1,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "clip": [
+      5.0,
+      3.0,
+      3.0,
+      5.0
+    ],
+    "alpha": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "gate": "both"
+  },
+  "surgery": {
+    "mode": "pcgrad",
+    "strength": 0.5
+  },
+  "evaluation_seeds": [
+    31000,
+    31001,
+    31002,
+    31003,
+    31004,
+    31005,
+    31006,
+    31007,
+    31008,
+    31009,
+    31010,
+    31011,
+    31012,
+    31013,
+    31014,
+    31015,
+    31016,
+    31017,
+    31018,
+    31019
+  ],
+  "evaluation_points": [
+    0,
+    16384,
+    32768,
+    49152,
+    65536
+  ],
+  "device": "cpu",
+  "duration": 45.0,
+  "filter": {
+    "mode": "F2",
+    "geometry": "P0",
+    "horizon": 0.5,
+    "margin": 0.02,
+    "speed_weight": 4.0,
+    "yaw_samples": 9,
+    "speed_samples": 5
+  },
+  "c2_backend": {
+    "name": "reference",
+    "version": "v26-c2-p2.1",
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "fastmath": false,
+    "torch_threads": 1,
+    "source_sha256": {
+      "c2_backend.py": "9408924b76d6deed3aea00ffa4c81e91eb8ddfe8927a43296244fe8052e802ba",
+      "kernels.py": "c22a2e1438ad220ce2e511b75486c32d15be88bc1b4628f77551a3a38e4d1eea",
+      "twist_arm.py": "a7e180d97922a8bb6fb5d995db12e09f914c18c78ea397ef8b0162798c472b68",
+      "twist_kinematics.py": "89dfc050971634a372923e138431db6199368a8c384edff0fbeb602fb9f63160",
+      "intervals.py": "2884bd429188841784d58fcb5591bb5323d2c22a3123eb060423ec216e9e1cc3"
+    },
+    "warm_seconds": 0.0
+  },
+  "initial_actor": "30b5d7a55d615d747fbf3e9383b8525743d5209ae46b9883e2099b4470626c61"
+}

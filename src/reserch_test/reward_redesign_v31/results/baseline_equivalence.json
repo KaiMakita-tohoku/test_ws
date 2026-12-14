@@ -1,0 +1,62 @@
+{
+  "settings": {
+    "rollout": 64,
+    "observation": 147,
+    "action": 5,
+    "policy_class": "StablePolicy",
+    "actor_lr": 0.0001,
+    "n_epochs": 3,
+    "critic": {
+      "lr": 0.0003,
+      "epochs": 5,
+      "mode": "popart",
+      "clip": 0.5
+    },
+    "mixing": {
+      "floor": [
+        0.1,
+        0.5,
+        0.5,
+        0.25
+      ],
+      "clip": [
+        5.0,
+        3.0,
+        3.0,
+        5.0
+      ],
+      "alpha": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "gate": "both"
+    },
+    "surgery": "pcgrad",
+    "projection_strength": 0.5,
+    "gamma": 0.995,
+    "gae": 0.95,
+    "clip": 0.2,
+    "sde": 4,
+    "batch": 64,
+    "duration": 45.0,
+    "action_adapter": "angle",
+    "spec": {
+      "form": "hybrid",
+      "shape": "linear",
+      "beta": 0.06467807635838568,
+      "scale": 0.9025156681551088,
+      "progress": 3.1552697364041022,
+      "dense": 0.43155790102187214
+    }
+  },
+  "initial_state_max_diff": 0.0,
+  "initial_actor_identical": true,
+  "initial_critic_and_popart_identical": true,
+  "fixed_action_steps_times_lanes": 16,
+  "observations_rewards_ends_match": true,
+  "legacy_regressions": 52,
+  "gpu_gate_tests": 3,
+  "seed_sets_disjoint": true
+}

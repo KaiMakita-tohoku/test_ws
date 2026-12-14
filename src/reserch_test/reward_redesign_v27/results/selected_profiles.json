@@ -1,0 +1,35 @@
+{
+  "reference": "E0",
+  "cpu_diagnostics": [
+    "E1-0.2",
+    "E2-0.5"
+  ],
+  "profiles": {
+    "E0": {
+      "name": "E0",
+      "fast": 0.2,
+      "slow": 1.0,
+      "slow_weight": 0.5,
+      "arm_slow": null
+    },
+    "E1-0.2": {
+      "name": "E1",
+      "fast": 0.2,
+      "slow": 0.2,
+      "slow_weight": 0.5,
+      "arm_slow": null
+    },
+    "E2-0.5": {
+      "name": "E2",
+      "fast": 0.2,
+      "slow": 1.0,
+      "slow_weight": 0.5,
+      "arm_slow": null
+    }
+  },
+  "basis": "Family representatives by grasp, entry, safety window and reach before safety and speed tie breaks.",
+  "optuna_run": false,
+  "optuna_reason": "Predeclared parameter grid used; no extra optimization run.",
+  "gpu_recommended": false,
+  "decision": "Retain E0. E1-0.2 and E2-0.5 completed CPU diagnostics. Neither increased safe approaches per 1000 transitions."
+}

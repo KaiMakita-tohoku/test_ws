@@ -12,7 +12,14 @@
 
 2D運動学モデルで、物理的把持・転倒・接触力は再現しません。
 
-## 現行の研究記録と学習
+## 実験と成果物の入口
+
+- [現行 v31 のNotebook](reward_redesign_v31/planar_grasp_single_ppo_reward_redesign_v31.ipynb)
+- [旧Notebook・共有ZIPの索引](archive/ARTIFACTS.md)
+- [実験フォルダと旧runの索引](archive/DIRECTORIES.md)
+- [今回の移動と旧パスの対応表](manifests/artifact_organization.json)
+
+## 旧世代の研究記録
 
 - [研究記録Notebook](planar_grasp_research_history.ipynb)
 - [v11 Colab Notebook](planar_grasp_colab_single_ppo_reward_redesign_v11.ipynb)

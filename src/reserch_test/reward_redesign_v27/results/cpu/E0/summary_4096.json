@@ -1,0 +1,108 @@
+{
+  "key": "E0",
+  "profile": {
+    "name": "E0",
+    "fast": 0.2,
+    "slow": 1.0,
+    "slow_weight": 0.5,
+    "arm_slow": null
+  },
+  "backend": {
+    "name": "numba",
+    "version": "v26-c2-p2.1",
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "fastmath": false,
+    "torch_threads": 1,
+    "source_sha256": {
+      "c2_backend.py": "9408924b76d6deed3aea00ffa4c81e91eb8ddfe8927a43296244fe8052e802ba",
+      "kernels.py": "c22a2e1438ad220ce2e511b75486c32d15be88bc1b4628f77551a3a38e4d1eea",
+      "twist_arm.py": "a7e180d97922a8bb6fb5d995db12e09f914c18c78ea397ef8b0162798c472b68",
+      "twist_kinematics.py": "89dfc050971634a372923e138431db6199368a8c384edff0fbeb602fb9f63160",
+      "intervals.py": "2884bd429188841784d58fcb5591bb5323d2c22a3123eb060423ec216e9e1cc3"
+    },
+    "warm_seconds": 3.209822427976178,
+    "numba": "0.68.1",
+    "numba_threads": 1
+  },
+  "initial_actor_hash": "30b5d7a55d615d747fbf3e9383b8525743d5209ae46b9883e2099b4470626c61",
+  "transitions": 4096,
+  "rows": 4096,
+  "seconds": 131.10034308800823,
+  "transitions_per_second": 31.243243942163733,
+  "cpu_arm_seconds": 118.03841697701137,
+  "consistency": {
+    "log_prob_max_abs": null,
+    "ratio_max_abs": null
+  },
+  "actor_update": 0.3260776698589325,
+  "critic_update": 4.701596736907959,
+  "popart": 1.0,
+  "pcgrad": {
+    "mode": "pcgrad",
+    "batches_changed": 191,
+    "mean_relative_change": [
+      0.21782961313147098,
+      0.12861268832360415,
+      0.10330419354431797,
+      0.18188640308047374
+    ],
+    "mean_adam_descent_cosine": 0.08584241263694518
+  },
+  "mixing": {
+    "std": [
+      1.4006770849227905,
+      0.4725057780742645,
+      0.4720137119293213,
+      8.045616149902344
+    ],
+    "mean": [
+      -0.6573415398597717,
+      0.019801346585154533,
+      0.0029365785885602236,
+      -3.84233021736145
+    ],
+    "reliability": [
+      1.0,
+      0.020070099830627443,
+      0.02201669961214066,
+      1.0
+    ],
+    "independent_event_episodes": [
+      0,
+      0
+    ],
+    "event_history": [
+      0.0,
+      0.0
+    ],
+    "floor": [
+      0.1,
+      0.5,
+      0.5,
+      0.25
+    ],
+    "clip": [
+      5.0,
+      3.0,
+      3.0,
+      5.0
+    ],
+    "alpha": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "gate": "both",
+    "value_term_share": [
+      0.37350720167160034,
+      1.0,
+      1.0,
+      0.07119229435920715
+    ]
+  },
+  "checkpoint": {
+    "uses_v23_checkpoint": true
+  }
+}
