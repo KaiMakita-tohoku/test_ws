@@ -57,4 +57,10 @@ C-IR-Autoを別系列として追加。既存の正常進入後に自動閉鎖�
 ### 前進限定 v3.1 本学習と v3.2 統計修正
 
 - 実測run C_IR_AUTO_FORWARD_THROUGHPUT_20261216_213922_596982 は3,020,800遷移・451.33秒・6,693.08 TPS。最終EAGER評価は正常把持28/100と12/100、退避は両方0/100。学習時の理由別・速度区分集計は不整合のため比較に使わない。
-- 旧FULL_GRAPHが保持する集計用定数の寿命不足を弱参照で確認。CPUの意図的な表置換で誤った成功件数・空の速度ヒストグラムを再現し、報酬・終端・異常判定は完全一致。v3.2は固定アドレス更新とrollout境界照合を導入。CPU人工状態3 rolloutは通過。CUDA実機での再照合は未実施。詳細は src/reserch_test/paper_reproduction_forward_fast_v3_2/README.md。
+- 旧FULL_GRAPHが保持する集計用定数の寿命不足を弱参照で確認。CPUの意図的な表置換で誤った成功件数・空の速度ヒストグラムを再現し、報酬・終端・異常判定は完全一致。v3.2は固定アドレス更新とrollout境界照合を導入。CPUとCUDA実機の8環境×4ステップ×3 rolloutを通過。各rolloutで終了5、正常把持開始1、退避成功1、異常1。参照整合性、専用カーネル、PPO更新比較も通過。通常サイズの統計照合と修正後の長時間学習は未実施。詳細は src/reserch_test/paper_reproduction_forward_fast_v3_2/README.md。
+
+### 比較実験の完了
+
+- 保存済み方策をガイドなし基準として確定。最終正常把持28/100・12/100、退避0/100・0/100、平均把持速度0.599・0.667 m/s。旧学習時の不正統計を除外し、学習処理への影響は完全には否定できない。
+- 実機検証ログは src/reserch_test/forward_v3_2_validation/20261216_223732_770298/execution.json。保存モデルと評価の固定参照は src/reserch_test/paper_reproduction_forward_fast_v3_2/baseline_reference.json。
+- 既存5条件の追加学習は終了。共通GPU基盤はv3.2。次の本学習前に通常サイズの複数rolloutを照合する。
