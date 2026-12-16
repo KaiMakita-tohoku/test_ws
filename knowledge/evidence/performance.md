@@ -34,3 +34,7 @@ v26統合版のV25-C同一初期Checkpoint・CPU・64×64の1対照で、PPO込�
 
 Source: src/reserch_test/reward_redesign_v26/results/c2_backend/backend_benchmark.csv
 Source: src/reserch_test/reward_redesign_v26/results/c2_backend/ppo_equivalence.json
+
+## 既存論文再現Notebookのハイブリッド試験
+
+A・B・CのCPUスモークは各2レーン×4ステップでPPO更新を実行。固定ミニバッチでSB3と比較した勾配・Optimizer更新後重みの最大差はいずれも0。CUDAはデバイス未利用のため未計測。CPU速度は1・4レーンの4ステップ×3反復で、他の検証プロセスが動作した予備値。元研究のP2の速度結果とは直接比較しない。出典は src/reserch_test/paper_reproduction_gpu/validation/。

@@ -26,16 +26,14 @@ style: |
 | 未経験の状態への追加報酬（内発的報酬） | 4,096回の行動後に訪れた状態の種類は増えた。物体から30 cm以内への到達は全条件0件 |
 | 手先速度を直接指令する方式 | 台車の動きを補うと、地面を基準にした手先速度が指令に近づいた。成功動作の再現と、関節制約の確認に要する時間が課題 |
 
-[実動画：LiDARと左車輪衝突の可視化](media/left_wheel_collision.mp4) ｜ 左車輪の衝突診断。
-
 ---
 
 # 今期間の進捗内容
 
-1. **移動把持と搬送は物理的に実行できる。** 既存の関節目標角方式で、通常初期状態から診断用指令を再生して搬送に成功した。
-2. **今回の学習済み方策ではまだ成功していない。** シミュレータで65,536回行動した学習中に、正常進入・移動把持・搬送の成功は0件。学習後の評価も0件。
-3. **接近性能は途中で改善し、後半に悪化した。** 共通の20試行で、手先が物体に最も近づいた距離の平均は32,768遷移で0.490 m、最終で0.850 m。
-4. **学習予算不足と成功経験の定着は未検証。** 自然成功がなく、成功が生じた後の方策変化は観測できていない。
+1. **Jung、FastGrasp、Wangの手法を平面モバイルマニピュレータに適応し、学習・評価した。** 各手法の説明の直後に、対応する評価と動画を示す。
+2. **自動把持による退避は後退を許す条件で成立した。** 最終評価の退避成功は決定論的40/100、確率的30/100。前進限定条件では正常把持が28/100、12/100で、退避はどちらも0/100。
+3. **前進限定条件の300万遷移を約7.52分で学習した。** 学習時の一部集計に不整合が見つかったため、最終評価の集計を用いる。
+4. 独自報酬を使った別実験では、通常初期状態からの診断用指令で搬送できた。65,536遷移の学習評価では搬送は0件だった。
 
 ---
 
@@ -66,6 +64,244 @@ style: |
 | 学習 | 台車とアームの指令を出す一つのネットワーク（Actor）を新規初期化する |
 
 前進は $v_{cmd}=(a_v+1)v_{max}/2$。**停止指令は $a_v=-1$**。環境に渡す指令は許容範囲内に収める。学習では、範囲内に収める前の指令が選ばれる確率を使う。
+
+---
+
+# 先行研究を同じロボットで比較する
+
+| 先行研究 | 原論文の課題 | 今回の平面環境での成功 |
+|---|---|---|
+| Jung ら | 四脚で接近・把持し、運んで別の場所へ置く | 二指で把持 → 搬送 → 配置・開放 → 物体から離脱 |
+| Tao ら（FastGrasp） | 多指ハンドと触覚を用いた高速把持 | 二指で把持し、保持しながら把持候補位置の近傍を離れる |
+| Wang ら | 搭載センサで対象物を捉え、台車とアームを制御して把持 | 把持で終了。別条件では、把持後も保持して机から退避 |
+
+**共通の物理モデル**　差動二輪台車、手先高さ 0.795 m のアーム、平行二指、机と直方体の平面形状。保持中の物体は手先との相対姿勢を保つ。摩擦・荷重・触覚による保持安定性は評価範囲外。
+
+終了条件が異なるため、**正常把持率**と**各手法の完遂率**を分けて集計する。退避を追加した条件では停止してからの把持も成功に含む。
+
+---
+
+# Jung ら｜四脚の姿勢制御と作業方策を分ける
+
+上位方策が、歩行・姿勢の指令とアームの目標関節角・開閉指令を同時に出す。下位の歩行方策は先に学習し、作業方策の学習中は固定する。
+
+$$
+a^{\rm high}=(a^{\rm base},a^{\rm arm}),\qquad
+a^{\rm base}=(v_x,v_y,\omega_z,\phi,\Delta h)
+$$
+
+- 脚の下位方策は台車相当部の速度・ピッチ・高さを調整する。上位方策は接近、把持、搬送、配置、開放後の離脱を1エピソードで学習する。
+- 観測履歴を入力する再帰ネットワークで物体質量と接触状態を推定する。学習時はシミュレータの真値で推定器を訓練する。
+- 把持・配置・開放の成功率に応じて難易度を更新する。原論文では物体質量、机間距離、配置・開放条件なども変わる。
+
+[Jung らの論文 §III](https://arxiv.org/html/2605.15713v1)
+
+---
+
+# Jung らの手法を差動二輪へ移す
+
+| 項目 | 平面環境での実装 |
+|---|---|
+| 指令 | 台車の前進・旋回、独立関節の目標角3成分、グリッパ開閉。観測36次元 |
+| 下位制御 | 差動二輪の運動学と共通の関節制約。脚の学習方策や質量推定器に代わる処理は追加していない |
+| 配置・離脱 | 物体の平面形状が搬送先の机に収まってから開放。離脱は手先距離とアームの初期姿勢との差で判定 |
+| 難易度 | 初期台車位置・姿勢のばらつきを変更。直近50 rolloutで20エピソード以上、把持率90%以上かつ完遂率85%以上なら $L\gets\min(1,L+0.01)$ |
+
+接近段階の実装例。$d=\|p_{\rm obj}-p_{\rm ee}\|$、$I_{\rm IR}$ は指間の検出、$I_{\rm pick}$ は初回把持。
+
+$$r_{\rm approach}=0.5e^{-25d^2}+0.5e^{-d^2}+0.2I_{\rm IR}+10I_{\rm pick}$$
+
+原論文の段階別報酬の考え方を採り、係数・接触検出・配置判定は平面環境に合わせた。
+
+---
+
+# 平面版Jung｜最終評価で把持・配置は0件
+
+<video controls preload="metadata" poster="media/jung_timeout.jpg" width="650" src="media/jung_timeout.mp4"></video>
+
+**3,002,368遷移**学習後、決定論的・確率的評価ともに **正常把持0/20、完遂0/20**。決定論的評価は時間切れ14件、車体衝突5件、指の貫通1件。動画は決定論的評価のseed 31000。
+
+[決定論的評価](../../src/reserch_test/paper_reproduction_ab_runs/A_I_STANDARD_20261216_133607_479186/evaluation_det.json) ／ [確率的評価](../../src/reserch_test/paper_reproduction_ab_runs/A_I_STANDARD_20261216_133607_479186/evaluation_sample.json)
+
+---
+
+# FastGrasp｜把持候補を絞ってから全身を動かす
+
+点群の特徴 $F$ と乱数 $z\sim\mathcal N(0,I)$ を条件付き生成モデルに入力し、手の姿勢と指の形の候補を150件生成する。回り込みを要する候補や、支持面と干渉し得る候補を除く。
+
+$$
+C^{\rm width}_k=
+\frac{|I^{\rm fingers}_k\cap I^{\rm object}_k|}{|I^{\rm object}_k|}
+$$
+
+$C^{\rm width}_k$ は指の開きで物体の幅を覆える割合。指と手のひらの間で物体の奥行きを覆える割合 $C^{\rm depth}_k$ も計算し、双方で評価する。選んだ候補と触覚を方策に入力し、台車・アーム・指を一緒に制御する。
+
+[Tao らの FastGrasp §IV](https://arxiv.org/html/2604.12879v1#S4)
+
+---
+
+# FastGrasp を平行二指・平面把持へ移す
+
+- 点群から手の形を生成する代わりに、$150$ 個の平面角度 $\theta_k=-\pi+2\pi k/150$ を列挙する。
+- 指の進入方向 $u(\theta_k)$ と台車から物体への向きが同じ半平面にあり、物体の投影幅 $w_k$ と奥行き $l_k$ が指の開口 $W$ と有効長 $L$ に収まる候補を残す。
+
+$$
+u(\theta_k)^\top(p_{\rm obj}-p_{\rm base})>0,\quad
+w_k\le W,\quad l_k\le L
+$$
+
+- 条件を満たす候補から対象物方向との整合が最も高いものを選ぶ。指間の検出や保持フラグを使い、観測23次元から台車2・関節3・開閉1成分を出す。
+- 候補への位置・角度誤差、近傍での手先速度、保持などを報酬に使う。平面版の成功は**保持2秒以上かつ物体が候補位置から0.15 m超離れること**。
+
+---
+
+# 平面版FastGrasp｜接近後に停止し、時間切れ
+
+<video controls preload="metadata" poster="media/fastgrasp_timeout.jpg" width="720" src="media/fastgrasp_timeout.mp4"></video>
+
+3,001,344遷移学習後、決定論的・確率的評価ともに**正常把持0/20、完遂0/20**。決定論的評価は全件時間切れ。平均停止時間割合70.16%、平均最短距離0.727 m。動画はseed 31000。**15.0 sで時間切れ**。この試行の停止時間は11.13 s、手先と物体の最短距離は0.766 m。
+
+---
+
+# Wang ら｜相対観測から台車と手先の指令を学ぶ
+
+原論文は搭載センサで得る情報を用い、台車の世界座標に依存しない相対状態から、台車とアームを一つのPPO方策で制御する。原論文の報酬は、行動の正則化、手先と物体の距離、把持成功の組合せ。
+
+$$r=w_{\rm ctrl}r_{\rm ctrl}+w_{\rm dist}r_{\rm dist}+w_{\rm grasp}r_{\rm grasp}$$
+
+平面版は把持対象の相対位置を使い、台車の前進・旋回、手先の相対移動2成分、開閉を出す。観測は13次元。手先指令 $\Delta p$ は、関節角を微小に変えたときの手先変位を表す行列 $J$ で変換する。
+
+$$
+\Delta q=J^\top(JJ^\top+0.045^2 I)^{-1}\Delta p,\qquad
+r=-\|p_{\rm ee}-p_{\rm obj}\|-0.01\|a\|^2+10I_{\rm pick}-10I_{\rm unsafe}
+$$
+
+式の数値係数は平面版の実装値。把持で終了する条件を基準にする。 [Wang らの論文 §3–4](https://doi.org/10.3390/s20030939)
+
+---
+
+# 平面版Wang｜把持で終了する条件の結果
+
+<video controls preload="metadata" poster="media/wang_grasp_success.jpg" width="720" src="media/wang_grasp_success.mp4"></video>
+
+最終評価では決定論的方策で**正常把持3/20**、確率的方策で**1/20**。動画は決定論的評価のseed 31005。学習には当時のアーム制御を使用した。
+
+[最終評価ログ](../../src/reserch_test/paper_reproduction_runs/C_20261214_232329_192343/evaluation.csv)
+
+---
+
+# 把持後の退避は今回追加した課題
+
+Wang らの平面版の拡張では、把持で終了せず、**物体を保持し、安全性違反を起こさずに**次の条件を満たす。把持時の台車速度や退避方向に条件を設けない。
+
+$$
+d_{\rm retreat}=\|p_{\rm base}-p_{\rm base,grasp}\|\ge0.75\ {\rm m},\qquad
+c_{\rm table}\ge0.20\ {\rm m}
+$$
+
+把持後は手先・物体間の距離報酬を停止し、退避の進捗と成功報酬 $+10$ を追加する。$\operatorname{sat}$ は $[0,1]$ へのクリップ。
+
+$$
+\Phi=\min\{\operatorname{sat}(d_{\rm retreat}/0.75),\operatorname{sat}(c_{\rm table}/0.20)\},
+\qquad r_{\rm progress}=5(0.99\Phi_{t+1}-\Phi_t)
+$$
+
+観測にはフェーズと把持位置の台車相対座標だけを追加して16次元。3手法の再学習には同じ固定高さ・関節制約を使う。**退避課題の有無による比較**は、同じアームモデルのWang版同士で行う。
+
+---
+
+# 把持後退避｜把持直後に車体が机と衝突
+
+<video controls preload="metadata" poster="media/wang_retreat_collision.jpg" width="720" src="media/wang_retreat_collision.mp4"></video>
+
+最終決定論的評価、seed 31013。**1.70 sに1.0 m/sで把持し、1.72 sに車体衝突**。把持位置からの台車変位は0.020 m。
+
+---
+
+# 把持後退避｜物体の保持を失って終了
+
+<video controls preload="metadata" poster="media/wang_retreat_release.jpg" width="720" src="media/wang_retreat_release.mp4"></video>
+
+最終決定論的評価、seed 31072。**1.46 sに1.0 m/sで把持し、1.60 sに保持喪失**。把持位置からの台車変位は0.140 m。
+
+---
+
+# 把持後に何が起きたか
+
+学習中の正常把持748件は、**車体衝突409件（54.7%）**、**保持喪失339件（45.3%）**に分かれた。737件（98.5%）で把持時の並進速度が0.8 m/s以上だった。
+
+$$
+P(\text{退避完遂}\mid\text{正常把持})
+=\frac{N_{\rm retreat}}{N_{\rm grasp}}
+=\frac{0}{748}=0
+$$
+
+- FastGrasp版では把持までの到達、退避追加条件では把持直後の保持・移動の継続が、今回の学習で観測された課題。
+- 両条件でアーム制約の実行不能、初期配置候補の上限到達、指の掃引分割の上限到達は0件。
+
+[FastGraspの学習・評価ログ](../../src/reserch_test/paper_reproduction_ab_runs/B_I_STANDARD_20261215_220013_087132_summary.zip) ／ [把持後退避の学習・評価ログ](../../src/reserch_test/paper_reproduction_inequality_runs/C_IR_STANDARD_20261215_214602_253379_summary.zip)
+
+---
+
+# 平面版FastGraspと把持後退避の学習結果
+
+| 指標 | 平面版FastGrasp | Wangらの手法＋退避 |
+|---|---:|---:|
+| 学習遷移数 | 3,001,344 | 3,008,000 |
+| 学習中の完了エピソード | 14,157 | 185,815 |
+| 学習中の正常把持 | 0件 | 748件 |
+| 学習中のタスク完遂 | 0件 | 0件 |
+| 最終評価の正常把持（決定論的） | 0 / 20 | 3 / 100 |
+| 最終評価の正常把持（確率的） | 0 / 20 | 1 / 100 |
+
+- FastGraspでは最終決定論的評価の20件すべてが時間切れ。平均停止時間割合は **70.16%**、手先と物体の最短距離は平均 **0.727 m**。
+- 退避追加条件では最終評価の正常把持4件がすべて **1.0 m/s**。把持から終了までは **0.02〜0.14 s**。
+
+---
+
+# 自動把持を導入すると退避が成立
+
+<video controls preload="metadata" poster="media/wang_auto_retreat.jpg" width="650" src="media/wang_auto_retreat.mp4"></video>
+
+指間への正常進入で閉鎖を開始し、把持成立後は開放指令を出さず保持する。後退を許す条件の最終評価は、決定論的 **正常把持46/100、退避40/100**、確率的 **正常把持32/100、退避30/100**。動画は決定論的評価のseed 31005。緑はその時点の車体方位での退避条件を満たす範囲。
+
+[評価ログ](../../src/reserch_test/paper_reproduction_inequality_runs/C_IR_AUTO_STANDARD_20261216_143603_232024/evaluation_det.json)
+
+---
+
+# 自動把持・前進限定｜把持後の退避は0件
+
+<video controls preload="metadata" poster="media/wang_forward_grasp_collision.jpg" width="650" src="media/wang_forward_grasp_collision.mp4"></video>
+
+前後進指令を $v_{\rm cmd}=v_{\max}(a+1)/2$ に変更。停止とその場旋回は可能。決定論的評価のseed 31008では、**1.20 s、0.64 m/sで正常把持**し、把持位置から0.162 m移動した後、**1.48 sで車体衝突**。
+
+---
+
+# 自動把持・前進限定｜最終評価と学習時間
+
+| 指標 | 決定論的 | 確率的 |
+|---|---:|---:|
+| 正常把持 | 28 / 100 | 12 / 100 |
+| 退避成功 | 0 / 100 | 0 / 100 |
+| 把持後の車体衝突 | 22 / 28 | 12 / 12 |
+| 把持時の平均並進速度 | 0.599 m/s | 0.667 m/s |
+
+1,024環境をGPUで並列実行し、全ロールアウトをまとめて再生。**3,020,800遷移、59回の方策更新、451.33秒、平均6,693遷移/s**。安全性・退避性能は学習時の不整合のある統計を除き、個別エピソードを記録する評価で集計した。後退可能条件とは並列学習構成も異なる。
+
+[決定論的評価](../../src/reserch_test/paper_reproduction_inequality_runs/C_IR_AUTO_FORWARD_THROUGHPUT_20261216_213922_596982/evaluation_det.json) ／ [確率的評価](../../src/reserch_test/paper_reproduction_inequality_runs/C_IR_AUTO_FORWARD_THROUGHPUT_20261216_213922_596982/evaluation_sample.json)
+
+---
+
+# 学習中の集計の不整合
+
+| 学習ログの照合 | 記録値 |
+|---|---:|
+| 完了エピソード数 / 終了理由別件数の総和 | 139,484 / 21,592 |
+| 正常把持開始数 / 把持速度ヒストグラム総和 | 7,529 / 0 |
+
+GPUグラフが参照する終了理由と速度区間の表が、rollout開始時に再生成されていた。表の寿命をグラフの寿命に合わせ、更新用バッファを固定した。CPUで誤った表を与えると、報酬と終了判定を保ったまま集計のみが崩れることを確認した。修正版のGPU実機比較は未実施。
+
+[集計監査](../../src/reserch_test/paper_reproduction_forward_fast_v3_2/saved_run_audit.json)
 
 ---
 
@@ -272,9 +508,9 @@ $$
 
 <video controls preload="metadata" poster="media/transport_diagnostic.jpg" width="840" src="media/transport_diagnostic.mp4"></video>
 
-[動画を開く](media/transport_diagnostic.mp4) ｜ 左は通常初期状態の診断。右は人工初期状態。
+[動画を開く](media/transport_diagnostic.mp4) ｜ 上面図は青が台車と進行方向、橙がアーム、赤が物体、灰色が机。開始位置から搬送成功までを収録。
 
-**左：通常の初期位置から開始**。保存した接近指令と診断用の制御プログラムで3.20秒に移動把持、保持走行2.019 m、7.02秒に搬送完了。学習済み方策の自律成功には数えていない。
+**通常の初期位置から開始**。保存した接近指令と診断用の制御プログラムで3.20秒に移動把持、保持走行2.019 m、7.02秒に搬送完了。学習済み方策の自律成功には数えていない。
 
 ---
 
@@ -282,7 +518,7 @@ $$
 
 <video controls preload="metadata" poster="media/control_method_comparison.jpg" width="470" src="media/control_method_comparison.mp4"></video>
 
-[動画を開く](media/control_method_comparison.mp4) ｜ 左上は元の関節目標角指令。ほかの3条件は、元の動作に近づく速度指令を診断用に探索した結果。
+[動画を開く](media/control_method_comparison.mp4) ｜ 4方式を同じ座標範囲・縮尺で比較。左上は元の関節目標角指令。ほかの3条件は診断用の速度指令。先に終わった条件は、最終位置と終了理由を表示。
 
 指定できる速度範囲を広げると、元の動作に必要な指令が範囲外になる回数は **60/71→7/71**。それでも通常軌跡の正常把持は再現せず、速度範囲を広げた2条件では指が対象物に貫通した。今回の学習では関節目標角方式に戻した。
 
@@ -315,9 +551,9 @@ GPUでの行動データ収集と学習更新の合計は **約17.1分**、処�
 
 <video controls preload="metadata" poster="media/learned_policy_comparison.jpg" width="835" src="media/learned_policy_comparison.mp4"></video>
 
-[動画を開く](media/learned_policy_comparison.mp4) ｜ 同じ初期条件で、保存した中間・最終方策の指令に乱数を加えずCPUで再生。
+[動画を開く](media/learned_policy_comparison.mp4) ｜ 中間と最終の方策を同じ初期位置から比較。停止画面には、その試行の終了時刻と理由を表示。
 
-同じ初期条件の1例。表と学習曲線の集計値はGPU評価ログを使用。両再生とも車体衝突。最終方策の手先の最短距離はCPU再生0.768 m、GPU記録0.778 m。再生は先頭最大16秒。[照合データ](media/replay_verification.json)
+左の中間方策は3.80秒、右の最終方策は22.48秒で車体衝突。左が先に終了し、右は終了まで動き続ける。学習曲線と評価表は各20試行の集計。
 
 ---
 
@@ -376,7 +612,7 @@ GPUでの行動データ収集と学習更新の合計は **約17.1分**、処�
 | 安全性とタスクが両立するか | 衝突・範囲外、実速度・停止、接近と安全性の更新方向がどの程度競合するか |
 | 追加予算が有効か | 同じ学習を続け、途中で保存した方策も比較する |
 
-**実施順**　今回の結果を確認 → 承認 → 同じ学習を累積262,144遷移まで継続 → 16,384遷移ごとの評価を比較。追加学習は未実施。
+**実施順**　統計修正版をGPUで照合し、保存済みの前進限定方策をガイドなしの比較対象として扱う。次の段階では、局所線分ガイドが把持後の車体衝突と退避に与える影響を調べる。
 
 ---
 
@@ -386,6 +622,8 @@ GPUでの行動データ収集と学習更新の合計は **約17.1分**、処�
 - [今回の実験プロトコル](../../src/reserch_test/reward_redesign_v31/experiment_protocol.md) ／ [学習曲線の比較CSV](../../src/reserch_test/reward_redesign_v31/results/stage1_analysis/comparison.csv)
 - [最後に収集したデータの価値予測](../../src/reserch_test/reward_redesign_v31/results/gpu/critic_65536.csv) ／ [最終勾配](../../src/reserch_test/reward_redesign_v31/results/gpu/gradient_65536.csv)
 - [制御方式の再現診断](../../src/reserch_test/reward_redesign_v30/results/cpu_validation.md) ／ [車体外形とリスク観測の実験記録](../../knowledge/evidence/experiments/v25.md)
-- [動画一覧と再生方法](videos.html) ／ [図・CPU再生を作るコード](render_evidence.py)
+- 先行研究の平面版Notebook　[Jung ら](../../src/reserch_test/reproduction_A_jung_inequality_gpu.ipynb) ／ [FastGrasp](../../src/reserch_test/reproduction_B_fastgrasp_inequality_gpu.ipynb) ／ [Wang らと退避追加](../../src/reserch_test/reproduction_C_inequality_retreat_gpu.ipynb) ／ [前進限定・統計監査](../../src/reserch_test/reproduction_C_inequality_retreat_auto_forward_fast_v3_2_gpu.ipynb)
+- [ロボットの上面図・寸法・運動学](robot_model/README.md) ／ [上面図を開く](robot_model/top_view.png)
+- [動画一覧と再生方法](videos.html) ／ [図と動画を作るコード](render_evidence.py)
 
 PDFで閲覧する場合は、動画ページのMP4リンクまたは動画一覧から再生する。

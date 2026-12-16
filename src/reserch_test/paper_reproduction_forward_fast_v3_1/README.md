@@ -1,0 +1,19 @@
+# C-IR-Auto-Forward v3.1
+
+親ディレクトリの reproduction_C_inequality_retreat_auto_forward_fast_v3_1_gpu.ipynb が自己完結型Notebook。ベンチマーク・学習候補の選び方とタスク条件はv3を継承する。
+
+- PyTorch 2.15.0+cu132とTriton 3.9.0のInductorアクセス解析でv3の型エラーを再現した。制動候補のPREVALIDは実行時にtorch.boolで、アクセス解析は1要素1バイトの格納に合わせてTTIRで8bit整数ポインタとして推論する。論理否定はゼロ比較に変更。予備棄却側はOUTにFalseを書き、通過側も全候補について判定を書き込む。
+- 制動列各点の有効フラグ、指掃引の対象フラグ、GAEの終端と時間切れもロード直後のゼロ比較で述語化した。車体SATに入力フラグのロードはない。
+- test_access.pyはCUDAターゲットの照会だけを代替し、Inductor本体のTTIR生成とアクセス解析を実行した。boolとuint8の両方で3本の物理カーネルはOUTだけ、GAEはadvとretだけが書き込み対象と判定された。4本のSM 8.6向けバイナリも生成した。Notebookには実機torch.compileを通す制動検査を追加してある。
+- 単一ステップのCUDA Graphでは、リセット候補の乱数を同じ専用Generatorから従来と同じ形・式で各再生前に1回生成する。グラフはGPU常駐バッファを参照するためregister_generator_state呼び出しを除去した。FULL_GRAPHは既存の再生前の乱数配列を使う。GPU検証にグラフを含むCheckpointの継続照合を追加した。
+- Triton初期化前にTRITON_DEFAULT_FP_FUSION=1を設定する。物理とGAEで個別指定しているenable_fp_fusion=Falseは継承する。
+
+CPUではv3と256遷移の観測・報酬・終了・リセットGenerator状態が完全一致。80サブステップの速度検証、部分reset、8遷移のPPO更新、Checkpoint継続、自動把持の人工試験も通過。CUDAドライバに接続できない開発環境のため、v3.1のCUDA実機でのtorch.compile、captureとreplay、性能は未検証。長時間学習は未実施。
+
+## 本学習設定
+
+CUDA 0、FULL_GRAPH、THROUGHPUT、seed 42、300万遷移を既定とする。1,024環境、rollout長50、minibatch 1,024、10 epochs。AUTO探索、大規模測定、Profilerは既定で停止。CUDAで参照比較・制動カーネル・グラフ再生・Checkpoint分岐検証を実施した後、同じ1,024レーンで4制御ステップ・1 epochの独立試験を行う。異常や非有限値があれば本学習セルは停止する。試験モデルは学習へ渡さない。
+
+学習ログは実効TPSとETA、制約診断と異常終了、完了エピソードでの把持率・退避成功率、ロールアウト中の平均把持速度、完了エピソードの停止時間と割合を保存する。評価、代表動画、軌跡、定期Checkpoint、summary ZIPと完全ZIPを維持する。再開時はRESUME_TRAININGとCHECKPOINT_PATHを指定し、保存済みのFULL_GRAPH・THROUGHPUT構成と累積予算を使用する。
+
+参照したv3の実機runは C_IR_AUTO_FORWARD_THROUGHPUT_20261216_212531_635298。通常rolloutで収集9.63345秒、PPO更新0.31697秒、5,145.51 TPS。300万遷移の推定583秒は同runの実効値からの換算で、評価・保存・初回コンパイルは別途かかる。v3.1自体は実機未検証。CUDA_GRAPH単体のSB3分布検証に伴うcapture同期は今回の本学習経路から外した。FULL_GRAPHの独立した分布計算は保持する。

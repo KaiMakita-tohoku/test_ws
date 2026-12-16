@@ -1,0 +1,238 @@
+{
+  "cuda_available": true,
+  "trained": false,
+  "cuda_validation": {
+    "drive": {
+      "steps": 80,
+      "partial_reset": true,
+      "pivot_and_reverse_wheel": true
+    },
+    "task": {
+      "device": "cuda:0",
+      "smoke_transitions": 8,
+      "checkpoint_replay": true,
+      "gripper_fixtures": true
+    }
+  },
+  "backend_results": [
+    {
+      "screen": true,
+      "cold_rollout_s": 1.8218649890040979,
+      "collect_s": 1.65138651849702,
+      "update_s": 0.1803788050019648,
+      "collect_tps": 310.0424971774553,
+      "training_tps": 279.51178758095085,
+      "samples": [
+        [
+          1.6702745959628373,
+          0.2031930669909343
+        ],
+        [
+          1.6324984410312027,
+          0.15756454301299527
+        ]
+      ],
+      "estimated_seconds": null,
+      "peak_bytes": 25932288,
+      "config": {
+        "steps": 8,
+        "batch": 200,
+        "epochs": 10,
+        "lr": 5e-05,
+        "gamma": 0.99,
+        "clip": 0.3,
+        "network": [
+          256,
+          256
+        ],
+        "mode": "C",
+        "gae": 0.95
+      },
+      "training_preset": null,
+      "num_envs": 64,
+      "rollout_steps": 8,
+      "rollout_size": 512,
+      "minibatches_per_epoch": 3,
+      "optimizer_updates_per_rollout": 30,
+      "backend": "EAGER",
+      "preset": "STANDARD",
+      "verification": {
+        "lanes": 16,
+        "steps": 12,
+        "timeout_resets": true,
+        "backend": "EAGER",
+        "rollout_graph": null,
+        "fixed_rollout_optimizer": true
+      },
+      "verification_seconds": 5.970317472005263
+    },
+    {
+      "screen": true,
+      "cold_rollout_s": 2.523822154966183,
+      "collect_s": 1.5784957869909704,
+      "update_s": 0.7881207019963767,
+      "collect_tps": 1297.437735899206,
+      "training_tps": 865.3704601189185,
+      "samples": [
+        [
+          1.5727013939758763,
+          0.8811944340122864
+        ],
+        [
+          1.5842901800060645,
+          0.6950469699804671
+        ]
+      ],
+      "estimated_seconds": null,
+      "peak_bytes": 68568576,
+      "config": {
+        "steps": 8,
+        "batch": 200,
+        "epochs": 10,
+        "lr": 5e-05,
+        "gamma": 0.99,
+        "clip": 0.3,
+        "network": [
+          256,
+          256
+        ],
+        "mode": "C",
+        "gae": 0.95
+      },
+      "training_preset": null,
+      "num_envs": 256,
+      "rollout_steps": 8,
+      "rollout_size": 2048,
+      "minibatches_per_epoch": 11,
+      "optimizer_updates_per_rollout": 110,
+      "backend": "EAGER",
+      "preset": "FAST",
+      "verification": {
+        "lanes": 16,
+        "steps": 12,
+        "timeout_resets": true,
+        "backend": "EAGER",
+        "rollout_graph": null,
+        "fixed_rollout_optimizer": true
+      },
+      "verification_seconds": 5.970317472005263
+    },
+    {
+      "screen": true,
+      "cold_rollout_s": 4.662118085019756,
+      "collect_s": 3.9396617980091833,
+      "update_s": 0.37263368000276387,
+      "collect_tps": 2079.3663060467875,
+      "training_tps": 1899.6842961643883,
+      "samples": [
+        [
+          3.967175628989935,
+          0.34439181099878624
+        ],
+        [
+          3.9121479670284316,
+          0.4008755490067415
+        ]
+      ],
+      "estimated_seconds": null,
+      "peak_bytes": 256324608,
+      "config": {
+        "steps": 8,
+        "batch": 1024,
+        "epochs": 10,
+        "lr": 5e-05,
+        "gamma": 0.99,
+        "clip": 0.3,
+        "network": [
+          256,
+          256
+        ],
+        "mode": "C",
+        "gae": 0.95
+      },
+      "training_preset": null,
+      "num_envs": 1024,
+      "rollout_steps": 8,
+      "rollout_size": 8192,
+      "minibatches_per_epoch": 8,
+      "optimizer_updates_per_rollout": 80,
+      "backend": "EAGER",
+      "preset": "THROUGHPUT",
+      "verification": {
+        "lanes": 16,
+        "steps": 12,
+        "timeout_resets": true,
+        "backend": "EAGER",
+        "rollout_graph": null,
+        "fixed_rollout_optimizer": true
+      },
+      "verification_seconds": 5.970317472005263
+    },
+    {
+      "backend": "CUDA_GRAPH",
+      "error": "RuntimeError('Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.')"
+    },
+    {
+      "backend": "COMPILE",
+      "error": "AssertionError('Tensor-likes are not close!\\n\\nMismatched elements: 1 / 80 (1.2%)\\nGreatest absolute difference: 2.642276397679666e-08 at index (14, 3) (up to 1e-08 allowed)\\nGreatest relative difference: 2.9128688049842227e-08 at index (14, 3) (up to 0 allowed)')"
+    },
+    {
+      "backend": "FUSED",
+      "error": "AssertionError('Tensor-likes are not close!\\n\\nMismatched elements: 1 / 80 (1.2%)\\nGreatest absolute difference: 2.642276397679666e-08 at index (14, 3) (up to 1e-08 allowed)\\nGreatest relative difference: 2.9128688049842227e-08 at index (14, 3) (up to 0 allowed)')"
+    },
+    {
+      "backend": "COMPILE_GRAPH",
+      "error": "RuntimeError('Cannot copy between CPU and CUDA tensors during CUDA graph capture unless the CPU tensor is pinned. Please use tensor.pin_memory() or allocate the tensor with pin_memory=True.')"
+    },
+    {
+      "backend": "FULL_GRAPH",
+      "error": "AssertionError('Tensor-likes are not close!\\n\\nMismatched elements: 1 / 80 (1.2%)\\nGreatest absolute difference: 2.642276397679666e-08 at index (14, 3) (up to 1e-08 allowed)\\nGreatest relative difference: 2.9128688049842227e-08 at index (14, 3) (up to 0 allowed)')"
+    },
+    {
+      "screen": false,
+      "cold_rollout_s": 37.41336601797957,
+      "collect_s": 34.99135010401369,
+      "update_s": 2.6477988490078133,
+      "collect_tps": 1463.2187625743281,
+      "training_tps": 1360.2858041212403,
+      "samples": [
+        [
+          34.87612908001756,
+          2.1572804460301995
+        ],
+        [
+          35.10657112800982,
+          3.138317251985427
+        ]
+      ],
+      "estimated_seconds": {
+        "3000000": 2205.4188839661037,
+        "10000000": 7351.396279887013,
+        "30000000": 22054.188839661037
+      },
+      "peak_bytes": 260704256,
+      "config": {
+        "steps": 50,
+        "batch": 1024,
+        "epochs": 10,
+        "lr": 5e-05,
+        "gamma": 0.99,
+        "clip": 0.3,
+        "network": [
+          256,
+          256
+        ],
+        "mode": "C",
+        "gae": 0.95
+      },
+      "training_preset": "THROUGHPUT",
+      "num_envs": 1024,
+      "rollout_steps": 50,
+      "rollout_size": 51200,
+      "minibatches_per_epoch": 50,
+      "optimizer_updates_per_rollout": 500,
+      "backend": "EAGER",
+      "preset": "THROUGHPUT"
+    }
+  ]
+}

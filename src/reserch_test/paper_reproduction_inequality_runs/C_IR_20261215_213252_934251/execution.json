@@ -1,0 +1,660 @@
+{
+  "cuda_available": true,
+  "trained": false,
+  "cpu_validation": {
+    "sweep_cases": 64,
+    "batch_sizes": [
+      1,
+      16,
+      64,
+      256
+    ],
+    "event_reasons": [
+      5,
+      4,
+      0,
+      6
+    ],
+    "synthetic_stop_grasp_both_modes": true,
+    "fixed_rollout_parameter_max_abs": 0.0,
+    "smoke_transitions": 8,
+    "checkpoint_replay": true,
+    "metrics": [
+      4.470348358154297e-08,
+      21.690927505493164,
+      7.094692707061768,
+      0.0,
+      0.0,
+      0.029238462448120117
+    ]
+  },
+  "cuda_validation": {
+    "sweep_cases": 64,
+    "batch_sizes": [
+      1,
+      16,
+      64,
+      256
+    ],
+    "event_reasons": [
+      5,
+      4,
+      0,
+      6
+    ],
+    "synthetic_stop_grasp_both_modes": true,
+    "fixed_rollout_parameter_max_abs": 0.0,
+    "smoke_transitions": 8,
+    "checkpoint_replay": true,
+    "metrics": [
+      -1.564621925354004e-07,
+      15.319881439208984,
+      7.094692230224609,
+      0.0,
+      0.0,
+      0.037041664123535156
+    ]
+  },
+  "cpu_cuda_comparison": {
+    "max_abs_reward_terminal_observation": 4.656612873077393e-10,
+    "sizes": [
+      1,
+      16,
+      64,
+      256
+    ]
+  },
+  "standard_cuda_smoke": {
+    "lanes": 64,
+    "rollout_steps": 200,
+    "rollout_size": 12800,
+    "minibatch_size": 200,
+    "minibatches_per_epoch": 64,
+    "epochs": 10,
+    "optimizer_minibatches": 640,
+    "finite": {
+      "observation": true,
+      "reward": true,
+      "advantage": true,
+      "returns": true,
+      "actions": true,
+      "log_probability": true,
+      "terminal_value": true,
+      "value": true,
+      "parameters": true,
+      "optimizer_metrics": true
+    },
+    "environment_fault_lanes": 0,
+    "ppo_updated": true,
+    "collect_s": 51.23717638204107,
+    "training_tps": 233.37979124296632,
+    "update_s": 3.6090463000000454,
+    "gpu_memory_peak_bytes": 25614336,
+    "diagnostics": {
+      "arm_attempts": 63949,
+      "arm_projection_fraction": 0.99965597585576,
+      "saved_brake_fraction": 0.23923751739667548,
+      "arm_infeasible": 0,
+      "arm_max_violation": {
+        "position_rad": 0.0,
+        "velocity_rad_s": 1.7763568394002505e-15,
+        "acceleration_rad_s2": 1.1457501614131615e-13
+      },
+      "reset_candidate_limit": 0,
+      "finger_sweep_limit": 0,
+      "normal_grasp_abs_speed_histogram": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "speed_bin_lower_bounds_m_s": [
+        0,
+        0.05,
+        0.2,
+        0.5,
+        0.8
+      ],
+      "collisions_before_grasp": 23,
+      "collisions_after_grasp": 0,
+      "lost_after_grasp": 0,
+      "timeout_after_grasp": 0,
+      "grasp_with_unsafe": 0,
+      "conditional_retreat_success": null
+    }
+  },
+  "long_cpu_cuda_comparison": {
+    "steps": 32,
+    "lanes": 16,
+    "reset_events": 8,
+    "distinct_reset_steps": 8,
+    "maximum_abs_error": 1.862645149230957e-09
+  },
+  "preliminary_benchmark": [
+    {
+      "lanes": 64,
+      "rollout_steps": 8,
+      "rollout_size": 512,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 3,
+      "epochs": 10,
+      "optimizer_minibatches": 30,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 1.9588380220229737,
+      "training_tps": 242.84305643126294,
+      "update_s": 0.14951956301229075,
+      "gpu_memory_peak_bytes": 24360960,
+      "diagnostics": {
+        "arm_attempts": 2560,
+        "arm_projection_fraction": 0.9984375,
+        "saved_brake_fraction": 0.229296875,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 0.0,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 0,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      },
+      "environment_tps": 265.31321523484735,
+      "environment_tps_samples": [
+        263.5656633048073,
+        265.31321523484735,
+        267.136686848179
+      ]
+    },
+    {
+      "lanes": 128,
+      "rollout_steps": 8,
+      "rollout_size": 1024,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 6,
+      "epochs": 10,
+      "optimizer_minibatches": 60,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 1.982462215994019,
+      "training_tps": 445.34494932081793,
+      "update_s": 0.3168790060444735,
+      "gpu_memory_peak_bytes": 38002688,
+      "diagnostics": {
+        "arm_attempts": 5120,
+        "arm_projection_fraction": 0.9986328125,
+        "saved_brake_fraction": 0.23203125,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 0.0,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 0,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      },
+      "environment_tps": 508.2623916204881,
+      "environment_tps_samples": [
+        502.0844322046959,
+        508.2623916204881,
+        524.0789681235525
+      ]
+    },
+    {
+      "lanes": 256,
+      "rollout_steps": 8,
+      "rollout_size": 2048,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 11,
+      "epochs": 10,
+      "optimizer_minibatches": 110,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 2.215111278987024,
+      "training_tps": 691.2034182567626,
+      "update_s": 0.7478370310273021,
+      "gpu_memory_peak_bytes": 66865664,
+      "diagnostics": {
+        "arm_attempts": 10237,
+        "arm_projection_fraction": 0.9988277815766338,
+        "saved_brake_fraction": 0.23317378138126404,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 0.0,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 1,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      },
+      "environment_tps": 916.8565637228346,
+      "environment_tps_samples": [
+        896.8910705270162,
+        916.8565637228346,
+        941.542833298086
+      ]
+    },
+    {
+      "lanes": 512,
+      "rollout_steps": 8,
+      "rollout_size": 4096,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 21,
+      "epochs": 10,
+      "optimizer_minibatches": 210,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 3.1551892990246415,
+      "training_tps": 902.8353195332322,
+      "update_s": 1.3816292230039835,
+      "gpu_memory_peak_bytes": 128392192,
+      "diagnostics": {
+        "arm_attempts": 20477,
+        "arm_projection_fraction": 0.9992186355423157,
+        "saved_brake_fraction": 0.2410509351955853,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 0.0,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 1,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      },
+      "environment_tps": 1316.4707651503022,
+      "environment_tps_samples": [
+        1317.2840068358698,
+        1309.014223773292,
+        1316.4707651503022
+      ]
+    },
+    {
+      "lanes": 1024,
+      "rollout_steps": 8,
+      "rollout_size": 8192,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 41,
+      "epochs": 10,
+      "optimizer_minibatches": 410,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 5.285613023035694,
+      "training_tps": 1041.5529877114727,
+      "update_s": 2.5795653180102818,
+      "gpu_memory_peak_bytes": 254624768,
+      "diagnostics": {
+        "arm_attempts": 40957,
+        "arm_projection_fraction": 0.9991698610738091,
+        "saved_brake_fraction": 0.240960031252289,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 0.0,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 2,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      },
+      "environment_tps": 1553.0422932949575,
+      "environment_tps_samples": [
+        1546.1278575882427,
+        1556.4552964120712,
+        1553.0422932949575
+      ]
+    },
+    {
+      "lanes": 2048,
+      "rollout_steps": 8,
+      "rollout_size": 16384,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 82,
+      "epochs": 10,
+      "optimizer_minibatches": 820,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 9.7251756839687,
+      "training_tps": 1100.6993736205973,
+      "update_s": 5.15990592201706,
+      "gpu_memory_peak_bytes": 507614208,
+      "diagnostics": {
+        "arm_attempts": 81911,
+        "arm_projection_fraction": 0.9990843720623603,
+        "saved_brake_fraction": 0.2369645102611371,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 0.0,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 4,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      },
+      "environment_tps": 1689.5209064077105,
+      "environment_tps_samples": [
+        1689.5209064077105,
+        1684.448679797663,
+        1693.118472514236
+      ]
+    },
+    {
+      "lanes": 4096,
+      "rollout_steps": 8,
+      "rollout_size": 32768,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 164,
+      "epochs": 10,
+      "optimizer_minibatches": 1640,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 18.643842082004994,
+      "training_tps": 1150.0162438554848,
+      "update_s": 9.849668488022871,
+      "gpu_memory_peak_bytes": 1016738816,
+      "diagnostics": {
+        "arm_attempts": 163816,
+        "arm_projection_fraction": 0.9990416076573717,
+        "saved_brake_fraction": 0.23511134443522,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 0.0,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 11,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      },
+      "environment_tps": 1766.0738289683886,
+      "environment_tps_samples": [
+        1762.303045977941,
+        1766.0738289683886,
+        1766.521490761154
+      ]
+    }
+  ],
+  "standard_benchmark": [
+    {
+      "lanes": 64,
+      "rollout_steps": 200,
+      "rollout_size": 12800,
+      "minibatch_size": 200,
+      "minibatches_per_epoch": 64,
+      "epochs": 10,
+      "optimizer_minibatches": 640,
+      "finite": {
+        "observation": true,
+        "reward": true,
+        "advantage": true,
+        "returns": true,
+        "actions": true,
+        "log_probability": true,
+        "terminal_value": true,
+        "value": true,
+        "parameters": true,
+        "optimizer_metrics": true
+      },
+      "environment_fault_lanes": 0,
+      "ppo_updated": true,
+      "collect_s": 47.481422820012085,
+      "training_tps": 250.03910611134424,
+      "update_s": 3.7105695009813644,
+      "gpu_memory_peak_bytes": 25614336,
+      "diagnostics": {
+        "arm_attempts": 63949,
+        "arm_projection_fraction": 0.99965597585576,
+        "saved_brake_fraction": 0.23923751739667548,
+        "arm_infeasible": 0,
+        "arm_max_violation": {
+          "position_rad": 0.0,
+          "velocity_rad_s": 1.7763568394002505e-15,
+          "acceleration_rad_s2": 1.1457501614131615e-13
+        },
+        "reset_candidate_limit": 0,
+        "finger_sweep_limit": 0,
+        "normal_grasp_abs_speed_histogram": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "speed_bin_lower_bounds_m_s": [
+          0,
+          0.05,
+          0.2,
+          0.5,
+          0.8
+        ],
+        "collisions_before_grasp": 23,
+        "collisions_after_grasp": 0,
+        "lost_after_grasp": 0,
+        "timeout_after_grasp": 0,
+        "grasp_with_unsafe": 0,
+        "conditional_retreat_success": null
+      }
+    }
+  ]
+}

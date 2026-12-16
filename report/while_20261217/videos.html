@@ -13,22 +13,48 @@ video { width:100%; max-height:27rem; background:#112b3c; }
 a { color:#086c71; }
 </style>
 <h1>移動把持・搬送の動画資料</h1>
-<p><a href="report.html">スライドへ戻る</a> · <a href="report.md">Marpソース</a></p>
+<p>上面図では青が台車と進行方向、橙がアームとグリッパ、赤が対象物、灰が机、緑の点線円が搬送先です。台車と車輪はシミュレータの形状、アームは関節角度から復元しています。診断動画の指の開きは名目寸法で描いています。</p>
+<p><a href="report.html">スライドへ戻る</a> · <a href="report.md">Marpソース</a> · <a href="robot_model/README.md">上面図・寸法・運動学</a></p>
 <main>
 <article><h2>中間と最終の学習済み方策</h2>
 <video controls preload="metadata" poster="media/learned_policy_comparison.jpg" src="media/learned_policy_comparison.mp4"></video>
-<p>32,768遷移と65,536遷移、同じ初期条件で、保存した方策の指令に乱数を加えずにCPUで再生。</p>
+<p>32,768遷移後と65,536遷移後を比較。同じ開始位置から、それぞれの終了までを収録。左は3.80秒、右は22.48秒で車体衝突。先に終わった側は最終位置と終了理由を表示します。</p>
 <p><a href="media/learned_policy_comparison.mp4">MP4</a> · <a href="media/replay_verification.json">元ログとの照合</a></p></article>
 <article><h2>通常初期状態の搬送成立</h2>
 <video controls preload="metadata" poster="media/transport_diagnostic.jpg" src="media/transport_diagnostic.mp4"></video>
-<p>移動把持・搬送の物理診断。左は通常の初期位置から、保存した指令と診断用プログラムで制御。右は人工初期状態。</p>
+<p>通常の初期位置から搬送成功まで。診断用の指令で、台車が動きながら物体をつかみ、保持して目的領域へ運びます。</p>
 <p><a href="media/transport_diagnostic.mp4">MP4</a></p></article>
 <article><h2>EE速度方式の再現診断</h2>
 <video controls preload="metadata" poster="media/control_method_comparison.jpg" src="media/control_method_comparison.mp4"></video>
-<p>左上は元の関節目標角指令。ほかの3条件は、元の動作に近づく速度指令を診断用に探索した結果。</p>
+<p>左上は7.02秒で搬送成功。右上は7.10秒の比較区間内で未達。下段は約3.2秒で指が物体に貫通して終了します。</p>
 <p><a href="media/control_method_comparison.mp4">MP4</a></p></article>
-<article><h2>LiDARと左車輪衝突</h2>
-<video controls preload="metadata" poster="media/left_wheel_collision.jpg" src="media/left_wheel_collision.mp4"></video>
-<p>保存された左車輪の衝突診断。LiDARと車体形状の関係を可視化。</p>
-<p><a href="media/left_wheel_collision.mp4">MP4</a></p></article>
+
+<article><h2>平面版FastGraspの時間切れ</h2>
+<video controls preload="metadata" poster="media/fastgrasp_timeout.jpg" src="media/fastgrasp_timeout.mp4"></video>
+<p>最終決定論的評価、seed 31000。把持せず15秒で終了。</p>
+<p><a href="media/fastgrasp_timeout.mp4">MP4</a></p></article>
+<article><h2>把持直後の車体衝突</h2>
+<video controls preload="metadata" poster="media/wang_retreat_collision.jpg" src="media/wang_retreat_collision.mp4"></video>
+<p>最終決定論的評価、seed 31013。1.70秒に把持し、0.02秒後に車体衝突。</p>
+<p><a href="media/wang_retreat_collision.mp4">MP4</a></p></article>
+<article><h2>把持直後の保持喪失</h2>
+<video controls preload="metadata" poster="media/wang_retreat_release.jpg" src="media/wang_retreat_release.mp4"></video>
+<p>最終決定論的評価、seed 31072。1.46秒に把持し、0.14秒後に保持喪失。</p>
+<p><a href="media/wang_retreat_release.mp4">MP4</a></p></article>
+<article><h2>平面版Wangの把持成功</h2>
+<video controls preload="metadata" poster="media/wang_grasp_success.jpg" src="media/wang_grasp_success.mp4"></video>
+<p>把持で終了する条件の最終決定論的評価、seed 31005。</p>
+<p><a href="media/wang_grasp_success.mp4">MP4</a></p></article>
+<article><h2>平面版Jungの時間切れ</h2>
+<video controls preload="metadata" poster="media/jung_timeout.jpg" src="media/jung_timeout.mp4"></video>
+<p>決定論的評価、seed 31000。把持せず時間切れ。</p>
+<p><a href="media/jung_timeout.mp4">MP4</a></p></article>
+<article><h2>自動把持と退避の成功</h2>
+<video controls preload="metadata" poster="media/wang_auto_retreat.jpg" src="media/wang_auto_retreat.mp4"></video>
+<p>後退可能条件の決定論的評価、seed 31005。緑は現在の車体方位での退避条件を満たす範囲。</p>
+<p><a href="media/wang_auto_retreat.mp4">MP4</a></p></article>
+<article><h2>前進限定で正常把持後に衝突</h2>
+<video controls preload="metadata" poster="media/wang_forward_grasp_collision.jpg" src="media/wang_forward_grasp_collision.mp4"></video>
+<p>決定論的評価、seed 31008。1.20秒、0.64 m/sで把持し、1.48秒で車体衝突。</p>
+<p><a href="media/wang_forward_grasp_collision.mp4">MP4</a></p></article>
 </main>

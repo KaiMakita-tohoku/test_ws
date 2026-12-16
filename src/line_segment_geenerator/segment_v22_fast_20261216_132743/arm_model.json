@@ -1,0 +1,2163 @@
+{
+  "urdf_path": "../../../src/urdf_zentai/urdf/zentai3.urdf",
+  "urdf_sha256": "e2d2df3163556fd3877320794110eab80edb6b29717262cf5abf1db8cba99109",
+  "runtime_chain": [
+    {
+      "name": "Chasis",
+      "type": "fixed",
+      "parent": "base_link",
+      "child": "Chasis_Link",
+      "q_index": null,
+      "origin_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.345999999999996
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.345999999999996,
+      "axis_raw": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis_unit": null
+    },
+    {
+      "name": "Arm_Base",
+      "type": "fixed",
+      "parent": "Chasis_Link",
+      "child": "Arm_Base_Link",
+      "q_index": null,
+      "origin_matrix": [
+        [
+          0.9999996378519349,
+          -0.000851055814263009,
+          0.0,
+          -0.220399429650029
+        ],
+        [
+          0.000851055814263009,
+          0.9999996378519349,
+          0.0,
+          -0.000178891925750108
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.169999999999995
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.27834500281553015,
+      "axis_raw": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis_unit": null
+    },
+    {
+      "name": "Shoulder_Revolve",
+      "type": "continuous",
+      "parent": "Arm_Base_Link",
+      "child": "Shoulder_Revolve_Link",
+      "q_index": 0,
+      "origin_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.00799999999999979
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.00799999999999979,
+      "axis_raw": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "axis_unit": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "Shoulder_Bend",
+      "type": "continuous",
+      "parent": "Shoulder_Revolve_Link",
+      "child": "Shoulder_Bend_Link",
+      "q_index": 1,
+      "origin_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.143999999999999
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.143999999999999,
+      "axis_raw": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "axis_unit": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Bend",
+      "type": "continuous",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Elbow_Bend_Link",
+      "q_index": 2,
+      "origin_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.350000000000001
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.350000000000001,
+      "axis_raw": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "axis_unit": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Twist",
+      "type": "continuous",
+      "parent": "Elbow_Bend_Link",
+      "child": "Elbow_Twist_Link",
+      "q_index": 3,
+      "origin_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0610000000000002
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.0610000000000002,
+      "axis_raw": [
+        0.0,
+        0.0,
+        -0.999999999999815
+      ],
+      "axis_unit": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "Wrist_Twist",
+      "type": "continuous",
+      "parent": "Elbow_Twist_Link",
+      "child": "Wrist_Twist_Link",
+      "q_index": 4,
+      "origin_matrix": [
+        [
+          -1.7224567012801323e-08,
+          -2.689861650976389e-07,
+          0.9999999999999637,
+          0.0500000022570176
+        ],
+        [
+          0.8660251201009624,
+          -0.5000004913538577,
+          -1.1957630700026535e-07,
+          0.0
+        ],
+        [
+          0.5000004913538717,
+          0.866025120100929,
+          2.4156106790393816e-07,
+          0.0649999959609209
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.08200609550894067,
+      "axis_raw": [
+        0.0,
+        0.0,
+        0.999999999999594
+      ],
+      "axis_unit": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Gripper_Base",
+      "type": "fixed",
+      "parent": "Wrist_Twist_Link",
+      "child": "Gripper_Base_Link",
+      "q_index": null,
+      "origin_matrix": [
+        [
+          -6.298542360349443e-09,
+          0.8660252099894556,
+          0.5000003356626066,
+          0.0
+        ],
+        [
+          -4.839601118584626e-07,
+          -0.5000003356625506,
+          0.8660252099893527,
+          0.0
+        ],
+        [
+          0.9999999999998829,
+          -2.3652552190629547e-07,
+          4.2227093079310503e-07,
+          0.250000009496617
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "origin_translation_norm_m": 0.250000009496617,
+      "axis_raw": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "axis_unit": null
+    }
+  ],
+  "tool_extension_local_x_m": 0.11,
+  "full_joint_lower_rad": [
+    -3.14159,
+    -3.14159,
+    -3.14159,
+    -3.14159,
+    -3.14159
+  ],
+  "full_joint_upper_rad": [
+    3.14159,
+    3.14159,
+    3.14159,
+    3.14159,
+    3.14159
+  ],
+  "independent_joint_lower_rad": [
+    -3.141592653589793,
+    -1.5707963267948966,
+    -3.141592653589793
+  ],
+  "independent_joint_upper_rad": [
+    3.141592653589793,
+    1.5707963267948966,
+    3.141592653589793
+  ],
+  "height_constraint": {
+    "height_m": 0.795,
+    "coefficients": [
+      [
+        [
+          0.6679999999999898,
+          1.3877787807814457e-17,
+          1.0408340855860843e-16
+        ],
+        [
+          -1.5959455978986625e-16,
+          1.3877787807814457e-17,
+          -3.469446951953614e-17
+        ],
+        [
+          6.245004513516506e-17,
+          -2.7755575615628914e-17,
+          -1.3877787807814457e-17
+        ]
+      ],
+      [
+        [
+          0.35000000000000075,
+          4.163336342344337e-17,
+          4.85722573273506e-17
+        ],
+        [
+          0.12600003647311,
+          -1.3877787807814457e-17,
+          -6.938893903907228e-18
+        ],
+        [
+          7.632783294297951e-17,
+          0.4100000117536229,
+          -1.7029656032563345e-08
+        ]
+      ],
+      [
+        [
+          3.469446951953614e-17,
+          -2.7755575615628914e-17,
+          1.0408340855860843e-16
+        ],
+        [
+          4.85722573273506e-17,
+          -0.4100000117536229,
+          1.7029655963174406e-08
+        ],
+        [
+          0.12600003647311012,
+          8.326672684688674e-17,
+          -1.249000902703301e-16
+        ]
+      ]
+    ],
+    "elbow_height_coefficients": [
+      0.6679999999999897,
+      0.350000000000001,
+      0.0
+    ]
+  },
+  "urdf_arm_joints": [
+    {
+      "name": "Arm_Base",
+      "parent": "Chasis_Link",
+      "child": "Arm_Base_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          -0.220399429650029,
+          -0.000178891925750108,
+          0.169999999999995
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.000851055916999096
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Revolve",
+      "parent": "Arm_Base_Link",
+      "child": "Shoulder_Revolve_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.00799999999999979
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "Shoulder_Bend",
+      "parent": "Shoulder_Revolve_Link",
+      "child": "Shoulder_Bend_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.143999999999999
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Bend",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Elbow_Bend_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.350000000000001
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Twist",
+      "parent": "Elbow_Bend_Link",
+      "child": "Elbow_Twist_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0610000000000002
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        -0.999999999999815
+      ]
+    },
+    {
+      "name": "Wrist_Twist",
+      "parent": "Elbow_Twist_Link",
+      "child": "Wrist_Twist_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0500000022570176,
+          0.0,
+          0.0649999959609209
+        ],
+        "rpy": [
+          1.57079604786411,
+          -0.523599342964972,
+          1.57079634668412
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.999999999999594
+      ]
+    },
+    {
+      "name": "Gripper_Base",
+      "parent": "Wrist_Twist_Link",
+      "child": "Gripper_Base_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.250000009496617
+        ],
+        "rpy": [
+          -0.510585308063703,
+          -1.5707958427938,
+          -1.58381018191933
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Gripper_Robate",
+      "parent": "Gripper_Base_Link",
+      "child": "Gripper_Rotate_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0452,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.295847159719896,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        -0.999999999999938,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Finger_1",
+      "parent": "Gripper_Base_Link",
+      "child": "Finger_1_Link",
+      "type": "prismatic",
+      "origin": {
+        "xyz": [
+          0.0751,
+          2.49999999995775e-05,
+          0.0
+        ],
+        "rpy": [
+          3.14159265358979,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        -0.999999999999968,
+        0.0
+      ]
+    },
+    {
+      "name": "Finger_1_Linear_Guide_Block",
+      "parent": "Finger_1_Link",
+      "child": "Finger_1_Linear_Guide_Block_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Finger_2",
+      "parent": "Gripper_Base_Link",
+      "child": "Finger_2_Link",
+      "type": "prismatic",
+      "origin": {
+        "xyz": [
+          0.0751,
+          -2.50000000000059e-05,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Finger_2_Linear_Guide_Block",
+      "parent": "Finger_2_Link",
+      "child": "Finger_2_Linear_Guide_Block_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Gripper_Motor",
+      "parent": "Gripper_Base_Link",
+      "child": "Gripper_Motor_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Gripper_Rail",
+      "parent": "Gripper_Base_Link",
+      "child": "Gripper_Rail_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Lower_Arm_Frame",
+      "parent": "Wrist_Twist_Link",
+      "child": "Lower_Arm_Frame_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wrist_Twist_Bearing",
+      "parent": "Wrist_Twist_Link",
+      "child": "Wrist_Twist_Bearing_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Twist_Bearings",
+      "parent": "Elbow_Twist_Link",
+      "child": "Elbow_Twist_Bearings_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Twist_AlminumParts",
+      "parent": "Elbow_Twist_Link",
+      "child": "Elbow_Twist_AlminumParts_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wrist_Twist_Motor",
+      "parent": "Elbow_Twist_Link",
+      "child": "Wrist_Twist_Motor_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Bend_SUS304Parts",
+      "parent": "Elbow_Bend_Link",
+      "child": "Elbow_Bend_SUS304Parts_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Bend_Bearings",
+      "parent": "Elbow_Bend_Link",
+      "child": "Elbow_Bend_Bearings_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Motor_1",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Elbow_Motor_1_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0,
+          -0.0758999999303269,
+          0.349999999271023
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055917057965
+        ]
+      },
+      "axis": [
+        0.000851055814263009,
+        -0.999999637851935,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Motor_2",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Elbow_Motor_2_Link",
+      "type": "continuous",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0759000001112227,
+          0.350000020200595
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055917057965
+        ]
+      },
+      "axis": [
+        0.000851055814263009,
+        -0.999999637851935,
+        0.0
+      ]
+    },
+    {
+      "name": "Upper_Arm_Frame",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Upper_Arm_Frame_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Bend_SUS304Parts",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Shoulder_Bend_SUS304Parts_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Bend_AlminumParts",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Shoulder_Bend_AlminumParts_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Elbow_Motors",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Elbow_Motors_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Bearings",
+      "parent": "Shoulder_Bend_Link",
+      "child": "Shoulder_Bearings_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Revolve_SUS304Parts",
+      "parent": "Shoulder_Revolve_Link",
+      "child": "Shoulder_Revolve_SUS304Parts_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Brake",
+      "parent": "Shoulder_Revolve_Link",
+      "child": "Shoulder_Brake_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Bend_Motor",
+      "parent": "Shoulder_Revolve_Link",
+      "child": "Shoulder_Bend_Motor_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Cover",
+      "parent": "Shoulder_Revolve_Link",
+      "child": "Shoulder_Cover_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Shoulder_Revolve_Motor",
+      "parent": "Arm_Base_Link",
+      "child": "Shoulder_Revolve_Motor_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "BA6590",
+      "parent": "Arm_Base_Link",
+      "child": "BA6590_Link",
+      "type": "fixed",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "urdf_arm_collision": [
+    {
+      "link": "Arm_Base_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.502000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Arm_Base_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Arm_Base_Link.STL",
+      "sha256": "cc3526ee87ed89fa4bc970038e362717ec7fc4b65920c82f63b8c024ea2679ca",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "BA6590_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.502000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/BA6590_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/BA6590_Link.STL",
+      "sha256": "9127a39aa25d914e4f734cc6b2bedfdfd572cbe159a3be8028ad6175c1f46412",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Bend_Bearings_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          9.32587340685131e-15
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Bend_Bearings_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Bend_Bearings_Link.STL",
+      "sha256": "44075c590481e495359c9f58665f0307820f2e6dc8512c018d5f0edbb140f548",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Bend_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          9.32587340685131e-15
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Bend_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Bend_Link.STL",
+      "sha256": "a092861b9e65e23faa61f3b25ca162a2279133339386ec6e01a7b4b159a1a391",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Bend_SUS304Parts_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          9.32587340685131e-15
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Bend_SUS304Parts_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Bend_SUS304Parts_Link.STL",
+      "sha256": "1301c77f6e30abbdc3d7d300156220148104ff89ceb76011ee3d23124f601ea6",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Motor_1_Link",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Motor_1_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Motor_1_Link.STL",
+      "sha256": "492f5552c5e1a6160bab4f604c9ee8f54617cc2778fd7dac897b05fc03a96fab",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Motor_2_Link",
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Motor_2_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Motor_2_Link.STL",
+      "sha256": "b73dd45d8a9d8c226714199c6ef28e8ea965270f97c22c6054a75c6deaa29fcd",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Motors_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.35000000000001
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Motors_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Motors_Link.STL",
+      "sha256": "a5e9ef92254d76703ac857f6c11e3141b8f14d471d1d1d1991c4c484cd8b81a5",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Twist_AlminumParts_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          -0.0609999999999908
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Twist_AlminumParts_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Twist_AlminumParts_Link.STL",
+      "sha256": "4d5ff7771768ceaeac051c7de26dc330d4dc24dedff9d3247951cddf6b5ad35a",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Twist_Bearings_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          -0.0609999999999908
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Twist_Bearings_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Twist_Bearings_Link.STL",
+      "sha256": "371202998ec4a71556e56cd2c8872426d44902528a5b6ce29756e2f384d22fdd",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Elbow_Twist_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          -0.0609999999999908
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Elbow_Twist_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Elbow_Twist_Link.STL",
+      "sha256": "8439fe6173a24e1d2505e4f01595e372d87cb0b589eaee97482d24c03639a875",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Finger_1_Linear_Guide_Block_Link",
+      "origin": {
+        "xyz": [
+          -0.375100425321723,
+          -0.0758750421187054,
+          0.126000124209278
+        ],
+        "rpy": [
+          3.14159247396683,
+          1.80862776089086e-07,
+          0.000851172866257466
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Finger_1_Linear_Guide_Block_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Finger_1_Linear_Guide_Block_Link.STL",
+      "sha256": "7773487febd18bd0e76c130c21531804ab73108f81e7371f8d2e8b0e2efd7e34",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Finger_1_Link",
+      "origin": {
+        "xyz": [
+          -0.375100425321723,
+          -0.0758750421187054,
+          0.126000124209278
+        ],
+        "rpy": [
+          3.14159247396683,
+          1.80862776089086e-07,
+          0.000851172866257466
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Finger_1_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Finger_1_Link.STL",
+      "sha256": "ba905aa3b45291e4c71921f1b5a827254cbed3098d0a7ea45aab41076043662a",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Finger_2_Linear_Guide_Block_Link",
+      "origin": {
+        "xyz": [
+          -0.375100425321723,
+          0.0759250421187046,
+          -0.126000124209278
+        ],
+        "rpy": [
+          -1.79622964690521e-07,
+          -1.80862775867041e-07,
+          -0.000851172866257443
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Finger_2_Linear_Guide_Block_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Finger_2_Linear_Guide_Block_Link.STL",
+      "sha256": "dd68b59b76917b8242597b92de1de687f5e0561a4e9a460e45b409d2500d7cd7",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Finger_2_Link",
+      "origin": {
+        "xyz": [
+          -0.375100425321723,
+          0.0759250421187046,
+          -0.126000124209278
+        ],
+        "rpy": [
+          -1.79622964690521e-07,
+          -1.80862775867041e-07,
+          -0.000851172866257443
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Finger_2_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Finger_2_Link.STL",
+      "sha256": "43e4f8840538b1e0a06e4271e6e473375905d4985f006eb576bd62d4c3286088",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Gripper_Base_Link",
+      "origin": {
+        "xyz": [
+          -0.300000425321723,
+          0.0759000421187046,
+          -0.126000124209278
+        ],
+        "rpy": [
+          -1.79622964690521e-07,
+          -1.80862775867041e-07,
+          -0.000851172866257443
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Gripper_Base_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Gripper_Base_Link.STL",
+      "sha256": "a9a6a53484d420efccbece84c6e2b5390b04215cd382ae7dfa4f395aa12f63f4",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Gripper_Motor_Link",
+      "origin": {
+        "xyz": [
+          -0.300000425321723,
+          0.0759000421187046,
+          -0.126000124209278
+        ],
+        "rpy": [
+          -1.79622964690521e-07,
+          -1.80862775867041e-07,
+          -0.000851172866257443
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Gripper_Motor_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Gripper_Motor_Link.STL",
+      "sha256": "e647d95ac0fc95f405621d25a0f75722655d3e070865f500a434e3a5b9f67b61",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Gripper_Rail_Link",
+      "origin": {
+        "xyz": [
+          -0.300000425321723,
+          0.0759000421187046,
+          -0.126000124209278
+        ],
+        "rpy": [
+          -1.79622964690521e-07,
+          -1.80862775867041e-07,
+          -0.000851172866257443
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Gripper_Rail_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Gripper_Rail_Link.STL",
+      "sha256": "086983c101d7b1e1d97a9aaaed4a68b5f8b2e48a689ed0ffcbda4b2ccb411bd5",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Gripper_Rotate_Link",
+      "origin": {
+        "xyz": [
+          -0.345200425321723,
+          0.0358672271645893,
+          -0.142654792102819
+        ],
+        "rpy": [
+          -0.295847238330869,
+          -0.000248332690833131,
+          -0.000814141369329086
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Gripper_Rotate_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Gripper_Rotate_Link.STL",
+      "sha256": "c7495dc29e7dd3d83b79709fb9242897e3439487088e0986059e58da288d59b5",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Lower_Arm_Frame_Link",
+      "origin": {
+        "xyz": [
+          0.00273124740545605,
+          -0.147069185374939,
+          -0.050000486983558
+        ],
+        "rpy": [
+          1.57051244998885,
+          -1.56994539041992,
+          2.61827718732807
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Lower_Arm_Frame_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Lower_Arm_Frame_Link.STL",
+      "sha256": "6e37ab17292c1c4846e6622d2fbdfc08749f74c4471813aa0aaa5bfa747702a6",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Bearings_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.35000000000001
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Bearings_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Bearings_Link.STL",
+      "sha256": "099d05604da28002b0b622ce02013701a9d466da3479bf6e962a8be5c194f58c",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Bend_AlminumParts_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.35000000000001
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Bend_AlminumParts_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Bend_AlminumParts_Link.STL",
+      "sha256": "84129a08174de3c4c318b2baba64fe53cc40ae0f5c9948b3036855d062a1a137",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Bend_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.35000000000001
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Bend_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Bend_Link.STL",
+      "sha256": "41f21ab7e001c3ed9a99fc2b849ee0b228cffeb94bb6f6f011538891bc7563bf",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Bend_Motor_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.494000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Bend_Motor_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Bend_Motor_Link.STL",
+      "sha256": "8b4b9990bff3e0d59388f7e0b0661c5e5ca1720e2ec6b6817c3c89c5c81293e6",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Bend_SUS304Parts_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.35000000000001
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Bend_SUS304Parts_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Bend_SUS304Parts_Link.STL",
+      "sha256": "9a9a63fab95e17a906526b479133a42fa3bf08ae412c942ebce5061d1c261cc4",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Brake_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.494000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Brake_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Brake_Link.STL",
+      "sha256": "ee6566587d14bd5c1ff705b8fb954b557fdcaf794fd4b26d504824ac4e1c21d0",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Cover_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.494000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Cover_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Cover_Link.STL",
+      "sha256": "fe05ccad0a2ea37bbb4670e93cec9f2732347ab19452b41fbab66ff97e3a7f35",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Revolve_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.494000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Revolve_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Revolve_Link.STL",
+      "sha256": "9139e57dc773f26c0a0b3e484e577c75845722493d725af463bfe2d471c82b98",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Revolve_Motor_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.502000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Revolve_Motor_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Revolve_Motor_Link.STL",
+      "sha256": "e27771429950a9511883c2393b0bca6c20aac291e951e18acdb1a737d279a7ea",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Shoulder_Revolve_SUS304Parts_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.494000000000009
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Shoulder_Revolve_SUS304Parts_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Shoulder_Revolve_SUS304Parts_Link.STL",
+      "sha256": "2e4bcc22d5c89e766c00abbd80939995384e37ee0e95ee20e1db2c95eaec7366",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Upper_Arm_Frame_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          0.35000000000001
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Upper_Arm_Frame_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Upper_Arm_Frame_Link.STL",
+      "sha256": "9062e3e3514639acbc04e6a5f79aa16ea8ffc7f94408b4191e37a859fb2cff9c",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Wrist_Twist_Bearing_Link",
+      "origin": {
+        "xyz": [
+          0.00273124740545605,
+          -0.147069185374939,
+          -0.050000486983558
+        ],
+        "rpy": [
+          1.57051244998885,
+          -1.56994539041992,
+          2.61827718732807
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Wrist_Twist_Bearing_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Wrist_Twist_Bearing_Link.STL",
+      "sha256": "133dee2470bca2a09a77be66a2fcfc7a4efaa28291f0a33655686f609ce22cc6",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Wrist_Twist_Link",
+      "origin": {
+        "xyz": [
+          0.00273124740545605,
+          -0.147069185374939,
+          -0.050000486983558
+        ],
+        "rpy": [
+          1.57051244998885,
+          -1.56994539041992,
+          2.61827718732807
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Wrist_Twist_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Wrist_Twist_Link.STL",
+      "sha256": "b42b057b20906f779b17cf0df3a20d530e1fb3a5453abf607cb8a68d75642776",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "link": "Wrist_Twist_Motor_Link",
+      "origin": {
+        "xyz": [
+          -4.4521400691111e-07,
+          0.0758999997916901,
+          -0.0609999999999908
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          -0.000851055916999096
+        ]
+      },
+      "geometry": "mesh",
+      "parameters": {
+        "filename": "package://zentai3/meshes/Wrist_Twist_Motor_Link.STL"
+      },
+      "mesh_path": "../../../src/urdf_zentai/meshes/Wrist_Twist_Motor_Link.STL",
+      "sha256": "0b611692f4a0d3615f073b7a6e27d396447f554c214cd850445108bcc7bbd4ba",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "runtime_gripper_aabbs": [
+    {
+      "link": "Gripper_Base_Link",
+      "min": [
+        -5.286925156000599e-07,
+        -0.0774999548311886,
+        -0.03999997892484665
+      ],
+      "max": [
+        0.06709950508763718,
+        0.07750004927797062,
+        0.040000012739982355
+      ],
+      "opening_axis": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "link": "Finger_1_Link",
+      "min": [
+        0.07009947946243544,
+        2.504165254534063e-05,
+        -0.029999953308239152
+      ],
+      "max": [
+        0.14509951763710716,
+        0.025025048250183375,
+        0.030000049567920822
+      ],
+      "opening_axis": [
+        0.0,
+        0.999999999999968,
+        -3.23108914886507e-15
+      ]
+    },
+    {
+      "link": "Finger_2_Link",
+      "min": [
+        0.07009948293762752,
+        -0.025024956050463315,
+        -0.02999995285309559
+      ],
+      "max": [
+        0.14509951829019463,
+        -2.495614798195267e-05,
+        0.03000005376085682
+      ],
+      "opening_axis": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "planar_gripper": {
+    "finger_length_m": 0.07,
+    "thickness_m": 0.005,
+    "nominal_opening_m": 0.09
+  }
+}

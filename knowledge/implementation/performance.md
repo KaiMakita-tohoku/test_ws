@@ -20,3 +20,8 @@ Source: src/reserch_test/performance_v25_c2/benchmark_c2_optimization_v25.ipynb
 v26は環境ごとにreferenceまたはnumbaを選ぶ。P2ではQuinticを継承し、基準の再計画・制動候補コードへ軌道型を個別に注入する。係数と時間は生成後に不変とし、複製・再構成時はキャッシュを再生成する。CUDAの基準環境では既存CUDA認証が選ばれ得る。P2を比較するCUDA診断ではCPU認証を両方式に指定する。
 
 Source: src/reserch_test/reward_redesign_v26/c2_backend.py
+
+
+## 独立した論文再現系列
+
+TorchのDLSとPPOを追加し、連続時間の軌道認証は元NotebookのCPU処理を維持した。GPU向け既存Bernstein認証は、極値に基づくCPU版と比べ安全側の追加棄却があり得る。C2の点評価やSAT演算の単体照合は、環境全体のイベント同値性とは区別する。結果は src/reserch_test/paper_reproduction_gpu/validation/。

@@ -1,0 +1,229 @@
+; ModuleID = 'LLVMDialectModule'
+source_filename = "LLVMDialectModule"
+target datalayout = "e-p3:32:32-p4:32:32-p5:32:32-p6:32:32-p7:32:32-p101:32:32-i64:64-i128:128-i256:256-v16:16-v32:32-n16:32:64"
+
+@global_smem = external local_unnamed_addr addrspace(3) global [0 x i8], align 16
+
+; Function Attrs: nounwind
+define ptx_kernel void @brake_certificate_kernel(ptr addrspace(1) %0, ptr addrspace(1) %1, ptr addrspace(1) %2, ptr addrspace(1) %3, ptr addrspace(1) %4, ptr addrspace(1) %5, ptr addrspace(1) %6, ptr addrspace(1) nofree readnone captures(none) %7, ptr addrspace(1) nofree readnone captures(none) %8) local_unnamed_addr #0 !dbg !4 {
+  %10 = tail call i32 @llvm.nvvm.read.ptx.sreg.ctaid.x(), !dbg !13
+  %11 = zext nneg i32 %10 to i64, !dbg !14
+  %12 = getelementptr i8, ptr addrspace(1) %5, i64 %11, !dbg !14
+  %13 = tail call i8 asm sideeffect "mov.u16 $0, 0x0;\0A\09ld.global.b8 { $0 }, [ $1 + 0 ];", "=c,l"(ptr addrspace(1) %12) #5, !dbg !15
+  %14 = icmp eq i8 %13, 0, !dbg !16
+  %15 = tail call i32 @llvm.nvvm.read.ptx.sreg.tid.x(), !dbg !17
+  br i1 %14, label %16, label %19, !dbg !18
+
+16:                                               ; preds = %9
+  %17 = getelementptr i8, ptr addrspace(1) %6, i64 %11, !dbg !19
+  %18 = icmp eq i32 %15, 0, !dbg !20
+  tail call void asm sideeffect "@$2 st.global.b8 [ $1 + 0 ], { $0 };", "c,l,b"(i8 0, ptr addrspace(1) %17, i1 %18) #5, !dbg !20
+  br label %108, !dbg !18
+
+19:                                               ; preds = %9
+  %20 = udiv i32 %10, 9, !dbg !21
+  %21 = and i32 %15, 127, !dbg !22
+  %.lhs.trunc = trunc nuw nsw i32 %21 to i8, !dbg !23
+  %22 = udiv i8 %.lhs.trunc, 5, !dbg !23
+  %23 = mul i8 %22, 5, !dbg !24
+  %.decomposed = sub i8 %.lhs.trunc, %23, !dbg !24
+  %.zext3 = zext nneg i8 %.decomposed to i32, !dbg !24
+  %24 = icmp samesign ugt i32 %21, 124, !dbg !25
+  %25 = mul nuw nsw i32 %20, 5, !dbg !26
+  %26 = zext nneg i32 %25 to i64, !dbg !27
+  %27 = getelementptr [8 x i8], ptr addrspace(1) %0, i64 %26, !dbg !27
+  %28 = zext nneg i8 %.decomposed to i64, !dbg !27
+  %29 = getelementptr [8 x i8], ptr addrspace(1) %27, i64 %28, !dbg !27
+  %30 = tail call i64 asm sideeffect "mov.u64 $0, 0x0;\0A\09ld.global.b64 { $0 }, [ $1 + 0 ];", "=l,l"(ptr addrspace(1) %29) #5, !dbg !28
+  %31 = bitcast i64 %30 to double, !dbg !28
+  %32 = mul i32 %10, 5, !dbg !29
+  %33 = sext i32 %32 to i64, !dbg !30
+  %34 = getelementptr [8 x i8], ptr addrspace(1) %1, i64 %33, !dbg !30
+  %35 = getelementptr [8 x i8], ptr addrspace(1) %34, i64 %28, !dbg !30
+  %36 = tail call i64 asm sideeffect "mov.u64 $0, 0x0;\0A\09ld.global.b64 { $0 }, [ $1 + 0 ];", "=l,l"(ptr addrspace(1) %35) #5, !dbg !31
+  %37 = bitcast i64 %36 to double, !dbg !31
+  %38 = mul i32 %10, 120, !dbg !32
+  %39 = or disjoint i32 %38, %.zext3, !dbg !32
+  %40 = icmp samesign ult i32 %21, 5, !dbg !33
+  %41 = sext i32 %39 to i64, !dbg !34
+  %42 = getelementptr [8 x i8], ptr addrspace(1) %2, i64 %41, !dbg !34
+  %narrow = mul nuw nsw i8 %22, 5, !dbg !35
+  %43 = zext nneg i8 %narrow to i64, !dbg !34
+  %44 = getelementptr [8 x i8], ptr addrspace(1) %42, i64 %43, !dbg !34
+  %45 = getelementptr i8, ptr addrspace(1) %44, i64 -40, !dbg !34
+  %46 = add nsw i32 %21, -5, !dbg !36
+  %47 = icmp ult i32 %46, 120, !dbg !36
+  %48 = tail call i64 asm sideeffect "mov.u64 $0, $1;\0A\09@$3 ld.global.b64 { $0 }, [ $2 + 0 ];", "=l,l,l,b"(i64 0, ptr addrspace(1) %45, i1 %47) #5, !dbg !37
+  %49 = bitcast i64 %48 to double, !dbg !37
+  %50 = select i1 %40, double %37, double %49, !dbg !38
+  %51 = icmp samesign ult i32 %21, 10, !dbg !39
+  %52 = getelementptr i8, ptr addrspace(1) %44, i64 -80, !dbg !40
+  %53 = add nsw i32 %21, -10, !dbg !41
+  %54 = icmp ult i32 %53, 115, !dbg !41
+  %55 = tail call i64 asm sideeffect "mov.u64 $0, $1;\0A\09@$3 ld.global.b64 { $0 }, [ $2 + 0 ];", "=l,l,l,b"(i64 0, ptr addrspace(1) %52, i1 %54) #5, !dbg !42
+  %56 = bitcast i64 %55 to double, !dbg !42
+  %57 = select i1 %51, double %37, double %56, !dbg !43
+  %58 = select i1 %40, double %31, double %57, !dbg !44
+  %59 = icmp samesign ult i32 %21, 15, !dbg !45
+  %60 = getelementptr i8, ptr addrspace(1) %44, i64 -120, !dbg !46
+  %61 = add nsw i32 %21, -15, !dbg !47
+  %62 = icmp ult i32 %61, 110, !dbg !47
+  %63 = tail call i64 asm sideeffect "mov.u64 $0, $1;\0A\09@$3 ld.global.b64 { $0 }, [ $2 + 0 ];", "=l,l,l,b"(i64 0, ptr addrspace(1) %60, i1 %62) #5, !dbg !48
+  %64 = bitcast i64 %63 to double, !dbg !48
+  %65 = select i1 %59, double %37, double %64, !dbg !49
+  %66 = select i1 %51, double %31, double %65, !dbg !50
+  %67 = zext nneg i32 %20 to i64, !dbg !51
+  %68 = getelementptr [8 x i8], ptr addrspace(1) %4, i64 %67, !dbg !51
+  %69 = tail call i64 asm sideeffect "mov.u64 $0, 0x0;\0A\09ld.global.b64 { $0 }, [ $1 + 0 ];", "=l,l"(ptr addrspace(1) %68) #5, !dbg !52
+  %70 = bitcast i64 %69 to double, !dbg !52
+  %71 = fsub double %50, %58, !dbg !53
+  %72 = tail call double asm "div.rn.f64 $0, $1, $2;", "=d,d,d"(double %71, double %70) #5, !dbg !54
+  %73 = fsub double %58, %66, !dbg !57
+  %74 = tail call double asm "div.rn.f64 $0, $1, $2;", "=d,d,d"(double %73, double %70) #5, !dbg !58
+  %75 = fsub double %72, %74, !dbg !60
+  %76 = tail call double asm "div.rn.f64 $0, $1, $2;", "=d,d,d"(double %75, double %70) #5, !dbg !61
+  %77 = mul i32 %10, 24, !dbg !63
+  %78 = sext i32 %77 to i64, !dbg !64
+  %79 = getelementptr i8, ptr addrspace(1) %3, i64 %78, !dbg !64
+  %80 = zext nneg i8 %22 to i64, !dbg !64
+  %81 = getelementptr i8, ptr addrspace(1) %79, i64 %80, !dbg !64
+  %82 = getelementptr i8, ptr addrspace(1) %81, i64 -1, !dbg !64
+  %83 = tail call i8 asm sideeffect "mov.u16 $0, 0x101;\0A\09@$2 ld.global.b8 { $0 }, [ $1 + 0 ];", "=c,l,b"(ptr addrspace(1) %82, i1 %47) #5, !dbg !65
+  %84 = icmp ne i8 %83, 0, !dbg !65
+  %85 = tail call double @llvm.fabs.f64(double %72), !dbg !66
+  %86 = fcmp ole double %85, f0x4000000000225C18, !dbg !66
+  %87 = and i1 %86, %84, !dbg !67
+  %88 = tail call double @llvm.fabs.f64(double %76), !dbg !68
+  %89 = fcmp ole double %88, f0x40540000000ABCC7, !dbg !68
+  %90 = or i1 %40, %89, !dbg !69
+  %91 = and i1 %87, %90, !dbg !67
+  %92 = or i1 %24, %91, !dbg !70
+  %93 = getelementptr i8, ptr addrspace(1) %6, i64 %11, !dbg !71
+  %94 = zext i1 %92 to i32, !dbg !72
+  %95 = tail call i32 @llvm.nvvm.redux.sync.min(i32 %94, i32 -1), !dbg !73
+  %96 = lshr i32 %15, 3, !dbg !73
+  %97 = and i32 %96, 12, !dbg !73
+  %98 = getelementptr inbounds nuw i8, ptr addrspace(3) @global_smem, i32 %97, !dbg !73
+  %99 = insertelement <1 x i32> poison, i32 %95, i64 0, !dbg !73
+  store <1 x i32> %99, ptr addrspace(3) %98, align 4, !dbg !73
+  tail call void @llvm.nvvm.barrier.cta.sync.aligned.all(i32 0), !dbg !73
+  %100 = shl nuw nsw i32 %15, 2, !dbg !73
+  %101 = and i32 %100, 12, !dbg !73
+  %102 = getelementptr inbounds nuw i8, ptr addrspace(3) @global_smem, i32 %101, !dbg !73
+  %103 = load i32, ptr addrspace(3) %102, align 4, !dbg !73
+  %104 = tail call i32 @llvm.nvvm.redux.sync.min(i32 %103, i32 -1), !dbg !73
+  %105 = icmp ne i32 %104, 0, !dbg !77
+  %106 = zext i1 %105 to i8, !dbg !78
+  %107 = icmp eq i32 %15, 0, !dbg !78
+  tail call void asm sideeffect "@$2 st.global.b8 [ $1 + 0 ], { $0 };", "c,l,b"(i8 %106, ptr addrspace(1) %93, i1 %107) #5, !dbg !78
+  br label %108, !dbg !18
+
+108:                                              ; preds = %16, %19
+  ret void, !dbg !79
+}
+
+; Function Attrs: mustprogress nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare noundef range(i32 0, 2147483647) i32 @llvm.nvvm.read.ptx.sreg.ctaid.x() #1
+
+; Function Attrs: mustprogress nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare noundef range(i32 0, 1024) i32 @llvm.nvvm.read.ptx.sreg.tid.x() #1
+
+; Function Attrs: mustprogress nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare double @llvm.fabs.f64(double) #2
+
+; Function Attrs: convergent nocallback nounwind memory(inaccessiblemem: readwrite)
+declare i32 @llvm.nvvm.redux.sync.min(i32, i32) #3
+
+; Function Attrs: convergent nocallback nounwind
+declare void @llvm.nvvm.barrier.cta.sync.aligned.all(i32) #4
+
+attributes #0 = { nounwind "nvvm.reqntid"="128" }
+attributes #1 = { mustprogress nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+attributes #2 = { mustprogress nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+attributes #3 = { convergent nocallback nounwind memory(inaccessiblemem: readwrite) }
+attributes #4 = { convergent nocallback nounwind }
+attributes #5 = { nounwind }
+
+!llvm.dbg.cu = !{!0}
+!llvm.module.flags = !{!2, !3}
+
+!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "triton", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly)
+!1 = !DIFile(filename: "2568131998.py", directory: "/tmp/ipykernel_637426")
+!2 = !{i32 2, !"Debug Info Version", i32 3}
+!3 = !{i32 4, !"nvvm-reflect-ftz", i32 1}
+!4 = distinct !DISubprogram(name: "brake_certificate_kernel", linkageName: "brake_certificate_kernel", scope: !1, file: !1, line: 719, type: !5, scopeLine: 719, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0)
+!5 = !DISubroutineType(cc: DW_CC_normal, types: !6)
+!6 = !{null, !7, !7, !7, !9, !7, !9, !9, !11, !11}
+!7 = !DIDerivedType(tag: DW_TAG_pointer_type, name: "pointer", baseType: !8, size: 64, dwarfAddressSpace: 1)
+!8 = !DIBasicType(name: "double", size: 64, encoding: DW_ATE_float)
+!9 = !DIDerivedType(tag: DW_TAG_pointer_type, name: "pointer", baseType: !10, size: 64, dwarfAddressSpace: 1)
+!10 = !DIBasicType(name: "bool", size: 1, encoding: DW_ATE_boolean)
+!11 = !DIDerivedType(tag: DW_TAG_pointer_type, name: "pointer", baseType: !12, size: 64, dwarfAddressSpace: 1)
+!12 = !DIBasicType(name: "unknown_type", encoding: DW_ATE_signed)
+!13 = !DILocation(line: 724, column: 19, scope: !4)
+!14 = !DILocation(line: 725, column: 24, scope: !4)
+!15 = !DILocation(line: 725, column: 16, scope: !4)
+!16 = !DILocation(line: 725, scope: !4)
+!17 = !DILocation(line: 0, scope: !4)
+!18 = !DILocation(line: 725, column: 9, scope: !4)
+!19 = !DILocation(line: 726, column: 22, scope: !4)
+!20 = !DILocation(line: 726, column: 13, scope: !4)
+!21 = !DILocation(line: 728, column: 18, scope: !4)
+!22 = !DILocation(line: 729, column: 15, scope: !4)
+!23 = !DILocation(line: 730, column: 18, scope: !4)
+!24 = !DILocation(line: 731, column: 19, scope: !4)
+!25 = !DILocation(line: 732, column: 24, scope: !4)
+!26 = !DILocation(line: 733, column: 32, scope: !4)
+!27 = !DILocation(line: 733, column: 27, scope: !4)
+!28 = !DILocation(line: 733, column: 19, scope: !4)
+!29 = !DILocation(line: 734, column: 33, scope: !4)
+!30 = !DILocation(line: 734, column: 27, scope: !4)
+!31 = !DILocation(line: 734, column: 19, scope: !4)
+!32 = !DILocation(line: 735, column: 20, scope: !4)
+!33 = !DILocation(line: 736, column: 24, scope: !4)
+!34 = !DILocation(line: 736, column: 46, scope: !4)
+!35 = !DILocation(line: 736, column: 58, scope: !4)
+!36 = !DILocation(line: 736, column: 74, scope: !4)
+!37 = !DILocation(line: 736, column: 38, scope: !4)
+!38 = !DILocation(line: 736, column: 15, scope: !4)
+!39 = !DILocation(line: 737, column: 54, scope: !4)
+!40 = !DILocation(line: 738, column: 17, scope: !4)
+!41 = !DILocation(line: 738, column: 45, scope: !4)
+!42 = !DILocation(line: 737, column: 68, scope: !4)
+!43 = !DILocation(line: 737, column: 45, scope: !4)
+!44 = !DILocation(line: 737, column: 22, scope: !4)
+!45 = !DILocation(line: 739, column: 51, scope: !4)
+!46 = !DILocation(line: 740, column: 17, scope: !4)
+!47 = !DILocation(line: 740, column: 45, scope: !4)
+!48 = !DILocation(line: 739, column: 65, scope: !4)
+!49 = !DILocation(line: 739, column: 42, scope: !4)
+!50 = !DILocation(line: 739, column: 19, scope: !4)
+!51 = !DILocation(line: 741, column: 23, scope: !4)
+!52 = !DILocation(line: 741, column: 15, scope: !4)
+!53 = !DILocation(line: 743, column: 21, scope: !4)
+!54 = !DILocation(line: 677, column: 16, scope: !55, inlinedAt: !56)
+!55 = distinct !DILexicalBlockFile(scope: !4, file: !1, discriminator: 0)
+!56 = !DILocation(line: 743, column: 15, scope: !55)
+!57 = !DILocation(line: 744, column: 26, scope: !4)
+!58 = !DILocation(line: 677, column: 16, scope: !55, inlinedAt: !59)
+!59 = !DILocation(line: 744, column: 20, scope: !55)
+!60 = !DILocation(line: 745, column: 21, scope: !4)
+!61 = !DILocation(line: 677, column: 16, scope: !55, inlinedAt: !62)
+!62 = !DILocation(line: 745, column: 15, scope: !55)
+!63 = !DILocation(line: 746, column: 35, scope: !4)
+!64 = !DILocation(line: 746, column: 29, scope: !4)
+!65 = !DILocation(line: 746, column: 21, scope: !4)
+!66 = !DILocation(line: 747, column: 42, scope: !4)
+!67 = !DILocation(line: 747, column: 33, scope: !4)
+!68 = !DILocation(line: 748, column: 44, scope: !4)
+!69 = !DILocation(line: 748, column: 33, scope: !4)
+!70 = !DILocation(line: 747, column: 18, scope: !4)
+!71 = !DILocation(line: 749, column: 22, scope: !4)
+!72 = !DILocation(line: 749, column: 43, scope: !4)
+!73 = !DILocation(line: 274, column: 16, scope: !74, inlinedAt: !76)
+!74 = distinct !DILexicalBlockFile(scope: !4, file: !75, discriminator: 0)
+!75 = !DIFile(filename: "standard.py", directory: "/home/makita/test_ws/.venv/lib/python3.12/site-packages/triton/language")
+!76 = !DILocation(line: 749, column: 36, scope: !55)
+!77 = !DILocation(line: 749, column: 36, scope: !4)
+!78 = !DILocation(line: 749, column: 13, scope: !4)
+!79 = !DILocation(line: 719, column: 5, scope: !4)

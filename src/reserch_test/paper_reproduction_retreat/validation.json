@@ -1,0 +1,49 @@
+{
+  "cuda_available": false,
+  "full_gpu_environment": false,
+  "training_started": false,
+  "task_mode": "C_RETREAT",
+  "torch_cpu_task": {
+    "cases": 7,
+    "clearance_cases": 3
+  },
+  "reference_pregrasp": {
+    "matched_steps": 12,
+    "cpu_gpu_comparison": false
+  },
+  "normal_initial_state_diagnostics": [
+    {
+      "seed": 31005,
+      "grasp": true,
+      "grasp_speed": 1.0,
+      "reason": "body_collision",
+      "distance": 0.05844626627776523,
+      "clearance": 0.0
+    },
+    {
+      "seed": 31010,
+      "grasp": true,
+      "grasp_speed": 1.0,
+      "reason": "body_collision",
+      "distance": 0.07844069673399888,
+      "clearance": 0.0
+    },
+    {
+      "seed": 31015,
+      "grasp": true,
+      "grasp_speed": 1.0,
+      "reason": "body_collision",
+      "distance": 0.07361621126409809,
+      "clearance": 0.0
+    }
+  ],
+  "injected_postgrasp_diagnostics": [
+    {
+      "seed": 31005,
+      "intervention": "set chassis velocity to zero after natural grasp",
+      "reason": "retreat_success",
+      "distance": 0.7640227659289824,
+      "clearance": 0.614386611028684
+    }
+  ]
+}

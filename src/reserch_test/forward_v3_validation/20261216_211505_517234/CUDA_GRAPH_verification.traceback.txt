@@ -1,0 +1,57 @@
+Traceback (most recent call last):
+  File "/tmp/ipykernel_637426/2568131998.py", line 664, in optimizer_minibatch
+    metrics=update(gather(buffers),step=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_637426/2568131998.py", line 636, in update
+    p,v,ratio,entropy,log_ratio=loss(trainer.policy,*inputs,trainer.config.clip,return_log_ratio=True)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_637426/4236368576.py", line 39, in loss
+    values, logp, entropy = policy.evaluate_actions(obs, raw_action)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/stable_baselines3/common/policies.py", line 737, in evaluate_actions
+    distribution = self._get_action_dist_from_latent(latent_pi)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/stable_baselines3/common/policies.py", line 694, in _get_action_dist_from_latent
+    return self.action_dist.proba_distribution(mean_actions, self.log_std)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/stable_baselines3/common/distributions.py", line 166, in proba_distribution
+    self.distribution = Normal(mean_actions, action_std)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/distributions/normal.py", line 66, in __init__
+    super().__init__(batch_shape, validate_args=validate_args)
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/distributions/distribution.py", line 83, in __init__
+    if not _all_true_or_runtime_assert(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/distributions/distribution.py", line 19, in _all_true_or_runtime_assert
+    return bool(torch._is_all_true(valid))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: operation not permitted when stream is capturing
+Search for `cudaErrorStreamCaptureUnsupported' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+The CUDA driver logged these messages, which may provide useful details:
+Returning 900 (CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED) from cuStreamSynchronize
+
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/ipykernel_637426/2293049947.py", line 392, in validate_one
+    detail=verify_backend(backend,device,log_dir=log_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_637426/2293049947.py", line 324, in verify_backend
+    actual=right.update(storage,adv,ret)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_637426/4236368576.py", line 269, in update
+    sums+=optimizer_minibatch(self,None,indices=idx)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_637426/2568131998.py", line 663, in optimizer_minibatch
+    with torch.cuda.graph(graph,stream=stream):
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/cuda/graphs.py", line 1480, in __exit__
+    self.cuda_graph.capture_end()
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/cuda/graphs.py", line 666, in capture_end
+    self.capture_end_pre()
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/cuda/graphs.py", line 647, in capture_end_pre
+    super().capture_end_pre()
+torch.AcceleratorError: CUDA error: operation failed due to a previous error during capture
+Search for `cudaErrorStreamCaptureInvalidated' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+

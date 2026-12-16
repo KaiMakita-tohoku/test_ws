@@ -1,0 +1,36 @@
+{
+  "torch": "2.15.0+cu132",
+  "device": "cuda:0",
+  "gpu": "NVIDIA RTX A5000",
+  "cuda": "13.2",
+  "task": "C_IR",
+  "num_envs": 64,
+  "ppo": {
+    "steps": 200,
+    "batch": 200,
+    "epochs": 10,
+    "lr": 5e-05,
+    "gamma": 0.99,
+    "clip": 0.3,
+    "network": [
+      256,
+      256
+    ],
+    "mode": "C",
+    "gae": 0.95
+  },
+  "seed": 42,
+  "budget": 3000000,
+  "retreat": {
+    "distance": 0.75,
+    "clearance": 0.2,
+    "weight": 5.0,
+    "bonus": 10.0,
+    "gamma": 0.99
+  },
+  "training_preset": "STANDARD",
+  "rollout_steps": 200,
+  "rollout_size": 12800,
+  "minibatches_per_epoch": 64,
+  "optimizer_updates_per_rollout": 640
+}

@@ -1,0 +1,14 @@
+#blocked = #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>
+#loc = loc("/home/makita/test_ws/src/reserch_test/.forward_v2_cache/inductor/lg/clgjdwzbovqyjdkl7pkxzrwimbqnz74vh5wvfvjwpz6qy4i3zrii.py":18:1)
+#loc4 = loc("out_ptr0"(#loc))
+module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 1 : i32, ttg.target = "cuda:86", "ttg.threads-per-warp" = 32 : i32, "ttng.two-ctas" = false} {
+  tt.func public @triton_poi_fused_neg_select_stack_unbind_zeros_like_6(%out_ptr0: !tt.ptr<f64> loc("out_ptr0"(#loc))) attributes {noinline = false} {
+    %cst = arith.constant dense<0.000000e+00> : tensor<1xf64, #blocked> loc(#loc1)
+    %0 = tt.splat %out_ptr0 : !tt.ptr<f64> -> tensor<1x!tt.ptr<f64>, #blocked> loc(#loc2)
+    tt.store %0, %cst : tensor<1x!tt.ptr<f64>, #blocked> loc(#loc3)
+    tt.return loc(#loc)
+  } loc(#loc)
+} loc(#loc)
+#loc1 = loc(unknown)
+#loc2 = loc("/home/makita/test_ws/src/reserch_test/.forward_v2_cache/inductor/lg/clgjdwzbovqyjdkl7pkxzrwimbqnz74vh5wvfvjwpz6qy4i3zrii.py":24:14)
+#loc3 = loc("/home/makita/test_ws/src/reserch_test/.forward_v2_cache/inductor/lg/clgjdwzbovqyjdkl7pkxzrwimbqnz74vh5wvfvjwpz6qy4i3zrii.py":24:5)

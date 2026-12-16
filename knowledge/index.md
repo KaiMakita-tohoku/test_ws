@@ -15,6 +15,8 @@
 | v21再現 | `evidence/experiments/index.md` `evidence/experiments/v21.md` |
 | GPU評価 | `implementation/evaluation.md` `implementation/logging.md` `decisions/experiment_protocol.md` |
 | ZIP生成 | `implementation/notebook_and_archive.md` |
+| 既存論文再現A・B・Cの環境高速化 | `tasks/paper_reproduction_gpu.md` `implementation/performance.md` |
+| Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | 計算性能 | `evidence/performance.md` `implementation/performance.md` `tasks/performance_v25.md` |
 | PPO・Mixing・射影 | `decisions/training_policy.md` `evidence/advantage_mixing.md` `evidence/gradient_conflict.md` |
 | 局所Safety Filter | `tasks/v26.md` `implementation/safety_filter.md` `evidence/experiments/v26.md` |
