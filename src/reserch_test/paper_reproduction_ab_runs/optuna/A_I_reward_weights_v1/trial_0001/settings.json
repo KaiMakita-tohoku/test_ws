@@ -1,0 +1,54 @@
+{
+  "torch": "2.15.0+cu132",
+  "device": "cuda:0",
+  "gpu": "NVIDIA RTX A5000",
+  "cuda": "13.2",
+  "task": "A_I",
+  "num_envs": 64,
+  "ppo": {
+    "steps": 64,
+    "batch": 64,
+    "epochs": 10,
+    "lr": 0.0003,
+    "gamma": 0.99,
+    "clip": 0.2,
+    "network": [
+      512,
+      512,
+      128
+    ],
+    "mode": "A",
+    "gae": 0.95
+  },
+  "seed": 42,
+  "budget": 500000,
+  "retreat": {
+    "distance": 0.75,
+    "clearance": 0.2,
+    "weight": 5.0,
+    "bonus": 10.0,
+    "gamma": 0.99
+  },
+  "reward_weights": {
+    "approach_near": 0.2805758207667252,
+    "approach_far": 0.5,
+    "detection": 1.5938909637287855,
+    "grasp_bonus": 29.10635913133069,
+    "transport_heading": 0.2,
+    "transport_object": 1.0,
+    "transport_goal": 0.5,
+    "support_bonus": 5.0,
+    "release_bonus": 10.0,
+    "retreat_progress": 1.0,
+    "success_bonus": 20.0,
+    "joint_velocity_penalty": 0.01,
+    "action_rate_penalty": 0.01,
+    "unsafe_penalty": 15.75132049977973
+  },
+  "execution_backend": "GRAPH",
+  "training_preset": "STANDARD",
+  "rollout_steps": 64,
+  "rollout_size": 4096,
+  "minibatches_per_epoch": 64,
+  "optimizer_updates_per_rollout": 640
+}

@@ -38,3 +38,16 @@ Source: src/reserch_test/reward_redesign_v26/results/c2_backend/ppo_equivalence.
 ## 既存論文再現Notebookのハイブリッド試験
 
 A・B・CのCPUスモークは各2レーン×4ステップでPPO更新を実行。固定ミニバッチでSB3と比較した勾配・Optimizer更新後重みの最大差はいずれも0。CUDAはデバイス未利用のため未計測。CPU速度は1・4レーンの4ステップ×3反復で、他の検証プロセスが動作した予備値。元研究のP2の速度結果とは直接比較しない。出典は src/reserch_test/paper_reproduction_gpu/validation/。
+
+## EVD-PERF-AB-GRAPH
+
+A-I・B-IのCUDA Graph化。RTX A5000、他のGPUプロセスが共存した状態で測定し、各条件とも短い計測1回。
+
+- 元A-I学習runの中央値：19.53秒/rollout（収集14.41秒、更新5.11秒）、約210 TPS。env.stepのカーネル起動は約16,400回/step、ホスト同期72回。
+- 元eagerとの比較は全てビット一致：A 64環境×150 step、B 48環境×150 step、STANDARD 2 rollout（保存値、GAE、指標、パラメータ、Adam状態）、評価の決定論的・確率的各2話、逐次判定の単体試験40万レーン。
+- 速度：A 226〜242 → 1,268〜1,280 TPS、B 221 → 1,342 TPS。A評価の1話は約57秒 → 6.7秒。
+- 残る主要コストはcuBLASのfp64小行列積で、1 stepのGPU時間約45 msのうち約22 ms。
+- 限界：把持以降の分岐は単体試験と段階強制試験だけで確認した。長時間学習とアイドル時の反復計測は未実施。
+
+Source: src/reserch_test/paper_reproduction_ab_fast/README.md
+

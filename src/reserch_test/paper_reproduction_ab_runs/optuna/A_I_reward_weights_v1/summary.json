@@ -1,0 +1,62 @@
+{
+  "study": "A_I_reward_weights_v1",
+  "config": {
+    "task": "A_I",
+    "seed": 42,
+    "training_preset": "STANDARD",
+    "trial_timesteps": 500000,
+    "eval_episodes": 20,
+    "score_weights": {
+      "success": 1.0,
+      "grasp": 0.1,
+      "approach": 0.01,
+      "closeness": 0.01
+    },
+    "approach_distance": 0.1,
+    "closeness_scale": 1.0,
+    "space": {
+      "approach_near": [
+        0.05,
+        5.0
+      ],
+      "detection": [
+        0.02,
+        2.0
+      ],
+      "grasp_bonus": [
+        1.0,
+        100.0
+      ],
+      "unsafe_penalty": [
+        1.0,
+        100.0
+      ]
+    },
+    "pruning": true
+  },
+  "finished": 12,
+  "complete": 7,
+  "best_trial": 4,
+  "best_value": 0.012843290599938773,
+  "best_success_rate": 0.0,
+  "best_grasp_rate": 0.0,
+  "best_approach_rate": 0.55,
+  "best_closeness_rate": 0.7343290599938771,
+  "best_unsafe_rate": 0.4,
+  "best_reward_weights": {
+    "approach_near": 2.3112945005104137,
+    "approach_far": 0.5,
+    "detection": 0.05317508796654538,
+    "grasp_bonus": 2.310201887845293,
+    "transport_heading": 0.2,
+    "transport_object": 1.0,
+    "transport_goal": 0.5,
+    "support_bonus": 5.0,
+    "release_bonus": 10.0,
+    "retreat_progress": 1.0,
+    "success_bonus": 20.0,
+    "joint_velocity_penalty": 0.01,
+    "action_rate_penalty": 0.01,
+    "unsafe_penalty": 2.32706770838378
+  }
+}

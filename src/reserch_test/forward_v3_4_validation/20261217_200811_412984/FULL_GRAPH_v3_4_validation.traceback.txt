@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/tmp/ipykernel_134649/3957366959.py", line 45, in <module>
+    report['stats_stages'].append(validate_statistics(
+                                  ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_134649/1989082715.py", line 855, in validate_statistics
+    compare_and_save(a,b,ref,actual,audit_trace(a,adv,ret),audit_trace(b,new_adv,new_ret),
+  File "/tmp/ipykernel_134649/1989082715.py", line 794, in compare_and_save
+    raise AssertionError(f'{backend} rollout {rollout}, {records[0]["tensor"]}, step {step}, lane {lane}: {stem}.json')
+AssertionError: COMPILE rollout 0, pre_reset.arm.velocity, step 20, lane 5: COMPILE_64lanes_rollout0.json
