@@ -22,10 +22,8 @@ def build():
             raise ValueError(old)
         write(i,s.replace(old,new))
 
-    write(0,'# C-IR-Auto-Forward v3.2｜FULL_GRAPH 統計監査\n\n既定は統計と学習データの照合のみ。方策は更新しません。\n')
-    write(1,read(1).replace('RUN_TRAINING = True','RUN_TRAINING = False').replace(
-        'RUN_EVALUATION = True','RUN_EVALUATION = False').replace('GENERATE_VIDEOS = True','GENERATE_VIDEOS = False')+
-        '\nRUN_STATISTICS_VALIDATION = True\nRUN_STANDARD_STATISTICS_VALIDATION = False\n')
+    write(0,'# C-IR-Auto-Forward v3.2｜ガイドなしベースラインの再取得\n\nCUDAと通常サイズの統計照合を通過後、新規方策で学習します。\n')
+    write(1,read(1)+'\nRUN_STATISTICS_VALIDATION = True\nRUN_STANDARD_STATISTICS_VALIDATION = True\n')
     # The captured comparator inputs must outlive the graph. Keep allocations
     # out of begin_rollout, which runs again before every replay.
     s=read(5)
@@ -95,15 +93,27 @@ def build():
                 (out/'fault_diagnostics.json').write_text(json.dumps(diagnostics,indent=2))
                 raise
             update_start=perf_counter()''')
+    s=s.replace("    if not ctx.get('TRAINING_SMOKE_PASSED'):",
+                "    if not ctx.get('STANDARD_STATISTICS_PASSED'):\n        raise RuntimeError('通常サイズのCUDA統計照合を先に通過してください')\n    if not ctx.get('TRAINING_SMOKE_PASSED'):")
     write(5,s+'\n'+(HERE/'rollout_statistics.py').read_text())
     write(7,read(7)+'\n'+(HERE/'validation.py').read_text())
+    patch(8,'TRAINING_SMOKE_PASSED=False','TRAINING_SMOKE_PASSED=False\nSTANDARD_STATISTICS_PASSED=False')
     patch(8,"Path('forward_v3_1_validation')","Path('forward_v3_2_validation')")
     patch(8,"        if RUN_TRAINING:\n            try:",'''        if RUN_STATISTICS_VALIDATION:
             report['stats_short']=validate_statistics(DEVICE,steps=4,rollouts=3)
         if RUN_STANDARD_STATISTICS_VALIDATION:
             report['stats_full']=validate_statistics(DEVICE,steps=50,rollouts=3)
+            full=report['stats_full']
+            STANDARD_STATISTICS_PASSED=(full['captured'] and full['lanes']==1024
+                                        and full['steps']==50 and len(full['rollouts'])==3)
+            if not STANDARD_STATISTICS_PASSED:
+                raise RuntimeError('通常サイズのCUDA統計照合が完了していません')
         if RUN_TRAINING:
+            if not STANDARD_STATISTICS_PASSED:
+                raise RuntimeError('本学習には通常サイズのCUDA統計照合が必要です')
             try:''')
+    patch(8,"f'{TASK_MODE}_{TRAINING_PRESET}_{datetime.now():", 
+          "f'{TASK_MODE}_{TRAINING_PRESET}_v3_2_{datetime.now():")
     TARGET.write_text(json.dumps(notebook,ensure_ascii=False,indent=1)+'\n')
     return TARGET
 

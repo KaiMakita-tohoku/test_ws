@@ -64,3 +64,13 @@ C-IR-Autoを別系列として追加。既存の正常進入後に自動閉鎖�
 - 保存済み方策をガイドなし基準として確定。最終正常把持28/100・12/100、退避0/100・0/100、平均把持速度0.599・0.667 m/s。旧学習時の不正統計を除外し、学習処理への影響は完全には否定できない。
 - 実機検証ログは src/reserch_test/forward_v3_2_validation/20261216_223732_770298/execution.json。保存モデルと評価の固定参照は src/reserch_test/paper_reproduction_forward_fast_v3_2/baseline_reference.json。
 - 既存5条件の追加学習は終了。共通GPU基盤はv3.2。次の本学習前に通常サイズの複数rolloutを照合する。
+
+### 統計修正版でのガイドなし基準再取得（2026-12-17）
+
+- 既存の追加学習終了方針を限定的に更新。v3.2でFULL_GRAPH・THROUGHPUT・seed 42・300万遷移の新規学習をユーザーが1回実行する。v3.1方策の継続学習は行わない。
+- 1,024環境×50ステップ×3 rolloutのCUDA統計照合と短縮試験を必須化。学習時もPPO更新前に毎rollout検算する。通常サイズの実機照合と再取得の学習は実行待ち。
+
+### v3.3 通常サイズのCUDA比較
+
+- v3.2の通常サイズ検証で819,200要素中2,184要素が不一致と報告された。旧ログには比較名がなく根因は未確定。本学習は検証段階で停止。
+- 別Notebook src/reserch_test/reproduction_C_inequality_retreat_auto_forward_fast_v3_3_gpu.ipynb は単一の初期状態と行動・乱数を共有し、連続rolloutで段階比較する。COMPILE_GRAPH照合時のreset入力と外部状態の引継ぎを修正。FULL_GRAPHの旧不一致との因果は未確認。CPU短縮照合は通過、CUDA実機の再照合は未実施。
