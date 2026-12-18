@@ -2,6 +2,7 @@
 
 現在の開発対象は単一PPOによる車体・アームの全身協調と非停止の幾何学的把持です。
 
+- **[実行モニタの使い方（ブラウザで学習の進み具合を見る・家から見る）](monitor/README.md)**
 - [Pick and Transport 報酬再設計の実行手順](reward_redesign_v1/README.md)
 - [v5 移動把持カリキュラムの実行手順](single_ppo_curriculum_v5/README.md)
 - [B1/B2：全身PPOの仕様と実行方法](rl/whole_body/README.md)

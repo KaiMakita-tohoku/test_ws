@@ -20,6 +20,9 @@
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
 | A-I・B-IのCUDA Graph実行 | `implementation/performance.md` `evidence/performance.md` |
 | A-I-Auto・B-I-Auto（指間センサ自動閉鎖） | `tasks/paper_reproduction_retreat.md` |
+| A-I-Auto-v2・B-I-Auto-v2（IRビーム閉鎖・ポテンシャル型報酬） | `tasks/paper_reproduction_retreat.md` |
+| C-IR-Auto-Forward-v2（IRビーム閉鎖・指が物体幅で停止） | `tasks/paper_reproduction_retreat.md` |
+| A/B-I-Auto-v3（target_kl）・C-IR-Auto-Forward-v3（距離のポテンシャル化） | `tasks/paper_reproduction_retreat.md` |
 | 計算性能 | `evidence/performance.md` `implementation/performance.md` `tasks/performance_v25.md` |
 | PPO・Mixing・射影 | `decisions/training_policy.md` `evidence/advantage_mixing.md` `evidence/gradient_conflict.md` |
 | 局所Safety Filter | `tasks/v26.md` `implementation/safety_filter.md` `evidence/experiments/v26.md` |
