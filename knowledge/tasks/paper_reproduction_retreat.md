@@ -179,6 +179,21 @@ C-IR-Autoを別系列として追加。既存の正常進入後に自動閉鎖�
   - CPUのみ：v2・v1の試験、短縮学習とCheckpoint再開、短縮統計照合が通過。v3モードの40ステップ×8環境がv3 Notebookとビット一致。
 - 注意：遠いリセット位置で止まり続けると約−9になり、物体の近くで衝突した場合（約−10＋接近分のΦ）とほぼ同じ。最も得なのは物体の近くで安全にとどまることになるよう設計した（推測。学習では未確認）。
 - 未確認：学習前のCUDA照合（統計照合、COMPILE、COMPILE_GRAPH、FULL_GRAPH）と学習の効果。いずれもGPU承認待ち。
+- 学習：ユーザー承認「123を始めて」（2026-12-19）でC-v4の学習を開始した。条件はC-v3と同じ（THROUGHPUT 1024環境×50ステップ、FULL_GRAPH、seed 42、300万遷移、学習前のCUDA照合と評価込み）。
+
+### A-I-Auto-v4・B-I-Auto-v4（2026-12-19）
+
+- ユーザー指示「123を始めて」（2026-12-19）：A/B-v3の結果から提案した改善を実装した（学習は別承認）。v3のNotebookは変更していない。各タスクの変更は1点。
+  - A：接近のポテンシャル Φ=0.5·exp(−25d²)+0.5·exp(−d²) を APPROACH_POTENTIAL_SCALE 倍にした（既定10。1ならv3と同じ）。
+  - B：approach_velocity項（0.25 m以内で毎ステップ 0.1·exp(min(速さ,3))）を、−APPROACH_RING_POTENTIAL·min(手先とガイド点の距離, 0.25) のポテンシャル差に替えた（既定20。0.25 mから物体まで+5）。
+- 実装：src/reserch_test/paper_reproduction_ab_auto_v4/（build.py、validate_auto_v4.py、test_cpu.py、README.md）→ reproduction_A_jung_inequality_auto_v4_fast_gpu.ipynb（A_I_AUTO_V4）、reproduction_B_fastgrasp_inequality_auto_v4_fast_gpu.ipynb（B_I_AUTO_V4）。
+- 検証（CPUとCUDA実機）：
+  - v4とv3を同じ行動で並べて動かし、観測と終了判定が一致した。報酬の成分の差は変更した式だけから生じていた（A 240、B 239レーン・ステップ。Bのうち0.25 m以内はCPU 76、CUDA 42）。
+  - 重みの下限の上下で、受理と拒否が正しかった。Aの倍率1はv3モードとビット一致した。
+  - v3・v2の試験、短縮学習とCheckpoint再開が通過した。graphとeagerはCUDAでビット一致した（A 64環境、B 48環境 × 48ステップ）。
+  - CPUのみ：v3モードの40ステップ×8環境がv3 Notebookとビット一致した。
+- 注意：Aは、物体の近くで衝突すると接近の+10と衝突の−10が打ち消し合う。確率的評価で衝突が増えないかを確認する必要がある。
+- 未確認：学習の効果（GPU承認待ち）。
 
 ### v3.4 アーム制動長の整数境界（2026-12-17）
 
