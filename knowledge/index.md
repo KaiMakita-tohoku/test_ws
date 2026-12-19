@@ -26,6 +26,7 @@
 | C-IR-Auto-Forward-v4（ポテンシャル差＋小さな毎ステップ距離罰）・C-v3学習結果 | `tasks/paper_reproduction_retreat.md` |
 | A/B-I-Auto-v4（Aの接近ポテンシャル倍率・Bのapproach_velocityのポテンシャル化） | `tasks/paper_reproduction_retreat.md` |
 | A/B-I-Auto-v5（搬送項・把持前罰のポテンシャル化）・C-v4重み比較とOptuna | `tasks/paper_reproduction_retreat.md` |
+| B-I-Auto-v6（保持項のポテンシャル化）・A-v5 seed 1・C貫通の位置ずれ調査・C-IR-Auto-Forward-v5（接近ポテンシャルに横ずれと向き）・指と物体の押し（A・C）・A・B・C掴んだまま走り去る | `tasks/paper_reproduction_retreat.md` |
 | 計算性能 | `evidence/performance.md` `implementation/performance.md` `tasks/performance_v25.md` |
 | PPO・Mixing・射影 | `decisions/training_policy.md` `evidence/advantage_mixing.md` `evidence/gradient_conflict.md` |
 | 局所Safety Filter | `tasks/v26.md` `implementation/safety_filter.md` `evidence/experiments/v26.md` |
