@@ -14,4 +14,4 @@ Source type: implementation_archive
 Source ref: archived v16 Colab Notebook
 Superseded by: DEC-RUN-001
 
-Source: src/reserch_test/archive/reward_redesign/v16/planar_grasp_colab_single_ppo_reward_redesign_v16.ipynb
+Source（削除済み、commit 055ca907 のgit履歴）: src/reserch_test/archive/reward_redesign/v16/planar_grasp_colab_single_ppo_reward_redesign_v16.ipynb

@@ -324,7 +324,9 @@ C-IR-Autoを別系列として追加。既存の正常進入後に自動閉鎖�
   - v2〜v5の試験と validate_ab の解放・退避の固定条件は LEGACY_MODE で、短縮学習・Checkpoint・graphは新モードで実行する。
 - 検証（CPU、押しなし）：validate_runaway が通過。直進で掴んだ（8ステップ目）後に後退し、31ステップ目に成功。成功の前の離れた距離は1.494 m。話の途中は元モードと物理・観測が一致し、外した項は0、接近・把持・罰の成分は元と一致、第2成分＝検出ΔΦ＋距離ΔΦ。成功条件の境界：距離1.5 m±1e-9 m、間隔0.2 m±1e-6 m（二分法で配置）の両側、保持なしは不成功。設定値の範囲外は拒否、境界値は受け入れ。
 - 検証（CPU、押しなし・押しあり）：validate_runaway、v2〜v5、validate_ab（Checkpoint再開を含む）、押し版は validate_push が通過し、元モードは元Notebookとビット一致。CUDA実機（押しなし・押しあり）：validate_runaway、validate_push、v5・v2、validate_ab が通過し、graph＝eagerがビット一致（64環境×48ステップ）。graphの速度は押しなし1015、押しあり586遷移/秒（単独実行、64環境）。
-- 学習（2026-12-19開始、ユーザー承認「1,2は実行して」）：A_I_AUTO_V5_RUNAWAY と A_I_AUTO_V5_RUNAWAY_PUSH、seed 42、300万遷移、STANDARD、graph、並行実行。結果は未取得。
+- 学習（2026-12-19開始、ユーザー承認「1,2は実行して」）：A_I_AUTO_V5_RUNAWAY と A_I_AUTO_V5_RUNAWAY_PUSH、seed 42、300万遷移、STANDARD、graph、並行実行。
+  - 19:38頃にディスク満杯（OSError 28）で両方停止。押しなしは1,003,520遷移、押しありは602,112遷移のCheckpointが残った（paper_reproduction_ab_runs/A_I_AUTO_V5_RUNAWAY_STANDARD_graph_20261219_184318_183654、…_RUNAWAY_PUSH_…_20261219_184522_256828）。
+  - ユーザー指示「checkpointから再開」で、RESUME_TRAINING・CHECKPOINT_PATH を指定して再開（新しい実行フォルダに続きを記録）。学習曲線は2つのフォルダを合わせて見る。結果は未取得。
 
 ### B・C：掴んだまま走り去る（2026-12-19）
 
@@ -334,6 +336,33 @@ C-IR-Autoを別系列として追加。既存の正常進入後に自動閉鎖�
   - B：元の成功（2 s保持かつガイドから0.15 m）を置き換え。Φ＝RUNAWAY_PROGRESS（10）×[保持中]×min(d,1.5)/1.5 を2つ目のシェーピング成分へ。成功ボーナス RUNAWAY_SUCCESS_BONUS＝20（Aのsuccess_bonusと同値、元のBにはない）を5つ目の成分（v6では0）へ。v6の保持ポテンシャルは残す。
   - C：RetreatConfig の距離を0.75→1.5 m。退避のポテンシャル（重み5、γ0.99、Φ＝min(d/D, 間隔/0.2)）と成功ボーナス10は元のまま。統計照合の固定状態（レーン3）は grasp_base を「成功距離＋0.25 m」先に置く（元モードでは1.0 mで同じ）。
 - 検証（CPU）：B は validate_runaway（距離1.5 m±1e-9、間隔0.2 m±1e-6の両側、保持なし不成功、成功時だけボーナス20、元の成功条件で終わらない／元モードでは終わる、ポテンシャル差＝P×[保持]×min(d,D)/D、設定値の境界）、v6〜v2、validate_ab が通過し、元モードは元Notebookとビット一致。C は validate_runaway（D−0.1／D+0.1／0.85／0.65 mのレーンで新モード[0,5,0,0]、元モード[5,5,5,0]、続くレーンのシェーピング＝5×0.99×Φ'、設定値0は拒否）、validate、validate_forward、v2〜v4 が通過し、元モード（重み0.3）は元Notebookとビット一致。
+- 検証（CUDA）：B は validate_runaway、v6・v2、validate_ab が通過し、graph＝eagerがビット一致（48環境×48ステップ、graph 381遷移/秒、A学習2本と同時実行）。C はNotebookの検証の流れ（run_validate.py、セル0〜8、EXPORT_RESULTS=False）で、validate_runaway を含むCUDA検証、バックエンド選択と照合（FULL_GRAPH）、短縮統計照合（成功レーンの固定状態を含む）、64・256・1024環境×COMPILE・COMPILE_GRAPH・FULL_GRAPHの統計照合が通過（STANDARD_STATISTICS_PASSED=True）。初回の実行はディスク満杯で結果書き出し中に停止し、再実行した。
+- 学習（2026-12-19開始、ユーザー承認「BCの学習を始めて」）：B_I_AUTO_V6_RUNAWAY（STANDARD、graph）と C_IR_AUTO_FORWARD_V4_RUNAWAY（THROUGHPUT、FULL_GRAPH、学習前に統計照合を実行）、seed 42、300万遷移。A走り去る版2本と同時実行。
+- 結果（4本とも300万遷移で完了、seed 42、各評価20エピソード。出典：paper_reproduction_ab_runs/A_I_AUTO_V5_RUNAWAY_STANDARD_graph_20261219_184318_183654 と _194534_781164（再開分）、A_I_AUTO_V5_RUNAWAY_PUSH_STANDARD_graph_20261219_184522_256828 と _194748_952443、B_I_AUTO_V6_RUNAWAY_STANDARD_graph_20261219_205505_700095、paper_reproduction_inequality_runs/C_IR_AUTO_FORWARD_V4_RUNAWAY_THROUGHPUT_runaway_20261219_214156_796976。中断時に書きかけだった evaluation_1003520.json（A押しなし旧フォルダ）は壊れており除外）：
+  - A押しなし：把持0（決定論評価・確率評価とも）。学習中の把持は最初の1/4で5回のみ。終了理由は時間切れが大半で、残りは指の貫通と車体衝突。A-v5と同じく把持に到達しない。
+  - A押しあり：決定論評価 成功8/20（失敗：車体衝突5、押し失敗5、時間切れ2）、確率評価 成功11/20。途中評価の最高は250万遷移の17/20。学習中の成功率は後半3/4で約91%。成功時の掴んだ位置からの距離1.50〜1.60 m、テーブルからの距離1.1〜1.7 m、所要43〜66ステップ（1件197）。終盤に押し失敗（物体を台から落とす）が増えた（275万遷移で10/20）。
+  - 押しの有無の差：同じ報酬・設定で、押しなしは把持0、押しありは学習中91%。押しなしでは指が物体に触れると指の貫通で終了するが、押しありでは物体がずれて把持に至れることが差の候補（未検証）。
+  - B：成功0。150万遷移では18/20を把持し0.4 m前後まで動いたが全件車体衝突。200万遷移以降は時間切れが大半になり、確率評価では把持11件すべてが掴んだ位置から動かず（0.00〜0.01 m）時間切れ。掴んだ後の保持時間は8〜12 s、車体の向きは−10〜−42°、テーブルからの距離0.02〜0.32 m。当初は保持で報酬を稼ぐ挙動と推定したが、報酬コードを読むと保持中に正の毎ステップ報酬はない（保持のポテンシャルは2 sで上限、残る毎ステップ項は向き罰と行動罰で負）。代わりに、把持後も接近用の項が残っていた：(1) 把持前の地点（ガイドの手前）へ車体を向かせる毎ステップの向き罰（0.2×角度差）、(2) 手先とガイドの距離のポテンシャル（0.2×距離/dt＝離れると−3/m）、(3) ガイドから0.2 m離れるとグリッパのポテンシャルが近い形（最大1）から遠い形（0.2/(1+2×閉じ具合)）へ下がる。150万遷移の衝突18件は、掴んだ後に左へ最大角速度で回り（向き−30°→+30〜70°）、台に当たっていた（終了時の台との間0、掴んだ地点から0.4 m前後）。(1)が車体を台の方へ回し、(2)(3)が走り去るほど報酬を減らしたと考える（コードと評価記録からの推定。項ごとの寄与は未測定）。
+  - C：成功0。学習中の把持率は最後の1/4で6.1%、走り去り成功0。決定論評価（100件）は把持0で時間切れ92、確率評価は把持7（静止把持5）・成功0。停止時間の割合が学習後半で59%に増え、動かない方策に収束した。
+  - 限界：各評価20件（Cの最終評価は100件）、seed 1本。
+  - A押しなし・押しありの最終評価の補足（evaluation_det/sample.json、各20話）：押しありの成功19話はすべて物体が押されて動いており、最接近距離0.005〜0.025 m。押しなしの指の貫通7話は最接近0.049〜0.081 m（指が物体に入る前に当たる）、時間切れ23話は最接近の中央値0.11〜0.20 m（手前で待つ）。押しで位置・向きのずれが吸収されて把持に至っていると考える（推定）。車体衝突は両方とも各4〜5話・13ステップ前後で、開始直後に起きる。
+- Checkpoint整理（ユーザー指示「チェックポイントはbest.ptとfinal.ptだけ残して削除していいよ」、2026-12-19）：上記4本の学習フォルダで、途中評価と同じ遷移数のcheckpointのうち成功数（同数なら把持数）が最大のものを best.pt に改名し、他の checkpoint_*.pt を削除した。A押しあり：250万遷移（2,502,656、成功17/20）。B：150万遷移（1,502,208、把持18/20、成功0）。C：100万遷移（1,024,000、把持2/20、成功0）。A押しなしは全評価で把持0のため best.pt なし（final.ptのみ）。再開前の旧フォルダ2つはcheckpointなし（評価・学習記録は残る）。
+- Checkpoint整理（続き、ユーザー指示「4本以前のも同様に削除していい」、2026-12-19）：paper_reproduction_ab_runs と paper_reproduction_inequality_runs の以前の学習・Optuna試行（58フォルダ）に同じ規則を適用し、約3.4 GBを空けた。把持・成功が一度もない学習は best.pt なし（final.ptのみ）。final.pt がない6フォルダ（A_I_STANDARD_20261215_220008_910828、A Optuna試行8〜11、B Optuna試行6〜9）は、モデルが残らなくなるため最新のcheckpointを1つ残した。削除したうち238ファイルはgit管理下だった（履歴から復元できる。削除は未コミット）。archive/ のcheckpointは対象外。その後、ユーザー指示「じゃあ消しちゃって」（2026-12-19）で src/reserch_test/archive/ をフォルダごと削除した（約3.9 GB。旧平面把持の報酬再設計v2〜v17・単一PPOカリキュラムの結果・コード・Notebook・メモ）。git管理下の約3.6 GBは commit 055ca907 の履歴から復元できる。git対象外の377ファイル（約0.5 GB、旧runのcheckpoint zipと共有zip）は復元できない。現行コードからの参照はなかった。evidence等の出典欄に削除の旨を追記した。best.pt の出典遷移数は scratchpad の記録（ckclean.txt）にあり、主なもの：B-v5 500,736（成功13/20）、B-v6 2,500,608（8/20）、C_IR_AUTO_STANDARD 2,009,600（5/20）、C-v4重み0.3 1,024,000（把持6/20）。
+
+### 走り去る版の2つ目（B・C、2026-12-19）
+
+- ユーザー指示「実装始めて」（2026-12-19）。上記の結果分析から実装した（学習は別承認）。元のNotebookは変更していない。
+- 実装：src/reserch_test/paper_reproduction_runaway_v2/（build.py、validate_runaway2_b.py、test_cpu.py、README.md）。
+  - B：reproduction_B_fastgrasp_inequality_auto_v6_runaway2_fast_gpu.ipynb（B_I_AUTO_V6_RUNAWAY2、B走り去る版から）。保持中は、向き罰を0、1つ目のシェーピング成分（接近のポテンシャル）は把持したステップより後は0、グリッパのポテンシャルはガイド近くの形（保持中は一定）。把持したステップの接近の分は元どおり払う。成功・ボーナス20・距離のポテンシャル10・罰・観測・行動・PPOは走り去る版と同じ。当初の改善案（保持中の時間切れに罰）は、保持で稼ぐ挙動がなかったため入れていない。
+  - C：reproduction_C_inequality_retreat_auto_forward_v5_runaway_gpu.ipynb（C_IR_AUTO_FORWARD_V5_RUNAWAY、C-v5から）。C-v5の接近（横ずれのポテンシャル）に走り去る成功（1.5 m、0.2 m）を組み合わせた。Cは把持後に接近の項がないため、Bの変更は当てはまらない。照合記録は forward_v5_runaway_validation/、run名は _v5_runaway_。
+- 検証（CPU）：B は validate_runaway2（保持中の移動で成分0・1が0、2つ目の成分＝P×(min(d',D)−min(d,D))/D、他の成分は走り去る版と一致、走り去る版では成分0・1が0でないこと、把持したステップの成分0は走り去る版と一致、保持なしは全成分一致、ポテンシャル一致）、走り去る版の試験（走り去る版モード）、v6〜v2、validate_ab が通過。B_I_AUTO_V6_RUNAWAY と B_I_AUTO_V6 の40ステップ×8環境が元Notebookとビット一致。C は validate_runaway、validate、validate_forward、v2〜v5 が通過し、C_IR_AUTO_FORWARD_V5 が元Notebookとビット一致。
+
+### ディスク満杯と整理（2026-12-19）
+
+- ルート（468 GB）の空きが0になり、A走り去る版の学習2本とC走り去る版のNotebook検証（結果書き出し中）が停止。主な使用量は ros2_ws 263 GB、test_ws 46 GB、isaacsim 25 GB（読み取りのみで確認）。
+- ユーザー承認のもとで削除：C押し版・C走り去る版の検証の書き出し（paper_reproduction_inequality_runs の *_PUSH_*、*_RUNAWAY_*、forward_runaway_validation）、コンパイルキャッシュ .forward_v2_cache（一部がgit管理だったため、git status に削除として出る。未コミット）。
+- ユーザー指示「現時点でコミットしてからresearch_testフォルダ内のABCに関わらないファイルや結果フォルダ」→ コミット 055ca907 の後、本研究（reward_redesign_v18以降、archive）を除く初期実験を削除：reward_redesign_v1〜v11 と日付付き v2〜v10、single_ppo_curriculum*、single_ppo_videos_*、transport_reuse、projection_diagnosis_*、planar_grasp_colab_*.ipynb（89項目、すべてgit管理でgitから復元可、__pycache__ と archive へのリンクを除く）。git管理外のモデル・結果を含む transport_output_20261120_131037_23fe57cc、multi_gpu_output_20261119_191732_d070c6c5、pickup_stability_analysis は残した。削除はgit上未コミット。
+- 再実行するNotebook検証は EXPORT_RESULTS=False（大きなzipを書かない）にする。
 
 ### v3.4 アーム制動長の整数境界（2026-12-17）
 
