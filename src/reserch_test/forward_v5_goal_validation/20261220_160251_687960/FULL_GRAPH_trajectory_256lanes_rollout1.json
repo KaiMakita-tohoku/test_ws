@@ -1,0 +1,309 @@
+{
+  "backend": "FULL_GRAPH_trajectory",
+  "rollout": 1,
+  "first_detected": {
+    "tensor": "terminal_obs",
+    "shape": [
+      50,
+      256,
+      34
+    ],
+    "dtype": "torch.float32",
+    "reference_device": "cuda:0",
+    "actual_device": "cuda:0",
+    "mismatched_elements": 12,
+    "affected_lanes": [
+      200
+    ],
+    "max_absolute_error": 3.635883331298828e-06,
+    "first": {
+      "index": [
+        41,
+        200,
+        2
+      ],
+      "reference": -0.39593204855918884,
+      "actual": -0.3959295451641083,
+      "step": 41,
+      "lane": 200,
+      "observation_component": "object_gripper_x_m"
+    },
+    "maximum": {
+      "index": [
+        49,
+        200,
+        2
+      ],
+      "reference": -0.159183531999588,
+      "actual": -0.1591798961162567,
+      "step": 49,
+      "lane": 200,
+      "observation_component": "object_gripper_x_m"
+    },
+    "atol": 2e-06,
+    "rtol": 1e-06
+  },
+  "comparisons": [
+    {
+      "tensor": "terminal_obs",
+      "shape": [
+        50,
+        256,
+        34
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 12,
+      "affected_lanes": [
+        200
+      ],
+      "max_absolute_error": 3.635883331298828e-06,
+      "first": {
+        "index": [
+          41,
+          200,
+          2
+        ],
+        "reference": -0.39593204855918884,
+        "actual": -0.3959295451641083,
+        "step": 41,
+        "lane": 200,
+        "observation_component": "object_gripper_x_m"
+      },
+      "maximum": {
+        "index": [
+          49,
+          200,
+          2
+        ],
+        "reference": -0.159183531999588,
+        "actual": -0.1591798961162567,
+        "step": 49,
+        "lane": 200,
+        "observation_component": "object_gripper_x_m"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    },
+    {
+      "tensor": "next_obs",
+      "shape": [
+        50,
+        256,
+        34
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 12,
+      "affected_lanes": [
+        200
+      ],
+      "max_absolute_error": 3.635883331298828e-06,
+      "first": {
+        "index": [
+          41,
+          200,
+          2
+        ],
+        "reference": -0.39593204855918884,
+        "actual": -0.3959295451641083,
+        "step": 41,
+        "lane": 200,
+        "observation_component": "object_gripper_x_m"
+      },
+      "maximum": {
+        "index": [
+          49,
+          200,
+          2
+        ],
+        "reference": -0.159183531999588,
+        "actual": -0.1591798961162567,
+        "step": 49,
+        "lane": 200,
+        "observation_component": "object_gripper_x_m"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    },
+    {
+      "tensor": "obs",
+      "shape": [
+        50,
+        256,
+        34
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 10,
+      "affected_lanes": [
+        200
+      ],
+      "max_absolute_error": 3.4123659133911133e-06,
+      "first": {
+        "index": [
+          42,
+          200,
+          2
+        ],
+        "reference": -0.39593204855918884,
+        "actual": -0.3959295451641083,
+        "step": 42,
+        "lane": 200,
+        "observation_component": "object_gripper_x_m"
+      },
+      "maximum": {
+        "index": [
+          49,
+          200,
+          2
+        ],
+        "reference": -0.12746483087539673,
+        "actual": -0.12746141850948334,
+        "step": 49,
+        "lane": 200,
+        "observation_component": "object_gripper_x_m"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    }
+  ],
+  "continuous_state_deviation": {
+    "pre_reset.arm.q": {
+      "max_absolute_error": 3.387216508166091e-06,
+      "elements_above_state_tolerance": 141,
+      "lanes": 9
+    },
+    "post_reset.arm.q": {
+      "max_absolute_error": 3.387216508166091e-06,
+      "elements_above_state_tolerance": 141,
+      "lanes": 9
+    },
+    "pre_reset.arm.full": {
+      "max_absolute_error": 3.387216508166091e-06,
+      "elements_above_state_tolerance": 159,
+      "lanes": 9
+    },
+    "post_reset.arm.full": {
+      "max_absolute_error": 3.387216508166091e-06,
+      "elements_above_state_tolerance": 159,
+      "lanes": 9
+    },
+    "pre_reset.arm.velocity": {
+      "max_absolute_error": 1.3769172801936236e-06,
+      "elements_above_state_tolerance": 217,
+      "lanes": 12
+    },
+    "post_reset.arm.velocity": {
+      "max_absolute_error": 1.3769172801936236e-06,
+      "elements_above_state_tolerance": 217,
+      "lanes": 12
+    },
+    "pre_reset.arm.acceleration": {
+      "max_absolute_error": 4.4743153626569665e-06,
+      "elements_above_state_tolerance": 94,
+      "lanes": 46
+    },
+    "post_reset.arm.acceleration": {
+      "max_absolute_error": 4.4743153626569665e-06,
+      "elements_above_state_tolerance": 94,
+      "lanes": 46
+    },
+    "pre_reset.arm.brake_velocity": {
+      "max_absolute_error": 1.3769172801936236e-06,
+      "elements_above_state_tolerance": 179,
+      "lanes": 12
+    },
+    "post_reset.arm.brake_velocity": {
+      "max_absolute_error": 1.3769172801936236e-06,
+      "elements_above_state_tolerance": 179,
+      "lanes": 12
+    }
+  },
+  "reference_event": {
+    "done": 0.0,
+    "reason": 0.0,
+    "new_normal_grasp": 0.0,
+    "grasped": 0.0,
+    "collision_after_grasp": 0.0,
+    "phase": 0.0,
+    "pick_speed": 0.0,
+    "stopped_seconds": 0.7000000000000003,
+    "time": 7.1999999999999345,
+    "fault": 0.0,
+    "reset_failed": 0.0,
+    "action": [
+      -1.03436279296875,
+      -0.6555733680725098,
+      -2.432201623916626,
+      -0.7884981036186218
+    ],
+    "reward": -0.545074999332428,
+    "terminated": false,
+    "truncated": false,
+    "reset_mask": false
+  },
+  "actual_event": {
+    "done": 0.0,
+    "reason": 0.0,
+    "new_normal_grasp": 0.0,
+    "grasped": 0.0,
+    "collision_after_grasp": 0.0,
+    "phase": 0.0,
+    "pick_speed": 0.0,
+    "stopped_seconds": 0.7000000000000003,
+    "time": 7.1999999999999345,
+    "fault": 0.0,
+    "reset_failed": 0.0,
+    "action": [
+      -1.03436279296875,
+      -0.6555733680725098,
+      -2.432201623916626,
+      -0.7884981036186218
+    ],
+    "reward": -0.5450745224952698,
+    "terminated": false,
+    "truncated": false,
+    "reset_mask": false
+  },
+  "observation_fields": [
+    "ee_base_x_m",
+    "ee_base_y_m",
+    "object_gripper_x_m",
+    "object_gripper_y_m",
+    "object_base_x_m",
+    "object_base_y_m",
+    "joint_0_rad",
+    "joint_1_rad",
+    "joint_3_rad",
+    "joint_0_rad_s",
+    "joint_1_rad_s",
+    "joint_3_rad_s",
+    "opening_fraction",
+    "phase",
+    "grasp_base_x_m",
+    "grasp_base_y_m",
+    "lidar_0",
+    "lidar_1",
+    "lidar_2",
+    "lidar_3",
+    "lidar_4",
+    "lidar_5",
+    "lidar_6",
+    "lidar_7",
+    "lidar_8",
+    "lidar_9",
+    "lidar_10",
+    "lidar_11",
+    "lidar_12",
+    "lidar_13",
+    "lidar_14",
+    "lidar_15",
+    "goal_base_x_m",
+    "goal_base_y_m"
+  ],
+  "replay": "FULL_GRAPH_trajectory_256lanes_rollout1.pt"
+}

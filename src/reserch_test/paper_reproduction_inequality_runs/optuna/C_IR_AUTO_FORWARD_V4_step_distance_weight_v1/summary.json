@@ -1,0 +1,46 @@
+{
+  "study": "C_IR_AUTO_FORWARD_V4_step_distance_weight_v1",
+  "config": {
+    "notebook": "reproduction_C_inequality_retreat_auto_forward_v4_gpu.ipynb",
+    "task": "C_IR_AUTO_FORWARD_V4",
+    "seed": 42,
+    "preset": "THROUGHPUT",
+    "backend": "FULL_GRAPH",
+    "ir_beam_from_tip": 0.045,
+    "trial_timesteps": 1000000,
+    "eval_episodes": 100,
+    "space": {
+      "STEP_DISTANCE_WEIGHT": [
+        0.01,
+        1.0,
+        "log"
+      ]
+    },
+    "score": {
+      "success": 1.0,
+      "grasp": 0.1,
+      "closure": 0.01,
+      "closeness": 0.01
+    },
+    "smoke": false
+  },
+  "finished": 12,
+  "complete": 12,
+  "best": {
+    "number": 11,
+    "value": 0.022314068051097476,
+    "params": {
+      "STEP_DISTANCE_WEIGHT": 0.7778943365159668
+    },
+    "attrs": {
+      "closeness": 0.9114068051097476,
+      "closure": 0.02,
+      "grasp": 0.13,
+      "median_final_distance": 0.060498559296652946,
+      "output": "/home/makita/test_ws/src/reserch_test/paper_reproduction_inequality_runs/optuna/C_IR_AUTO_FORWARD_V4_step_distance_weight_v1/trial_0011",
+      "seconds": 594.0,
+      "success": 0.0,
+      "unsafe": 1.0
+    }
+  }
+}

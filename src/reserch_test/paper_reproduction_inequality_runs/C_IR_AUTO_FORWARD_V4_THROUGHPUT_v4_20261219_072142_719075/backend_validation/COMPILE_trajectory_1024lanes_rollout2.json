@@ -1,0 +1,295 @@
+{
+  "backend": "COMPILE_trajectory",
+  "rollout": 2,
+  "first_detected": {
+    "tensor": "terminal_obs",
+    "shape": [
+      50,
+      1024,
+      16
+    ],
+    "dtype": "torch.float32",
+    "reference_device": "cuda:0",
+    "actual_device": "cuda:0",
+    "mismatched_elements": 81,
+    "affected_lanes": [
+      37,
+      672
+    ],
+    "max_absolute_error": 1.1444091796875e-05,
+    "first": {
+      "index": [
+        27,
+        37,
+        9
+      ],
+      "reference": 0.20968660712242126,
+      "actual": 0.20969270169734955,
+      "step": 27,
+      "lane": 37,
+      "observation_component": "joint_0_rad_s"
+    },
+    "maximum": {
+      "index": [
+        49,
+        37,
+        3
+      ],
+      "reference": 1.6033010482788086,
+      "actual": 1.6032896041870117,
+      "step": 49,
+      "lane": 37,
+      "observation_component": "object_gripper_y_m"
+    },
+    "atol": 2e-06,
+    "rtol": 1e-06
+  },
+  "comparisons": [
+    {
+      "tensor": "terminal_obs",
+      "shape": [
+        50,
+        1024,
+        16
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 81,
+      "affected_lanes": [
+        37,
+        672
+      ],
+      "max_absolute_error": 1.1444091796875e-05,
+      "first": {
+        "index": [
+          27,
+          37,
+          9
+        ],
+        "reference": 0.20968660712242126,
+        "actual": 0.20969270169734955,
+        "step": 27,
+        "lane": 37,
+        "observation_component": "joint_0_rad_s"
+      },
+      "maximum": {
+        "index": [
+          49,
+          37,
+          3
+        ],
+        "reference": 1.6033010482788086,
+        "actual": 1.6032896041870117,
+        "step": 49,
+        "lane": 37,
+        "observation_component": "object_gripper_y_m"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    },
+    {
+      "tensor": "next_obs",
+      "shape": [
+        50,
+        1024,
+        16
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 77,
+      "affected_lanes": [
+        37,
+        672
+      ],
+      "max_absolute_error": 1.0967254638671875e-05,
+      "first": {
+        "index": [
+          27,
+          37,
+          9
+        ],
+        "reference": 0.20968660712242126,
+        "actual": 0.20969270169734955,
+        "step": 27,
+        "lane": 37,
+        "observation_component": "joint_0_rad_s"
+      },
+      "maximum": {
+        "index": [
+          45,
+          37,
+          3
+        ],
+        "reference": 1.4345324039459229,
+        "actual": 1.4345214366912842,
+        "step": 45,
+        "lane": 37,
+        "observation_component": "object_gripper_y_m"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    },
+    {
+      "tensor": "obs",
+      "shape": [
+        50,
+        1024,
+        16
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 77,
+      "affected_lanes": [
+        37,
+        672
+      ],
+      "max_absolute_error": 1.0967254638671875e-05,
+      "first": {
+        "index": [
+          28,
+          37,
+          9
+        ],
+        "reference": 0.20968660712242126,
+        "actual": 0.20969270169734955,
+        "step": 28,
+        "lane": 37,
+        "observation_component": "joint_0_rad_s"
+      },
+      "maximum": {
+        "index": [
+          46,
+          37,
+          3
+        ],
+        "reference": 1.4345324039459229,
+        "actual": 1.4345214366912842,
+        "step": 46,
+        "lane": 37,
+        "observation_component": "object_gripper_y_m"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    }
+  ],
+  "continuous_state_deviation": {
+    "pre_reset.arm.q": {
+      "max_absolute_error": 7.818870230047459e-06,
+      "elements_above_state_tolerance": 244,
+      "lanes": 17
+    },
+    "post_reset.arm.q": {
+      "max_absolute_error": 7.801296527998325e-06,
+      "elements_above_state_tolerance": 228,
+      "lanes": 15
+    },
+    "pre_reset.arm.full": {
+      "max_absolute_error": 7.818870230047459e-06,
+      "elements_above_state_tolerance": 305,
+      "lanes": 17
+    },
+    "post_reset.arm.full": {
+      "max_absolute_error": 7.801296527998325e-06,
+      "elements_above_state_tolerance": 284,
+      "lanes": 15
+    },
+    "pre_reset.arm.velocity": {
+      "max_absolute_error": 1.010601575757164e-05,
+      "elements_above_state_tolerance": 517,
+      "lanes": 49
+    },
+    "post_reset.arm.velocity": {
+      "max_absolute_error": 1.010601575757164e-05,
+      "elements_above_state_tolerance": 487,
+      "lanes": 47
+    },
+    "pre_reset.arm.acceleration": {
+      "max_absolute_error": 0.0003810249285529643,
+      "elements_above_state_tolerance": 258,
+      "lanes": 97
+    },
+    "post_reset.arm.acceleration": {
+      "max_absolute_error": 0.0003810249285529643,
+      "elements_above_state_tolerance": 248,
+      "lanes": 92
+    },
+    "pre_reset.arm.brake_velocity": {
+      "max_absolute_error": 6.090141707604246e-06,
+      "elements_above_state_tolerance": 419,
+      "lanes": 48
+    },
+    "post_reset.arm.brake_velocity": {
+      "max_absolute_error": 6.090141707604246e-06,
+      "elements_above_state_tolerance": 419,
+      "lanes": 48
+    }
+  },
+  "reference_event": {
+    "done": 0.0,
+    "reason": 0.0,
+    "new_normal_grasp": 0.0,
+    "grasped": 0.0,
+    "collision_after_grasp": 0.0,
+    "phase": 0.0,
+    "pick_speed": 0.0,
+    "stopped_seconds": 6.199999999999956,
+    "time": 12.799999999999816,
+    "fault": 0.0,
+    "reset_failed": 0.0,
+    "action": [
+      -2.1138646602630615,
+      -0.5267894864082336,
+      -0.04515320062637329,
+      0.40916478633880615
+    ],
+    "reward": -0.07937519252300262,
+    "terminated": false,
+    "truncated": false,
+    "reset_mask": false
+  },
+  "actual_event": {
+    "done": 0.0,
+    "reason": 0.0,
+    "new_normal_grasp": 0.0,
+    "grasped": 0.0,
+    "collision_after_grasp": 0.0,
+    "phase": 0.0,
+    "pick_speed": 0.0,
+    "stopped_seconds": 6.199999999999956,
+    "time": 12.799999999999816,
+    "fault": 0.0,
+    "reset_failed": 0.0,
+    "action": [
+      -2.1138646602630615,
+      -0.5267894864082336,
+      -0.04515320062637329,
+      0.40916478633880615
+    ],
+    "reward": -0.07937520742416382,
+    "terminated": false,
+    "truncated": false,
+    "reset_mask": false
+  },
+  "observation_fields": [
+    "ee_base_x_m",
+    "ee_base_y_m",
+    "object_gripper_x_m",
+    "object_gripper_y_m",
+    "object_base_x_m",
+    "object_base_y_m",
+    "joint_0_rad",
+    "joint_1_rad",
+    "joint_3_rad",
+    "joint_0_rad_s",
+    "joint_1_rad_s",
+    "joint_3_rad_s",
+    "opening_fraction",
+    "phase",
+    "grasp_base_x_m",
+    "grasp_base_y_m"
+  ],
+  "replay": "COMPILE_trajectory_1024lanes_rollout2.pt"
+}

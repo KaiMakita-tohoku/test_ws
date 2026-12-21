@@ -1,0 +1,53 @@
+Traceback (most recent call last):
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py", line 2091, in _compile
+    raise_unimplemented_cache_limit_exceeded()
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py", line 2075, in raise_unimplemented_cache_limit_exceeded
+    unimplemented(
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/_dynamo/exc.py", line 819, in unimplemented
+    raise Unsupported(msg, gb_type, skip_frame, **options)
+torch._dynamo.exc.Unsupported: Dynamo recompile limit exceeded
+  Explanation: Dynamo attempted to recompile the code object too many times, exceeding the recompile_limit cache size limit (currently set to 8). Excessive recompilations can degrade performance due to the compilation overhead of each recompilation.
+  Hint: To monitor recompilations, enable TORCH_LOGS=recompiles. If recompilations are expected, consider increasing torch._dynamo.config.recompile_limit to an appropriate value.
+  Hint: See https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.recompilation.html for tips on dealing with recompilations.
+
+  Developer debug context: Limit type: recompile_limit
+
+ For more details about this graph break, please visit: https://meta-pytorch.github.io/compile-graph-break-site/gb/gb0039.html
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/ipykernel_142604/3957366959.py", line 45, in <module>
+    report['stats_stages'].append(validate_statistics(
+                                  ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_142604/756317321.py", line 904, in validate_statistics
+    traj,traj_adv,traj_ret,_=b.collect(policy_noise=noise,reset_noise=resets,capture=graph_mode)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 158, in no_grad
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_142604/124590889.py", line 840, in collect
+    self.capture()
+  File "/tmp/ipykernel_142604/124590889.py", line 814, in capture
+    self.tick()
+  File "/tmp/ipykernel_142604/124590889.py", line 768, in tick
+    future,reward,terminated,truncated,terminal,_=self.adapter.step(action.clamp(-1,1))
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_142604/124590889.py", line 192, in step
+    obs,reward,term,trunc,final,extras=self.env.step(action,record_fault=True)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/ipykernel_142604/2783549840.py", line 393, in step
+    bad,projected=self.arm.step(target,h,alive)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1265, in compile_wrapper
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py", line 2714, in __call__
+    result = self._torchdynamo_orig_backend(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py", line 783, in __call__
+    result = _compile(
+             ^^^^^^^^^
+  File "/home/makita/test_ws/.venv/lib/python3.12/site-packages/torch/_dynamo/convert_frame.py", line 2098, in _compile
+    raise FailOnRecompileLimitHit(
+torch._dynamo.exc.FailOnRecompileLimitHit: Hard failure due to fullgraph=True

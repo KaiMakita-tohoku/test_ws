@@ -1,0 +1,37 @@
+{
+  "torch": "2.15.0+cu132",
+  "device": "cuda:0",
+  "gpu": "NVIDIA RTX A5000",
+  "cuda": "13.2",
+  "task": "C_IR_AUTO_FORWARD_V5_RUNAWAY_GOAL",
+  "num_envs": 1024,
+  "ppo": {
+    "steps": 50,
+    "batch": 1024,
+    "epochs": 10,
+    "lr": 5e-05,
+    "gamma": 0.99,
+    "clip": 0.3,
+    "network": [
+      256,
+      256
+    ],
+    "mode": "C",
+    "gae": 0.95
+  },
+  "seed": 42,
+  "budget": 3000000,
+  "retreat": {
+    "distance": 1.5,
+    "clearance": 0.2,
+    "weight": 5.0,
+    "bonus": 10.0,
+    "gamma": 0.99
+  },
+  "training_preset": "THROUGHPUT",
+  "rollout_steps": 50,
+  "rollout_size": 51200,
+  "minibatches_per_epoch": 50,
+  "optimizer_updates_per_rollout": 500,
+  "backend": "FULL_GRAPH"
+}

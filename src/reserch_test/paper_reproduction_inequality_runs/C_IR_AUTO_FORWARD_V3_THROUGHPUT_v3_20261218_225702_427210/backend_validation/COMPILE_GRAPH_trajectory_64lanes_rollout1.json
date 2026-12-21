@@ -1,0 +1,249 @@
+{
+  "backend": "COMPILE_GRAPH_trajectory",
+  "rollout": 1,
+  "first_detected": {
+    "tensor": "terminal_obs",
+    "shape": [
+      50,
+      64,
+      16
+    ],
+    "dtype": "torch.float32",
+    "reference_device": "cuda:0",
+    "actual_device": "cuda:0",
+    "mismatched_elements": 1,
+    "affected_lanes": [
+      34
+    ],
+    "max_absolute_error": 3.7103891372680664e-06,
+    "first": {
+      "index": [
+        49,
+        34,
+        9
+      ],
+      "reference": 0.23066183924674988,
+      "actual": 0.2306581288576126,
+      "step": 49,
+      "lane": 34,
+      "observation_component": "joint_0_rad_s"
+    },
+    "maximum": {
+      "index": [
+        49,
+        34,
+        9
+      ],
+      "reference": 0.23066183924674988,
+      "actual": 0.2306581288576126,
+      "step": 49,
+      "lane": 34,
+      "observation_component": "joint_0_rad_s"
+    },
+    "atol": 2e-06,
+    "rtol": 1e-06
+  },
+  "comparisons": [
+    {
+      "tensor": "terminal_obs",
+      "shape": [
+        50,
+        64,
+        16
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 1,
+      "affected_lanes": [
+        34
+      ],
+      "max_absolute_error": 3.7103891372680664e-06,
+      "first": {
+        "index": [
+          49,
+          34,
+          9
+        ],
+        "reference": 0.23066183924674988,
+        "actual": 0.2306581288576126,
+        "step": 49,
+        "lane": 34,
+        "observation_component": "joint_0_rad_s"
+      },
+      "maximum": {
+        "index": [
+          49,
+          34,
+          9
+        ],
+        "reference": 0.23066183924674988,
+        "actual": 0.2306581288576126,
+        "step": 49,
+        "lane": 34,
+        "observation_component": "joint_0_rad_s"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    },
+    {
+      "tensor": "next_obs",
+      "shape": [
+        50,
+        64,
+        16
+      ],
+      "dtype": "torch.float32",
+      "reference_device": "cuda:0",
+      "actual_device": "cuda:0",
+      "mismatched_elements": 1,
+      "affected_lanes": [
+        34
+      ],
+      "max_absolute_error": 3.7103891372680664e-06,
+      "first": {
+        "index": [
+          49,
+          34,
+          9
+        ],
+        "reference": 0.23066183924674988,
+        "actual": 0.2306581288576126,
+        "step": 49,
+        "lane": 34,
+        "observation_component": "joint_0_rad_s"
+      },
+      "maximum": {
+        "index": [
+          49,
+          34,
+          9
+        ],
+        "reference": 0.23066183924674988,
+        "actual": 0.2306581288576126,
+        "step": 49,
+        "lane": 34,
+        "observation_component": "joint_0_rad_s"
+      },
+      "atol": 2e-06,
+      "rtol": 1e-06
+    }
+  ],
+  "continuous_state_deviation": {
+    "pre_reset.arm.q": {
+      "max_absolute_error": 1.4205269671663245e-07,
+      "elements_above_state_tolerance": 11,
+      "lanes": 1
+    },
+    "post_reset.arm.q": {
+      "max_absolute_error": 1.4205269671663245e-07,
+      "elements_above_state_tolerance": 11,
+      "lanes": 1
+    },
+    "pre_reset.arm.full": {
+      "max_absolute_error": 1.4205269671663245e-07,
+      "elements_above_state_tolerance": 11,
+      "lanes": 1
+    },
+    "post_reset.arm.full": {
+      "max_absolute_error": 1.4205269671663245e-07,
+      "elements_above_state_tolerance": 11,
+      "lanes": 1
+    },
+    "pre_reset.arm.velocity": {
+      "max_absolute_error": 3.7037257039074234e-06,
+      "elements_above_state_tolerance": 32,
+      "lanes": 6
+    },
+    "post_reset.arm.velocity": {
+      "max_absolute_error": 3.7037257039074234e-06,
+      "elements_above_state_tolerance": 32,
+      "lanes": 6
+    },
+    "pre_reset.arm.acceleration": {
+      "max_absolute_error": 3.669088574742574e-06,
+      "elements_above_state_tolerance": 25,
+      "lanes": 14
+    },
+    "post_reset.arm.acceleration": {
+      "max_absolute_error": 3.669088574742574e-06,
+      "elements_above_state_tolerance": 25,
+      "lanes": 14
+    },
+    "pre_reset.arm.brake_velocity": {
+      "max_absolute_error": 3.7037257039074234e-06,
+      "elements_above_state_tolerance": 34,
+      "lanes": 6
+    },
+    "post_reset.arm.brake_velocity": {
+      "max_absolute_error": 3.7037257039074234e-06,
+      "elements_above_state_tolerance": 34,
+      "lanes": 6
+    }
+  },
+  "reference_event": {
+    "done": 0.0,
+    "reason": 0.0,
+    "new_normal_grasp": 0.0,
+    "grasped": 0.0,
+    "collision_after_grasp": 0.0,
+    "phase": 0.0,
+    "pick_speed": 0.0,
+    "stopped_seconds": 3.900000000000003,
+    "time": 9.999999999999876,
+    "fault": 0.0,
+    "reset_failed": 0.0,
+    "action": [
+      -0.6208944320678711,
+      -0.7661921977996826,
+      -1.2353360652923584,
+      0.6175180077552795
+    ],
+    "reward": -0.019577758386731148,
+    "terminated": false,
+    "truncated": false,
+    "reset_mask": false
+  },
+  "actual_event": {
+    "done": 0.0,
+    "reason": 0.0,
+    "new_normal_grasp": 0.0,
+    "grasped": 0.0,
+    "collision_after_grasp": 0.0,
+    "phase": 0.0,
+    "pick_speed": 0.0,
+    "stopped_seconds": 3.900000000000003,
+    "time": 9.999999999999876,
+    "fault": 0.0,
+    "reset_failed": 0.0,
+    "action": [
+      -0.6208944320678711,
+      -0.7661921977996826,
+      -1.2353360652923584,
+      0.6175180077552795
+    ],
+    "reward": -0.019577745348215103,
+    "terminated": false,
+    "truncated": false,
+    "reset_mask": false
+  },
+  "observation_fields": [
+    "ee_base_x_m",
+    "ee_base_y_m",
+    "object_gripper_x_m",
+    "object_gripper_y_m",
+    "object_base_x_m",
+    "object_base_y_m",
+    "joint_0_rad",
+    "joint_1_rad",
+    "joint_3_rad",
+    "joint_0_rad_s",
+    "joint_1_rad_s",
+    "joint_3_rad_s",
+    "opening_fraction",
+    "phase",
+    "grasp_base_x_m",
+    "grasp_base_y_m"
+  ],
+  "replay": "COMPILE_GRAPH_trajectory_64lanes_rollout1.pt"
+}
