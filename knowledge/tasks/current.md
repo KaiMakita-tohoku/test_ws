@@ -13,3 +13,7 @@ C-IR-Auto-Forwardの保存済み方策をガイドなし比較対象として確
 次の研究段階は台車用局所線分ガイド。観測・報酬・生成方法の指示を待つ。v3.2をGPU基盤とし、次の本学習前に通常サイズの複数rolloutで統計を照合する。
 
 [比較実験と統計検証](paper_reproduction_retreat.md) ／ [関節目標角方式の学習予算検証](v31.md)
+
+実機モデルの2026-12-23 CAD第2出力の点検と肩旋回ゼロの前方補正はCPUで完了。検証範囲と未確認事項は[完了記録](../archive/completed_tasks/zentai3_cad_20261223_2.md)を参照。
+
+新系列（2026-12-23 ユーザー仕様書）：EEのオンライン軌道生成（上位層のみ）を src/ee_trajectory_generator に実装し、Stage 1〜3の短時間学習とA/B/C・非学習ベースラインの比較まで完了。詳細と未実施事項は[EE軌道生成](ee_trajectory_generator.md)。

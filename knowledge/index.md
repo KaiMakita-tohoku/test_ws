@@ -5,6 +5,7 @@
 
 | 作業 | 追加ファイル |
 |---|---|
+| 実機CAD差し替え・URDF・MJCF | `implementation/environment.md` |
 | 報酬関数 | `decisions/reward_policy.md` `evidence/reward_design.md` `implementation/reward.md` |
 | 時間相関探索 | `tasks/v27.md` `evidence/exploration.md` `implementation/ppo.md` |
 | PPO探索 | `evidence/exploration.md` `evidence/action_space.md` `implementation/action_adapter.md` `implementation/ppo.md` `decisions/experiment_protocol.md` |
@@ -16,6 +17,7 @@
 | GPU評価 | `implementation/evaluation.md` `implementation/logging.md` `decisions/experiment_protocol.md` |
 | ZIP生成 | `implementation/notebook_and_archive.md` |
 | 既存論文再現A・B・Cの環境高速化 | `tasks/paper_reproduction_gpu.md` `implementation/performance.md` |
+| EEのオンライン軌道生成（上位層、src/ee_trajectory_generator） | `tasks/ee_trajectory_generator.md` |
 | Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
 | A-I・B-IのCUDA Graph実行 | `implementation/performance.md` `evidence/performance.md` |

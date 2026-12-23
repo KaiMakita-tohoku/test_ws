@@ -31,7 +31,7 @@ class SliderCrank(unittest.TestCase):
 
     def test_linked_fingers_and_reset(self):
         maximum = gui.crank_upper_angle(0.0475)
-        node = SimpleNamespace(crank_max=maximum, positions={gui.ROTATE_JOINT: 0.5})
+        node = SimpleNamespace(crank_phase=gui.CRANK_PHASE, crank_max=maximum, positions={gui.ROTATE_JOINT: 0.5})
         gui.JointControl.update_fingers(node)
         self.assertAlmostEqual(node.positions['Finger_1'], gui.finger_displacement(0.5))
         self.assertEqual(node.positions['Finger_1'], node.positions['Finger_2'])

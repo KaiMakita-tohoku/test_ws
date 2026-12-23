@@ -1,13 +1,13 @@
-# 実行モニタの使い方
+# PCモニタの使い方
 
-学習・検証の進み具合（GPU、学習run、Optuna、検証ログ、Pythonプロセス）をブラウザで見るページ。
+PC全体の状態（CPU・メモリ・温度・ディスク・ネットワーク・GPU・全ユーザーのプロセス）と、学習・検証の進み具合（`src` 以下の学習run、Optuna、検証ログ）をブラウザで見るページ。2026-12-24 に `src/reserch_test/monitor` から `src/monitor` へ移した。
 Python標準ライブラリだけで動き、Claudeや外部APIは使わない（トークンを消費しない）。ファイルを読むだけで、実行中のrunには影響しない。
 
 ## 1. モニタを起動する（ワークステーション susuki で）
 
 ```bash
 cd ~/test_ws
-nohup .venv/bin/python src/reserch_test/monitor/server.py --port 8765 > /tmp/monitor.log 2>&1 &
+nohup .venv/bin/python src/monitor/server.py --port 8765 > /tmp/monitor.log 2>&1 &
 ```
 
 - 動いているか確認：`curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8765/` → `200`
@@ -45,7 +45,7 @@ ssh -N -L 8765:localhost:8765 makita@<100.x.x.x>
 ```bash
 pkill -f "monitor/server.py"
 cd ~/test_ws
-nohup .venv/bin/python src/reserch_test/monitor/server.py --host <100.x.x.x> --port 8765 --token <自分で決めた文字列> > /tmp/monitor.log 2>&1 &
+nohup .venv/bin/python src/monitor/server.py --host <100.x.x.x> --port 8765 --token <自分で決めた文字列> > /tmp/monitor.log 2>&1 &
 ```
 スマホのブラウザで `http://<100.x.x.x>:8765/?token=<文字列>` を開く（ブックマーク推奨）。
 127.0.0.1 以外で待ち受けるときはトークンが必須（ないと起動しない）。
@@ -53,16 +53,19 @@ nohup .venv/bin/python src/reserch_test/monitor/server.py --host <100.x.x.x> --p
 ### Tailscale をやめる
 `sudo tailscale down`（切断）、`sudo apt remove tailscale`（削除）。
 
-## 3. 画面の見方（10秒ごとに自動更新）
+## 3. 画面の見方（5秒ごとに自動更新）
 
-- **GPU**：使用率、メモリ、温度、電力。
-- **学習run**：直近48時間に更新された `*_runs/**/learning.jsonl`。状態、遷移数／目標（settings.json の budget）、遷移/秒、残り時間、把持率、最新の評価。行をクリックすると学習曲線を表示する。
+- **PC全体**：CPU使用率（全体とスレッドごとの棒）、負荷平均、メモリ・スワップ、温度（センサごとの最高値）、起動からの時間、ログイン中のユーザー。
+- **GPU**：使用率、メモリ、温度、電力／上限、ファン、そのGPUを使っているプロセス。
+- **ディスク**：マウントごとの使用量と空き（90%超は赤）、ディスクごとの読み書き速度、ネットワークの送受信速度。
+- **プロセス**：全ユーザーのうちCPU使用率の上位30件と、GPU・ワークスペースのPythonプロセス。コマンドにカーソルを合わせると全文と作業ディレクトリ。下にメモリ使用量の上位10件。
+- **学習run**：直近48時間に更新された `src` 以下のすべての `learning.jsonl`（`reserch_test` と `ee_trajectory_generator` など）。状態、遷移数／目標（`settings.json` の budget、または `config.json` の stages の合計）、遷移/秒、残り時間、学習中の成功率または把持率、最新の評価。行をクリックすると学習曲線。
   - 実行中：15分以内にログが更新された。
   - 停止/中断：15分以上更新がない（エラー停止か手動停止）。
-  - 完了：`final.pt` か `evaluation_final_det.json` がある。
-- **Optuna**：`*_runs/optuna/*/study.db` の試行の状態（完了／枝刈り／失敗／実行中）と最良値。
-- **検証**：`*_validation/*/execution.json` のエラーと、段階照合の進み具合。
-- **Pythonプロセス**：Jupyterカーネルとスクリプトの CPU、メモリ、GPUメモリ、作業ディレクトリ。VS Code のカーネルはNotebook名までは分からない。
+  - 完了：`final.pt`、`evaluation_final_det.json`、`summary.json` のどれかがある。
+- **Optuna・検証**：`reserch_test/*_runs/optuna/*/study.db` の試行と、`reserch_test/*_validation/*/execution.json` のエラー。
+
+CPU・ディスク・ネットワーク・プロセスの速度は前回の更新との差から求めるため、起動直後の1回目は「…」になる。他ユーザーのプロセスは作業ディレクトリが読めないことがある。
 
 ## 4. 困ったとき
 

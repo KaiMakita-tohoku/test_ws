@@ -28,11 +28,14 @@ ROTATE_JOINT = 'Gripper_Robate'  # Existing URDF spelling; child: Gripper_Rotate
 FINGER_JOINTS = ('Finger_1', 'Finger_2')
 ELBOW_JOINTS = ('Elbow_Bend', 'Elbow_Twist')
 ELBOW_MOTORS = ('Elbow_Motor_1', 'Elbow_Motor_2')
+PASSIVE = ('Caster', 'Caster_Roll', 'Caster_Left', 'Caster_Right')
+CRANK_PHASE = math.radians(107)
+REFERENCE_CRANK_ROLL = 0.295847159719896
 
 
 def control_joints(joints):
     """Only independent URDF joints receive sliders, including the two motors."""
-    return [j for j in joints if j[0] not in ELBOW_JOINTS + FINGER_JOINTS + ('Caster',)]
+    return [j for j in joints if j[0] not in ELBOW_JOINTS + FINGER_JOINTS + PASSIVE]
 
 
 def elbow_differential(motor_1, motor_2):
@@ -42,29 +45,29 @@ def elbow_differential(motor_1, motor_2):
     return (motor_1 + motor_2) / 2.0, (motor_1 - motor_2) / 2.0
 
 
-def crank_position(theta):
+def crank_position(theta, phase=CRANK_PHASE):
     """Slider position in metres; theta is the rotate joint angle in radians."""
     if not math.isfinite(theta):
         raise ValueError('The crank angle must be finite')
-    angle = math.radians(107.0) - theta
+    angle = phase - theta
     radicand = 0.030 ** 2 - (0.020 - 0.0375 * math.sin(angle)) ** 2
     if radicand < -1e-15:
         raise ValueError('Crank angle is outside the real assembly branch')
     return 0.0375 * math.cos(angle) + math.sqrt(max(0.0, radicand))
 
 
-def finger_displacement(theta):
-    return crank_position(theta) - crank_position(0.0)
+def finger_displacement(theta, phase=CRANK_PHASE):
+    return crank_position(theta, phase) - crank_position(0.0, phase)
 
 
-def crank_upper_angle(stroke):
-    """First angle reaching the finger stroke on the opening branch (0..90 deg)."""
-    lower, upper = 0.0, math.pi / 2
-    if not 0.0 < stroke <= finger_displacement(upper):
+def crank_upper_angle(stroke, phase=CRANK_PHASE):
+    """First angle reaching the finger stroke on the opening branch."""
+    lower, upper = 0.0, phase - math.asin(.020 / (.0375 + .030))
+    if not 0.0 < stroke <= finger_displacement(upper, phase):
         raise ValueError('Finger stroke must fit the monotonic opening branch')
     for _ in range(60):
         middle = (lower + upper) / 2
-        if finger_displacement(middle) < stroke:
+        if finger_displacement(middle, phase) < stroke:
             lower = middle
         else:
             upper = middle
@@ -78,13 +81,21 @@ class JointControl(Node):
         self.show_gui = self.declare_parameter('gui', True).value
         self.joints = movable_joints(description)
         limits = {name: (lower, upper) for name, _, lower, upper in self.joints}
-        self.crank_max = crank_upper_angle(min(limits[name][1] for name in FINGER_JOINTS))
+        crank = ET.fromstring(description).find(f"joint[@name='{ROTATE_JOINT}']/origin")
+        self.crank_phase = CRANK_PHASE + float(crank.get('rpy').split()[0]) - REFERENCE_CRANK_ROLL
+        self.crank_max = crank_upper_angle(min(limits[name][1] for name in FINGER_JOINTS), self.crank_phase)
+        self.elbow_bend_limits = limits['Elbow_Bend']
         self.positions = {name: min(upper, max(lower, 0.0))
                           for name, _, lower, upper in self.joints}
         self.publisher = self.create_publisher(JointState, 'joint_states', 10)
         self.create_timer(1.0 / 30.0, self.publish_positions)
 
     def set_control(self, name, value):
+        if name in ELBOW_MOTORS:
+            other = next(motor for motor in ELBOW_MOTORS if motor != name)
+            lower, upper = self.elbow_bend_limits
+            value = min(2 * upper - self.positions[other],
+                        max(2 * lower - self.positions[other], value))
         self.positions[name] = value
 
     def update_elbow(self):
@@ -97,7 +108,7 @@ class JointControl(Node):
     def update_fingers(self):
         theta = min(self.crank_max, max(0.0, self.positions[ROTATE_JOINT]))
         self.positions[ROTATE_JOINT] = theta
-        displacement = finger_displacement(theta)
+        displacement = finger_displacement(theta, self.crank_phase)
         for name in FINGER_JOINTS:
             self.positions[name] = displacement
 
@@ -141,6 +152,8 @@ def main():
             scales.append((scale, name, lower, upper, factor))
 
         def reset():
+            for motor in ELBOW_MOTORS:
+                node.positions[motor] = 0.0
             for scale, name, lower, upper, factor in scales:
                 value = min(upper, max(lower, 0.0))
                 node.set_control(name, value)

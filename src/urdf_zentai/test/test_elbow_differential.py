@@ -25,7 +25,7 @@ class ElbowDifferential(unittest.TestCase):
             self.assertAlmostEqual(bend - twist, m2)
 
     def test_controls_update_real_joints_and_reset(self):
-        node = SimpleNamespace(positions={'Elbow_Bend': 0.0, 'Elbow_Twist': 0.0,
+        node = SimpleNamespace(elbow_bend_limits=(-math.pi / 2, math.pi / 2), positions={'Elbow_Bend': 0.0, 'Elbow_Twist': 0.0,
                                           'Elbow_Motor_1': 0.0, 'Elbow_Motor_2': 0.0})
         gui.JointControl.set_control(node, 'Elbow_Motor_1', 1.0)
         gui.JointControl.update_elbow(node)
@@ -43,7 +43,7 @@ class ElbowDifferential(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         for motor in gui.ELBOW_MOTORS:
             self.assertEqual(names.count(motor), 1)
-        for dependent in gui.ELBOW_JOINTS + gui.FINGER_JOINTS + ('Caster',):
+        for dependent in gui.ELBOW_JOINTS + gui.FINGER_JOINTS + gui.PASSIVE:
             self.assertNotIn(dependent, names)
 
 

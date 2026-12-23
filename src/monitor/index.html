@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCモニタ</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e3e0;
+          --run:#1f7a4d; --stop:#a15c00; --done:#4a5bd4; --err:#b3261e; --bar:#4a5bd4; --hot:#b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151517; --card:#1f1f22; --ink:#ececef; --muted:#9a9aa2; --line:#323236;
+            --run:#5cc28f; --stop:#e0a24a; --done:#8f9cff; --err:#ff8a80; --bar:#8f9cff; --hot:#ff8a80; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+         background:var(--bg); color:var(--ink); }
+  header { display:flex; justify-content:space-between; align-items:baseline; padding:14px 18px; flex-wrap:wrap; gap:8px; }
+  h1 { font-size:18px; margin:0; } h2 { font-size:15px; margin:0 0 10px; } h3 { font-size:13px; margin:0 0 6px; color:var(--muted); font-weight:500; }
+  .muted { color:var(--muted); } main { padding:0 18px 24px; display:grid; gap:14px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  td.num, th.num { text-align:right; } tr.click { cursor:pointer; } tr.click:hover { background:var(--bg); }
+  td.cmd { max-width:520px; overflow:hidden; text-overflow:ellipsis; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; border:1px solid currentColor; }
+  .s-実行中 { color:var(--run); } .s-停止\/中断 { color:var(--stop); } .s-完了 { color:var(--done); } .err { color:var(--err); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; }
+  .box { border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .big { font-size:22px; font-weight:600; }
+  .meter { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:4px 0 8px; }
+  .meter > div { height:100%; background:var(--bar); } .meter > div.hot { background:var(--hot); }
+  .cores { display:grid; grid-template-columns:repeat(auto-fill,minmax(14px,1fr)); gap:3px; align-items:end; height:46px; margin-top:6px; }
+  .cores > div { background:var(--line); height:100%; border-radius:2px; position:relative; overflow:hidden; }
+  .cores > div > i { position:absolute; bottom:0; left:0; right:0; background:var(--bar); }
+  .progress { width:110px; height:6px; background:var(--line); border-radius:3px; display:inline-block; vertical-align:middle; overflow:hidden; }
+  .progress > div { height:100%; background:var(--run); }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; margin-top:12px; }
+  .chart { border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .chart svg { width:100%; height:140px; display:block; }
+  .chart .title { font-size:12px; color:var(--muted); display:flex; justify-content:space-between; }
+  code { font-size:12px; } .me { font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PCモニタ <span class="muted" id="host"></span></h1>
+  <span class="muted" id="stamp">読み込み中…</span>
+</header>
+<main>
+  <section><h2>PC全体</h2><div class="grid" id="system"></div></section>
+  <section><h2>GPU</h2><div class="grid" id="gpus"></div></section>
+  <section><h2>ディスク</h2>
+    <table><thead><tr><th>マウント</th><th>デバイス</th><th>種類</th><th>使用量</th><th class="num">空き</th></tr></thead>
+      <tbody id="disks"></tbody></table>
+    <div class="grid" style="margin-top:10px"><div><h3>ディスクI/O</h3><table><tbody id="diskio"></tbody></table></div>
+      <div><h3>ネットワーク</h3><table><tbody id="net"></tbody></table></div></div>
+  </section>
+  <section><h2>プロセス <span class="muted" id="proccount" style="font-weight:400"></span></h2>
+    <table><thead><tr><th class="num">PID</th><th>ユーザー</th><th>種類</th><th class="num">CPU%</th><th class="num">メモリ</th>
+      <th class="num">GPU</th><th class="num">稼働</th><th>コマンド</th></tr></thead>
+      <tbody id="procs"></tbody></table>
+    <h3 style="margin-top:12px">メモリ使用量の上位</h3>
+    <table><tbody id="procmem"></tbody></table></section>
+  <section><h2>学習run（src 以下、直近48時間）</h2>
+    <table><thead><tr><th>状態</th><th>run</th><th>進捗</th><th class="num">遷移</th><th class="num">遷移/秒</th>
+      <th class="num">残り</th><th class="num">学習中の成功/把持</th><th>最新評価</th><th class="num">最終更新</th></tr></thead>
+      <tbody id="runs"></tbody></table>
+    <div id="detail"></div>
+  </section>
+  <section><h2>Optuna・検証</h2>
+    <table><thead><tr><th>study</th><th>試行（完了／枝刈り／失敗／実行中）</th><th>最良</th><th class="num">最終更新</th></tr></thead>
+      <tbody id="optuna"></tbody></table>
+    <table style="margin-top:10px"><thead><tr><th>検証ログ</th><th>結果</th><th>段階照合</th><th class="num">最終更新</th></tr></thead>
+      <tbody id="validations"></tbody></table></section>
+</main>
+<script>
+const token = new URLSearchParams(location.search).get('token');
+const q = (path, extra='') => path + (token ? `?token=${encodeURIComponent(token)}${extra ? '&' + extra : ''}` : (extra ? '?' + extra : ''));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtInt = n => n == null ? '–' : Math.round(n).toLocaleString('ja-JP');
+const fmtPct = n => n == null ? '–' : (100 * n).toFixed(1) + '%';
+const bytes = n => { if (n == null) return '–'; const u = ['B','KB','MB','GB','TB']; let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i]; };
+const rateStr = n => n == null ? '…' : bytes(n) + '/s';
+const dur = s => { if (s == null) return '–'; s = Math.round(s);
+  if (s < 90) return s + '秒'; if (s < 5400) return Math.round(s / 60) + '分';
+  if (s < 172800) return (s / 3600).toFixed(1) + '時間'; return Math.round(s / 86400) + '日'; };
+const meter = (frac, hot) => `<div class="meter"><div class="${hot ? 'hot' : ''}" style="width:${Math.max(0, Math.min(100, 100 * (frac || 0)))}%"></div></div>`;
+let selected = null;
+
+function renderSystem(s) {
+  const m = s.memory, cpu = s.cpu_percent;
+  const temps = s.temperatures.slice(0, 4).map(t => `${esc(t.sensor)} ${t.celsius.toFixed(0)}°C`).join('・') || '–';
+  document.getElementById('system').innerHTML = `
+    <div class="box"><h3>CPU（${s.cpu_count}スレッド）</h3><div class="big">${cpu == null ? '…' : cpu.toFixed(0) + '%'}</div>
+      ${meter((cpu || 0) / 100, cpu > 90)}
+      <div class="muted">負荷平均 ${s.load.map(x => x.toFixed(2)).join(' / ')}</div>
+      <div class="cores">${s.cores.map((c, i) => `<div title="CPU${i}: ${c == null ? '…' : c.toFixed(0) + '%'}"><i style="height:${c || 0}%"></i></div>`).join('')}</div></div>
+    <div class="box"><h3>メモリ</h3><div class="big">${bytes(m.used)} <span class="muted" style="font-size:14px">/ ${bytes(m.total)}</span></div>
+      ${meter(m.used / m.total, m.used / m.total > .9)}
+      <div class="muted">利用可能 ${bytes(m.available)}・キャッシュ ${bytes(m.cache)}</div>
+      <div class="muted">スワップ ${bytes(m.swap_used)} / ${bytes(m.swap_total)}</div>
+      ${meter(m.swap_total ? m.swap_used / m.swap_total : 0, m.swap_total && m.swap_used / m.swap_total > .5)}</div>
+    <div class="box"><h3>温度・稼働</h3><div>${temps}</div>
+      <div class="muted" style="margin-top:6px">起動から ${dur(s.uptime)}</div>
+      <div class="muted">ログイン中 ${s.users.length ? esc(s.users.join(', ')) : '–'}</div></div>`;
+}
+
+function renderGpus(gpus, procs) {
+  document.getElementById('gpus').innerHTML = gpus.length ? gpus.map(g => {
+    const users = procs.filter(p => p.gpu === g.index);
+    return `<div class="box"><div><b>GPU ${g.index}</b> <span class="muted">${esc(g.name)}</span></div>
+      <div class="muted">使用率 ${g.util ?? '–'}%</div>${meter((g.util || 0) / 100, g.util > 95)}
+      <div class="muted">メモリ ${fmtInt(g.mem_used)} / ${fmtInt(g.mem_total)} MiB</div>${meter(g.mem_total ? g.mem_used / g.mem_total : 0, g.mem_used / g.mem_total > .9)}
+      <div class="muted">${g.temp ?? '–'}°C ・ ${g.power ?? '–'} / ${g.power_limit ?? '–'} W ・ ファン ${g.fan ?? '–'}%</div>
+      <div class="muted" style="margin-top:6px">${users.length ? users.map(p => `${p.pid} ${esc(p.user)} ${fmtInt(p.gpu_mb)} MiB`).join('<br>') : 'プロセスなし（または見えない）'}</div></div>`;
+  }).join('') : '<span class="muted">nvidia-smi から取得できません</span>';
+}
+
+function renderDisks(s) {
+  document.getElementById('disks').innerHTML = s.disks.map(d => `<tr><td><code>${esc(d.mount)}</code></td><td class="muted">${esc(d.device)}</td>
+    <td class="muted">${esc(d.fs)}</td><td><span class="progress"><div style="width:${100 * d.used / d.total}%;${d.used / d.total > .9 ? 'background:var(--hot)' : ''}"></div></span>
+    ${bytes(d.used)} / ${bytes(d.total)} (${(100 * d.used / d.total).toFixed(0)}%)</td><td class="num">${bytes(d.free)}</td></tr>`).join('');
+  document.getElementById('diskio').innerHTML = s.disk_io.map(d => `<tr><td>${esc(d.device)}</td><td class="num">読み ${rateStr(d.read_bps)}</td><td class="num">書き ${rateStr(d.write_bps)}</td></tr>`).join('');
+  document.getElementById('net').innerHTML = s.network.map(n => `<tr><td>${esc(n.interface)}</td><td class="num">受信 ${rateStr(n.rx_bps)}</td><td class="num">送信 ${rateStr(n.tx_bps)}</td></tr>`).join('');
+}
+
+function procRow(p) {
+  return `<tr><td class="num">${p.pid}</td><td>${esc(p.user)}</td><td>${esc(p.kind)}</td>
+    <td class="num">${p.cpu_percent == null ? '…' : p.cpu_percent.toFixed(0)}</td><td class="num">${bytes(p.rss_mb * 1048576)}</td>
+    <td class="num">${p.gpu_mb == null ? '–' : fmtInt(p.gpu_mb) + ' MiB'}</td><td class="num">${dur(p.running_seconds)}</td>
+    <td class="cmd"><code title="${esc(p.command)}${p.cwd ? '\n' + esc(p.cwd) : ''}">${esc(p.command)}</code></td></tr>`;
+}
+
+function renderProcs(pr) {
+  document.getElementById('proccount').textContent = `（全 ${pr.count} 件中、CPU上位とGPU・ワークスペースのPython）`;
+  document.getElementById('procs').innerHTML = pr.top.map(procRow).join('');
+  document.getElementById('procmem').innerHTML = pr.by_memory.map(procRow).join('');
+}
+
+function renderRuns(runs) {
+  document.getElementById('runs').innerHTML = runs.map(r => {
+    const frac = r.total && r.steps ? Math.min(1, r.steps / r.total) : null;
+    const e = r.latest_eval;
+    const ev = e ? `成功 ${fmtPct(e.success_rate)}${e.grasp_rate != null ? '・把持 ' + fmtPct(e.grasp_rate) : ''}${e.collision_rate != null ? '・衝突 ' + fmtPct(e.collision_rate) : ''} <span class="muted">(${e.episodes}話)</span>` : '–';
+    const train = r.success_rate != null ? '成功 ' + fmtPct(r.success_rate) : (r.grasp_rate != null ? '把持 ' + fmtPct(r.grasp_rate) : '–');
+    return `<tr class="click" data-id="${esc(r.id)}"><td><span class="badge s-${esc(r.state)}">${esc(r.state)}</span></td>
+      <td><code>${esc(r.id)}</code>${r.stage != null ? ` <span class="muted">stage ${r.stage}</span>` : ''}</td>
+      <td>${frac == null ? '–' : `<span class="progress"><div style="width:${100 * frac}%"></div></span> ${(100 * frac).toFixed(0)}%`}</td>
+      <td class="num">${fmtInt(r.steps)}${r.total ? ' / ' + fmtInt(r.total) : ''}</td>
+      <td class="num">${fmtInt(r.tps)}</td><td class="num">${r.state === '実行中' ? dur(r.eta_seconds) : '–'}</td>
+      <td class="num">${train}</td><td>${ev}</td><td class="num">${dur(r.updated_seconds_ago)}前</td></tr>`;
+  }).join('') || '<tr><td colspan="9" class="muted">直近48時間に更新されたrunはありません</td></tr>';
+  document.querySelectorAll('#runs tr.click').forEach(tr => tr.onclick = () => { selected = tr.dataset.id; loadSeries(); });
+}
+
+function renderOptuna(rows, vals) {
+  document.getElementById('optuna').innerHTML = rows.map(s => {
+    if (s.error) return `<tr><td><code>${esc(s.id)}</code></td><td class="err" colspan="3">${esc(s.error)}</td></tr>`;
+    const st = s.states || {};
+    return `<tr><td><code>${esc(s.id)}</code></td>
+      <td>${st.COMPLETE || 0} ／ ${st.PRUNED || 0} ／ ${st.FAIL || 0} ／ ${st.RUNNING || 0}${s.running.length ? ` <span class="muted">(試行 ${s.running.join(', ')})</span>` : ''}</td>
+      <td>${s.best_trial == null ? '–' : `試行 ${s.best_trial}: ${s.best_value.toFixed(4)}`}</td>
+      <td class="num">${dur(s.updated_seconds_ago)}前</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="muted">Optuna：直近48時間になし</td></tr>';
+  document.getElementById('validations').innerHTML = vals.slice(0, 8).map(v => `<tr><td><code>${esc(v.id)}</code></td>
+    <td>${v.error ? `<span class="err">${esc(v.error)}</span>` : '<span class="s-完了">エラーなし</span>'}</td>
+    <td>${v.stages.length ? esc(v.stages.join('、')) : '–'}</td><td class="num">${dur(v.updated_seconds_ago)}前</td></tr>`).join('')
+    || '<tr><td colspan="4" class="muted">検証：直近48時間になし</td></tr>';
+}
+
+const LABELS = {transitions_per_second:'遷移/秒', success_rate:'成功率', collision_rate:'衝突率', timeout_rate:'時間切れ率',
+                grasp_rate:'把持率', grasp_count:'把持数', explained_variance:'説明分散', entropy:'エントロピー', kl:'KL',
+                value_loss:'価値損失', retreat_success_rate:'退避成功率'};
+function chart(points, key) {
+  const pts = points.filter(p => p[key] != null && p.steps != null);
+  if (pts.length < 2) return '';
+  const xs = pts.map(p => p.steps), ys = pts.map(p => p[key]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const W = 300, H = 120, sx = x => 4 + (W - 8) * (x - x0) / ((x1 - x0) || 1), sy = y => H - 6 - (H - 12) * (y - y0) / ((y1 - y0) || 1);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${sx(p.steps).toFixed(1)},${sy(p[key]).toFixed(1)}`).join('');
+  const last = ys[ys.length - 1];
+  return `<div class="chart"><div class="title"><span>${LABELS[key]}</span><span>${last.toPrecision(4)}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="var(--bar)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+    <div class="title"><span>${fmtInt(x0)}</span><span>最小 ${y0.toPrecision(3)} ／ 最大 ${y1.toPrecision(3)}</span><span>${fmtInt(x1)}</span></div></div>`;
+}
+
+async function loadSeries() {
+  if (!selected) return;
+  try {
+    const points = await (await fetch(q('/api/series', 'run=' + encodeURIComponent(selected)))).json();
+    document.getElementById('detail').innerHTML = `<h2 style="margin-top:14px">学習曲線 <code>${esc(selected)}</code>
+      <span class="muted" style="font-weight:400">（横軸：遷移数）</span></h2>
+      <div class="charts">${Object.keys(LABELS).map(k => chart(points, k)).join('')}</div>`;
+  } catch (e) { document.getElementById('detail').innerHTML = `<p class="err">${esc(e)}</p>`; }
+}
+
+async function refresh() {
+  try {
+    const s = await (await fetch(q('/api/status'))).json();
+    document.getElementById('host').textContent = s.host;
+    renderSystem(s.system); renderGpus(s.gpus, s.processes.top); renderDisks(s.system); renderProcs(s.processes);
+    renderRuns(s.runs); renderOptuna(s.optuna, s.validations);
+    if (!selected && s.runs.length) selected = s.runs[0].id;
+    await loadSeries();
+    document.getElementById('stamp').textContent = '更新 ' + new Date(s.time * 1000).toLocaleTimeString('ja-JP') + '（5秒ごと）';
+  } catch (e) { document.getElementById('stamp').innerHTML = `<span class="err">接続できません：${esc(e)}</span>`; }
+}
+refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>

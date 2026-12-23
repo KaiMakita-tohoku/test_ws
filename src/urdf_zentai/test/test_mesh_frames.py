@@ -35,20 +35,39 @@ class MeshFrames(unittest.TestCase):
                 joints.remove(joint)
                 progress = True
             self.assertTrue(progress, 'Joint tree is disconnected')
-        for link in robot.findall('link'):
+        links = {link.get('name'): link for link in robot.findall('link')}
+        self.assertEqual(set(world), set(links))
+        names = [joint.get('name') for joint in robot.findall('joint')]
+        self.assertEqual(len(names), len(set(names)))
+        children = [joint.find('child').get('link') for joint in robot.findall('joint')]
+        self.assertCountEqual(children, set(links) - {'base_link'})
+        for link in links.values():
             for tag in ('visual', 'collision'):
                 geometry = link.find(tag)
-                if geometry is None:
-                    continue
-                # All assembly meshes share an export origin shift; the two
-                # motor meshes are link-local.
-                expected = np.eye(4)
-                if link.get('name') not in ('Elbow_Motor_1_Link', 'Elbow_Motor_2_Link'):
-                    expected[:3, 3] = [-0.22046447, 0.07572108, 1.018]
-                if link.get('name') in ('Elbow_Motor_1_Link', 'Elbow_Motor_2_Link'):
-                    expected = world[link.get('name')]
-                placement = world[link.get('name')] @ origin(geometry.find('origin'))
-                np.testing.assert_allclose(placement, expected, atol=1e-12)
+                uri = geometry.find('geometry/mesh').get('filename')
+                self.assertTrue(uri.startswith('package://zentai3/meshes/'))
+                self.assertTrue((ROOT / uri.removeprefix('package://zentai3/')).is_file())
+
+        # Independent CAD datums for each export frame, in base_link coordinates.
+        expected = {
+            'base_link': ([-.2204, .0763, 1.018], np.eye(3)),
+            'Arm_Base_Link': ([-.2204, .0763, 1.018], np.eye(3)),
+            'Elbow_Bend_Bearings_Link': ([.0986, .0004, 1.214], np.eye(3)),
+            'Wrist_Twist_Bearing_Link': ([.1986, .0004, 1.214], np.eye(3)),
+            'Finger_1_Link': ([.1000, 0, 0], np.eye(3)),
+            'Right_Wheel_Tire_Link': ([0, 0, 0], np.eye(3)),
+            'Left_Wheel_Tire_Link': ([0, 0, 0], np.eye(3)),
+        }
+        # The gripper faces away from the rear caster at shoulder joint zero.
+        self.assertGreater(world['Gripper_Base_Link'][0, 3], world['Shoulder_Revolve_Link'][0, 3])
+        self.assertLess(world['Caster_Roll_Link'][0, 3], world['Shoulder_Revolve_Link'][0, 3])
+        for name, (translation, rotation) in expected.items():
+            placement = world[name] @ origin(links[name].find('visual/origin'))
+            np.testing.assert_allclose(placement[:3, 3], translation, atol=1e-12)
+            np.testing.assert_allclose(placement[:3, :3], rotation, atol=1e-12)
+        for name in ('Camera_Link', 'Elbow_Motor_1_Link', 'Elbow_Motor_2_Link'):
+            np.testing.assert_allclose(origin(links[name].find('visual/origin')), np.eye(4), atol=1e-12)
+
         for name in ('Right_Slide_Unit', 'Left_Slide_Unit'):
             joint = robot.find(f"joint[@name='{name}']")
             child = joint.find('child').get('link')
@@ -59,8 +78,33 @@ class MeshFrames(unittest.TestCase):
             placement = world[child] @ motion @ origin(link.find('visual/origin'))
             np.testing.assert_allclose(placement[:3, :3], np.eye(3), atol=1e-12)
             np.testing.assert_allclose(placement[:3, 3],
-                                       np.array([-0.22046447, 0.07572108, 1.018])
-                                       + world[child][:3, :3] @ (local_axis * 0.1), atol=1e-12)
+                                       world[child][:3, :3] @ (local_axis * 0.1), atol=1e-12)
+
+    def test_split_parts_follow_the_correct_joint(self):
+        robot = ET.parse(ROOT / 'urdf/zentai3.urdf').getroot()
+        mounts = {
+            'Left_Slide_Unit_Steel_Parts': 'Left_Slide_Unit_Link',
+            'Elbow_Motor_2_Before_Belt': 'Shoulder_Bend_Link',
+            'Caster_Left': 'Caster_Roll_Link',
+            'Caster_Right': 'Caster_Roll_Link',
+            'Camera': 'Gripper_Base_Link',
+            'IR_Break_Sensor_1': 'Finger_1_Link',
+            'IR_Break_Sensor_2': 'Finger_2_Link',
+        }
+        for name, parent in mounts.items():
+            joint = robot.find(f"joint[@name='{name}']")
+            self.assertEqual(joint.find('parent').get('link'), parent)
+            self.assertEqual(joint.find('child').get('link'), name + '_Link')
+
+        steel = robot.find("joint[@name='Left_Slide_Unit_Steel_Parts']/origin")
+        np.testing.assert_allclose(origin(steel), np.eye(4), atol=1e-12)
+
+    def test_finger_geometry_starts_at_its_slider(self):
+        robot = ET.parse(ROOT / 'urdf/zentai3.urdf').getroot()
+        for finger in ('Finger_1', 'Finger_2'):
+            link = robot.find(f"link[@name='{finger}_Link']")
+            com = origin(link.find('inertial/origin'))[:3, 3]
+            self.assertAlmostEqual(com[0], .0164, delta=.0001)
 
     def test_wheels_rotate_about_their_geometric_axles(self):
         robot = ET.parse(ROOT / 'urdf/zentai3.urdf').getroot()
@@ -92,7 +136,7 @@ class MeshFrames(unittest.TestCase):
         # Independent CAD landmarks, checked from actual binary STL vertices.
         robot = ET.parse(ROOT / 'urdf/zentai3.urdf').getroot()
         for name, z_min, z_max in (('base_link', 0.346, 0.3664),
-                                    ('Chasis_Link', 0.102, 0.516),
+                                    ('Chasis_Link', 0.102, 0.520),
                                     ('Finger_1_Link', 1.114, 1.174),
                                     ('Finger_2_Link', 1.114, 1.174)):
             link = robot.find(f"link[@name='{name}']")
@@ -104,8 +148,9 @@ class MeshFrames(unittest.TestCase):
                 ('normal', '<f4', 3), ('vertices', '<f4', (3, 3)), ('attr', '<u2')]),
                 buffer=raw, offset=84)['vertices'].reshape(-1, 3)
             self.assertTrue(np.isfinite(vertices).all())
-            np.testing.assert_allclose([vertices[:, 2].min() + 1.018,
-                                        vertices[:, 2].max() + 1.018],
+            shift_z = 0 if name.startswith('Finger_') else 1.018
+            np.testing.assert_allclose([vertices[:, 2].min() + shift_z,
+                                        vertices[:, 2].max() + shift_z],
                                        [z_min, z_max], atol=2e-6)
 
     def test_fingers_open_in_opposite_directions(self):

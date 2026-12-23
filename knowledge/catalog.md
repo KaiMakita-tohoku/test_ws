@@ -7,6 +7,8 @@
 | archive/completed_tasks/v29.md | v29 CPU検証完了 | completed CPU task | 2026-12-14 | completed, GPU held |
 | archive/completed_tasks/v30.md | v30 CPU物理検証完了 | completed CPU physical task | 2026-12-14 | completed, GPU held |
 | archive/completed_tasks/v31.md | v31 CPU統合検証と学習Notebook準備 | completed CPU task | 2026-12-14 | CPU complete, GPU pending |
+| archive/completed_tasks/zentai3_cad_20261223.md | zentai3 CAD差し替え | CPU model validation | 2026-12-23 | completed |
+| archive/completed_tasks/zentai3_cad_20261223_2.md | zentai3 CAD再差し替え | CPU model validation | 2026-12-23 | completed |
 | archive/historical_instructions/index.md | historical_instructions | history | 2026-12-13 | historical |
 | archive/index.md | 過去の判断とタスク | history | 2026-12-13 | current |
 | archive/superseded_decisions/index.md | superseded_decisions | history | 2026-12-13 | historical |
@@ -42,7 +44,7 @@
 | evidence/reward_design.md | reward_design | reward_design | 2026-12-13 | current |
 | evidence/safety.md | safety | safety | 2026-12-13 | current |
 | implementation/action_adapter.md | action_adapter | action_adapter | 2026-12-13 | current |
-| implementation/environment.md | environment | environment | 2026-12-13 | current |
+| implementation/environment.md | environment | environment | 2026-12-23 | current |
 | implementation/evaluation.md | evaluation | evaluation | 2026-12-13 | current |
 | implementation/logging.md | logging | logging | 2026-12-13 | current |
 | implementation/notebook_and_archive.md | notebook_and_archive | notebook_and_archive | 2026-12-13 | current |
@@ -52,6 +54,7 @@
 | implementation/reward.md | reward | reward | 2026-12-13 | current |
 | implementation/safety_filter.md | v26 Safety Filter | local collision avoidance | — | provisional |
 | tasks/current.md | 現在のタスク | startup | — | CPU validation complete, GPU approval pending |
+| tasks/ee_trajectory_generator.md | EEのオンライン軌道生成（Receding Horizon、PPO） | ee trajectory generation | 2026-12-24 | Stage 1-3 short runs compared, long runs pending |
 | tasks/performance_v25.md | v25独立性能調査 | runtime performance | — | C2 prototype and CPU equivalence validated |
 | tasks/v24.md | v24作業仕様 | v24 | 2026-12-13 | current |
 | tasks/v25.md | v25 作業仕様 | observation, geometric diagnostics, CPU validation | — | CPU validation complete |

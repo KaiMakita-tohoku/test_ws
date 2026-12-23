@@ -21,7 +21,7 @@ def transform(origin):
 
 def displacement(theta):
     def x(theta):
-        a = math.radians(107) - theta
+        a = math.radians(85.19447596472962) - theta
         return .0375 * math.cos(a) + math.sqrt(.03**2 - (.02 - .0375 * math.sin(a))**2)
     return x(theta) - x(0)
 
@@ -70,7 +70,7 @@ class MJCF(unittest.TestCase):
             np.testing.assert_allclose(d.ten_length[:2], [0, 0], atol=1e-12)
             np.testing.assert_allclose(d.ten_length[2:], [.03, .03], atol=1e-12)
             np.testing.assert_allclose(d.efc_pos[:4], np.zeros(4), atol=1e-12)
-        self.assertAlmostEqual(displacement(maximum), .0475)
+        self.assertAlmostEqual(displacement(maximum), .034388342813454)
         self.assertEqual(m.nu, 10)
         self.assertEqual(m.neq, 4)
 
@@ -124,6 +124,14 @@ class MJCF(unittest.TestCase):
                 np.testing.assert_allclose([actual.min(0), actual.max(0)],
                                            [expected.min(0), expected.max(0)], atol=2e-6)
 
+    def test_slide_channels_do_not_create_convex_hull_contacts(self):
+        m, d = self.model, self.data
+        for stroke in (0, .05, .1, .1433428, .252):
+            for name in ('Left_Slide_Unit', 'Right_Slide_Unit'):
+                d.qpos[m.joint(name).qposadr[0]] = stroke
+            mujoco.mj_forward(m, d)
+            self.assertEqual(d.ncon, 0)
+
     def test_dynamic_coupling_and_floating_model(self):
         m, d = self.model, self.data
         mujoco.mj_resetDataKeyframe(m, d, 0)
@@ -150,21 +158,23 @@ class MJCF(unittest.TestCase):
     def test_caster_support_has_frictionless_contact_but_drive_wheels_keep_grip(self):
         model = mujoco.MjModel.from_xml_path(str(ROOT / 'mujoco/zentai3_floating.xml'))
         data = mujoco.MjData(model)
-        caster = model.geom('Caster_Link_collision').id
-        np.testing.assert_array_equal(model.geom_friction[caster], [0, 0, 0])
+        floor = model.geom('floor').id
         self.assertGreater(model.geom_friction[model.geom('Chasis_Link_collision').id, 0], 0)
-        caster_joint = model.joint('Caster').id
-        caster_dof = model.jnt_dofadr[caster_joint]
-        self.assertEqual(model.dof_damping[caster_dof], 0)
-        self.assertEqual(model.dof_frictionloss[caster_dof], 0)
-        self.assertEqual(model.dof_armature[caster_dof], 0)
-        self.assertNotIn(caster_joint, model.actuator_trnid[:, 0])
-        # Caster touches the floor while drive wheels remain above the floor.
+        for name in ('Caster_Roll', 'Caster_Left', 'Caster_Right'):
+            joint_id = model.joint(name).id
+            dof = model.jnt_dofadr[joint_id]
+            self.assertEqual(model.dof_damping[dof], 0)
+            self.assertEqual(model.dof_frictionloss[dof], 0)
+            self.assertEqual(model.dof_armature[dof], 0)
+            self.assertNotIn(joint_id, model.actuator_trnid[:, 0])
         data.qpos[2] = -.01
         mujoco.mj_forward(model, data)
-        contacts = [c for c in data.contact if caster in c.geom]
-        self.assertTrue(contacts)
-        self.assertTrue(all(c.dim == 1 for c in contacts))
+        for name in ('Caster_Left_Link_collision', 'Caster_Right_Link_collision'):
+            caster = model.geom(name).id
+            np.testing.assert_array_equal(model.geom_friction[caster], [0, 0, 0])
+            contacts = [c for c in data.contact if set(c.geom) == {caster, floor}]
+            self.assertTrue(contacts)
+            self.assertTrue(all(c.dim == 1 for c in contacts))
         # At normal wheel support height, drive wheel contacts remain frictional.
         mujoco.mj_resetDataKeyframe(model, data, 0)
         data.qpos[2] = -.01

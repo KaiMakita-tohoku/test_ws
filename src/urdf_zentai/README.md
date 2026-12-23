@@ -2,6 +2,28 @@
 
 パッケージ名は `zentai3` です。
 
+## 2026-12-23 CAD更新（第2出力）
+
+現行モデルは `zentai3_20261223_2` の61リンク・60関節です。駆動輪とスライド等のSTL座標変更に対応し、左スライド鋼部品の固定関節を左スライド原点に合わせています。URDFと固定・自由ベースのMJCFは同じCAD構成を使用します。MuJoCoの可動関節は固定版17、自由版18（free jointを含む）です。操作入力は10個です。キャスターには±0.3839 radの受動ロッカーと2個の受動車輪があり、床との摩擦なし接触はキャスター車輪に設定しています。駆動輪の接触摩擦は従来の設定値です。
+
+肩旋回のゼロ姿勢ではアームが車体前方（`base_link` の +X）を向きます。肩曲げ・肘曲げにはCADの有限角度を適用しています。新しいCADの指ゼロは旧クランク位置から約13.11 mm開いた位置です。従来の開き側端点を基準に、残りの指ストロークを約34.39 mm、クランクの開き角を約53.75°としました。これは表示・シミュレーションの設定値です。
+
+最新の生CAD出力から再生成する場合は次を実行します。既存の質量入力と新部品の対応は `config/link_mass_density.csv` を参照してください。両肘モーターのベルト前部品には旧左右合計1.080 kgを等分し、開いたモーターSTL4件は指定質量の凸包近似を使います。質量・密度が空欄の7リンクはCAD慣性を採用しています。
+
+```bash
+.venv/bin/python src/urdf_zentai/scripts/repair_urdf.py
+.venv/bin/python src/urdf_zentai/scripts/update_material_inertias.py \
+  --csv src/urdf_zentai/config/link_mass_density.csv \
+  --convex-hull-link Gripper_Motor_Link \
+  --convex-hull-link Wrist_Twist_Motor_Link \
+  --convex-hull-link Elbow_Motor_1_Before_Belt_Link \
+  --convex-hull-link Elbow_Motor_2_Before_Belt_Link \
+  --write --report src/urdf_zentai/config/link_inertias_report.json
+.venv/bin/python src/urdf_zentai/scripts/generate_mjcf.py
+```
+
+MuJoCoのSTL面数上限を超えた3部品（キャスター両輪・LiDAR）は、生成器がSTLの三角形を保持したMSHに変換します。同梱MJCFを配布するときは `mujoco/` と `meshes/` を相対配置のまま含めてください。GenesisではCPUの表示用ロードを確認しました。読み込み時には旧URDFパーサーへのフォールバックがあるため、Genesisでの物理特性は別途確認が必要です。
+
 ## Genesisで表示
 
 ワークスペース直下から、Genesis 1.4.6が入った仮想環境で起動します。
@@ -34,7 +56,7 @@ GPU指定はNVIDIA CUDAを明示的に使用します。まず通常の端末で
 起動してください。通常の端末でも`nvidia-smi`が失敗する場合はホスト側の
 ドライバー・デバイス公開状態の確認が必要です。
 
-### 質量・密度の入力CSV
+### 旧53リンク版の質量・密度の記録
 
 最新の再エクスポートでは全53リンクのSTLが揃い、ベアリング5リンクの表示も復元済みです。
 組立座標・車軸補正を再適用し、固定・自由ベースのMJCFを再生成しています。
@@ -139,7 +161,7 @@ visual/collision originへ設定しています。左右スライド部のメッ
 再エクスポート時は、前回の補正をそのまま流用せずメッシュの座標系を確認してください。
 座標の回帰検証: `python3 src/urdf_zentai/test/test_mesh_frames.py`（numpy/scipyが必要）。
 
-## グリッパーのスライダクランク
+## グリッパーのスライダクランク（旧CADゼロの式）
 
 `Gripper_Rotate_Link` の関節 `Gripper_Robate` をθとして、
 `x(θ) = 0.0375 cos(107°−θ) + sqrt(0.030² − (0.020 − 0.0375 sin(107°−θ))²)`
@@ -175,8 +197,8 @@ Bend/Twistの独立スライダーをモーター角スライダーに置き換�
 
 修正済みURDFから作成した、ROSなしで読み込めるMJCFを同梱しています。
 
-- `mujoco/zentai3.xml`: ベース固定、URDFと同じ原点。床のみ0.25 m下げて配置。スライド全ストロークとアーム・指の動作確認用（15関節）。
-- `mujoco/zentai3_floating.xml`: ベース自由。車体の移動・転倒も計算（free jointを含む16関節）。
+- `mujoco/zentai3.xml`: ベース固定、URDFと同じ原点。床のみ0.25 m下げて配置。スライド全ストロークとアーム・指の動作確認用（現行17関節）。
+- `mujoco/zentai3_floating.xml`: ベース自由。車体の移動・転倒も計算（現行はfree jointを含む18関節）。
 
 標準起動は自由ベース版です。重力は `(0, 0, -9.81)` m/s²で、床接触・摩擦を含めて車体が自由に動きます。
 このワークスペースでは `.venv` のMuJoCoで確認しています。
@@ -246,7 +268,7 @@ colcon build --packages-select zentai3 --symlink-install --cmake-args -DPython3_
 `mujoco`ディレクトリと`meshes`ディレクトリを相対配置のまま使ってください。
 `mj_resetDataKeyframe(model, data, 0)` で、Pythonからも初期姿勢と制御値を設定できます。
 
-今回の更新ではキャスターが `Caster_Link` / `Caster` として独立しました。
+旧版ではキャスターが `Caster_Link` / `Caster` として独立しました。
 キャスターの床接触だけを `friction="0 0 0"`、`condim="1"`、`priority="1"` とし、
 垂直抗力のみが働きます。車体・左右駆動輪の接触摩擦は維持します。
 `Caster` はモーターなしの受動回転で、関節減衰・関節摩擦・追加慣性は0です。
@@ -264,7 +286,7 @@ MuJoCo/URDF両GUIの操作対象は従来どおり独立した10入力です。
 .venv/bin/python3 src/urdf_zentai/scripts/generate_mjcf.py
 ```
 
-## リンクの材質と質量・慣性
+## 旧版リンクの材質と質量・慣性
 
 `config/link_materials.json` に材質と密度を定義しています。シャーシ・左右Brake・左右Slide_Unitはアルミ（2700 kg/m³）、CasterはSUS304（7930 kg/m³）として扱います。
 密度の参考値は [UACJのアルミニウム物性資料](https://www.uacj.co.jp/development/rd/review/vol11no1/pdf/vol11no1_all.pdf) と [日本製鉄のSUS304物性表](https://www.nipponsteel.com/product/stainless/list/stainless_steel_shapes/features/) に基づきます。アルミ合金の詳細は未指定のため、2700 kg/m³を仮定しています。
