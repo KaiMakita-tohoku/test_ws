@@ -9,7 +9,14 @@ sys.path.insert(0, str(HERE))
 from harness import load  # noqa: E402
 from build import TARGETS  # noqa: E402
 
-NAMES = {'AFS': ['validate_nostop', 'validate_forward', 'validate_goal', 'validate_runaway', 'validate_push',
+NAMES = {'AFLTC': ['validate_clear', 'validate_tanh', 'validate_layout', 'validate_forward', 'validate_goal',
+                   'validate_runaway', 'validate_push', 'validate_auto_v5', 'validate_auto_v4', 'validate_auto_v3',
+                   'validate_auto_v2', 'validate_ab'],
+         'AFLT': ['validate_tanh', 'validate_layout', 'validate_forward', 'validate_goal', 'validate_runaway',
+                  'validate_push', 'validate_auto_v5', 'validate_auto_v4', 'validate_auto_v3', 'validate_auto_v2', 'validate_ab'],
+         'AFL': ['validate_layout', 'validate_forward', 'validate_goal', 'validate_runaway', 'validate_push',
+                 'validate_auto_v5', 'validate_auto_v4', 'validate_auto_v3', 'validate_auto_v2', 'validate_ab'],
+         'AFS': ['validate_nostop', 'validate_forward', 'validate_goal', 'validate_runaway', 'validate_push',
                  'validate_auto_v5', 'validate_auto_v4', 'validate_auto_v3', 'validate_auto_v2', 'validate_ab'],
          'AF': ['validate_forward', 'validate_goal', 'validate_runaway', 'validate_push', 'validate_auto_v5',
                 'validate_auto_v4', 'validate_auto_v3', 'validate_auto_v2', 'validate_ab'],
@@ -20,7 +27,7 @@ NAMES = {'AFS': ['validate_nostop', 'validate_forward', 'validate_goal', 'valida
          'C': ['validate_goal', 'validate_runaway', 'validate', 'validate_forward', 'validate_auto_v2', 'validate_auto_v3',
                'validate_auto_v4', 'validate_auto_v5']}
 # Modes of the source Notebook, run in both Notebooks.
-SOURCE_MODES = {'AFS': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'AF': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'A': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'B': ['B_I_AUTO_V6_RUNAWAY2', 'B_I_AUTO_V6'],
+SOURCE_MODES = {'AFLTC': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'AFLT': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'AFL': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'AFS': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'AF': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'A': ['A_I_AUTO_V5_RUNAWAY_PUSH', 'A_I_AUTO_V5'], 'B': ['B_I_AUTO_V6_RUNAWAY2', 'B_I_AUTO_V6'],
                 'C': ['C_IR_AUTO_FORWARD_V5_RUNAWAY', 'C_IR_AUTO_FORWARD_V5']}
 
 
@@ -53,16 +60,26 @@ def source_modes_unchanged(task):
         a, b = (trace(name, mode) for name in TARGETS[task])
         assert torch.equal(a, b), (mode, (a - b).abs().max())
         print(task, mode, 'bit-identical to the source Notebook', flush=True)
-    if task in ('AF', 'AFS'):
+    if task in ('AF', 'AFS', 'AFL', 'AFLT', 'AFLTC'):
         # The goal mode (reverse allowed) is unchanged from the goal Notebook of A.
         a, b = (trace(name, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL') for name in (TARGETS['A'][1], TARGETS[task][1]))
         assert torch.equal(a, b), (a - b).abs().max()
         print(task, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL bit-identical to the goal Notebook', flush=True)
-    if task == 'AFS':
+    if task in ('AFS', 'AFL', 'AFLT', 'AFLTC'):
         # The forward-only mode is unchanged from the forward-only Notebook.
-        a, b = (trace(name, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL_FORWARD') for name in (TARGETS['AF'][1], TARGETS['AFS'][1]))
+        a, b = (trace(name, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL_FORWARD') for name in (TARGETS['AF'][1], TARGETS[task][1]))
         assert torch.equal(a, b), (a - b).abs().max()
         print(task, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL_FORWARD bit-identical to the forward-only Notebook', flush=True)
+    if task in ('AFLT', 'AFLTC'):
+        # The layout mode (linear command) is unchanged from the layout Notebook.
+        a, b = (trace(name, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL_FORWARD_LAYOUT') for name in (TARGETS['AFL'][1], TARGETS[task][1]))
+        assert torch.equal(a, b), (a - b).abs().max()
+        print(task, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL_FORWARD_LAYOUT bit-identical to the layout Notebook', flush=True)
+    if task == 'AFLTC':
+        # The tanh mode is unchanged from the tanh Notebook.
+        a, b = (trace(name, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL_FORWARD_LAYOUT_TANH') for name in (TARGETS['AFLT'][1], TARGETS[task][1]))
+        assert torch.equal(a, b), (a - b).abs().max()
+        print(task, 'A_I_AUTO_V5_RUNAWAY_PUSH_GOAL_FORWARD_LAYOUT_TANH bit-identical to the tanh Notebook', flush=True)
 
 
 if __name__ == '__main__':
