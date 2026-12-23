@@ -1,3 +1,0 @@
-# gradient diagnostics
-
-PPOの共通clippingから成分勾配を分解し、射影無しで加算一致を試験。通常設定CPUのDでは192ミニバッチ中191で射影が働き、Approach成分の変更ノルム比の平均は0.218、射影後勾配の降下方向とAdam更新の平均余弦は0.086。物理的安全性は評価1 seedから推定しない。seed固定PCGrad、Safety/Time優先、CAGrad、ノルム調整を固定rolloutで比較。5分割はSafetyとTime/Otherにゼロ基準の割引TD列を使う補助診断で主比較には混ぜない。

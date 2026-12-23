@@ -1,3 +1,0 @@
-# design specification
-
-Aはv22既存更新。B〜DではActorを3 epoch更新し、収集時GAEを固定したままCriticを独立更新する。C/DはHead別統計を使う。DのPCGradは混合Advantageのclippingを共有し、Actorに限り適用する。暫定設定の完全な値はconfigsを参照。

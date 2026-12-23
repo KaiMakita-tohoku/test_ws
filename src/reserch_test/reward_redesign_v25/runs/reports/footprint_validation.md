@@ -1,3 +1,0 @@
-# footprint validation
-
-モデルと同じ左右タイヤとシャーシの平面投影を台車座標で使用。タイヤのわずかな向きまで含む向き付き矩形。寸法と車軸位置はfootprint_spec.json。
