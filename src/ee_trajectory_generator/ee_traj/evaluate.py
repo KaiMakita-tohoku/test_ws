@@ -38,7 +38,9 @@ def evaluate(cfg, act, device, episodes, seed, **override):
                        replan_jump_max=m[:, names.index('replan_jump_max')],
                        pred_collision_rate=m[:, names.index('pred_collision')] / m[:, names.index('pred_samples')].clamp_min(1),
                        reference_violation_rate=m[:, names.index('violation_sum')] / steps,
-                       reference_deviation=m[:, names.index('deviation_sum')] / steps)
+                       reference_deviation=m[:, names.index('deviation_sum')] / steps,
+                       base_collision=m[:, names.index('base_collision')],
+                       reach_out_rate=m[:, names.index('reach_out')] / samples)
             for k, v in row.items():
                 rec.setdefault(k, torch.zeros(episodes, dtype=v.dtype, device=device))
                 rec[k] = torch.where(done, v, rec[k])

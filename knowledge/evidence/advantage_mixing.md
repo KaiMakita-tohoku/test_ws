@@ -8,6 +8,6 @@ Use: advantage_mixing
 
 v23-DはHead別下限とクリップ、希少Head信頼度を採用。固定rollout比較と実タスク成功の評価を区別。
 
-Source: src/reserch_test/reward_redesign_v23/runs/gpu/V23-D/config.json
+Source: git efd18901:src/reserch_test/reward_redesign_v23/runs/gpu/V23-D/config.json
 
-Source: src/reserch_test/reward_redesign_v23/runs/fixed_actor.json
+Source: git efd18901:src/reserch_test/reward_redesign_v23/runs/fixed_actor.json

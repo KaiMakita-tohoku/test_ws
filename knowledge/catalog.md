@@ -12,7 +12,7 @@
 | archive/historical_instructions/index.md | historical_instructions | history | 2026-12-13 | historical |
 | archive/index.md | 過去の判断とタスク | history | 2026-12-13 | current |
 | archive/superseded_decisions/index.md | superseded_decisions | history | 2026-12-13 | historical |
-| decisions/current.md | 現在の決定 | startup | 2026-12-13 | current |
+| decisions/current.md | 現在の決定 | startup | 2026-12-24 | current |
 | decisions/experiment_protocol.md | experiment_protocol | experiment_protocol | 2026-12-13 | current |
 | decisions/observation_policy.md | observation_policy | observation_policy | 2026-12-13 | current |
 | decisions/research_constraints.md | research_constraints | research_constraints | 2026-12-13 | current |
@@ -54,7 +54,7 @@
 | implementation/reward.md | reward | reward | 2026-12-13 | current |
 | implementation/safety_filter.md | v26 Safety Filter | local collision avoidance | — | provisional |
 | tasks/current.md | 現在のタスク | startup | — | CPU validation complete, GPU approval pending |
-| tasks/ee_trajectory_generator.md | EEのオンライン軌道生成（Receding Horizon、PPO） | ee trajectory generation | 2026-12-24 | Stage 1-3 short runs compared, long runs pending |
+| tasks/ee_trajectory_generator.md | EEのオンライン軌道生成（Receding Horizon、PPO） | ee trajectory generation | 2026-12-24 | Stage 1-3 compared (3 seeds x 50M) |
 | tasks/performance_v25.md | v25独立性能調査 | runtime performance | — | C2 prototype and CPU equivalence validated |
 | tasks/v24.md | v24作業仕様 | v24 | 2026-12-13 | current |
 | tasks/v25.md | v25 作業仕様 | observation, geometric diagnostics, CPU validation | — | CPU validation complete |

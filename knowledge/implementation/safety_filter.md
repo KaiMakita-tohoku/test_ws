@@ -7,8 +7,8 @@ Status: provisional
 
 適用後の正規化指令が前回行動観測に入り、既存の加速度制限が実速度を決める。PPOは元の生行動とlog-probを使用する。
 
-Source: src/reserch_test/reward_redesign_v26/filter26.py
-Source: src/reserch_test/reward_redesign_v26/runner26.py
+Source: git efd18901:src/reserch_test/reward_redesign_v26/filter26.py
+Source: git efd18901:src/reserch_test/reward_redesign_v26/runner26.py
 
 ## v26連続幾何の追加候補
 
@@ -16,5 +16,5 @@ P3は接続条件を通過した隣接LiDAR反射点を連続線分として扱�
 
 F4は0.8秒、2 cm、元の前進速度を優先するP3候補。粗い旋回候補に対し安全閾値付近を追加探索する。CUDAや主比較で自動適用しない。
 
-Source: src/reserch_test/reward_redesign_v26/continuous26.py
-Source: src/reserch_test/reward_redesign_v26/additional/workflow.py
+Source: git efd18901:src/reserch_test/reward_redesign_v26/continuous26.py
+Source: git efd18901:src/reserch_test/reward_redesign_v26/additional/workflow.py

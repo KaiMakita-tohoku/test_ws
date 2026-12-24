@@ -48,10 +48,31 @@ class Config:
     spawn_candidates: int = 16
     polygon_vertices: int = 12      # vertices of round shapes; every part is padded to this many
     collision_substeps: int = 4     # collision checks per sample interval (linear interpolation)
-    # --- sensor (EE-centred virtual range sensor, sees obstacles only) ---
-    rays: int = 32
-    ray_range: float = 1.0
+    # --- obstacle observation: 32 EE-centred sectors (min distance per sector, sees obstacles only) ---
+    # sensor 'ee': legacy virtual rays cast from the EE origin. Not available on the robot (the EE carries no
+    #   LiDAR); kept only so that the earlier runs reproduce.
+    # sensor 'base': the points the base-mounted LiDAR sees (line of sight from the base, occlusion included),
+    #   transformed into the EE frame with the known base-EE relative pose and binned into the same sectors.
+    sensor: str = 'ee'
+    rays: int = 32                  # EE-centred sectors (= rays for 'ee')
+    ray_range: float = 1.0          # sector range around the EE
     obs_noise: float = 0.0          # std of range noise (m), evaluation of robustness
+    # --- mobile base ('base' sensor): unicycle that follows the EE with a simple controller ---
+    base_distance: float = 0.55     # desired EE distance from the base centre (arm reach)
+    base_reach: tuple = (0.3, 0.8)  # EE distance range counted as reachable (metric only)
+    base_v_max: float = 0.6
+    base_w_max: float = 1.5
+    base_a_max: float = 1.0
+    base_alpha_max: float = 3.0
+    base_k_v: float = 3.0           # v = k_v (distance - base_distance) cos(bearing)
+    base_k_w: float = 3.0           # w = k_w bearing (bearing of the EE seen from the base)
+    base_init_yaw: float = 0.5      # initial base heading: EE yaw + U(-x, x); the base starts base_distance behind
+    base_length: float = 0.5        # footprint for the base collision metric (the base does not end episodes)
+    base_width: float = 0.4
+    lidar_offset: float = 0.2       # LiDAR position forward of the base centre
+    lidar_rays: int = 180
+    lidar_fov: float = 6.283185307179586
+    lidar_range: float = 4.0
     # --- tracking error of a future whole-body controller (off for training) ---
     track_pos_noise: float = 0.0    # std per policy step (m)
     track_yaw_noise: float = 0.0    # std per policy step (rad)
@@ -82,7 +103,8 @@ class Config:
     eval_every: int = 1_000_000
     eval_episodes: int = 1024
     eval_seed: int = 10_000
-    compile_filter: bool = True     # torch.compile the feasibility filter on CUDA (float rounding ~1e-6 differs)
+    compile_filter: bool = True     # torch.compile the feasibility filter (and the base LiDAR ray casting) on CUDA
+                                    # (float rounding ~1e-6 differs)
 
     @property
     def samples(self):
@@ -99,6 +121,7 @@ class Config:
     def check(self):
         assert self.action_mode in ('A', 'B', 'C'), self.action_mode
         assert self.stage in (1, 2, 3), self.stage
+        assert self.sensor in ('ee', 'base'), self.sensor
         for a, b in ((self.horizon, self.sample_dt), (self.replan, self.sample_dt), (self.max_time, self.replan)):
             assert abs(a / b - round(a / b)) < 1e-9, 'periods must be integer multiples'
         assert self.executed <= self.samples

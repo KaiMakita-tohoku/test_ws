@@ -6,4 +6,4 @@ Use: notebook_and_archive
 
 ローカルJupyterの承認フラグ、動的レポート、SQLite backupとmanifestを使う。
 
-Source: src/reserch_test/reward_redesign_v23/export23.py
+Source: git efd18901:src/reserch_test/reward_redesign_v23/export23.py

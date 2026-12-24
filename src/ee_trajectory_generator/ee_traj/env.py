@@ -5,8 +5,15 @@ Per policy step: observe -> actor -> trajectory over the horizon -> execute its 
 checks on the executed part -> reward -> automatic reset of finished lanes.
 
 Scene: tables (the EE moves above them: no collision, not sensed), one object on a table, obstacles (the EE
-collides with them; they are sensed by the EE-centred virtual range sensor). The sensor and the geometric
-truth are separate: the actor sees only ranges and hit masks; collision and success use the true polygons.
+collides with them; they are sensed). The sensor and the geometric truth are separate: the actor sees only
+ranges and hit masks per EE-centred sector; collision and success use the true polygons.
+
+Sensor 'base' (the robot's setup: the EE carries no LiDAR): a mobile base follows the EE as a unicycle with a
+simple controller (speed and acceleration limits); its LiDAR casts rays from the base, so obstacles hidden
+behind others are not seen; the hit points are moved into the EE frame (base-EE relative pose from the
+kinematics) and binned into the sectors. The base-EE relative pose is observed too. The base does not end the
+episode; its overlap with obstacles and the EE reach are reported as metrics. Sensor 'ee' is the earlier
+EE-centred virtual sensor (not available on the robot).
 """
 import math
 
@@ -31,6 +38,16 @@ def _compiled_filter(cfg):
     return _COMPILED[key]
 
 
+_RAY_CAST = {}
+
+
+def _compiled_ray_cast():
+    """The base LiDAR casts many rays; compiled, the elementwise ops fuse (about 14x faster, ~2e-6 m apart)."""
+    if 'f' not in _RAY_CAST:
+        _RAY_CAST['f'] = torch.compile(ray_cast, dynamic=True)
+    return _RAY_CAST['f']
+
+
 class EETrajectoryEnv:
     def __init__(self, cfg, device, seed=None, record_metrics=False):
         self.cfg, self.device = cfg.check(), torch.device(device)
@@ -46,13 +63,21 @@ class EETrajectoryEnv:
         self.ray_dirs = torch.stack((ang.cos(), ang.sin()), -1)                # R, 2 (EE frame)
         self.act_dim = traj.action_dim(cfg)
         self.filter_fn = None
+        self.lidar_cast = ray_cast
         if cfg.compile_filter and self.device.type == 'cuda':
             self.filter_fn = _compiled_filter(cfg)
-        self.obs_dim = 3 + 5 + 2 + 2 * cfg.rays + 3 * PLAN_POINTS + self.act_dim
+            self.lidar_cast = _compiled_ray_cast()
+        self.obs_dim = 3 + 5 + 2 + 2 * cfg.rays + 3 * PLAN_POINTS + self.act_dim + (4 if cfg.sensor == 'base' else 0)
+        la = (torch.arange(cfg.lidar_rays, **f) + 0.5) / cfg.lidar_rays * cfg.lidar_fov - cfg.lidar_fov / 2
+        self.lidar_dirs = torch.stack((la.cos(), la.sin()), -1)               # L, 2 (base frame)
+        hl, hw = cfg.base_length / 2, cfg.base_width / 2
+        self.base_shape = torch.tensor([[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]], **f)
         self.O = cfg.obstacles[1]
         N, V = self.N, cfg.polygon_vertices
         self.pose = torch.zeros(N, 3, **f)
         self.vel = torch.zeros(N, 3, **f)
+        self.base = torch.zeros(N, 3, **f)                                    # base pose (x, y, yaw)
+        self.base_vel = torch.zeros(N, 2, **f)                                # forward speed, yaw rate
         self.goal = torch.zeros(N, 3, **f)
         self.obstacles = torch.full((N, 2 * self.O, V, 2), FAR, **f)
         self.tables = torch.full((N, 2 * cfg.tables, V, 2), FAR, **f)
@@ -62,7 +87,8 @@ class EETrajectoryEnv:
         self.steps = torch.zeros(N, dtype=torch.long, device=self.device)
         self.metric_names = ('path', 'speed_sum', 'speed_max', 'omega_sum', 'omega_max', 'acc_max', 'alpha_max',
                              'jerk_sum', 'jerk_max', 'min_clearance', 'replan_jump_sum', 'replan_jump_max',
-                             'pred_collision', 'pred_samples', 'violation_sum', 'deviation_sum', 'samples')
+                             'pred_collision', 'pred_samples', 'violation_sum', 'deviation_sum', 'samples',
+                             'base_collision', 'reach_out')
         self.metrics = torch.zeros(N, len(self.metric_names), **f)
         self.last_acc = torch.zeros(N, 3, **f)
         self.reset(torch.ones(N, dtype=torch.bool, device=self.device))
@@ -128,6 +154,13 @@ class EETrajectoryEnv:
         m1 = mask[:, None]
         self.pose = torch.where(m1, start, self.pose)
         self.vel = torch.where(m1, torch.zeros_like(self.vel), self.vel)
+        c = self.cfg
+        if c.sensor == 'base':                  # no extra random numbers otherwise ('ee' runs reproduce)
+            psi = self.pose[:, 2] + (self._rand(self.N) * 2 - 1) * c.base_init_yaw
+            u = torch.stack((psi.cos(), psi.sin()), -1)
+            base = torch.cat((self.pose[:, :2] - c.base_distance * u, psi[:, None]), -1)
+            self.base = torch.where(m1, base, self.base)
+            self.base_vel = torch.where(m1, torch.zeros_like(self.base_vel), self.base_vel)
         self.goal = torch.where(m1, goal, self.goal)
         self.tables = torch.where(mask[:, None, None, None], tables, self.tables)
         self.object = torch.where(m1, obj, self.object)
@@ -142,14 +175,70 @@ class EETrajectoryEnv:
         self.prev_dist = torch.where(mask, self._distance(self.pose), getattr(self, 'prev_dist', self._distance(self.pose)))
 
     # ------------------------------------------------------------------ observation
-    def sense(self, pose):
-        dirs = rotate(pose[:, None, 2], self.ray_dirs[None])
-        r = ray_cast(pose[:, :2], dirs, self.obstacles, self.cfg.ray_range)
-        if self.cfg.obs_noise > 0:
-            r = (r + torch.randn(r.shape, generator=self.gen, **self.f) * self.cfg.obs_noise).clamp(0, self.cfg.ray_range)
-        return r
+    def lidar(self, rows=None):
+        """Base LiDAR scan: origin [N, 2], world directions [N, L, 2], ranges [N, L] (lidar_range if no hit).
+        rows: recast only these lanes and reuse the last scan elsewhere (same instant, nothing else moved)."""
+        c, b = self.cfg, self.base
+        origin = b[:, :2] + c.lidar_offset * torch.stack((b[:, 2].cos(), b[:, 2].sin()), -1)
+        dirs = rotate(b[:, None, 2], self.lidar_dirs[None])
+        if rows is None:
+            r = self.lidar_cast(origin, dirs, self.obstacles, c.lidar_range)
+            if c.obs_noise > 0:
+                r = (r + torch.randn(r.shape, generator=self.gen, **self.f) * c.obs_noise).clamp(0, c.lidar_range)
+        else:
+            r = self._scan.clone()
+            i = rows.nonzero(as_tuple=True)[0]
+            if len(i):
+                ri = self.lidar_cast(origin[i], dirs[i], self.obstacles[i], c.lidar_range)
+                if c.obs_noise > 0:
+                    ri = (ri + torch.randn(ri.shape, generator=self.gen, **self.f) * c.obs_noise).clamp(0, c.lidar_range)
+                r[i] = ri
+        self._scan = r
+        return origin, dirs, r
 
-    def observe(self):
+    def sense(self, pose, rows=None):
+        """Distance per EE-centred sector [N, R] (ray_range when nothing is seen there)."""
+        c = self.cfg
+        if c.sensor == 'ee':
+            dirs = rotate(pose[:, None, 2], self.ray_dirs[None])
+            r = ray_cast(pose[:, :2], dirs, self.obstacles, c.ray_range)
+            if c.obs_noise > 0:
+                r = (r + torch.randn(r.shape, generator=self.gen, **self.f) * c.obs_noise).clamp(0, c.ray_range)
+            return r
+        origin, dirs, r = self.lidar(rows)
+        hit = r < c.lidar_range
+        pts = rotate(-pose[:, None, 2], origin[:, None] + dirs * r[..., None] - pose[:, None, :2])   # EE frame
+        d = pts.norm(dim=-1)
+        sector = torch.round(torch.atan2(pts[..., 1], pts[..., 0]) / (2 * math.pi / c.rays)).long() % c.rays
+        d = torch.where(hit, d, torch.full_like(d, c.ray_range)).clamp_max(c.ray_range)
+        out = torch.full((pose.shape[0], c.rays), c.ray_range, **self.f)
+        return out.scatter_reduce(1, sector, d, reduce='amin')
+
+    def base_relative(self):
+        """Base pose in the EE frame (from the arm kinematics on the robot): x, y / base_distance, sin, cos."""
+        p, b = self.pose, self.base
+        xy = rotate(-p[:, 2], b[:, :2] - p[:, :2]) / self.cfg.base_distance
+        dy = wrap(b[:, 2] - p[:, 2])
+        return torch.cat((xy, dy.sin()[:, None], dy.cos()[:, None]), -1)
+
+    def _move_base(self, ee, active):
+        """One sample period of the base following the EE position ee [N, 2] (lanes where active)."""
+        c, dt, b, bv = self.cfg, self.cfg.sample_dt, self.base, self.base_vel
+        e = ee - b[:, :2]
+        rho = e.norm(dim=-1)
+        bearing = wrap(torch.atan2(e[:, 1], e[:, 0]) - b[:, 2])
+        v_des = (c.base_k_v * (rho - c.base_distance) * bearing.cos()).clamp(-c.base_v_max, c.base_v_max)
+        w_des = (c.base_k_w * bearing).clamp(-c.base_w_max, c.base_w_max)
+        v = bv[:, 0] + (v_des - bv[:, 0]).clamp(-c.base_a_max * dt, c.base_a_max * dt)
+        w = bv[:, 1] + (w_des - bv[:, 1]).clamp(-c.base_alpha_max * dt, c.base_alpha_max * dt)
+        yaw = b[:, 2] + w * dt
+        nb = torch.stack((b[:, 0] + v * dt * yaw.cos(), b[:, 1] + v * dt * yaw.sin(), wrap(yaw)), -1)
+        a1 = active[:, None]
+        self.base = torch.where(a1, nb, b)
+        self.base_vel = torch.where(a1, torch.stack((v, w), -1), bv)
+
+    def observe(self, rows=None):
+        """rows ('base' sensor): only these lanes changed since the last observation (see lidar)."""
         c, p = self.cfg, self.pose
         th = p[:, 2]
         v = rotate(-th, self.vel[:, :2]) / c.v_max
@@ -157,14 +246,17 @@ class EETrajectoryEnv:
         g = rotate(-th, self.goal[:, :2] - p[:, :2])
         dyaw = wrap(self.goal[:, 2] - th)
         o = rotate(-th, self.object[:, :2] - p[:, :2])
-        r = self.sense(p)
+        r = self.sense(p, rows) if c.sensor == 'base' else self.sense(p)
         hit = (r < c.ray_range).float()
         idx = torch.arange(1, PLAN_POINTS + 1, device=self.device) * self.M + self.M - 1   # old plan at +0.1..0.9 s
         rest = self.prev_plan[:, idx]
         rest_xy = rotate(-th[:, None], rest[..., :2] - p[:, None, :2])
         rest_yaw = wrap(rest[..., 2] - th[:, None])
-        return torch.cat((v, w, g, g.norm(dim=-1, keepdim=True), dyaw.sin()[:, None], dyaw.cos()[:, None], o,
-                          r / c.ray_range, hit, rest_xy.flatten(1), rest_yaw, self.prev_action), -1)
+        parts = [v, w, g, g.norm(dim=-1, keepdim=True), dyaw.sin()[:, None], dyaw.cos()[:, None], o,
+                 r / c.ray_range, hit, rest_xy.flatten(1), rest_yaw, self.prev_action]
+        if c.sensor == 'base':
+            parts.append(self.base_relative())
+        return torch.cat(parts, -1)
 
     # ------------------------------------------------------------------ dynamics
     def _distance(self, pose):
@@ -243,6 +335,19 @@ class EETrajectoryEnv:
                 reward = reward - c.w_aux_collision * pred_hit.mean(-1) - c.w_aux_violation * dev
         if self.record_metrics:
             self._record(out, end, pred_hit, dev, new_vel)
+        if c.sensor == 'base':
+            idx = self.metric_names.index
+            reach_out = torch.zeros(N, **self.f)
+            for m in range(M):
+                act_m = m <= end
+                self._move_base(pos[:, m, :2], act_m)
+                rho = (pos[:, m, :2] - self.base[:, :2]).norm(dim=-1)
+                reach_out += (act_m & ((rho < c.base_reach[0]) | (rho > c.base_reach[1]))).float()
+            if self.record_metrics:
+                fp = transform(self.base, self.base_shape[None])                       # N, 4, 2
+                hit_b = overlap(fp[:, None], self.obstacles).any(-1).float()
+                self.metrics[:, idx('base_collision')] = torch.maximum(self.metrics[:, idx('base_collision')], hit_b)
+                self.metrics[:, idx('reach_out')] += reach_out
         self.prev_dist = dist
         self.steps = self.steps + 1
         self.pose = torch.cat((new_pose[:, :2], wrap(new_pose[:, 2:])), -1)
@@ -256,7 +361,7 @@ class EETrajectoryEnv:
         info = dict(reason=reason, final_obs=self.observe(), metrics=self.metrics.clone(), plan=out,
                     steps=self.steps.clone(), pose=self.pose.clone(), goal=self.goal.clone())
         self.reset(done)
-        return self.observe(), reward, terminated, truncated, info
+        return self.observe(done if c.sensor == 'base' else None), reward, terminated, truncated, info
 
     def _record(self, out, end, pred_hit, dev, new_vel):
         """Quality metrics of the executed part (up to the end sample) and of the whole prediction."""

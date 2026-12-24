@@ -83,11 +83,23 @@ added to the state after execution (off in training).
 ### Observation (EE frame)
 
 velocity (3, normalised), goal position (2) and distance (1), goal yaw error as sin/cos (2), object position (2),
-32 range rays over 360° from the EE (range 1.0 m, obstacles only; distance/range and a hit mask, 64),
-the unexecuted part of the previous trajectory at +0.1…0.9 s (9 × (x, y, θ)), the previous action.
+32 EE-centred sectors over 360° (range 1.0 m, obstacles only; nearest distance/range and a hit mask, 64),
+the unexecuted part of the previous trajectory at +0.1…0.9 s (9 × (x, y, θ)), the previous action, and with
+`sensor='base'` the base pose in the EE frame (4).
 Not observed: obstacle shapes, hidden regions, collision flags. The absolute EE pose enters only through
-these relative quantities. **The EE-centred virtual sensor differs from the robot's base-mounted LiDAR**
-(different origin, no occlusion by the robot); `EETrajectoryEnv.sense` is the single place to replace it.
+these relative quantities.
+
+Obstacle sensor (`sensor`):
+- `'base'` (use this; the robot's EE carries no LiDAR): a mobile base follows the EE as a unicycle
+  (`base_*`: desired EE distance 0.55 m, speed 0.6 m/s, 1.5 rad/s, acceleration limits, proportional
+  controller on distance and bearing). Its LiDAR (`lidar_*`: 0.2 m ahead of the base centre, 180 rays over
+  360°, 4 m) casts from the base, so obstacles hidden behind others are not seen. The hit points are moved
+  into the EE frame (base-EE pose from the arm kinematics on the robot) and the nearest one per sector is
+  observed. The base does not end episodes and does not avoid obstacles; `base_collision` (episodes where the
+  base footprint 0.5 × 0.4 m overlapped an obstacle) and `reach_out_rate` (samples with the EE outside
+  0.3–0.8 m of the base) are reported. Ray casting is compiled on CUDA (~2e-6 m from eager).
+- `'ee'` (default, only so that earlier runs reproduce): virtual rays cast from the EE origin. Not available
+  on the robot. All runs up to `runs/long_*` used it.
 
 ### Reward
 

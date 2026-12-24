@@ -28,7 +28,7 @@ CONDITIONS = {
 KEYS = ('success_rate', 'collision_rate', 'timeout_rate', 'out_of_bounds_rate', 'pos_error', 'yaw_error',
         'time_to_goal_success', 'path', 'speed_mean', 'speed_max', 'omega_mean', 'omega_max', 'acc_max',
         'alpha_max', 'jerk_mean', 'min_clearance', 'replan_jump_mean', 'pred_collision_rate',
-        'reference_violation_rate', 'reference_deviation')
+        'reference_violation_rate', 'reference_deviation', 'base_collision', 'reach_out_rate')
 
 
 def load_policy(run, device):
@@ -46,6 +46,7 @@ def main():
     p.add_argument('--out', required=True)
     p.add_argument('--episodes', type=int, default=1024)
     p.add_argument('--seed', type=int, default=50_000)
+    p.add_argument('--sensor', default='ee', help="baselines' sensor when no run is given ('ee' or 'base')")
     a = p.parse_args()
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     methods = {}
@@ -53,7 +54,9 @@ def main():
         cfg, model = load_policy(run, device)
         name = cfg.action_mode + ('+aux' if cfg.aux_prediction else '') + f'_s{cfg.seed}'
         methods[name] = (replace(cfg, aux_prediction=False), policy_actor(model), str(run))
-    base = Config(action_mode='A')
+    sensors = {cfg.sensor for cfg, _, _ in methods.values()} or {a.sensor}
+    assert len(sensors) == 1, f'runs with different sensors {sensors}: compare them separately'
+    base = Config(action_mode='A', sensor=sensors.pop())        # baselines see what the policies see
     for name, fn in BASELINES.items():
         methods[f'baseline_{name}'] = (base, (lambda f: lambda env, obs: f(env))(fn), 'non-learned')
     results = {}
@@ -69,7 +72,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / 'comparison.json').write_text(json.dumps(dict(episodes=a.episodes, seed=a.seed, conditions=CONDITIONS,
                                                          results=results), indent=1, default=str))
-    lines = ['# Comparison', '', f'{a.episodes} episodes per cell, evaluation seed {a.seed} (training seeds differ).', '',
+    lines = ['# Comparison', '', f'{a.episodes} episodes per cell, evaluation seed {a.seed} (training seeds differ), '
+             f'obstacle sensor {base.sensor!r}.', '',
              '## Success / collision / timeout', '',
              '| method | ' + ' | '.join(CONDITIONS) + ' |', '|---' * (len(CONDITIONS) + 1) + '|']
     for name, r in results.items():

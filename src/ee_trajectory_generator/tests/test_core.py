@@ -236,6 +236,55 @@ def collision_between_samples_and_first_event():
 
 
 @test
+def base_lidar_sees_with_occlusion_in_ee_frame():
+    cfg = Config(num_envs=1, action_mode='A', stage=3, sensor='base', lidar_rays=720, lidar_offset=0.)
+    env = EETrajectoryEnv(cfg, DEV, seed=21)
+    env.obstacles[:] = FAR
+    def put(i, poly):
+        env.obstacles[:, i, :4] = poly
+        env.obstacles[:, i, 4:] = poly[-1]
+    env.base[:] = torch.tensor([0., 0., 0.], **F)
+    env.pose[:] = torch.tensor([0.5, 0., math.pi / 2], **F)              # EE 0.5 m ahead of the base, facing +y
+    put(0, square(0.5, 0.6, 0.05))                                        # 0.55 m in front of the EE (EE +x)
+    r = env.sense(env.pose)[0]
+    # the base sees the square's face nearest the base (y = 0.55 for x near 0.5): the EE-frame sector 0
+    assert abs(float(r[0]) - 0.55) < 0.01, r
+    assert (r[1:-1] >= cfg.ray_range - 1e-6).all() or float(r[1:-1].min()) > 0.55
+    # a wall between the base and the square hides it (the EE-centred virtual sensor would still see it)
+    put(1, torch.tensor([[0.2, 0.15], [0.3, 0.15], [0.3, 1.5], [0.2, 1.5]], **F))
+    r = env.sense(env.pose)[0]
+    assert float(r[0]) >= cfg.ray_range - 1e-6, 'occluded obstacle must not be seen'
+    assert float(r.min()) < cfg.ray_range, 'the occluding wall is seen'
+    ee = replace(cfg, sensor='ee')
+    env2 = EETrajectoryEnv(ee, DEV, seed=21)
+    env2.obstacles[:] = env.obstacles
+    env2.pose[:] = env.pose
+    assert abs(float(env2.sense(env2.pose)[0, 0]) - 0.55) < 1e-4
+
+
+@test
+def base_follows_the_ee_within_limits():
+    cfg = Config(num_envs=2, action_mode='A', stage=1, sensor='base')
+    env = EETrajectoryEnv(cfg, DEV, seed=22)
+    d0 = (env.pose[:, :2] - env.base[:, :2]).norm(dim=-1)
+    assert torch.allclose(d0, torch.full_like(d0, cfg.base_distance), atol=1e-5)
+    env.pose[:] = torch.tensor([0., 0., 0.], **F)
+    env.base[:] = torch.tensor([-cfg.base_distance, 0., 0.], **F)
+    env.vel[:] = 0
+    env.goal[:] = torch.tensor([3., 0., 0.], **F)
+    env.prev_dist = env._distance(env.pose)
+    for _ in range(30):                                                   # 3 s straight at full speed
+        obs, r, term, trunc, info = env.step(torch.tensor([[1., 0., 0.]] * 2, **F))
+        assert (env.base_vel[:, 0].abs() <= cfg.base_v_max + 1e-5).all()
+    gap = (env.pose[:, :2] - env.base[:, :2]).norm(dim=-1)
+    lag = cfg.v_max / cfg.base_k_v
+    assert torch.allclose(gap, torch.full_like(gap, cfg.base_distance + lag), atol=0.02), gap
+    assert env.base[:, 1].abs().max() < 1e-4 and obs.shape[1] == env.obs_dim
+    rel = env.base_relative()
+    assert torch.allclose(rel[:, 0], -gap / cfg.base_distance, atol=1e-4)
+
+
+@test
 def success_and_bounds():
     cfg = Config(num_envs=2, action_mode='A', stage=1)
     env = EETrajectoryEnv(cfg, DEV, seed=12)

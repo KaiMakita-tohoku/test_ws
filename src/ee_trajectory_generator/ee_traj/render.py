@@ -21,17 +21,21 @@ def rollout(cfg, act, device, seed, **override):
     for k in range(ecfg.max_steps):
         pose, vel = env.pose[0].clone(), env.vel[0].clone()
         rays = env.sense(env.pose)[0]
+        lidar = None
+        if ecfg.sensor == 'base':
+            o, d, r = env.lidar()
+            lidar = dict(base=np_(env.base[0]), origin=np_(o[0]), dirs=np_(d[0]), ranges=np_(r[0]))
         obs, _, term, trunc, info = env.step(act(env, obs))
         plan = info['plan']
         frames.append(dict(time=k * ecfg.replan, pose=np_(pose), speed=float(vel[:2].norm()), omega=float(vel[2]),
                            rays=np_(rays), reference=np_(plan['reference'][0]), plan=np_(plan['position'][0]),
                            executed=np_(plan['position'][0, :env.M]), reason=REASONS[int(info['reason'][0])],
-                           end_pose=np_(info['pose'][0])))
+                           end_pose=np_(info['pose'][0]), lidar=lidar))
         if bool((term | trunc)[0]):
             break
     metrics = dict(zip(env.metric_names, info['metrics'][0].tolist()))
     return dict(scene=scene, frames=frames, outcome=frames[-1]['reason'], cfg=ecfg, ray_dirs=np_(env.ray_dirs),
-                metrics=metrics)
+                metrics=metrics, base_shape=np_(env.base_shape))
 
 
 def _poly(ax, P, **kw):
@@ -48,6 +52,7 @@ def write_video(ep, path, fps=None, dpi=90):
     cfg, sc, frames = ep['cfg'], ep['scene'], ep['frames']
     path_xy = np.array([f['pose'][:2] for f in frames] + [frames[-1]['end_pose'][:2]])
     pts = [path_xy, sc['goal'][None, :2]] + [p for p in sc['obstacles'] if np.abs(p).max() < FAR / 2]
+    pts += [f['lidar']['base'][None, :2] for f in frames if f.get('lidar') is not None]
     allp = np.concatenate([np.asarray(p).reshape(-1, 2) for p in pts])
     lo, hi = allp.min(0) - 0.4, allp.max(0) + 0.4
     span = max(hi - lo)
@@ -76,7 +81,18 @@ def write_video(ep, path, fps=None, dpi=90):
                 _poly(ax, transform(torch.tensor(g), torch.tensor(part)).numpy(), facecolor='none',
                       edgecolor='green', linestyle='--')
             ax.plot(*g[:2], 'g+', ms=12)
-            # sensor rays
+            # base LiDAR (sensor 'base'): base footprint, its rays and hit points
+            if not last and f.get('lidar') is not None:
+                L = f['lidar']
+                _poly(ax, transform(torch.tensor(L['base']), torch.tensor(ep['base_shape'])).numpy(),
+                      facecolor='khaki', edgecolor='olive', alpha=.7)
+                ax.plot(*L['origin'], 'o', color='olive', ms=4)
+                hit = L['ranges'] < cfg.lidar_range - 1e-6
+                ends = L['origin'] + L['dirs'] * L['ranges'][:, None]
+                for e in ends[~hit][::6]:
+                    ax.plot([L['origin'][0], e[0]], [L['origin'][1], e[1]], color='olivedrab', lw=.4, alpha=.15)
+                ax.plot(*ends[hit].T, '.', color='orangered', ms=3, label='base LiDAR hits')
+            # observation around the EE (sector distances)
             if not last:
                 d = f['rays']
                 dirs = rotate(torch.tensor(pose[2]), torch.tensor(ep['ray_dirs'])).numpy()

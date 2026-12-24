@@ -7,14 +7,14 @@ Status: provisional
 
 V25-C、64レーン、2制御ステップ、seed42、保存行動。排他時間が大きかった順にC2制約検証4.910秒、区間境界0.969秒、多項式評価0.512秒。詳細ステップ総時間7.208秒の約89%。CPUパスの予備計測で、CUDAの認証パスや通常の長時間分布へ一般化していない。CPU/GPUの対照は未計測。
 
-Source: src/reserch_test/v25_performance/results/performance_summary.json
-Source: src/reserch_test/v25_performance/results/environment_profile.csv
+Source: git efd18901:src/reserch_test/v25_performance/results/performance_summary.json
+Source: git efd18901:src/reserch_test/v25_performance/results/environment_profile.csv
 
 ## EVD-PERF-V25-C2
 
 V25-CのC2多項式計算の独立CPU比較。既存ランタイムをP0として固定し、暖機後の区間境界、候補単体、環境全体、PPO込みを個別に記録する。区間境界のレーン並列測定を環境全体の改善率に外挿しない。測定と未検証範囲は結果JSONを参照する。
 
-Source: src/reserch_test/performance_v25_c2/results/optimization_summary.json
+Source: git efd18901:src/reserch_test/performance_v25_c2/results/optimization_summary.json
 
 64環境×2制御ステップ、各5反復の中央値でP2はP0の2.29倍。64候補の暖機後区間境界は5.83倍、候補140件を認証する5反復では認証全体が1.48倍。測定時には他のCPU検証も走っていたため、絶対時間はアイドル時に再測定する。通常の45秒タスク設定、4レーン×450ステップでは車体衝突9件、範囲外終了10件、時間切れ1件がP0、P1、P2で一致し、認証済み軌道継続1,147ステップも一致した。指貫通、正常進入、把持、把持喪失、搬送成功は未検証。
 
@@ -24,16 +24,16 @@ Source: src/reserch_test/performance_v25_c2/results/optimization_summary.json
 
 v26のインスタンス別P2バックエンドで新たに10,000候補を認証し、受理4,878候補、基準との採否・分割数および連続量の不一致0を確認した。CUDAとアイドル条件の反復計測は分けて扱う。
 
-Source: src/reserch_test/reward_redesign_v26/results/c2_backend/c2_backend_equivalence.json
+Source: git efd18901:src/reserch_test/reward_redesign_v26/results/c2_backend/c2_backend_equivalence.json
 
 v26追加回帰では人工的なイベント直前状態から、指貫通、正常進入、移動把持、保持喪失、搬送成功を再現し、referenceとnumbaが一致した。搬送成功は把持後に台車を既存目標へ移した診断で、通常初期条件の学習成功を示すものではない。
 
-Source: src/reserch_test/reward_redesign_v26/results/c2_backend/additional_event_regression.json
+Source: git efd18901:src/reserch_test/reward_redesign_v26/results/c2_backend/additional_event_regression.json
 
 v26統合版のV25-C同一初期Checkpoint・CPU・64×64の1対照で、PPO込み243.52→117.56秒（2.07倍）、環境241.15→115.19秒、アーム226.76→101.74秒。rolloutと更新後パラメータに差はなかった。新規プロセスのJIT暖機は3.21秒。並行検証の負荷があり、アイドル時の3反復とCUDAは未確認。統合後もアームが環境時間の約88%を占める。
 
-Source: src/reserch_test/reward_redesign_v26/results/c2_backend/backend_benchmark.csv
-Source: src/reserch_test/reward_redesign_v26/results/c2_backend/ppo_equivalence.json
+Source: git efd18901:src/reserch_test/reward_redesign_v26/results/c2_backend/backend_benchmark.csv
+Source: git efd18901:src/reserch_test/reward_redesign_v26/results/c2_backend/ppo_equivalence.json
 
 ## 既存論文再現Notebookのハイブリッド試験
 

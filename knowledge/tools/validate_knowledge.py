@@ -1,5 +1,5 @@
 from pathlib import Path
-import re,json
+import re,json,subprocess
 K=Path(__file__).resolve().parents[1]
 def validate():
     errors=[]; ids=set(); evidence=set(); active={}
@@ -7,7 +7,10 @@ def validate():
     for p in pages:
         t=p.read_text()
         for path in re.findall(r'^Source: (.+)$',t,re.M):
-            if not (K.parent/path).exists(): errors.append(f'{p.name}: missing source {path}')
+            if path.startswith('git '):   # deleted from the working tree, kept in history: "git <rev>:<path>"
+                if subprocess.run(['git','-C',str(K.parent),'cat-file','-e',path[4:]],capture_output=True).returncode:
+                    errors.append(f'{p.name}: missing source {path}')
+            elif not (K.parent/path).exists(): errors.append(f'{p.name}: missing source {path}')
         for link in re.findall(r'\]\(([^):#]+\.md)\)',t):
             if not (p.parent/link).exists(): errors.append(f'{p.name}: missing link {link}')
         for i in re.findall(r'^ID: (DEC-[\w-]+)',t,re.M):
