@@ -395,6 +395,9 @@ class GraspEnv:
                 frames.append(dict(p=p.clone(), v=v.clone(), a=self.a_est.clone(), pref=pk, vref=vk, aref=ak, jref=J[:, k], q=q.clone(), ir=self.ir.clone(),
                                    state=st.clone(), obj=b.obj_p.clone(), axis=b.obj_axis.clone(), depth=depth, excess=excess, contact=b.contact_max.clone(), held=hold.clone(), hit_ref=hit_ref, hit_act=hit_act,
                                    live=f > 0, tip1=e1, tip2=e2))
+        # limits broken in the 0.1 s that is executed: never silent (cost, statistics)
+        ex = torch.stack([(group_norms(x) / self.planner.lim[i]).amax((1, 2)) for i, x in enumerate((V, A, J))], -1).amax(-1)
+        parts['limit'] = -c.w_limit * c.dt * (ex > 1.001).float()
         if self.record:                                                     # replanning boundary: previous reference end -> start of this plan
             s0 = Planner.sample(plan, torch.zeros(N, 1, device=self.device))
             for n, x, r in zip(('p', 'v', 'a'), s0, self.ref):
@@ -402,8 +405,7 @@ class GraspEnv:
             if hasattr(self, 'j_last'):
                 self._add('jump_j', torch.where(self.hist_ok, (s0[3][:, 0, :3] - self.j_last[:, :3]).norm(dim=-1), 0.), 'max')
             self.j_last = J[:, -1]
-            ex = torch.stack([(group_norms(x) / self.planner.lim[i]).amax((1, 2)) for i, x in enumerate((V, A, J))], -1).amax(-1)
-            self._add('exec_viol', (ex > 1.001).float())                    # limits broken in the 0.1 s that is executed
+            self._add('exec_viol', (ex > 1.001).float())
             self._add('exec_ratio', ex, 'max')
             jt, jy = jerk_integral(plan)
             T = plan['T1'] + plan['T2']

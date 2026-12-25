@@ -8,7 +8,8 @@
   python analyze.py tune       settings of the tuned baseline (geometric)
   python analyze.py tasks      T0..T6 for the baseline and stored policies (physics), --runs ...
   python analyze.py heat       initial speed x direction maps (physics), --runs ...
-  python analyze.py yaw        does the best approach yaw depend on the initial velocity? (physics)
+  python analyze.py yaw        the same starts with different grasp yaws (physics, diagnosis only), then yaw_report
+  python analyze.py jerk_contact   the same filter during the grasp contact (800 Hz physics)
   python analyze.py speed      one solver setting: step time and grasp quality (physics), --set solver_pos=8
   python analyze.py starts     one start of the simulator with the drop test
   python analyze.py plots      figures from the json files
@@ -24,7 +25,7 @@ import torch
 
 import evaluate as E
 import gripper as G
-from config import TASKS, make, parse_set, replace
+from config import TASKS, make, parse_set, replace, run_info
 from env import REASONS, GraspEnv
 from trajectory import CLOSING, HOLDING, OPEN, Planner, decode, group_norms, jerk_integral, poly, savgol
 
@@ -36,6 +37,7 @@ DEV = 'cuda:0'
 
 def save(name, x):
     OUT.mkdir(parents=True, exist_ok=True)
+    x = dict(run=run_info(), **x) if isinstance(x, dict) else dict(run=run_info(), rows=x)
     json.dump(x, open(OUT / f'{name}.json', 'w'), indent=1)
     print('->', OUT / f'{name}.json', flush=True)
 
@@ -152,24 +154,28 @@ def table(runs):
 
 # ------------------------------------------------------------------ 3. hold proxy
 CLASSES = ('normal grasp', 'tilted grasp', 'empty closing', 'slipped out', 'dropped', 'knocked away', 'no closing')
-
-
-WEAK = dict(normal={}, weak=dict(friction=0.02, grip_force=1.0), mid=dict(friction=0.02, grip_force=2.0))       # weak, mid: provoke slipping and dropping
+# weak: slips while closing or lifting; pull: a downward force on the held object tears it out during the exit
+WEAK = dict(normal={}, weak=dict(friction=0.02, grip_force=1.0), mid=dict(friction=0.02, grip_force=2.0), pull={})
+SEP = 0.08                                                                  # centre distance object - TCP beyond which the object has left the gripper
 
 
 def grasp_collect(kind, seed, back, N):
-    """Provoked mix of outcomes. The hold window is opened to 40 mm so that the episodes do not end on the proxy under test."""
-    c = make(mode='physics', stage='S5', num_envs=N, seed=seed, open_tol_hi=0.04, max_time=8.0, **WEAK[kind])
+    """Provoked mix of outcomes. Every episode runs on (no end by success or by the proxy under test), 8 s."""
+    c = make(mode='physics', stage='S5', num_envs=N, seed=seed, open_tol=1., open_tol_hi=1., hold_time=99., max_time=8.0, **WEAK[kind])
     env = GraspEnv(c, DEV, back, record=True)
     env.gen.manual_seed(seed)
     g = torch.Generator(DEV).manual_seed(seed + 1)
     u = lambda lo, hi: lo + (hi - lo) * torch.rand(N, generator=g, device=DEV)
-    pick = torch.rand(N, generator=g, device=DEV)
+    pick = torch.rand(N, generator=g, device=DEV) if kind != 'pull' else torch.zeros(N, device=DEV)
     side, fwd, up, dy, vg = u(-0.035, 0.035) * (pick > 0.25), u(-0.03, 0.03) * (pick > 0.25), u(0., 0.045) * (pick > 0.5), u(-0.7, 0.7) * (pick > 0.6), u(0., 0.3) * (pick > 0.4)
-    early = (pick > 0.92)
-    fast = u(0.3, 1.7)
+    early, fast, wait, force = (pick > 0.92), u(0.3, 1.7), u(0.1, 1.5), u(5., 60.)
 
     def fn(e):
+        if kind == 'pull':
+            on = (e.first_hold > 0) & (e.t > e.first_hold + wait) & (e.t < e.first_hold + wait + 0.4)
+            f = torch.zeros(N, 1, 3, device=DEV)
+            f[:, 0, 2] = -force * on
+            back.object.permanent_wrench_composer.set_forces_and_torques_index(forces=f, torques=f * 0, env_ids=torch.arange(N, device=DEV, dtype=torch.int32), is_global=True)
         e.ir = torch.where(early & (e.t > 0.8), True, e.ir)
         t = E.targets(e, vg=vg, dyaw=dy + 1e-9)
         yg = t['pm'][:, 3]
@@ -178,66 +184,52 @@ def grasp_collect(kind, seed, back, N):
         t['pm'][:, :3] += wp * (e.grip.state == OPEN)[:, None]
         t['Te'] = torch.minimum(t['Te'], fast)
         return e.planner.plan(*e.ref, t)
-    dop, st, held, live, lift, tilt, moved = [], [], [], [], [], [], []
+    X = {k: [] for k in ('dop', 'st', 'held', 'live', 'lift', 'tilt', 'moved', 'dist')}
 
     def tick(f, a):
         s = env.scene
-        dop.append((G.opening(f['q'].mean(-1)) - s['d']).cpu())
-        st.append(f['state'].cpu())
-        live.append(a.cpu())
-        held.append(f['held'].cpu())
-        lift.append((f['obj'][:, 2] - s['h'] / 2 - s['top']).cpu())
-        tilt.append(torch.arccos(f['axis'][:, 2].clamp(-1, 1)).cpu())
-        moved.append((f['obj'][:, :2] - s['obj'][:, :2]).norm(dim=-1).cpu())
+        for k, x in dict(dop=G.opening(f['q'].mean(-1)) - s['d'], st=f['state'], live=a, held=f['held'], lift=f['obj'][:, 2] - s['h'] / 2 - s['top'], tilt=torch.arccos(f['axis'][:, 2].clamp(-1, 1)),
+                         moved=(f['obj'][:, :2] - s['obj'][:, :2]).norm(dim=-1), dist=(f['obj'] - f['p'][:, :3]).norm(dim=-1)).items():
+            X[k].append(x.cpu())
     with torch.inference_mode():
-        reason, true, ep = episodes(env, fn, tick)
-    X = {k: torch.stack(v, 1) for k, v in dict(dop=dop, st=st, held=held, live=live, lift=lift, tilt=tilt, moved=moved).items()}
-    return X
+        episodes(env, fn, tick)
+    return {k: torch.stack(v, 1) for k, v in X.items()}
+
+
+def runs_of(x, w):
+    """[N, K] bool -> [N, K]: true for the last w ticks."""
+    y = torch.nn.functional.pad(x.float(), (w - 1, 0))[:, None]
+    return -torch.nn.functional.max_pool1d(-y, w, 1)[:, 0] > 0.5
 
 
 def classify(X):
-    """Outcome class from simulator truth at the end of the episode."""
+    """Outcome from simulator truth. Loss = the object has left the gripper (distance), not a flickering contact: a tilted
+    object swings between the fingers and breaks the velocity condition of the strict hold without being lost."""
     N, K = X['live'].shape
     last = (X['live'].long() * torch.arange(1, K + 1)).amax(1).clamp_min(1) - 1
     ar = torch.arange(N)
     held = X['held'] & X['live']
-    w = 10
-    run = torch.nn.functional.max_pool1d(-torch.nn.functional.max_pool1d(-held.float()[:, None], w, 1), 1)[:, 0]     # held for 0.1 s
-    ever = run.amax(1) > 0.5
-    # held at the end: a majority of the last 0.2 s, robust against single contact dropouts
-    tail = torch.stack([held[ar, (last - i).clamp_min(0)] for i in range(20)], 1).float().mean(1) > 0.5
-    hold_tilt = torch.where(held, X['tilt'], torch.nan).nanquantile(0.9, dim=1).nan_to_num(0.)
-    lifted = (torch.where(held, X['lift'], -9.)).amax(1) > 0.02
+    ever = runs_of(held, 10).any(1)
+    gone = X['dist'][ar, last] > SEP
+    inside = held & (X['dist'] < SEP)
+    tilt = torch.where(inside, X['tilt'], torch.nan).nanquantile(0.9, dim=1).nan_to_num(0.)
+    lifted = torch.where(inside, X['lift'], -9.).amax(1) > 0.02
     closed = ((X['st'] == HOLDING) & X['live']).any(1)
     moved = (X['moved'][ar, last] > 0.02) | (X['tilt'][ar, last] > 0.5)
     cls = torch.full((N,), 6)
     cls[closed & ~ever & ~moved] = 2
     cls[~ever & moved] = 5
-    cls[ever & ~tail & ~lifted] = 3
-    cls[ever & ~tail & lifted] = 4
-    cls[ever & tail & (hold_tilt <= 0.15)] = 0
-    cls[ever & tail & (hold_tilt > 0.15)] = 1
+    cls[ever & gone & ~lifted] = 3
+    cls[ever & gone & lifted] = 4
+    cls[ever & ~gone & (tilt <= 0.15)] = 0
+    cls[ever & ~gone & (tilt > 0.15)] = 1
     return cls, last
-
-
-def proxy_end(X, last, lo, hi):
-    """Hold proxy at the end of the episode: HOLDING and the opening inside the window for the last 0.1 s."""
-    fit = (X['st'] == HOLDING) & (X['dop'] > -lo) & (X['dop'] < hi)
-    ar = torch.arange(len(last))
-    end = torch.stack([fit[ar, (last - i).clamp_min(0)] for i in range(10)], 1).all(1)
-    fit = fit & X['live']
-    any_ = (-torch.nn.functional.max_pool1d(-fit.float()[:, None], 10, 1))[:, 0].amax(1) > 0.5
-    return end, any_
 
 
 def grasp(part):
     N = 1024
-    c = make(mode='physics', stage='S5', num_envs=N, seed=61000, **WEAK[part])
-    back = physics(c)
-    sets = {}
-    for name, seeds in (('calibration', (61000, 61001)), ('test', (62000, 62001))):
-        Xs = [grasp_collect(part, s, back, N) for s in seeds]
-        sets[name] = Xs
+    back = physics(make(mode='physics', stage='S5', num_envs=N, seed=61000, **WEAK[part]))
+    sets = {name: [grasp_collect(part, s, back, N) for s in seeds] for name, seeds in (('calibration', (61000, 61001)), ('test', (62000, 62001)))}
     torch.save(sets, OUT / f'grasp_{part}.pt')
     print('RES', {n: [torch.bincount(classify(X)[0], minlength=7).tolist() for X in Xs] for n, Xs in sets.items()}, flush=True)
 
@@ -245,32 +237,53 @@ def grasp(part):
 def grasp_report():
     data = [torch.load(OUT / f'grasp_{p}.pt') for p in WEAK]
     C = {n: [(X, *classify(X)) for d in data for X in d[n]] for n in ('calibration', 'test')}
+    fits = lambda X, lo, hi: (X['st'] == HOLDING) & (X['dop'] > -lo) & (X['dop'] < hi) & X['live']
 
-    def table_(split, lo, hi):
+    def matrix(split, lo, hi):
+        """rows: class; n, proxy hold at the end of the episode, proxy hold (0.1 s) at any time"""
         m = torch.zeros(7, 3, dtype=torch.long)
         for X, cls, last in C[split]:
-            end, any_ = proxy_end(X, last, lo, hi)
+            r = runs_of(fits(X, lo, hi), 10)
+            end, any_ = r[torch.arange(len(last)), last], r.any(1)
             for k in range(7):
-                s = cls == k
-                m[k] += torch.tensor([int(s.sum()), int((s & end).sum()), int((s & any_).sum())])
+                q = cls == k
+                m[k] += torch.tensor([int(q.sum()), int((q & end).sum()), int((q & any_).sum())])
         return m
-    good = lambda m: (m[:2, 1].sum() / m[:2, 0].sum(), m[2:, 1].sum() / m[2:, 0].sum())
-    sweep = []
-    for hi in (0.004, 0.006, 0.008, 0.010, 0.012, 0.014, 0.016, 0.020, 0.025, 0.03):
-        for lo in (0.004, 0.006, 0.010):
-            t, f = good(table_('calibration', lo, hi))
-            sweep.append(dict(lo=lo, hi=hi, true_positive=float(t), false_positive=float(f)))
-    best = max(sweep, key=lambda r: r['true_positive'] - r['false_positive'])
-    out = dict(classes=CLASSES, sweep_calibration=sweep, best_calibration=best, test={})
-    for n, (lo, hi) in {'stage 1 (6/6 mm)': (.006, .006), 'chosen': (best['lo'], best['hi']), 'config default': (make().open_tol, make().open_tol_hi)}.items():
-        m = table_('test', lo, hi)
-        out['test'][n] = dict(lo=lo, hi=hi, rows={CLASSES[k]: dict(n=int(m[k, 0]), held_at_end=int(m[k, 1]), held_at_any_time=int(m[k, 2])) for k in range(7)},
-                              true_positive=float(good(m)[0]), false_positive=float(good(m)[1]))
-    q = lambda x: [round(1000 * float(v), 1) for v in x.quantile(torch.tensor([0., .05, .5, .95, 1.]))] if len(x) else []
-    ends = {CLASSES[k]: q(torch.cat([X['dop'][torch.arange(len(l)), l][(cls == k) & (X['st'][torch.arange(len(l)), l] == HOLDING)] for X, cls, l in C['calibration']])) for k in range(6)}
-    out['opening_minus_diameter_mm_at_end_min_5_50_95_max'] = ends
+    good = lambda m: (float(m[:2, 1].sum() / m[:2, 0].sum()), float(m[2:, 1].sum() / m[2:, 0].sum()))
+    sweep = [dict(lo=lo, hi=hi, true_positive=good(m)[0], false_positive=good(m)[1]) for hi in (0.004, 0.006, 0.008, 0.010, 0.012, 0.016, 0.020, 0.030) for lo in (0.004, 0.006, 0.010)
+             for m in (matrix('calibration', lo, hi),)]
+    best = max(sweep, key=lambda r: (round(r['true_positive'] - r['false_positive'], 4), -r['hi']))
+    out = dict(classes=CLASSES, separation=SEP, sweep_calibration=sweep, best_calibration=best, test={}, success_delay={})
+    c = make()
+    for n, (lo, hi) in {'stage 1 (-6/+6 mm)': (.006, .006), 'config': (c.open_tol, c.open_tol_hi)}.items():
+        m = matrix('test', lo, hi)
+        out['test'][n] = dict(lo=lo, hi=hi, true_positive=good(m)[0], false_positive=good(m)[1],
+                              rows={CLASSES[k]: dict(n=int(m[k, 0]), proxy_hold_at_end=int(m[k, 1]), proxy_hold_at_any_time=int(m[k, 2])) for k in range(7)})
+    # when is a loss noticed, and what does a longer required hold buy? loss: distance > SEP after a true hold
+    lag, rows = [], {h: [0, 0, 0] for h in (0.1, 0.3, 0.5, 0.8, 1.2, 2.0)}
+    for X, cls, last in C['test']:
+        f = fits(X, c.open_tol, c.open_tol_hi)
+        lost = (X['dist'] > SEP) & X['live'] & (runs_of(X['held'], 10).cumsum(1) > 0)
+        i = ((cls == 3) | (cls == 4)) & lost.any(1)
+        t_loss = lost.float().argmax(1)
+        K = f.shape[1]
+        t_off = torch.where(f, torch.arange(K), -1).amax(1) + 1              # first tick after the last fitting one
+        lag.append((t_off - t_loss)[i & f.any(1)] * 0.01)
+        for h in rows:
+            r = runs_of(f, round(h * 100))
+            t = torch.where(r.any(1), r.float().argmax(1), K - 1)
+            hit = r.any(1)
+            away = X['dist'][torch.arange(len(t)), t] > SEP
+            later = ((cls == 3) | (cls == 4)) & ~away
+            for k, v in enumerate((hit, hit & away, hit & later)):
+                rows[h][k] += int(v.sum())
+    lag = torch.cat(lag)
+    out['proxy_end_minus_loss_s'] = dict(n=len(lag), min_5_50_95_max=[round(float(v), 3) for v in lag.quantile(torch.tensor([0., .05, .5, .95, 1.]))]) if len(lag) else None
+    out['success_delay'] = {f'{h} s': dict(credited=a, object_already_gone=b, lost_later=d) for h, (a, b, d) in rows.items()}
     save('grasp', out)
-    print(json.dumps(out, indent=0)[:6000])
+    print(json.dumps({k: v for k, v in out.items() if k != 'sweep_calibration'}, indent=0))
+    for r in sweep:
+        print({k: round(v, 4) for k, v in r.items()})
 
 
 # ------------------------------------------------------------------ 4. jerk from the measured velocity
@@ -338,6 +351,54 @@ def jerk():
     print('RES', {k: v for k, v in res.items() if k != 'rows'}, flush=True)
 
 
+def jerk_contact():
+    """Grasping motion with 800 Hz physics, velocity recorded at every physics step. Reference: the same filter length in
+    seconds on the 800 Hz signal; the 100 Hz estimate must agree. Shorter filters show how much a 0.25 s window hides."""
+    N = 512
+    c = make(mode='physics', stage='S5', num_envs=N, seed=63000, substeps=8)
+    back = physics(c)
+    env = GraspEnv(c, DEV, back, record=True)
+    vs, up = [], back.scene.update
+
+    def update(dt):
+        up(dt)
+        vs.append(back.robot.data.joint_vel.torch[:, back.jid][:, :4].clone())
+    st, lv, tcon = [], [], []
+
+    def tick(f, a):
+        st.append(f['state'])
+        lv.append(a)
+        tcon.append(f['contact'] * 0 + back.touch)
+    back.scene.update = update
+    with torch.inference_mode():
+        episodes(env, lambda e: E.scripted(e, vg=0.05), tick)
+    back.scene.update = up
+    st, lv = torch.stack(st, 1), torch.stack(lv, 1)
+    v8 = torch.stack(vs, 1)
+    v1 = v8[:, 7::8]
+    K = v1.shape[1]
+    res = {}
+    for name, w in (('0.25 s', 25), ('0.15 s', 15), ('0.09 s', 9)):
+        lo = savgol(v1, 0.01, w, 3, 2)                                      # centre tick i + w // 2
+        hi = savgol(v8, 0.00125, w * 8 + 1, 3, 2)                           # centre step i + 4 w
+        m = w // 2
+        cen = torch.arange(m, K - m, device=DEV)
+        idx = cen * 8 + 7 - 4 * w
+        good = (idx >= 0) & (idx < hi.shape[1])
+        a, b = lo[:, good], hi[:, idx[good]]
+        s1, l1 = st[:, cen[good]], lv.unfold(1, w, 1).all(-1)[:, good]
+        closing = (st == CLOSING).unfold(1, w, 1).any(-1)[:, good]
+        for ph, mask in (('approach', l1 & (s1 == OPEN) & ~closing), ('closing in the window', l1 & closing), ('exit', l1 & (s1 == HOLDING) & ~closing)):
+            r = lambda x, k: float(x[..., k].square().sum(-1)[mask].mean().sqrt())
+            tr, yw = slice(0, 3), slice(3, 4)
+            res[f'{name} {ph}'] = dict(rms_100Hz=r(a, tr), rms_800Hz=r(b, tr), error_rms=r(a - b, tr), yaw_rms_100Hz=r(a, yw), yaw_rms_800Hz=r(b, yw), yaw_error_rms=r(a - b, yw))
+            print('RES', name, ph, {k: round(x, 3) for k, x in res[f'{name} {ph}'].items()}, flush=True)
+    raw = (v8[:, 1:] - v8[:, :-1]) / 0.00125                                # acceleration per physics step: contact impulses
+    raw = raw[:, :-1] * lv.repeat_interleave(8, 1)[:, 2:raw.shape[1] + 1]
+    res['largest acceleration per physics step, median over episodes [m/s2]'] = float(raw[..., :3].norm(dim=-1).amax(1).median())
+    save('jerk_contact', res)
+
+
 # ------------------------------------------------------------------ 5. duration stretching
 def limits(n=8192):
     out = {}
@@ -368,10 +429,26 @@ def limits(n=8192):
                     mx = lambda x: float(x.abs().max()) if x.numel() else 0.
                     feas = pl['ratio'] <= 1
                     f = lambda x: float(x.float().mean())
+                    # why does no duration help? first remedy that makes the plan feasible
+                    bad, cause = ~feas, {}
+                    if bad.any():
+                        i = bad.nonzero()[:, 0]
+                        tg = {q: x[i] for q, x in decode(c, a, ref[0], e.grip.state, e.grasp_p, e.yaw_l).items()}
+                        z4 = torch.zeros(len(i), 4, device=DEV)
+                        r0 = [x[i] for x in ref]
+                        fine, short = tuple(torch.logspace(0, math.log10(60), 48).tolist()), tuple(torch.logspace(-1, math.log10(60), 72).tolist())
+                        trial = lambda st, t_max, v0, a0, vm: Planner(replace(c, stretch=st, t_max=t_max), DEV).plan(r0[0], v0, a0, {**tg, 'vm': vm})['ratio'] <= 1
+                        left = torch.ones(len(i), dtype=torch.bool, device=DEV)
+                        for q, ok in (('other duration factors', trial(fine, c.t_max, r0[1], r0[2], tg['vm'])), ('segment longer than t_max', trial(fine, 30., r0[1], r0[2], tg['vm'])),
+                                      ('shorter than requested', trial(short, 30., r0[1], r0[2], tg['vm'])), ('waypoint velocity', trial(short, 30., r0[1], r0[2], z4)),
+                                      ('initial acceleration', trial(short, 30., r0[1], z4, z4)), ('initial velocity', trial(short, 30., z4, z4, z4))):
+                            cause[q] = float((left & ok).float().mean())
+                            left &= ~ok
+                        cause['other'] = float(left.float().mean())
                     out[f'{task} {method} {("OPEN", "CLOSING", "HOLDING")[state]}'] = dict(
                         start_error=[mx(s0[k][:, 0] - ref[k]) for k in range(3)], waypoint_error=mx((L[0][:, 0] - pl['pm'])[two]),
                         c2_error=[mx((L[k] - R[k])[two]) for k in range(3)], end_error=[mx(Z[0][:, 0] - pl['pe']), mx(Z[1]), mx(Z[2])],
-                        raw_violation=f(pl['raw_ratio'] > 1), infeasible=f(~feas), infeasible_ratio_median_max=[float(x) for x in pl['ratio'][~feas].quantile(torch.tensor([.5, 1.], device=DEV))] if (~feas).any() else [],
+                        causes=cause, raw_violation=f(pl['raw_ratio'] > 1), infeasible=f(~feas), infeasible_ratio_median_max=[float(x) for x in pl['ratio'][~feas].quantile(torch.tensor([.5, 1.], device=DEV))] if (~feas).any() else [],
                         infeasible_by_order=[f(pl['orders'][:, k] > 1) for k in range(3)],
                         between_samples=f(feas & (dense.amax(-1) > 1)), between_samples_max=float(dense[feas].max()), between_samples_over_2pct=f(feas & (dense.amax(-1) > 1.02)),
                         corrected=f(pl['corrected']), correction_median=float(pl['correction'].median()), correction_max=float(pl['correction'].max()),
@@ -379,7 +456,7 @@ def limits(n=8192):
     save('limits', out)
     for k, r in out.items():
         print('RES', k, f"raw {r['raw_violation']:.3f} infeasible {r['infeasible']:.4f} {['%.2f' % x for x in r['infeasible_ratio_median_max']]} orders {['%.4f' % x for x in r['infeasible_by_order']]} between {r['between_samples']:.3f} max {r['between_samples_max']:.3f} >2% {r['between_samples_over_2pct']:.4f} "
-              f"corr {r['corrected']:.2f} med {r['correction_median']:.2f} max {r['correction_max']:.1f} tmax {r['at_t_max']:.3f} C2 {['%.0e' % x for x in r['c2_error']]} wp {r['waypoint_error']:.0e} start {['%.0e' % x for x in r['start_error']]}")
+              f"corr {r['corrected']:.2f} med {r['correction_median']:.2f} max {r['correction_max']:.1f} tmax {r['at_t_max']:.3f} C2 {['%.0e' % x for x in r['c2_error']]} wp {r['waypoint_error']:.0e} start {['%.0e' % x for x in r['start_error']]} causes { {q: round(x, 2) for q, x in r['causes'].items()} }")
 
 
 # ------------------------------------------------------------------ 9. speed at the waypoint
@@ -484,40 +561,95 @@ def heat(runs, per=128, seeds=(71000, 71001), out='heat'):
     save(out, dict(speeds=SPEEDS, dirs=DIRS, runs=res))
 
 
-def yaw(per=64, offs=(-60, -30, 0, 30, 60), vgs=(0., 0.1)):
-    """The same starts with different approach yaws (offset from the bearing, sign: towards the side of the initial velocity)."""
-    N = per * len(SPEEDS) * len(DIRS)
-    c = make(mode='physics', num_envs=N, seed=72000, **ISO)
-    env = GraspEnv(c, DEV, physics(c), record=True)
-    cells(env, per)
-    res, S = [], {}
-    with torch.inference_mode():
-        for v in vgs:
+YAWS = {'T0': TASKS['T0'], 'T4': TASKS['T4'], 'T5': TASKS['T5'], 'T6': TASKS['T6'], 'T4+T6': {**TASKS['T4'], 'obj_corner': 1.0}}
+
+
+def yaw(names=None, n=1024, offs=(-75, -50, -25, 0, 25, 50, 75), v=0.1):
+    """Diagnosis only, never used by a policy: the same starts grasped with different yaws (offset from the bearing of the
+    object at the start, positive = counter-clockwise), baseline motion passing the waypoint with 0.1 m/s along the yaw."""
+    wrap = lambda x: torch.remainder(x + math.pi, 2 * math.pi) - math.pi
+    back = physics(make(mode='physics', stage='S5', num_envs=n, seed=72000))
+    for t in names or YAWS:
+        c = make(**{**YAWS[t], 'task': t}, mode='physics', num_envs=n, seed=72000)
+        env = GraspEnv(c, DEV, back, record=True)
+        rec = {}
+        with torch.inference_mode():
             for o in offs:
                 env.gen.manual_seed(c.seed)
-                env.reset(torch.ones(N, dtype=torch.bool, device=DEV))      # look at the starts first, then draw the same again
-                to = env.grasp_p[:, :2] - env.ref[0][:, :2]
-                cr = to[:, 0] * env.ref[1][:, 1] - to[:, 1] * env.ref[1][:, 0]
-                sg = torch.where(cr >= 0, 1., -1.)
-                env.gen.manual_seed(c.seed)
-                k = E.rollout(env, lambda e: E.scripted(e, vg=v, dyaw=sg * o * math.pi / 180 + 1e-9))
-                S[(v, o)] = (k['true_success'] > 0, k['jerk_int'], k['excess_max'], k['time'])
-                print('RES', v, o, float(S[(v, o)][0].float().mean()), flush=True)
-    cell = torch.arange(N, device=DEV) // per
-    for v in vgs:
-        ok = torch.stack([S[(v, o)][0] for o in offs], 1)
-        cost = torch.stack([torch.where(S[(v, o)][0], S[(v, o)][1], 1e9) for o in offs], 1)
-        best = cost.argmin(1)
-        z = offs.index(0)
-        for i in range(len(SPEEDS) * len(DIRS)):
-            s = cell == i
-            both = s & ok[:, z]
-            res.append(dict(vg=v, speed=SPEEDS[i // len(DIRS)], dir=DIRS[i % len(DIRS)], success_by_offset=[float(ok[s, j].float().mean()) for j in range(len(offs))],
-                            any_success=float(ok[s].any(1).float().mean()), jerk_bearing=float(cost[both, z].median()) if both.any() else None, jerk_best=float(cost[both].amin(1).median()) if both.any() else None,
-                            best_share=[float((best[s & ok.any(1)] == j).float().mean()) for j in range(len(offs))]))
-    save('yaw', dict(offsets_deg=offs, rows=res))
-    for r in res:
-        print('RES', r['vg'], r['speed'], r['dir'], 'succ', [round(x, 2) for x in r['success_by_offset']], 'any', round(r['any_success'], 2), 'jerk', r['jerk_bearing'] and round(r['jerk_bearing'], 1), r['jerk_best'] and round(r['jerk_best'], 1), 'best', [round(x, 2) for x in r['best_share']], flush=True)
+                k = E.rollout(env, lambda e: E.scripted(e, vg=v, dyaw=o * math.pi / 180 + 1e-9))
+                rec[o] = {q: k[q].cpu() for q in ('true_success', 'jerk_int', 'jerk_yaw_int', 'excess_max', 'time', 'return', 'reason', 'knocked', 'exec_ratio', 'path')}
+                print('RES', t, o, 'success', round(float(rec[o]['true_success'].mean()), 3), 'return', round(float(rec[o]['return'].mean()), 2), flush=True)
+            env.gen.manual_seed(c.seed)
+            env.reset(torch.ones(n, dtype=torch.bool, device=DEV))          # the same starts again: covariates
+            s, (p, v0, _) = env.scene, env.ref
+            to = env.grasp_p[:, :2] - p[:, :2]
+            b = torch.atan2(to[:, 1], to[:, 0])
+            exit_ = s['region'] - s['obj'][:, :2]
+            cov = dict(yaw_error=wrap(p[:, 3] - b), v_side=(torch.cos(b) * v0[:, 1] - torch.sin(b) * v0[:, 0]) / 0.5, v_along=(torch.cos(b) * v0[:, 0] + torch.sin(b) * v0[:, 1]) / 0.5, yaw_rate=v0[:, 3],
+                       edge_side=wrap(torch.atan2(-s['edge_n'][:, 1], -s['edge_n'][:, 0]) - b), distance=to.norm(dim=-1),
+                       exit_side=wrap(torch.atan2(-exit_[:, 1], -exit_[:, 0]) - b) if c.exit_mode == 'region' else torch.zeros(n, device=DEV))
+        torch.save(dict(offs=offs, rec=rec, cov={q: x.cpu() for q, x in cov.items()}, run=run_info(), config=c.__dict__), OUT / f'yaw_{t}.pt')
+
+
+def yaw_report():
+    """exit_side, edge_side: yaw offset for which the way straight back points to the exit disc / leaves perpendicular to the edge."""
+    out = {}
+    deg = 180 / math.pi
+    for f in sorted(OUT.glob('yaw_*.pt')):
+        d = torch.load(f)
+        offs, rec, cov = list(d['offs']), d['rec'], d['cov']
+        M = {q: torch.stack([rec[o][q] for o in offs], 1).float() for q in rec[0]}
+        ok, z = M['true_success'] > 0, offs.index(0)
+        O = torch.tensor(offs).float()
+        n = len(ok)
+        half = torch.arange(n) % 2 == 0
+        r = dict(by_offset={o: dict(success=float(ok[:, i].float().mean()), **{q: float(M[q][ok[:, i], i].median()) for q in ('jerk_int', 'jerk_yaw_int', 'time', 'path')}, excess_mm=float(1000 * M['excess_max'][ok[:, i], i].median()),
+                                    excess_rate=float((M['excess_max'][ok[:, i], i] > 1e-3).float().mean()), knocked=float((M['knocked'][:, i] > 0).float().mean()), ret=float(M['return'][:, i].mean()),
+                                    exit_misalignment_deg=float((O[i] - cov['exit_side'] * deg).abs().median())) for i, o in enumerate(offs)}, objectives={})
+        fit_cols = [q for q in cov if float(cov[q].std()) > 1e-6]
+        X = torch.stack([cov[q] for q in fit_cols] + [torch.ones(n)], 1)
+        for name, score in (('jerk', torch.where(ok, M['jerk_int'], 1e6)), ('excess', torch.where(ok, 1000 * M['excess_max'] + 1e-3 * M['jerk_int'], 1e6)), ('time', torch.where(ok, M['time'], 1e6)), ('reward', -M['return'])):
+            use = ok.any(1)
+            best = score.argmin(1)
+            y = O[best]
+            rank = lambda x: x.argsort().argsort().float()
+            rho = {q: float(torch.corrcoef(torch.stack((rank(cov[q][use]), rank(y[use]))))[0, 1]) for q in fit_cols}
+            # is it usable? linear cost model per offset on one half, applied to the other half
+            tr, te = half & use, ~half
+            cost = torch.where(ok, score, score[ok].max() + score[ok].std()) if name != 'reward' else score
+            Q = torch.cat((X, X[:, :-1] ** 2), 1)
+            W = torch.linalg.lstsq(Q[tr], cost[tr]).solution
+            pick = (Q @ W).argmin(1)
+            ar = torch.arange(n)
+
+            def stat(i):
+                g = ok[ar, i] & te
+                both = g & ok[:, z]
+                return dict(success=float(ok[ar, i][te].float().mean()), jerk=float(M['jerk_int'][ar, i][both].median()), excess_mm=float(1000 * M['excess_max'][ar, i][both].mean()), time=float(M['time'][ar, i][both].median()), ret=float(M['return'][ar, i][te].mean()))
+            fixed = int(torch.stack([cost[tr, i].mean() for i in range(len(offs))]).argmin())
+            r['objectives'][name] = dict(best_offset_share=[float((best[use] == i).float().mean()) for i in range(len(offs))], spearman_best_offset=rho,
+                                         held_out=dict(bearing=stat(torch.full((n,), z)), best_fixed_offset=dict(offset=offs[fixed], **stat(torch.full((n,), fixed))), rule_from_state=stat(pick), hindsight=stat(best)))
+        # reward and success by the side of the exit
+        bins = {}
+        if 'exit_side' in fit_cols:
+            e = cov['exit_side'] * deg
+            for lo, hi in ((-180, -60), (-60, -20), (-20, 20), (20, 60), (60, 180)):
+                q = (e >= lo) & (e < hi)
+                bins[f'{lo}..{hi}'] = dict(n=int(q.sum()), success=[round(float(ok[q, i].float().mean()), 3) for i in range(len(offs))], jerk=[round(float(M['jerk_int'][q & ok[:, i], i].median()), 2) for i in range(len(offs))],
+                                           ret=[round(float(M['return'][q, i].mean()), 2) for i in range(len(offs))])
+        r['by_exit_side_deg'] = bins
+        out[f.stem[4:]] = r
+    save('yaw', dict(offsets_deg=offs, conditions=out))
+    for t, r in out.items():
+        print('==', t)
+        for o, x in r['by_offset'].items():
+            print('  ', o, {k: round(v, 3) for k, v in x.items()})
+        for k, x in r['objectives'].items():
+            print('  *', k, 'share', [round(v, 2) for v in x['best_offset_share']], 'rho', {q: round(v, 2) for q, v in x['spearman_best_offset'].items()})
+            for q, y in x['held_out'].items():
+                print('       ', q, {a: round(v, 3) for a, v in y.items()})
+        for k, x in r['by_exit_side_deg'].items():
+            print('   exit', k, x)
 
 
 # ------------------------------------------------------------------ figures
@@ -575,7 +707,7 @@ def speed(over):
         env = GraspEnv(c, DEV, back, record=True)
         k = E.rollout(env, lambda e: E.scripted(e, vg=0.1))
         s = E.summarize(k)
-    r = dict(over=over, num_envs=env.N, step_ms=1000 * dt, policy_steps_per_s=env.N / dt, gpu_mem_gb=(mem[1] - mem[0]) / 2 ** 30,
+    r = dict(run=run_info(), over=over, num_envs=env.N, step_ms=1000 * dt, policy_steps_per_s=env.N / dt, gpu_mem_gb=(mem[1] - mem[0]) / 2 ** 30,
              **{q: s[q] for q in ('success_true', 'success_proxy', 'knocked', 'true_drop', 'slip_obj_ok', 'tilt_ok', 'track_err_ok', 'v_at_ir_ok', 'ir_to_hold_ok', 'contact_any', 'sim_fault', 'timeout')})
     open(OUT / 'speed.jsonl', 'a').write(json.dumps(r) + '\n')
     print('RES', json.dumps(r), flush=True)
@@ -598,7 +730,7 @@ if __name__ == '__main__':
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     {'table': lambda: table(a.runs), 'grasp': lambda: grasp(a.part), 'grasp_report': grasp_report, 'tune': tune, 'jerk': jerk, 'limits': limits, 'vg': vg,
-     'tasks': lambda: tasks(a.runs, a.episodes, a.tasks, a.out or 'tasks'), 'speed': lambda: speed(parse_set(a.set)), 'starts': starts, 'plots': plots, 'heat': lambda: heat(a.runs, out=a.out or 'heat'), 'yaw': yaw}[a.what]()
+     'tasks': lambda: tasks(a.runs, a.episodes, a.tasks, a.out or 'tasks'), 'speed': lambda: speed(parse_set(a.set)), 'starts': starts, 'plots': plots, 'heat': lambda: heat(a.runs, out=a.out or 'heat'), 'yaw': lambda: yaw(a.tasks), 'yaw_report': yaw_report, 'jerk_contact': jerk_contact}[a.what]()
     sys.stdout.flush()
     if 'sim' in sys.modules and sys.modules['sim']._app is not None:
         os._exit(0)

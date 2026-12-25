@@ -17,7 +17,7 @@ from pathlib import Path
 import torch
 
 import gripper as G
-from config import TASKS, Config, make, parse_set, replace
+from config import TASKS, Config, make, parse_set, replace, run_info
 from trajectory import CLOSING, HOLDING, OPEN, wrap
 
 HERE = Path(__file__).resolve().parent
@@ -222,6 +222,7 @@ def summarize(k):
                raw_viol_rate=m(get('raw_viol') / steps), viol_rate=m(get('viol') / steps), corrected_rate=m(get('corrected') / steps),
                correction_s=m(get('correction') / steps), slip_s=m(get('slip')), yaw_change=m(get('dyaw')), reject=m(get('reject')), sim_fault=m(get('fault')),
                start_bad=1 - m(get('start_ok')), hit_act=m(get('hit_act')), hit_ref=m(get('hit_ref')), contact_any=m(get('contact_table_all') > 0.5),
+               success_in_limits=m(ok & (get('exec_ratio') <= 1.01)),               # true success without breaking a limit by more than 1 %
                exec_viol_rate=m(get('exec_viol') / steps), exec_viol_episodes=m(get('exec_viol') > 0), postponed_rate=m(get('postponed') / steps))
     q = dict(time='time', path='path', jerk_int='jerk_int', jerk_max='jerk_max', jerk_act_int='jerk_act_int', v_max='v_max', a_max='a_max',
              depth_tcp='depth_tcp', depth_max='depth_max', excess_max='excess_max', excess_int='excess_int', edge_excess_max='edge_excess_max',
@@ -244,6 +245,10 @@ def summarize(k):
     for n, x in q.items():
         out[n] = m(x)
         out[n + '_ok'] = float(x[ok].mean()) if ok.any() else math.nan
+    for n in ('jerk_dimless', 'jerk_int', 'jerk_rms', 'jerk_max', 'time', 'excess_max', 'jact_rms', 'jact_free_rms', 'jerk_yaw_rms'):
+        if n in q and ok.any():                                             # [25, 50, 75, 95 %] over the true successes
+            out[n + '_q'] = [float(v) for v in q[n][ok].float().quantile(torch.tensor([.25, .5, .75, .95], device=ok.device))]
+    out['jerk_dimless_ok'] = out.get('jerk_dimless_q', [0, math.nan])[1]         # median: T^5 makes the mean follow a few slow episodes
     for n in ('return', 'discounted'):
         out[n + '_ok'] = float(k[n][ok].mean()) if ok.any() else math.nan
     out['parts'] = {n[2:]: m(x) for n, x in k.items() if n.startswith('r_')}
@@ -314,7 +319,7 @@ def reward_check(out, episodes=256, **over):
     print(text)
     if out:
         Path(out).mkdir(parents=True, exist_ok=True)
-        json.dump(dict(config=c.__dict__, motions=rows, checks=chk, weights=sweep), open(Path(out) / 'reward_check.json', 'w'), indent=1)
+        json.dump(dict(run=run_info(), config=c.__dict__, motions=rows, checks=chk, weights=sweep), open(Path(out) / 'reward_check.json', 'w'), indent=1)
         (Path(out) / 'reward_check.md').write_text(text)
     return rows, chk
 
@@ -664,7 +669,7 @@ def main():
                   f"time {s['time_ok']:.2f} jerk2 {s['jerk_int_ok']:.2f} rms {s['jerk_rms_ok']:.2f} max {s['jerk_max_ok']:.2f} v_ir {s['v_at_ir_ok']:.3f} v_hold {s['v_at_hold_ok']:.3f}", flush=True)
         if a.what == 'eval' and a.out:
             Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-            json.dump(dict(mode=first.mode, stage=first.stage, episodes=a.episodes, seed=a.seed, results=res), open(a.out, 'w'), indent=1)
+            json.dump(dict(run=run_info(), mode=first.mode, stage=first.stage, episodes=a.episodes, seed=a.seed, results=res), open(a.out, 'w'), indent=1)
     sys.stdout.flush()
     import sim
     if sim._app is not None:

@@ -38,7 +38,7 @@ class Config:
     v_lim: tuple = (0.5, 0.3, 90 * DEG)  # horizontal, vertical, yaw
     a_lim: tuple = (1.0, 0.6, 180 * DEG)
     j_lim: tuple = (5.0, 3.0, 720 * DEG)
-    stretch: tuple = (1.0, 1.25, 1.6, 2.0, 2.6, 3.4, 4.5, 6.0, 8.5, 12.0, 17.0)   # duration factors tried by the constraint handling
+    stretch: tuple = tuple(round(50.0 ** (i / 31), 4) for i in range(32))   # duration factors tried by the constraint handling; 50 x 0.1 s = t_max (stage 1: 11 factors up to 17, too short while closing)
     t_max: float = 5.0                   # longest segment after stretching
     plan_samples: int = 24               # samples per segment for limits and predicted costs
     # gripper (provisional: speed, force, delay, noise)
@@ -51,7 +51,7 @@ class Config:
     hold_speed: float = 0.005            # finger speed below which closing counts as finished
     hold_ticks: int = 3
     open_tol: float = 0.006              # proxy hold: opening > known diameter - open_tol ...
-    open_tol_hi: float = 0.016           # ... and < known diameter + open_tol_hi (a tilted object is wider; stage 1: 0.006)
+    open_tol_hi: float = 0.010           # ... and < known diameter + open_tol_hi (a tilted object is wider; stage 1: 0.006; chosen in analyze.py grasp)
     table_proxy: str = 'reference'       # table interference from map + 'reference' pose | 'actual' pose (stage 1; misses contacts)
     # virtual EE drive (gravity compensated, not the dynamics of the real arm)
     ee_kp: float = 6000.0
@@ -109,6 +109,7 @@ class Config:
     w_jerk: float = 4.0                  # 1: braking first (twice the jerk) costs almost nothing; 8: slower motions start to pay off
     lam_yaw_jerk: float = 0.3
     w_time: float = 0.3
+    w_limit: float = 2.0                 # per second while the executed reference breaks a motion limit (no duration kept them)
     w_pred: float = 0.1                  # predicted trajectory (time averages), on top of the executed part
     w_pred_hit: float = 2.0              # share of the predicted trajectory inside the table board (0.2 taught too little)
     # success
@@ -184,6 +185,16 @@ def make(**kw):
     return c
 
 
+def run_info():
+    """Commit, state of the working tree and command, stored next to every result."""
+    import subprocess
+    import sys
+    import time
+    from pathlib import Path
+    git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, cwd=Path(__file__).resolve().parent).stdout.strip()
+    return dict(commit=git('rev-parse', 'HEAD'), uncommitted_code=bool(git('status', '--porcelain', '--', '*.py')), command=' '.join(sys.argv), time=time.strftime('%F %T'))
+
+
 def parse_set(items):
     """['key=json', ...] -> dict."""
     out = {}
@@ -196,4 +207,4 @@ def parse_set(items):
     return out
 
 
-__all__ = ['Config', 'STAGES', 'TASKS', 'make', 'parse_set', 'replace', 'DEG']
+__all__ = ['run_info', 'Config', 'STAGES', 'TASKS', 'make', 'parse_set', 'replace', 'DEG']

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import torch
 
-from config import STAGES, TASKS, make, parse_set, replace
+from config import STAGES, TASKS, make, run_info, parse_set, replace
 
 
 def runner_cfg(c):
@@ -62,6 +62,7 @@ def main():
     env = sim.make_env(c)                                                   # may restart the process (sim self check)
     out.mkdir(parents=True, exist_ok=True)
     c.save(out / 'config.json')
+    json.dump(run_info(), open(out / 'run.json', 'w'), indent=1)
     alg = build(env, c)
     if a.init:
         alg.load(torch.load(a.init, map_location=env.device, weights_only=False)['alg'], None, True)
