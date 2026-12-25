@@ -396,7 +396,7 @@ def jerk_contact():
             res[f'{name} {ph}'] = dict(rms_100Hz=r(a, tr), rms_800Hz=r(b, tr), error_rms=r(a - b, tr), yaw_rms_100Hz=r(a, yw), yaw_rms_800Hz=r(b, yw), yaw_error_rms=r(a - b, yw))
             print('RES', name, ph, {k: round(x, 3) for k, x in res[f'{name} {ph}'].items()}, flush=True)
     raw = (v8[:, 1:] - v8[:, :-1]) / 0.00125                                # acceleration per physics step: contact impulses
-    raw = raw[:, :-1] * lv.repeat_interleave(8, 1)[:, 2:raw.shape[1] + 1]
+    raw = raw[:, :-1] * lv.repeat_interleave(8, 1)[:, 2:raw.shape[1] + 1][..., None]
     res['largest acceleration per physics step, median over episodes [m/s2]'] = float(raw[..., :3].norm(dim=-1).amax(1).median())
     save('jerk_contact', res)
 
@@ -538,7 +538,7 @@ def heat(runs, per=128, seeds=(71000, 71001), out='heat'):
     """Only the horizontal initial velocity differs between the cells (no yaw rate, vertical speed or acceleration)."""
     N = per * len(SPEEDS) * len(DIRS)
     back, res = physics(make(mode='physics', stage='S5', num_envs=N, seed=71000)), {}
-    for r in ['scripted', 'scripted tuned'] + runs:
+    for r in ['scripted', 'scripted tuned', 'scripted brake'] + runs:
         c = replace(cfg_of(r, mode='physics', num_envs=N, seed=71000, **ISO), table_proxy='reference', open_tol_hi=make().open_tol_hi)
         env = GraspEnv(c, DEV, back, record=True)
         cells(env, per)
@@ -687,6 +687,26 @@ def plots():
         fig.savefig(f.with_suffix('.png'), dpi=100)
         plt.close(fig)
         print(f.with_suffix('.png'))
+    # squared jerk against excess depth: success alone does not separate the methods
+    d = {k: v for f in ('tasks_T0_T3', 'tasks_T4_T6') for k, v in json.load(open(OUT / f'{f}.json')).items()}
+    fig, ax = plt.subplots(1, 4, figsize=(15, 4.4), sharey=True)
+    for a, t in zip(ax, ('T2', 'T4', 'T5', 'T6')):
+        for r, name in (('scripted', 'straight'), ('scripted tuned', 'tuned'), ('scripted brake', 'stop first'), ('results/phys_D0', 'stage-1 D0'), ('results/stage2/T5_D0', 'D0'), ('results/stage2/T5_D05', 'D0.5')):
+            v = d.get(f'{t} {r}')
+            if not isinstance(v, dict) or t == 'T6' and r == 'scripted tuned':      # T6: the tuned numbers equal the straight motion
+                continue
+            x, y = v['jerk_int_ok'], 100 * v['excess_rate']
+            up = r == 'results/phys_D0' or r.startswith('scripted') and not (r == 'scripted' and t in ('T2', 'T6'))
+            a.scatter(x, y, s=70, color='#8a8984' if r.startswith('scripted') else '#257de0', edgecolor='white', zorder=3)
+            a.annotate(f"{name}\n{100 * v['success_true']:.0f} %", (x, y), xytext=(0, 7 if up else -7), textcoords='offset points', ha='center', va='bottom' if up else 'top', fontsize=8)
+        a.set(xlim=(3.5, 13), ylim=(-13, 78), xlabel='squared jerk integral, successes [m2/s5]')
+        a.set_title({'T2': 'T2 fast start', 'T4': 'T4 demanded exit region', 'T5': 'T5 moving start + exit region', 'T6': 'T6 object at a corner'}[t], fontsize=10)
+        a.grid(color='#e8e7e3')
+    ax[0].set_ylabel('episodes with excess depth > 1 mm [%]')
+    fig.suptitle('Lower left is better. Labels: true success. Grey: scripted baselines, blue: learned (one seed, D0 and D0.5 after 5 M). 1024 episodes each. D1 (4-23 % success) not shown.', fontsize=9)
+    fig.tight_layout()
+    fig.savefig(OUT / 'tradeoff.png', dpi=110)
+    plt.close(fig)
 
 
 # ------------------------------------------------------------------ 14. solver settings against speed and grasp quality

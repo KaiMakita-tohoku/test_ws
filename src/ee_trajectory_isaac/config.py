@@ -20,7 +20,7 @@ class Config:
     substeps: int = 2                    # physics steps per tick (200 Hz)
     solver_pos: int = 16                 # PhysX solver iterations
     solver_vel: int = 2
-    replicate: bool = False              # True failed the start self check in 2 of 10 starts
+    replicate: bool = False              # the start self check fails now and then with both settings (README)
     replan_ticks: int = 10               # policy period 0.1 s
     max_time: float = 15.0
     # action ranges

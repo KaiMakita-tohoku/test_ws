@@ -13,6 +13,9 @@
 - IRの反応や指の閉鎖完了を把持成功と呼ばない。Geometricモードの成功を物理的な把持成功と呼ばない。Oracle MapをLiDARと呼ばない。
 - 対象物をグリッパに固定しない（Physicsモード）。
 - `src/urdf_zentai`、`src/ee_trajectory_rl`、`src/ee_trajectory_generator`、`~/isaacsim` は読むだけ。`results/` の既存の実験を上書きしない。
+- 把持Yawの総当たり（`analyze.py yaw`）は診断専用。方策の実行に組み込まない。
+- ベースライン（`scripted`、`scripted tuned`、`scripted brake`）を比較から外さず、方策と同じ離脱指定と運動制約を与える。
+- 物理は200 Hz・反復16を維持する。下げると真の保持が崩れ、代理判定では気づけない。
 - 数時間以上のGPU学習は、条件と予算を示して承認を得てから。
 
 ## 高速化
@@ -25,7 +28,7 @@
 - 新しいファイルやレポートを増やさない。結果はREADMEの「結果」に追記する。
 
 ## 注意（既知の不具合）
-- Isaac Sim 6.0.1 は起動時に机の接触計算が抜けることがある（`replicate_physics=True` で10回中2回）。起動時の落下試験
+- Isaac Sim 6.0.1 は起動時に物体と机の接触が抜けることがある（全環境のことも一部だけのこともある。`replicate_physics` のどちらでも起きた）。起動時の落下試験
   （`sim.PhysicsBackend._self_check`）が不合格ならプロセスを起動し直す。外さないこと。`sim_fault`（一度も接触せずに物体が落ちた話の数）が
   0.5%を超えたら原因を調べるまで結果を使わない。`phys_D1` のログは旧定義の誤検知（README「未解決事項」）。
 

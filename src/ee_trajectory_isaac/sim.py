@@ -67,7 +67,7 @@ class PhysicsBackend:
                 'fingers': ImplicitActuatorCfg(joint_names_expr=['slide_.*'], stiffness=c.finger_kp, damping=c.finger_kd,
                                                effort_limit_sim=c.grip_force)})
         cp = su.CollisionPropertiesCfg(contact_offset=0.003, rest_offset=0.0)
-        scene = InteractiveSceneCfg(num_envs=N, env_spacing=4.0, replicate_physics=c.replicate)      # True failed the self check in 2 of 10 starts, False in 0 of 10
+        scene = InteractiveSceneCfg(num_envs=N, env_spacing=4.0, replicate_physics=c.replicate)      # both settings fail the self check now and then (README)
         scene.light = AssetBaseCfg(prim_path='/World/light', spawn=su.DomeLightCfg(intensity=2500.0, color=(0.9, 0.9, 0.95)))
         scene.robot = rob
         scene.table = RigidObjectCfg(prim_path='{ENV_REGEX_NS}/Table', spawn=su.CuboidCfg(
@@ -122,9 +122,9 @@ class PhysicsBackend:
         open(path, 'a').write(json.dumps(row) + '\n')
 
     def _self_check(self):
-        """Isaac Sim 6.0.1 sometimes starts with the kinematic table missing from the contact computation (seen in about
-        1 of 6 starts, all environments at once, no error message). Drop the objects on the tables; on failure restart
-        the process (at most 5 times) instead of training on a broken scene."""
+        """Isaac Sim 6.0.1 sometimes starts without contact between object and table: free fall, no error message, in all or
+        only some environments, and the same command passes when restarted (stage 2: 3 of 54 starts). Drop the objects on
+        the tables; on failure restart the process (at most 5 times) instead of training on a broken scene."""
         import os
         import sys
         N, d = self.cfg.num_envs, self.dims
@@ -143,10 +143,10 @@ class PhysicsBackend:
         for _ in range(40):
             self.advance(p, p * 0, p * 0, torch.full((N,), G.TRAVEL, device=self.device))
         off = (self.obj_p[:, 2] - rest).abs() > 0.003
-        bad, i = int(off.sum()), off.nonzero()[:8, 0]
+        bad, i = int(off.sum()), off.nonzero()[:8, 0]                       # details of the first 8, ids of all
         f = self.F[i] if bad else self.F[:0]
         tab = self.table.data.root_link_pos_w.torch - self.org
-        self._log('self check', failed=bad, envs=i.tolist(), object_pos=self.obj_p[i].tolist(), object_vel=self.obj_v[i].tolist(), expected_z=rest[i].tolist(), table_pos=tab[i].tolist(),
+        self._log('self check', failed=bad, envs=off.nonzero()[:, 0].tolist(), object_pos=self.obj_p[i].tolist(), object_vel=self.obj_v[i].tolist(), expected_z=rest[i].tolist(), table_pos=tab[i].tolist(),
                   object_size=torch.stack((d['d'], d['h'], d['m']), 1)[i].tolist(), gripper_contact=f.tolist(), physics_steps=40 * self.cfg.substeps + 4)
         tries = int(os.environ.get('EE_SIM_RESTARTS', 0))
         if bad:
