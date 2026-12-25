@@ -55,8 +55,9 @@ def targets(e, eta0=1.8, t_exit=1.7, back=0.55, up=0.15, dp=(0, 0, 0), vg=0., dy
     e.script_exit = hold
     pe = torch.cat((hold[:, :3] + vec(-back, 0., up), yg[:, None]), -1)
     if region and e.cfg.exit_mode == 'region':
-        pe = torch.cat((e.scene['region'], pe[:, 2:]), -1)
-        t_exit = t_exit * ((pe[:, :3] - hold[:, :3]).norm(dim=-1) / 0.57).clamp_min(1.)
+        on = e.scene['demand'] > 0
+        pe = torch.where(on[:, None], torch.cat((e.scene['region'], pe[:, 2:]), -1), pe)
+        t_exit = t_exit * torch.where(on, ((pe[:, :3] - hold[:, :3]).norm(dim=-1) / 0.57).clamp_min(1.), 1.)
     eta = torch.where(fresh, eta0, e.eta).clamp_min(0.1)
     T_hold = torch.where(e.first_hold > 0, (t_exit - (e.t - e.first_hold)).clamp_min(0.3), t_exit)
     return dict(single=st == HOLDING, Tm=eta, pm=wp, vm=torch.stack((c * vg, s * vg, c * 0, c * 0), -1), Te=T_hold + torch.zeros_like(eta), pe=pe)
@@ -421,7 +422,7 @@ def draw(rec, i, path, stride=4):
             a.plot([pl['pm'][0] - L * math.cos(yg), pl['pm'][0]], [pl['pm'][1] - L * math.sin(yg), pl['pm'][1]], 'm-', lw=3, alpha=.4)
         v0 = rec['frames'][0]['vref'][i]
         a.annotate('', P[0, :2] + 0.5 * v0[:2], P[0, :2], arrowprops=dict(arrowstyle='->', color='tab:red', lw=1.8))
-        if c.exit_mode == 'region':
+        if sc['demand'] > 0:
             a.add_patch(plt.Circle(sc['region'], c.region_r, color='tab:green', fill=False, lw=1.5, ls='--'))
         a.set(xlim=(o0[0] - lim * 1.25, o0[0] + lim * 1.25), ylim=(o0[1] - lim, o0[1] + lim), title='top view [m]', aspect='equal')
         a = axs[1]                                                          # side view (vertical plane along the edge normal)

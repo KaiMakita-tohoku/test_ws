@@ -88,6 +88,7 @@ class Config:
     obj_corner: float = 0.0              # share of objects placed near a table corner (both edges within obj_edge)
     # demanded exit: a disc outside the table that the object has to reach
     exit_mode: str = 'free'              # 'free' | 'region'
+    exit_share: float = 1.0              # 'region': share of the episodes with a demand (mask 1), the others leave freely (mask 0)
     region_r: float = 0.12
     region_sdf: float = 0.25             # distance of the disc centre from the table outline
     region_fan: float = 75.0             # direction object -> centre around the outward edge normal [deg]

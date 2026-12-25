@@ -51,6 +51,8 @@ def policy(run, env, c, task='T2'):
     """'scripted', 'scripted tuned' (settings of tune.json for the condition) or a run directory -> plan function."""
     if run == 'scripted':
         return E.scripted
+    if run == 'scripted brake':                                             # stops first, then the plain baseline
+        return E._brake_first
     if run == 'scripted tuned':
         kw = json.load(open(OUT / 'tune.json'))[task]['best']
         return lambda e: E.scripted(e, **kw)
@@ -500,8 +502,8 @@ def tasks(runs, n, names=None, out='tasks'):
     first = make(mode='physics', stage='S5', num_envs=n, seed=70000)
     back, res = physics(first), {}
     for t in names or TASKS:
-        for r in ['scripted', 'scripted tuned'] + runs:
-            c = cfg_of(r, **TASKS[t], mode='physics', num_envs=n, seed=70000)
+        for r in ['scripted', 'scripted tuned', 'scripted brake'] + runs:
+            c = cfg_of(r, exit_share=1.0, **TASKS[t], mode='physics', num_envs=n, seed=70000)
             c = replace(c, table_proxy='reference', open_tol_hi=make().open_tol_hi)
             if TASKS[t]['exit_mode'] == 'region' and not r.startswith('scripted') and not c.obs_exit:
                 res[f'{t} {r}'] = 'not applicable: the policy does not observe the demanded exit'
@@ -513,7 +515,7 @@ def tasks(runs, n, names=None, out='tasks'):
             good = k['start_ok'] > 0                                        # unrecoverable starts are counted apart
             s = E.summarize({q: y[good] for q, y in k.items()})
             res[f'{t} {r}'] = s
-            print('RES', t, r, ' '.join(f'{q} {s[q]:.3f}' for q in ('success_true', 'success_proxy', 'table', 'contact_table', 'knocked', 'timeout', 'excess_rate', 'excess_max', 'viol_rate', 'corrected_rate', 'time_ok', 'jerk_int_ok', 'jerk_dimless_ok', 'jact_rms_ok', 'reject', 'sim_fault')), 'bad starts', int((~good).sum()), flush=True)
+            print('RES', t, r, ' '.join(f'{q} {s[q]:.3f}' for q in ('success_true', 'success_in_limits', 'success_proxy', 'table', 'contact_table', 'knocked', 'timeout', 'excess_rate', 'excess_max', 'viol_rate', 'corrected_rate', 'time_ok', 'jerk_int_ok', 'jerk_dimless_ok', 'jact_rms_ok', 'reject', 'sim_fault')), 'bad starts', int((~good).sum()), flush=True)
     save(out, res)
 
 

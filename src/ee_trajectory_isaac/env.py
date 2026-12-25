@@ -92,7 +92,7 @@ class GraspEnv:
         N = self.N
         z = lambda *s: torch.zeros(N, *s, device=self.device)
         self.scene = dict(centre=z(2), tyaw=z(), half=z(2), top=z(), thick=z(), d=z(), h=z(), m=z(), obj=z(3),
-                          edge_n=z(2), region=z(2), start_ok=z())
+                          edge_n=z(2), region=z(2), demand=z(), start_ok=z())
         self.cell = None                                                     # optional per-lane start bins (analyze.py)
         self.dims = None if self.back.can_resize else self.back.dims
         self.ref = [z(4), z(4), z(4)]
@@ -143,7 +143,7 @@ class GraspEnv:
         n[ar, ax] = sg
         s['edge_n'] = rot2(s['tyaw'], n)
         s['obj'] = torch.cat((s['centre'] + rot2(s['tyaw'], l), (s['top'] + s['h'] / 2)[:, None]), -1)
-        s['region'] = torch.zeros(N, 2, device=self.device)
+        s['region'], s['demand'] = torch.zeros(N, 2, device=self.device), torch.zeros(N, device=self.device)
         if c.exit_mode == 'region':
             # first point at region_sdf outside the outline on a ray from the object
             f = self._u(-c.region_fan, c.region_fan) * math.pi / 180
@@ -151,6 +151,7 @@ class GraspEnv:
             t = torch.linspace(0, 2.5, 126, device=self.device)
             p = s['obj'][:, None, :2] + t[None, :, None] * rot2(f, s['edge_n'])[:, None]
             s['region'] = p[ar, (m.sdf(p) >= c.region_sdf).float().argmax(-1)]
+            s['demand'] = (self._u(0, 1) < c.exit_share).float() if c.exit_share < 1 else torch.ones(N, device=self.device)
         return s
 
     def _start(self, s, K=24):
@@ -264,9 +265,9 @@ class GraspEnv:
                  ('opening', one(q.mean(-1)) / G.TRAVEL), ('finger_speed', one((q.mean(-1) - self.grip.prev_q) / c.tick) / 0.1),
                  ('state', torch.nn.functional.one_hot(st, 3).float())]
         if c.obs_exit:                                                      # demanded exit in the TCP frame, zeros without a demand
-            on = float(c.exit_mode == 'region')
+            on = one(s['demand'])
             r = body(s['region'] - p[:, :2]) * on
-            parts += [('exit_dir', r / r.norm(dim=-1, keepdim=True).clamp_min(1e-6)), ('exit_pos', r / 0.5), ('exit_mask', torch.full((N, 1), on, device=self.device))]
+            parts += [('exit_dir', r / r.norm(dim=-1, keepdim=True).clamp_min(1e-6)), ('exit_pos', r / 0.5), ('exit_mask', on)]
         self.layout = [(k, x.shape[1]) for k, x in parts]
         return torch.cat([x for _, x in parts], -1).clamp(-5, 5)
 
@@ -297,7 +298,7 @@ class GraspEnv:
         """Execute the first 0.1 s of a plan. -> reward, terminated, truncated, info (no reset)."""
         c, s, m, b = self.cfg, self.scene, self.map, self.back
         N, dt, z = self.N, c.tick, torch.zeros(self.N, device=self.device)
-        region = c.exit_mode == 'region'
+        region, free = c.exit_mode == 'region', s['demand'] == 0
         K = c.replan_ticks
         t = torch.arange(1, K + 1, device=self.device) * dt
         P, V, A, J = Planner.sample(plan, t[None].expand(N, K))
@@ -349,7 +350,7 @@ class GraspEnv:
             ex_now = torch.minimum(sd, goal_sd) / 0.2
             if region:                                                      # half for leaving the table, half for nearing the disc
                 rd = (s['region'] - p[:, :2]).norm(dim=-1)
-                ex_now = 0.5 * ex_now + 0.5 * (1 - rd / self.region_d0)
+                ex_now = torch.where(free, ex_now, 0.5 * ex_now + 0.5 * (1 - rd / self.region_d0))
             li_now = (p[:, 2] - self.z_hold).clamp(0, c.lift + 0.005) / c.lift
             h = (self.was_held & fits & live).float()
             parts['exit'] += h * c.w_exit * (ex_now - self.exit_d)
@@ -380,11 +381,11 @@ class GraspEnv:
             true_ok = (self.hold_t >= c.hold_time) & (bottom >= c.lift) & (m.sdf(b.obj_p[:, None, :2])[:, 0] - s['d'] / 2 >= c.clear) \
                 & (self.max_contact <= 2.0)
             if region:
-                true_ok = true_ok & ((b.obj_p[:, :2] - s['region']).norm(dim=-1) <= c.region_r)
+                true_ok = true_ok & (free | ((b.obj_p[:, :2] - s['region']).norm(dim=-1) <= c.region_r))
             # events: failure first
             ok = self.was_held & (self.hold_p >= c.hold_time) & (li_now >= 1 + 0.004 / c.lift) & (sd >= goal_sd)
             if region:
-                ok = ok & (rd <= c.region_r - 0.03)                         # the object may sit 0.03 ahead of the TCP
+                ok = ok & (free | (rd <= c.region_r - 0.03))                         # the object may sit 0.03 ahead of the TCP
             lost = holding & (op < s['d'] - c.open_tol)
             ev = torch.where(table, 2, torch.where(lost & ~self.was_held, 3, torch.where(lost, 4, torch.where(ok, 1, 0))))
             new = live & (ev > 0)

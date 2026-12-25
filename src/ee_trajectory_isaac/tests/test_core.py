@@ -382,6 +382,9 @@ def test_exit_region_is_outside_and_required():
     with torch.inference_mode():
         good, bad = E.summarize(E.rollout(e, E.scripted)), E.summarize(E.rollout(e, lambda x: E.scripted(x, region=False)))
     assert good['success_true'] > 0.85 and bad['success_true'] < 0.5, (good['success_true'], bad['success_true'])
+    m = env_of(2048, **{k: v for k, v in TASKS['T4'].items() if k != 'stage'}, obs_exit=True, exit_share=0.75)
+    o, on = m.observe(), m.scene['demand'] > 0
+    assert abs(on.float().mean() - 0.75) < 0.04 and near(o[~on][:, -5:], 0.) and (o[on][:, -1] == 1).all()
     f = env_of(16, obs_exit=True)                                           # no demand: zeros and mask 0
     assert near(f.observe()[:, -5:], 0.)
 
