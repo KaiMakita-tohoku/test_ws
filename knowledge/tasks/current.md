@@ -17,3 +17,7 @@ C-IR-Auto-Forwardの保存済み方策をガイドなし比較対象として確
 実機モデルの2026-12-23 CAD第2出力の点検と肩旋回ゼロの前方補正はCPUで完了。検証範囲と未確認事項は[完了記録](../archive/completed_tasks/zentai3_cad_20261223_2.md)を参照。
 
 新系列（2026-12-23 ユーザー仕様書）：EEのオンライン軌道生成（上位層のみ）を src/ee_trajectory_generator に実装し、Stage 1〜3の短時間学習とA/B/C・非学習ベースラインの比較まで完了。詳細と未実施事項は[EE軌道生成](ee_trajectory_generator.md)。
+
+新系列（2026-12-24 ユーザー仕様書）：3次元TCP＋YawのEEオンライン軌道生成を src/ee_trajectory_rl に実装。第2版（修正指示）で報酬・環境分布・カリキュラムを改訂し、短時間学習（50M）まで完了。非学習N0が全条件で上回り、200M本学習は報告確認待ち。詳細は[EE軌道生成（3次元）](ee_trajectory_rl.md)。
+
+新系列（2026-12-25 ユーザー仕様書）：EE単体・IR自動閉鎖グリッパのオンライン把持軌道生成を src/ee_trajectory_isaac（Isaac Lab）に実装。D0/D1の短時間学習と物理把持の評価まで完了。学習なしの直進動作への優位は未確認で、追加学習は承認待ち。詳細は[EE単体の把持軌道生成](ee_trajectory_isaac.md)。

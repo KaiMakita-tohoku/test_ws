@@ -1,0 +1,141 @@
+/home/makita/test_ws/src/ee_trajectory_isaac/train.py:108: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  timeout=cnt[5] / tot, sim_fault=int(acc['fault']), std=float(alg.get_policy().output_std.mean()), collect_s=t2 - t1, update_s=t3 - t2,
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=129, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=6, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=129, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+    262144 S1 rew -0.164 succ 0.76/0.76 tab 0.24 empty 0.00 drop 0.00 to 0.00 std 0.60 52937/s
+    524288 S1 rew -0.337 succ 0.98/0.98 tab 0.02 empty 0.00 drop 0.00 to 0.00 std 0.61 55956/s
+    786432 S1 rew -0.018 succ 0.37/0.37 tab 0.02 empty 0.00 drop 0.00 to 0.61 std 0.61 54156/s
+   1048576 S1 rew 0.055 succ 0.80/0.80 tab 0.02 empty 0.00 drop 0.00 to 0.18 std 0.61 53192/s
+   1310720 S1 rew 0.085 succ 0.59/0.59 tab 0.02 empty 0.00 drop 0.00 to 0.39 std 0.61 52326/s
+   1572864 S1 rew 0.158 succ 0.73/0.73 tab 0.03 empty 0.00 drop 0.00 to 0.23 std 0.61 53310/s
+   1835008 S1 rew 0.187 succ 0.77/0.77 tab 0.03 empty 0.00 drop 0.00 to 0.20 std 0.61 52071/s
+   2097152 S1 rew 0.224 succ 0.75/0.75 tab 0.02 empty 0.00 drop 0.00 to 0.23 std 0.61 50936/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   2359296 S1 rew 0.266 succ 0.81/0.81 tab 0.02 empty 0.00 drop 0.00 to 0.17 std 0.61 52302/s
+   2621440 S1 rew 0.296 succ 0.83/0.83 tab 0.02 empty 0.00 drop 0.00 to 0.15 std 0.61 51699/s
+   2883584 S1 rew 0.332 succ 0.86/0.86 tab 0.02 empty 0.00 drop 0.00 to 0.12 std 0.60 51225/s
+   3145728 S1 rew 0.371 succ 0.87/0.87 tab 0.02 empty 0.00 drop 0.00 to 0.11 std 0.60 52927/s
+   3407872 S1 rew 0.407 succ 0.91/0.91 tab 0.02 empty 0.00 drop 0.00 to 0.08 std 0.60 52090/s
+   3670016 S1 rew 0.430 succ 0.91/0.91 tab 0.02 empty 0.00 drop 0.00 to 0.07 std 0.60 52112/s
+   3932160 S1 rew 0.460 succ 0.93/0.93 tab 0.02 empty 0.00 drop 0.00 to 0.05 std 0.60 51293/s
+   4194304 S1 rew 0.486 succ 0.94/0.94 tab 0.01 empty 0.00 drop 0.00 to 0.05 std 0.60 52031/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   4456448 S2 rew 0.208 succ 0.92/0.92 tab 0.08 empty 0.00 drop 0.00 to 0.00 std 0.61 53852/s
+   4718592 S2 rew 0.125 succ 0.95/0.95 tab 0.05 empty 0.00 drop 0.00 to 0.00 std 0.61 53830/s
+   4980736 S2 rew 0.063 succ 0.42/0.42 tab 0.03 empty 0.00 drop 0.00 to 0.55 std 0.61 52667/s
+   5242880 S2 rew 0.169 succ 0.71/0.71 tab 0.04 empty 0.00 drop 0.00 to 0.25 std 0.61 51898/s
+   5505024 S2 rew 0.194 succ 0.74/0.74 tab 0.03 empty 0.00 drop 0.00 to 0.24 std 0.61 51683/s
+   5767168 S2 rew 0.225 succ 0.73/0.73 tab 0.03 empty 0.00 drop 0.00 to 0.24 std 0.62 52048/s
+   6029312 S2 rew 0.263 succ 0.81/0.81 tab 0.03 empty 0.00 drop 0.00 to 0.17 std 0.62 51086/s
+   6291456 S2 rew 0.318 succ 0.82/0.82 tab 0.02 empty 0.00 drop 0.00 to 0.16 std 0.62 51254/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   6553600 S2 rew 0.357 succ 0.85/0.85 tab 0.02 empty 0.00 drop 0.00 to 0.12 std 0.62 51128/s
+   6815744 S2 rew 0.382 succ 0.87/0.87 tab 0.03 empty 0.00 drop 0.00 to 0.10 std 0.62 51358/s
+   7077888 S2 rew 0.409 succ 0.90/0.90 tab 0.03 empty 0.00 drop 0.00 to 0.07 std 0.62 51250/s
+   7340032 S2 rew 0.426 succ 0.89/0.89 tab 0.03 empty 0.00 drop 0.00 to 0.08 std 0.62 51709/s
+   7602176 S2 rew 0.462 succ 0.92/0.92 tab 0.02 empty 0.00 drop 0.00 to 0.06 std 0.63 51167/s
+   7864320 S2 rew 0.486 succ 0.93/0.93 tab 0.02 empty 0.00 drop 0.00 to 0.05 std 0.63 52038/s
+   8126464 S2 rew 0.501 succ 0.94/0.94 tab 0.02 empty 0.00 drop 0.00 to 0.04 std 0.63 51696/s
+   8388608 S2 rew 0.516 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.04 std 0.63 51977/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   8650752 S3 rew 0.312 succ 0.89/0.89 tab 0.11 empty 0.00 drop 0.00 to 0.00 std 0.63 54576/s
+   8912896 S3 rew 0.345 succ 0.94/0.94 tab 0.06 empty 0.00 drop 0.00 to 0.00 std 0.63 54789/s
+   9175040 S3 rew 0.231 succ 0.71/0.71 tab 0.06 empty 0.00 drop 0.00 to 0.24 std 0.64 52428/s
+   9437184 S3 rew 0.282 succ 0.80/0.80 tab 0.06 empty 0.00 drop 0.00 to 0.14 std 0.64 51839/s
+   9699328 S3 rew 0.305 succ 0.81/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.13 std 0.64 51358/s
+   9961472 S3 rew 0.308 succ 0.81/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.14 std 0.64 51447/s
+  10223616 S3 rew 0.316 succ 0.83/0.83 tab 0.05 empty 0.00 drop 0.00 to 0.12 std 0.64 51066/s
+  10485760 S3 rew 0.332 succ 0.82/0.82 tab 0.05 empty 0.00 drop 0.00 to 0.13 std 0.65 51105/s  eval 0.97 tab 0.02 exc 0.15 viol 0.000
+  10747904 S3 rew 0.354 succ 0.85/0.85 tab 0.05 empty 0.00 drop 0.00 to 0.10 std 0.65 51139/s
+  11010048 S3 rew 0.356 succ 0.84/0.84 tab 0.05 empty 0.00 drop 0.00 to 0.11 std 0.65 50934/s
+  11272192 S3 rew 0.373 succ 0.86/0.86 tab 0.04 empty 0.00 drop 0.00 to 0.10 std 0.65 50336/s
+  11534336 S3 rew 0.384 succ 0.86/0.86 tab 0.04 empty 0.00 drop 0.00 to 0.10 std 0.65 50998/s
+  11796480 S3 rew 0.392 succ 0.87/0.87 tab 0.04 empty 0.00 drop 0.00 to 0.09 std 0.66 51676/s
+  12058624 S3 rew 0.406 succ 0.87/0.87 tab 0.04 empty 0.00 drop 0.00 to 0.09 std 0.66 50947/s
+  12320768 S3 rew 0.419 succ 0.88/0.88 tab 0.04 empty 0.00 drop 0.00 to 0.07 std 0.66 50602/s
+  12582912 S3 rew 0.430 succ 0.89/0.89 tab 0.04 empty 0.00 drop 0.00 to 0.07 std 0.66 51211/s  eval 0.98 tab 0.02 exc 0.19 viol 0.000
+  12845056 S3 rew 0.440 succ 0.89/0.89 tab 0.04 empty 0.00 drop 0.00 to 0.07 std 0.67 51403/s
+  13107200 S3 rew 0.444 succ 0.90/0.90 tab 0.04 empty 0.00 drop 0.00 to 0.06 std 0.67 50751/s
+  13369344 S3 rew 0.454 succ 0.90/0.90 tab 0.04 empty 0.00 drop 0.00 to 0.06 std 0.67 51847/s
+  13631488 S3 rew 0.471 succ 0.91/0.91 tab 0.03 empty 0.00 drop 0.00 to 0.06 std 0.67 51817/s
+  13893632 S3 rew 0.473 succ 0.92/0.92 tab 0.03 empty 0.00 drop 0.00 to 0.05 std 0.68 52501/s
+  14155776 S3 rew 0.475 succ 0.91/0.91 tab 0.04 empty 0.00 drop 0.00 to 0.05 std 0.68 52126/s
+  14417920 S3 rew 0.485 succ 0.92/0.92 tab 0.03 empty 0.00 drop 0.00 to 0.05 std 0.68 52888/s
+  14680064 S3 rew 0.492 succ 0.93/0.93 tab 0.02 empty 0.00 drop 0.00 to 0.05 std 0.68 50960/s  eval 0.98 tab 0.02 exc 0.08 viol 0.000
+  14942208 S3 rew 0.490 succ 0.92/0.92 tab 0.03 empty 0.00 drop 0.00 to 0.05 std 0.69 51830/s
+  15204352 S3 rew 0.497 succ 0.92/0.92 tab 0.03 empty 0.00 drop 0.00 to 0.05 std 0.69 50340/s
+  15466496 S3 rew 0.506 succ 0.93/0.93 tab 0.03 empty 0.00 drop 0.00 to 0.04 std 0.69 50955/s
+  15728640 S3 rew 0.515 succ 0.94/0.94 tab 0.03 empty 0.00 drop 0.00 to 0.04 std 0.69 50965/s
+  15990784 S3 rew 0.514 succ 0.93/0.93 tab 0.02 empty 0.00 drop 0.00 to 0.04 std 0.70 51300/s
+  16252928 S3 rew 0.519 succ 0.94/0.94 tab 0.03 empty 0.00 drop 0.00 to 0.04 std 0.70 51426/s
+  16515072 S3 rew 0.532 succ 0.94/0.94 tab 0.02 empty 0.00 drop 0.00 to 0.04 std 0.70 50989/s
+  16777216 S3 rew 0.533 succ 0.94/0.94 tab 0.03 empty 0.00 drop 0.00 to 0.03 std 0.70 50562/s  eval 0.98 tab 0.02 exc 0.09 viol 0.000
+  17039360 S3 rew 0.540 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.03 std 0.71 52637/s
+  17301504 S3 rew 0.546 succ 0.94/0.94 tab 0.02 empty 0.00 drop 0.00 to 0.03 std 0.71 51593/s
+  17563648 S3 rew 0.546 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.03 std 0.71 50896/s
+  17825792 S3 rew 0.548 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.03 std 0.71 50781/s
+  18087936 S3 rew 0.551 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.03 std 0.72 51131/s
+  18350080 S3 rew 0.562 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.72 51917/s
+  18612224 S3 rew 0.564 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.03 std 0.72 52457/s
+  18874368 S3 rew 0.564 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.73 51713/s  eval 0.98 tab 0.02 exc 0.09 viol 0.000
+  19136512 S3 rew 0.567 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.73 51325/s
+  19398656 S3 rew 0.574 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.73 50612/s
+  19660800 S3 rew 0.580 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.73 51188/s
+  19922944 S3 rew 0.577 succ 0.95/0.95 tab 0.03 empty 0.00 drop 0.00 to 0.02 std 0.73 51385/s
+  20185088 S3 rew 0.582 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.74 51411/s
+  20447232 S3 rew 0.587 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.74 51072/s
+  20709376 S3 rew 0.592 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.74 51970/s
+  20971520 S3 rew 0.593 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.75 51360/s  eval 0.98 tab 0.02 exc 0.10 viol 0.000
+  21233664 S3 rew 0.594 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.75 51578/s
+  21495808 S3 rew 0.596 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.75 51808/s
+  21757952 S3 rew 0.599 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.75 51259/s
+  22020096 S3 rew 0.601 succ 0.96/0.96 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.76 50756/s
+  22282240 S3 rew 0.608 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.76 52053/s
+  22544384 S3 rew 0.615 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.76 52969/s
+  22806528 S3 rew 0.616 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.77 51955/s
+  23068672 S3 rew 0.610 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.77 51991/s  eval 0.98 tab 0.02 exc 0.09 viol 0.000
+  23330816 S3 rew 0.618 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.02 std 0.77 52801/s
+  23592960 S3 rew 0.620 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.77 50968/s
+  23855104 S3 rew 0.621 succ 0.97/0.97 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.78 51107/s
+  24117248 S3 rew 0.620 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.78 52412/s
+  24379392 S3 rew 0.623 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.78 51961/s
+  24641536 S3 rew 0.629 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.79 51770/s
+  24903680 S3 rew 0.628 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.79 51213/s
+  25165824 S3 rew 0.634 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.79 51769/s  eval 0.98 tab 0.01 exc 0.13 viol 0.000
+  25427968 S3 rew 0.634 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.79 52030/s
+  25690112 S3 rew 0.635 succ 0.98/0.98 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.80 52735/s
+  25952256 S3 rew 0.633 succ 0.97/0.97 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.80 53173/s
+  26214400 S3 rew 0.634 succ 0.97/0.97 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.80 51363/s
+  26476544 S3 rew 0.635 succ 0.97/0.97 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.81 51918/s
+  26738688 S3 rew 0.637 succ 0.97/0.97 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.81 51757/s
+  27000832 S3 rew 0.644 succ 0.98/0.98 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.81 45262/s
+  27262976 S3 rew 0.647 succ 0.98/0.98 tab 0.02 empty 0.00 drop 0.00 to 0.01 std 0.82 42312/s  eval 0.99 tab 0.01 exc 0.41 viol 0.000
+  27525120 S3 rew 0.647 succ 0.98/0.98 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.82 41947/s
+  27787264 S3 rew 0.647 succ 0.98/0.98 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.82 52548/s
+  28049408 S3 rew 0.645 succ 0.98/0.98 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.83 53063/s
+  28311552 S3 rew 0.652 succ 0.98/0.98 tab 0.01 empty 0.00 drop 0.00 to 0.01 std 0.83 53285/s

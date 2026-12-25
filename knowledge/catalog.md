@@ -55,6 +55,8 @@
 | implementation/safety_filter.md | v26 Safety Filter | local collision avoidance | — | provisional |
 | tasks/current.md | 現在のタスク | startup | — | CPU validation complete, GPU approval pending |
 | tasks/ee_trajectory_generator.md | EEのオンライン軌道生成（Receding Horizon、PPO） | ee trajectory generation | 2026-12-24 | Stage 1-3 compared (3 seeds x 50M) |
+| tasks/ee_trajectory_rl.md | EEのオンライン軌道生成（3次元TCP＋Yaw、PPO、机の過剰進入） | ee trajectory rl 3d | 2026-12-24 | v2: S0-S4, curriculum split, short 50M done; 200M pending |
+| tasks/ee_trajectory_isaac.md | EE単体のオンライン把持軌道生成（Isaac Lab、物理把持、PPO） | ee trajectory isaac lab grasp | 2026-12-25 | D0/D1 short runs evaluated in physics (1 seed); further training pending |
 | tasks/performance_v25.md | v25独立性能調査 | runtime performance | — | C2 prototype and CPU equivalence validated |
 | tasks/v24.md | v24作業仕様 | v24 | 2026-12-13 | current |
 | tasks/v25.md | v25 作業仕様 | observation, geometric diagnostics, CPU validation | — | CPU validation complete |

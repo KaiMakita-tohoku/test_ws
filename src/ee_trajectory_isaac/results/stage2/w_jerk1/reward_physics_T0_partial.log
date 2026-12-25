@@ -1,0 +1,41 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798155927.195271 1639676 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798155927.195332 1639676 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+RES baseline (straight, back) true 0.94 proxy 0.93 return 23.08 discounted 17.95 time 3.30 jerk 4.70
+RES smooth pass 0.1 m/s true 0.97 proxy 0.96 return 23.80 discounted 18.06 time 3.55 jerk 5.43
+RES brakes first true 1.00 proxy 1.00 return 24.33 discounted 17.67 time 3.76 jerk 9.11
+RES hard stop at the grasp true 0.99 proxy 0.98 return 22.87 discounted 17.16 time 3.67 jerk 5.44
+RES fast, high jerk true 0.95 proxy 0.94 return 22.16 discounted 17.21 time 3.28 jerk 6.71
+RES deep true 0.94 proxy 0.93 return 3.06 discounted 1.92 time 4.93 jerk 7.37
+RES hits the table true 0.00 proxy 0.00 return -8.55 discounted -7.42 time nan jerk nan
+RES knocks the object true 0.00 proxy 0.00 return -39.49 discounted -16.76 time nan jerk nan
+RES IR only (closes far away) true 0.00 proxy 0.00 return -8.58 discounted -7.73 time nan jerk nan
+RES empty closing (leaves early) true 0.94 proxy 0.93 return 21.96 discounted 17.15 time 3.17 jerk 4.41
+RES high grasp (tilts) true 0.23 proxy 0.23 return 4.11 discounted 4.82 time 3.57 jerk 4.92
+RES drops the object true 0.00 proxy 0.00 return -1.87 discounted -0.81 time nan jerk nan
+RES still true 0.00 proxy 0.00 return -4.69 discounted -2.52 time nan jerk nan
+RES extremely slow true 0.59 proxy 0.58 return -36.06 discounted -16.56 time 8.88 jerk 0.19
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-24T23:45:27Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+2026-12-24T23:45:27Z [413ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-24T23:45:33Z [5,979ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?

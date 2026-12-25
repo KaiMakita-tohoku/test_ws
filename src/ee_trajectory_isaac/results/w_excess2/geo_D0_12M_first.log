@@ -1,0 +1,80 @@
+/home/makita/test_ws/src/ee_trajectory_isaac/train.py:108: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  timeout=cnt[5] / tot, std=float(alg.get_policy().output_std.mean()), collect_s=t2 - t1, update_s=t3 - t2,
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=129, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=6, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=129, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+    262144 S1 rew -0.164 succ 0.76/0.76 tab 0.24 empty 0.00 drop 0.00 to 0.00 std 0.60 51306/s
+    524288 S1 rew -0.337 succ 0.98/0.98 tab 0.02 empty 0.00 drop 0.00 to 0.00 std 0.61 52976/s
+    786432 S1 rew -0.018 succ 0.37/0.37 tab 0.02 empty 0.00 drop 0.00 to 0.61 std 0.61 52506/s
+   1048576 S1 rew 0.055 succ 0.80/0.80 tab 0.02 empty 0.00 drop 0.00 to 0.18 std 0.61 49771/s
+   1310720 S1 rew 0.085 succ 0.59/0.59 tab 0.02 empty 0.00 drop 0.00 to 0.39 std 0.61 49688/s
+   1572864 S1 rew 0.158 succ 0.73/0.73 tab 0.03 empty 0.00 drop 0.00 to 0.23 std 0.61 51999/s
+   1835008 S1 rew 0.187 succ 0.77/0.77 tab 0.03 empty 0.00 drop 0.00 to 0.20 std 0.61 50525/s
+   2097152 S1 rew 0.224 succ 0.75/0.75 tab 0.02 empty 0.00 drop 0.00 to 0.23 std 0.61 50046/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   2359296 S1 rew 0.266 succ 0.81/0.81 tab 0.02 empty 0.00 drop 0.00 to 0.17 std 0.61 51104/s
+   2621440 S1 rew 0.296 succ 0.83/0.83 tab 0.02 empty 0.00 drop 0.00 to 0.15 std 0.61 50573/s
+   2883584 S1 rew 0.332 succ 0.86/0.86 tab 0.02 empty 0.00 drop 0.00 to 0.12 std 0.60 50550/s
+   3145728 S1 rew 0.371 succ 0.87/0.87 tab 0.02 empty 0.00 drop 0.00 to 0.11 std 0.60 50523/s
+   3407872 S1 rew 0.407 succ 0.91/0.91 tab 0.02 empty 0.00 drop 0.00 to 0.08 std 0.60 50847/s
+   3670016 S1 rew 0.430 succ 0.91/0.91 tab 0.02 empty 0.00 drop 0.00 to 0.07 std 0.60 51121/s
+   3932160 S1 rew 0.460 succ 0.93/0.93 tab 0.02 empty 0.00 drop 0.00 to 0.05 std 0.60 50678/s
+   4194304 S1 rew 0.486 succ 0.94/0.94 tab 0.01 empty 0.00 drop 0.00 to 0.05 std 0.60 50806/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   4456448 S2 rew 0.208 succ 0.92/0.92 tab 0.08 empty 0.00 drop 0.00 to 0.00 std 0.61 53237/s
+   4718592 S2 rew 0.125 succ 0.95/0.95 tab 0.05 empty 0.00 drop 0.00 to 0.00 std 0.61 52883/s
+   4980736 S2 rew 0.063 succ 0.42/0.42 tab 0.03 empty 0.00 drop 0.00 to 0.55 std 0.61 52091/s
+   5242880 S2 rew 0.169 succ 0.71/0.71 tab 0.04 empty 0.00 drop 0.00 to 0.25 std 0.61 51176/s
+   5505024 S2 rew 0.194 succ 0.74/0.74 tab 0.03 empty 0.00 drop 0.00 to 0.24 std 0.61 50728/s
+   5767168 S2 rew 0.225 succ 0.73/0.73 tab 0.03 empty 0.00 drop 0.00 to 0.24 std 0.62 50922/s
+   6029312 S2 rew 0.263 succ 0.81/0.81 tab 0.03 empty 0.00 drop 0.00 to 0.17 std 0.62 51301/s
+   6291456 S2 rew 0.318 succ 0.82/0.82 tab 0.02 empty 0.00 drop 0.00 to 0.16 std 0.62 51144/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   6553600 S2 rew 0.357 succ 0.85/0.85 tab 0.02 empty 0.00 drop 0.00 to 0.12 std 0.62 51754/s
+   6815744 S2 rew 0.382 succ 0.87/0.87 tab 0.03 empty 0.00 drop 0.00 to 0.10 std 0.62 51701/s
+   7077888 S2 rew 0.409 succ 0.90/0.90 tab 0.03 empty 0.00 drop 0.00 to 0.07 std 0.62 51092/s
+   7340032 S2 rew 0.426 succ 0.89/0.89 tab 0.03 empty 0.00 drop 0.00 to 0.08 std 0.62 51508/s
+   7602176 S2 rew 0.462 succ 0.92/0.92 tab 0.02 empty 0.00 drop 0.00 to 0.06 std 0.63 50878/s
+   7864320 S2 rew 0.486 succ 0.93/0.93 tab 0.02 empty 0.00 drop 0.00 to 0.05 std 0.63 50056/s
+   8126464 S2 rew 0.501 succ 0.94/0.94 tab 0.02 empty 0.00 drop 0.00 to 0.04 std 0.63 50736/s
+   8388608 S2 rew 0.516 succ 0.95/0.95 tab 0.02 empty 0.00 drop 0.00 to 0.04 std 0.63 50054/s  eval 1.00 tab 0.00 exc 0.00 viol 0.000
+   8650752 S3 rew 0.312 succ 0.89/0.89 tab 0.11 empty 0.00 drop 0.00 to 0.00 std 0.63 53274/s
+   8912896 S3 rew 0.345 succ 0.94/0.94 tab 0.06 empty 0.00 drop 0.00 to 0.00 std 0.63 52589/s
+   9175040 S3 rew 0.231 succ 0.71/0.71 tab 0.06 empty 0.00 drop 0.00 to 0.24 std 0.64 51322/s
+   9437184 S3 rew 0.282 succ 0.80/0.80 tab 0.06 empty 0.00 drop 0.00 to 0.14 std 0.64 50269/s
+   9699328 S3 rew 0.305 succ 0.81/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.13 std 0.64 50559/s
+   9961472 S3 rew 0.308 succ 0.81/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.14 std 0.64 50076/s
+  10223616 S3 rew 0.316 succ 0.83/0.83 tab 0.05 empty 0.00 drop 0.00 to 0.12 std 0.64 50888/s
+  10485760 S3 rew 0.332 succ 0.82/0.82 tab 0.05 empty 0.00 drop 0.00 to 0.13 std 0.65 50576/s  eval 0.97 tab 0.02 exc 0.15 viol 0.000
+  10747904 S3 rew 0.354 succ 0.85/0.85 tab 0.05 empty 0.00 drop 0.00 to 0.10 std 0.65 42161/s
+  11010048 S3 rew 0.356 succ 0.84/0.84 tab 0.05 empty 0.00 drop 0.00 to 0.11 std 0.65 44569/s
+  11272192 S3 rew 0.373 succ 0.86/0.86 tab 0.04 empty 0.00 drop 0.00 to 0.10 std 0.65 41267/s
+  11534336 S3 rew 0.384 succ 0.86/0.86 tab 0.04 empty 0.00 drop 0.00 to 0.10 std 0.65 41174/s
+  11796480 S3 rew 0.392 succ 0.87/0.87 tab 0.04 empty 0.00 drop 0.00 to 0.09 std 0.66 41999/s
+  12058624 S3 rew 0.406 succ 0.87/0.87 tab 0.04 empty 0.00 drop 0.00 to 0.09 std 0.66 40430/s
+finished 12058624 transitions 271 s

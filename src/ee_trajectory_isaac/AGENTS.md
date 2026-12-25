@@ -1,0 +1,33 @@
+# ee_trajectory_isaac
+
+## 目的
+実機のEE（グリッパ）だけを切り出し、既知の対象物座標・机形状・EEの運動状態から、把持と離脱の未来軌道（位置XYZ＋Yaw）を
+強化学習方策がオンライン（10 Hz）で生成する。低Jerkで、机へ必要以上に進入しないこと。グリッパはIR検出で自動的に閉じる。
+仕様：2026-12-25 ユーザー指示「EE単体の学習ベースオンライン把持軌道生成の実装」。
+
+## 守ること
+- 軌道生成の主体は方策。把持Yaw・時間・離脱先を解析的に選ばない。MPC・最適化・経路探索を使わない。
+- 制約処理は区間時間の引き延ばしだけ（`trajectory.Planner.stretch`）。把持点・Yaw・離脱先は変えない。サンプルごとの切り詰めをしない。
+- `evaluate.py` の scripted 動作は診断と報酬検証だけに使う。教師・観測・フォールバックにしない。
+- 真値（対象物の位置、接触、保持）を観測・報酬・終了判定に入れない。使ってよいのは仮想IRセンサの生成と評価だけ（`test_observation_has_no_simulator_truth`）。
+- IRの反応や指の閉鎖完了を把持成功と呼ばない。Geometricモードの成功を物理的な把持成功と呼ばない。Oracle MapをLiDARと呼ばない。
+- 対象物をグリッパに固定しない（Physicsモード）。
+- `src/urdf_zentai`、`src/ee_trajectory_rl`、`src/ee_trajectory_generator`、`~/isaacsim` は読むだけ。`results/` の既存の実験を上書きしない。
+- 数時間以上のGPU学習は、条件と予算を示して承認を得てから。
+
+## 高速化
+環境ごとのPythonループ、学習中のCPU転送、描画をしない。すべて [N, ...] のtorch演算。学習は `num_envs=4096`。
+
+## 作業のしかた
+- 起動方法・仕様・結果はREADME.md。設定は `config.py` に集約し、実行ごとに `config.json` を保存する。
+- 変更後は `python tests/test_core.py` と `python tests/test_core.py physics`。
+- ログ（`results/*/log.jsonl`、`results/*.log`）やソース全体を繰り返し読まず、必要な列・範囲だけを抽出する。
+- 新しいファイルやレポートを増やさない。結果はREADMEの「結果」に追記する。
+
+## 注意（既知の不具合）
+- Isaac Sim 6.0.1 は起動時に机の接触計算が抜けることがある（`replicate_physics=True` で10回中2回）。起動時の落下試験
+  （`sim.PhysicsBackend._self_check`）が不合格ならプロセスを起動し直す。外さないこと。`sim_fault`（一度も接触せずに物体が落ちた話の数）が
+  0.5%を超えたら原因を調べるまで結果を使わない。`phys_D1` のログは旧定義の誤検知（README「未解決事項」）。
+
+## 進捗と未解決事項
+README.md の「結果」「未解決事項」を参照。

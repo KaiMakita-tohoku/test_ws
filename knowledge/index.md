@@ -18,6 +18,8 @@
 | ZIP生成 | `implementation/notebook_and_archive.md` |
 | 既存論文再現A・B・Cの環境高速化 | `tasks/paper_reproduction_gpu.md` `implementation/performance.md` |
 | EEのオンライン軌道生成（上位層、src/ee_trajectory_generator） | `tasks/ee_trajectory_generator.md` |
+| EEのオンライン軌道生成（3次元TCP＋Yaw・机の過剰進入、src/ee_trajectory_rl） | `tasks/ee_trajectory_rl.md` |
+| EE単体のオンライン把持軌道生成（Isaac Lab、IR自動閉鎖、src/ee_trajectory_isaac） | `tasks/ee_trajectory_isaac.md` |
 | Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
 | A-I・B-IのCUDA Graph実行 | `implementation/performance.md` `evidence/performance.md` |

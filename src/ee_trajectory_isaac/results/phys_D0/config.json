@@ -1,0 +1,162 @@
+{
+ "mode": "physics",
+ "method": "D0",
+ "stage": "S5",
+ "num_envs": 4096,
+ "seed": 0,
+ "tick": 0.01,
+ "substeps": 2,
+ "replan_ticks": 10,
+ "max_time": 15.0,
+ "t_grasp": [
+  0.2,
+  2.5
+ ],
+ "t_exit": [
+  0.3,
+  2.0
+ ],
+ "t_close": [
+  0.1,
+  0.8
+ ],
+ "exit_xy": 0.4,
+ "exit_z": [
+  -0.05,
+  0.25
+ ],
+ "vg_xy": 0.4,
+ "vg_z": 0.1,
+ "vg_yaw": 0.7853981633974483,
+ "exit_yaw": 1.5707963267948966,
+ "v_lim": [
+  0.5,
+  0.3,
+  1.5707963267948966
+ ],
+ "a_lim": [
+  1.0,
+  0.6,
+  3.141592653589793
+ ],
+ "j_lim": [
+  5.0,
+  3.0,
+  12.566370614359172
+ ],
+ "stretch": [
+  1.0,
+  1.25,
+  1.6,
+  2.0,
+  2.6,
+  3.4,
+  4.5,
+  6.0,
+  8.5,
+  12.0,
+  17.0
+ ],
+ "t_max": 5.0,
+ "plan_samples": 24,
+ "close_speed": 0.1,
+ "grip_force": 15.0,
+ "finger_kp": 3000.0,
+ "finger_kd": 60.0,
+ "ir_delay_ticks": 1,
+ "ir_noise": 0.0,
+ "hold_speed": 0.005,
+ "hold_ticks": 3,
+ "open_tol": 0.006,
+ "ee_kp": 6000.0,
+ "ee_kd": 200.0,
+ "ee_force": 60.0,
+ "yaw_kp": 200.0,
+ "yaw_kd": 6.0,
+ "yaw_torque": 8.0,
+ "table_w": [
+  0.6,
+  1.5
+ ],
+ "table_d": [
+  0.5,
+  1.2
+ ],
+ "table_h": [
+  0.65,
+  0.9
+ ],
+ "table_t": [
+  0.02,
+  0.05
+ ],
+ "obj_d": [
+  0.03,
+  0.05
+ ],
+ "obj_h": [
+  0.06,
+  0.1
+ ],
+ "obj_m": [
+  0.05,
+  0.2
+ ],
+ "obj_edge": [
+  0.03,
+  0.2
+ ],
+ "friction": 0.8,
+ "random_physics": false,
+ "grasp_h_min": 0.052,
+ "start_r": [
+  0.3,
+  0.65
+ ],
+ "start_fan": 1.0471975511965976,
+ "start_yaw": 1.0471975511965976,
+ "start_z": [
+  0.07,
+  0.25
+ ],
+ "v0_frac": [
+  0.2,
+  0.6
+ ],
+ "a0_frac": 0.5,
+ "n_dirs": 36,
+ "ray_max": 1.0,
+ "acc_filter": 0.3,
+ "d_allow": 0.05,
+ "d_ref": 0.05,
+ "w_progress": 5.0,
+ "w_grasp": 3.0,
+ "w_lift": 3.0,
+ "w_exit": 5.0,
+ "w_success": 10.0,
+ "w_fail": 10.0,
+ "w_excess": 8.0,
+ "w_jerk": 1.0,
+ "lam_yaw_jerk": 0.3,
+ "w_time": 0.3,
+ "w_pred": 0.1,
+ "w_pred_hit": 2.0,
+ "lift": 0.05,
+ "clear": 0.05,
+ "hold_time": 0.5,
+ "rollout": 64,
+ "epochs": 4,
+ "minibatches": 8,
+ "lr": 0.0003,
+ "gamma": 0.99,
+ "lam": 0.95,
+ "clip": 0.2,
+ "entropy": 0.01,
+ "max_grad_norm": 0.5,
+ "init_std": 0.6,
+ "hidden": [
+  256,
+  256,
+  128
+ ]
+}
