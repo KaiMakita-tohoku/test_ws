@@ -1,0 +1,43 @@
+/home/makita/test_ws/src/ee_trajectory_rl/train.py:68: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  std=float(agent.model.log_std.exp().mean()), **stats,
+     524288 stage 1 reward 0.010 success 0.000 collision 0.000 143817/s
+    1048576 stage 1 reward 0.017 success 0.000 collision 0.000 158895/s
+    1572864 stage 1 reward 0.018 success 0.000 collision 0.000 155875/s
+{"transitions": 2097152, "stage": 1, "streak": 0, "success_rate": 0.0, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.4423828125, "timeout_rate": 0.5576171875, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": NaN, "jerk_rms_lin": 0.12225665897130966, "lam_mean": 0.9825842380523682, "fallback_rate": 0.0, "violation_rate": 0.0}
+    2621440 stage 1 reward 0.018 success 0.000 collision 0.000 157688/s
+    3145728 stage 1 reward 0.018 success 0.000 collision 0.000 158202/s
+    3670016 stage 1 reward 0.020 success 0.003 collision 0.000 161829/s
+{"transitions": 4194304, "stage": 1, "streak": 0, "success_rate": 0.0, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.0029296875, "timeout_rate": 0.9970703125, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": NaN, "jerk_rms_lin": 0.27735787630081177, "lam_mean": 0.9962814450263977, "fallback_rate": 0.0, "violation_rate": 0.0}
+    4718592 stage 1 reward 0.025 success 0.000 collision 0.000 162730/s
+    5242880 stage 1 reward 0.024 success 0.001 collision 0.000 147332/s
+    5767168 stage 1 reward 0.021 success 0.003 collision 0.000 153335/s
+{"transitions": 6291456, "stage": 1, "streak": 0, "success_rate": 0.3505859375, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.0, "timeout_rate": 0.6494140625, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": 8.055709838867188, "jerk_rms_lin": 0.5582087635993958, "lam_mean": 0.9862265586853027, "fallback_rate": 0.0004856875166296959, "violation_rate": 0.0004856875166296959}
+    6815744 stage 1 reward 0.011 success 0.023 collision 0.000 164391/s
+    7340032 stage 1 reward 0.020 success 0.294 collision 0.000 157433/s
+    7864320 stage 1 reward 0.032 success 0.068 collision 0.000 154609/s
+{"transitions": 8388608, "stage": 1, "streak": 1, "success_rate": 0.9892578125, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.00390625, "timeout_rate": 0.0068359375, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": 5.81540060043335, "jerk_rms_lin": 0.9838569164276123, "lam_mean": 0.9623136520385742, "fallback_rate": 0.0032923980616033077, "violation_rate": 0.0032624006271362305}
+    8912896 stage 1 reward 0.057 success 0.236 collision 0.000 146036/s
+    9437184 stage 1 reward 0.075 success 0.349 collision 0.000 159210/s
+    9961472 stage 1 reward 0.103 success 0.486 collision 0.000 147788/s
+{"transitions": 10485760, "stage": 1, "streak": 2, "success_rate": 0.9814453125, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.0166015625, "timeout_rate": 0.001953125, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": 5.307960510253906, "jerk_rms_lin": 1.3189162015914917, "lam_mean": 0.930467426776886, "fallback_rate": 0.010285299271345139, "violation_rate": 0.010259865783154964}
+promoted to stage 2 at 10485760
+   11010048 stage 2 reward 0.008 success 0.000 collision 0.000 157435/s
+   11534336 stage 2 reward 0.032 success 0.000 collision 0.000 149830/s
+{"transitions": 12058624, "stage": 2, "streak": 0, "success_rate": 0.0, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.12890625, "timeout_rate": 0.87109375, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": NaN, "jerk_rms_lin": 0.912338137626648, "lam_mean": 0.9225131273269653, "fallback_rate": 0.005933509208261967, "violation_rate": 0.00592699833214283}
+   12582912 stage 2 reward 0.044 success 0.000 collision 0.000 152068/s
+   13107200 stage 2 reward 0.044 success 0.002 collision 0.000 166906/s
+   13631488 stage 2 reward 0.035 success 0.000 collision 0.000 150477/s
+{"transitions": 14155776, "stage": 2, "streak": 0, "success_rate": 0.0, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.0068359375, "timeout_rate": 0.9931640625, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": NaN, "jerk_rms_lin": 0.8916438817977905, "lam_mean": 0.9585012197494507, "fallback_rate": 0.0061690425500273705, "violation_rate": 0.006162532139569521}
+   14680064 stage 2 reward 0.042 success 0.003 collision 0.000 160359/s
+   15204352 stage 2 reward 0.042 success 0.005 collision 0.000 150839/s
+   15728640 stage 2 reward 0.041 success 0.006 collision 0.000 137756/s
+{"transitions": 16252928, "stage": 2, "streak": 0, "success_rate": 0.0, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.0009765625, "timeout_rate": 0.9990234375, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": NaN, "jerk_rms_lin": 0.9041308164596558, "lam_mean": 0.9623843431472778, "fallback_rate": 0.006464843638241291, "violation_rate": 0.006464843638241291}
+   16777216 stage 2 reward 0.040 success 0.009 collision 0.000 173226/s
+   17301504 stage 2 reward 0.031 success 0.017 collision 0.000 171758/s
+   17825792 stage 2 reward 0.037 success 0.065 collision 0.000 182913/s
+{"transitions": 18350080, "stage": 2, "streak": 0, "success_rate": 0.0400390625, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.0009765625, "timeout_rate": 0.958984375, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": 4.14390230178833, "jerk_rms_lin": 0.956854522228241, "lam_mean": 0.9580867290496826, "fallback_rate": 0.007394850719720125, "violation_rate": 0.007388340309262276}
+   18874368 stage 2 reward 0.046 success 0.044 collision 0.000 159856/s
+   19398656 stage 2 reward 0.049 success 0.055 collision 0.000 157416/s
+   19922944 stage 2 reward 0.051 success 0.071 collision 0.000 150601/s
+{"transitions": 20447232, "stage": 2, "streak": 0, "success_rate": 0.0615234375, "table_collision_rate": 0.0, "out_of_bounds_rate": 0.00390625, "timeout_rate": 0.9345703125, "excess_episode_rate": 0.0, "max_excess": 0.0, "time_success": 3.7619049549102783, "jerk_rms_lin": 1.022887110710144, "lam_mean": 0.9507115483283997, "fallback_rate": 0.00877652782946825, "violation_rate": 0.008763507008552551}

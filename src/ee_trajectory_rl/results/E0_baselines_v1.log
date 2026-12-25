@@ -1,0 +1,20 @@
+N0_min_jerk            stage1                 success 1.000 collision 0.000 excess 0.000 jerk_rms 0.72 (2s)
+N0_min_jerk            stage2                 success 0.994 collision 0.000 excess 0.000 jerk_rms 0.63 (3s)
+N0_min_jerk            stage3                 success 0.866 collision 0.134 excess 0.000 jerk_rms 0.76 (3s)
+N0_min_jerk            stage4                 success 0.868 collision 0.132 excess 0.000 jerk_rms 0.77 (3s)
+N0_min_jerk            stage4_unseen_size     success 0.865 collision 0.135 excess 0.000 jerk_rms 0.75 (2s)
+N0_min_jerk            stage4_unseen_height   success 0.866 collision 0.132 excess 0.000 jerk_rms 0.77 (2s)
+N0_min_jerk            stage4_edge_depth      success 0.868 collision 0.132 excess 0.001 jerk_rms 0.77 (2s)
+N1_online_min_jerk     stage1                 success 1.000 collision 0.000 excess 0.000 jerk_rms 0.92 (1s)
+N1_online_min_jerk     stage2                 success 0.936 collision 0.000 excess 0.000 jerk_rms 1.09 (5s)
+N1_online_min_jerk     stage3                 success 0.872 collision 0.128 excess 0.000 jerk_rms 0.94 (3s)
+N1_online_min_jerk     stage4                 success 0.876 collision 0.123 excess 0.000 jerk_rms 0.95 (2s)
+N1_online_min_jerk     stage4_unseen_size     success 0.871 collision 0.128 excess 0.000 jerk_rms 0.93 (3s)
+N1_online_min_jerk     stage4_unseen_height   success 0.873 collision 0.123 excess 0.000 jerk_rms 0.94 (2s)
+N1_online_min_jerk     stage4_edge_depth      success 0.876 collision 0.123 excess 0.000 jerk_rms 0.95 (2s)
+# Comparison (1024 episodes per cell, evaluation seed 50000)
+
+| method | stage1 | stage2 | stage3 | stage4 | stage4_unseen_size | stage4_unseen_height | stage4_edge_depth |
+|---|---|---|---|---|---|---|---|
+| N0_min_jerk | 1.000 / 0.000 / 0.000 | 0.994 / 0.000 / 0.000 | 0.866 / 0.000 / 0.134 | 0.868 / 0.000 / 0.132 | 0.865 / 0.000 / 0.135 | 0.866 / 0.000 / 0.132 | 0.868 / 0.001 / 0.132 |
+| N1_online_min_jerk | 1.000 / 0.000 / 0.000 | 0.936 / 0.000 / 0.000 | 0.872 / 0.000 / 0.128 | 0.876 / 0.000 / 0.123 | 0.871 / 0.000 / 0.128 | 0.873 / 0.000 / 0.123 | 0.876 / 0.000 / 0.123 |

@@ -1,0 +1,12 @@
+B2 200M, stage 2d, 1024 episodes: {'success_rate': 0.404, 'timeout_rate': 0.596, 'out_of_bounds_rate': 0.0, 'terminal_speed_error_pass': 0.006}
+by: {"vel_toward": {"n": 328, "success": 0.38109755516052246, "excess": 0.0, "collision": 0.0}, "vel_ortho": {"n": 375, "success": 0.3786666691303253, "excess": 0.0, "collision": 0.0}, "vel_away": {"n": 321, "success": 0.4579439163208008, "excess": 0.0, "collision": 0.0}, "goal_stop": {"n": 254, "success": 1.0, "excess": 0.0, "collision": 0.0}, "goal_pass": {"n": 770, "success": 0.20779220759868622, "excess": 0.0, "collision": 0.0}}
+episode attrs: ['time', 'pos_error', 'yaw_error', 'terminal_speed_error', 'pass_dir_error', 'passed', 'path', 'max_tcp_depth', 'max_depth', 'max_excess', 'excess_time', 'excess_integral', 'exceeded', 'depart_max_excess', 'jerk_sq_integral', 'jerk_rms_lin', 'jerk_max_lin', 'jerk_rms_yaw', 'jerk_max_yaw', 'v_max', 'a_max', 'curvature_mean', 'curvature_max', 'curvature_change', 'overlap_pos', 'overlap_yaw', 'overlap_vel', 'overlap_acc', 'jerk_jump', 'lam_mean', 'correction_rate', 'fallback_rate', 'raw_violation_rate', 'violation_rate', 'pred_max_excess', 'pred_interference', 'pred_jerk', 'pred_progress', 'outcome', 'pass_mode', 'depart_mode', 'edge_start', 'vel_mode', 'start_ok', 'has_table']
+stop: n 254, success 1.000, final pos med 0.011, yaw med 1.0
+pass: n 770, success 0.208, final pos med 0.090, yaw med 2.5
+pass_dir_error median 0.0 mean 0.045288045798706544
+passed median 0.0 mean 0.2077922077922078
+B2 200M, stage 2d pass goals only, 80 single-lane rollouts (seeds 70000-70079)
+success 0.2375
+failures: closest approach <=0.02 m 0.19672131147540983 | 0.02-0.1 m 0.19672131147540983 | >0.1 m 0.6065573770491803
+failures: speed at the closest point median 0.012734495 ; final speed median 0.0002618499 ; final distance median 0.14220616
+successes: speed at the closest point median 0.19458358

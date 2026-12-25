@@ -1,0 +1,17 @@
+reward check v3: lambda_yaw sweep at (w_jerk, w_time) = (1.0, 0.3); 256 episodes, seed 123, stage 3a scenes (yaw goal on)
+dense yaw signal: w_progress * lambda_yaw * (1 - cos 11 deg) = potential gain of the last 11 deg
+lambda_yaw 0.25 und: smooth  23.77 slow  22.89 jerky  22.37 turn  23.58 zigzag  23.09 still  -4.50 through  -7.36 yaw_kept   0.42 extra_turn  17.15  fails []
+lambda_yaw 0.25 dis: smooth  18.27 slow  13.08 jerky  17.87 turn  17.51 zigzag  14.50 still  -2.34 through  -5.92 yaw_kept   1.49 extra_turn   8.07  fails []
+   dense yaw signal 0.023; success yaw_kept 0.06 extra_turn 0.84; common 230
+lambda_yaw 0.50 und: smooth  24.26 slow  23.37 jerky  22.85 turn  24.07 zigzag  23.58 still  -4.50 through  -6.93 yaw_kept   0.42 extra_turn  17.34  fails []
+lambda_yaw 0.50 dis: smooth  18.69 slow  13.45 jerky  18.33 turn  17.94 zigzag  14.89 still  -2.34 through  -5.54 yaw_kept   1.49 extra_turn   7.99  fails []
+   dense yaw signal 0.046; success yaw_kept 0.06 extra_turn 0.84; common 230
+lambda_yaw 1.00 und: smooth  25.23 slow  24.35 jerky  23.83 turn  25.04 zigzag  24.55 still  -4.50 through  -6.07 yaw_kept   0.42 extra_turn  17.71  fails []
+lambda_yaw 1.00 dis: smooth  19.55 slow  14.19 jerky  19.24 turn  18.79 zigzag  15.67 still  -2.34 through  -4.78 yaw_kept   1.49 extra_turn   7.82  fails []
+   dense yaw signal 0.092; success yaw_kept 0.06 extra_turn 0.84; common 230
+lambda_yaw 2.00 und: smooth  27.18 slow  26.29 jerky  25.77 turn  26.99 zigzag  26.50 still  -4.50 through  -4.35 yaw_kept   0.42 extra_turn  18.45  fails []
+lambda_yaw 2.00 dis: smooth  21.26 slow  15.67 jerky  21.08 turn  20.49 zigzag  17.23 still  -2.34 through  -3.25 yaw_kept   1.49 extra_turn   7.49  fails []
+   dense yaw signal 0.184; success yaw_kept 0.06 extra_turn 0.84; common 230
+lambda_yaw 4.00 und: smooth  31.07 slow  30.18 jerky  29.66 turn  30.88 zigzag  30.39 still  -4.50 through  -0.90 yaw_kept   0.42 extra_turn  19.92  fails []
+lambda_yaw 4.00 dis: smooth  24.67 slow  18.63 jerky  24.75 turn  23.90 zigzag  20.35 still  -2.34 through  -0.19 yaw_kept   1.49 extra_turn   6.82  fails ['smooth_ge_fast_jerky']
+   dense yaw signal 0.367; success yaw_kept 0.06 extra_turn 0.84; common 230

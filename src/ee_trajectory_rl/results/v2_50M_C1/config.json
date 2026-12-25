@@ -1,0 +1,187 @@
+{
+ "device": "auto",
+ "num_envs": 4096,
+ "seed": 0,
+ "method": "C",
+ "jerk_segments": 5,
+ "b_mode": "full",
+ "c_mode": "seq",
+ "horizon": 1.0,
+ "replan": 0.1,
+ "sample_dt": 0.02,
+ "max_time": 15.0,
+ "v_h": 0.5,
+ "v_z": 0.3,
+ "a_h": 1.0,
+ "a_z": 0.6,
+ "j_h": 5.0,
+ "j_z": 3.0,
+ "w_yaw": 1.5707963267948966,
+ "al_yaw": 3.141592653589793,
+ "j_yaw": 12.566370614359172,
+ "brake_tau": 0.5,
+ "roll": 3.141592653589793,
+ "pitch": 0.0,
+ "opening": 0.0344,
+ "wrist_length": 0.1,
+ "stage": "1",
+ "stages": [
+  "1",
+  "2a",
+  "2b",
+  "2c",
+  "2d",
+  "3a",
+  "3b",
+  "3c",
+  "4"
+ ],
+ "yaw_goal": null,
+ "init_vel": null,
+ "init_acc": null,
+ "pass_share": null,
+ "table": null,
+ "edge_start_share": null,
+ "depart": null,
+ "random_table": null,
+ "promote_success": 0.95,
+ "promote_excess": 0.05,
+ "promote_streak": 2,
+ "workspace": [
+  -3.0,
+  3.0,
+  -3.0,
+  3.0,
+  0.3,
+  1.4
+ ],
+ "start_distance": [
+  0.4,
+  1.2
+ ],
+ "table_size": [
+  1.0,
+  0.8
+ ],
+ "table_height": 0.75,
+ "table_width_range": [
+  0.6,
+  1.5
+ ],
+ "table_depth_range": [
+  0.5,
+  1.2
+ ],
+ "table_height_range": [
+  0.65,
+  0.9
+ ],
+ "table_shapes": [
+  "rect"
+ ],
+ "object_width": [
+  0.03,
+  0.06
+ ],
+ "object_height": [
+  0.1,
+  0.16
+ ],
+ "target_depth": [
+  0.03,
+  0.2
+ ],
+ "edge_margin": 0.1,
+ "start_clearance": 0.05,
+ "start_height": [
+  -0.05,
+  0.3
+ ],
+ "init_vel_frac": [
+  0.2,
+  0.6
+ ],
+ "init_acc_frac": 0.5,
+ "vel_modes": [
+  "toward",
+  "ortho",
+  "away",
+  "inward",
+  "edge"
+ ],
+ "edge_start_offset": [
+  0.25,
+  0.8
+ ],
+ "edge_start_out": [
+  0.06,
+  0.3
+ ],
+ "edge_start_height": [
+  0.06,
+  0.2
+ ],
+ "pass_speeds": [
+  0.1,
+  0.2,
+  0.3
+ ],
+ "pass_dirs": [
+  "edge",
+  "leave"
+ ],
+ "pass_dirs_free": [
+  "forward",
+  "lateral",
+  "backward"
+ ],
+ "depart_time": [
+  0.5,
+  1.0
+ ],
+ "pos_tol": 0.02,
+ "yaw_tol": 0.08726646259971647,
+ "stop_speed": 0.05,
+ "stop_yaw_rate": 0.1,
+ "pass_speed_tol": 0.05,
+ "pass_dir_tol": 0.3490658503988659,
+ "depth_mode": "sdf",
+ "depth_margin": 0.05,
+ "depth_ref": 0.1,
+ "table_obs": "oracle",
+ "camera_obs": false,
+ "object_bias": 0.0,
+ "history_points": 4,
+ "w_progress": 5.0,
+ "w_goal": 20.0,
+ "w_in": 2.0,
+ "w_jerk": 1.0,
+ "w_time": 0.3,
+ "w_failure": 10.0,
+ "l_ref": 1.0,
+ "lambda_yaw": 0.5,
+ "progress_gamma": 1.0,
+ "j_lin_ref": 5.0,
+ "j_yaw_ref": 12.566370614359172,
+ "aux_prediction": false,
+ "aux_weight": 1.0,
+ "rollout_steps": 128,
+ "minibatch": 16384,
+ "epochs": 4,
+ "lr": 0.0003,
+ "gamma": 0.99,
+ "gae_lambda": 0.95,
+ "clip": 0.2,
+ "max_grad_norm": 0.5,
+ "entropy": 0.0,
+ "value_coef": 0.5,
+ "hidden": [
+  256,
+  256
+ ],
+ "init_log_std": -0.5,
+ "total_transitions": 50000000,
+ "eval_every": 2000000,
+ "eval_episodes": 1024,
+ "eval_seed": 10000
+}

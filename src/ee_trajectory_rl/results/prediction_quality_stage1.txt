@@ -1,0 +1,11 @@
+stage 1, 512 episodes, deterministic policy, checkpoint at the stage 1 promotion (model_stage1.pt; C0, C2: latest model.pt, not promoted)
+pred_* = predicted part after the executed 0.1 s: pred_jerk normalised jerk integral per second, pred_progress potential gain to the closest predicted sample per step
+run        success_rate   jerk_rms_lin      pred_jerk  pred_progress pred_max_excess    overlap_pos    overlap_vel    overlap_acc      jerk_jump       lam_mean   time_success
+A                 1.000          2.310          0.000          0.000          0.000          0.000          0.000          0.000          1.367          0.801          3.607 model_stage1.pt
+B0                1.000          0.865          0.209          0.071          0.000          0.007          0.022          0.072          0.590          0.148          6.904 model_stage1.pt
+B1                1.000          0.918          0.213          0.080          0.000          0.008          0.023          0.076          0.635          0.144          6.081 model_stage1.pt
+B2                0.996          1.840          0.123          0.133          0.000          0.019          0.061          0.140          1.482          0.724          4.820 model_stage1.pt
+B3                1.000          0.979          0.028          0.227          0.000          0.005          0.016          0.049          0.460          0.985          3.165 model_stage1.pt
+C0                0.264          1.628          0.060          0.064          0.000          0.010          0.026          0.057          0.856          0.546          8.630 model.pt
+C1                1.000          0.989          0.021          0.166          0.000          0.009          0.034          0.090          0.379          0.704          4.878 model_stage1.pt
+C2                0.000          1.217          0.035          0.040          0.000          0.008          0.026          0.067          0.496          0.714            nan model.pt

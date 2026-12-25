@@ -1,0 +1,1269 @@
+{
+ "episodes": 256,
+ "common_success_episodes": 230,
+ "pass_success_episodes": 183,
+ "motions": {
+  "smooth approach (N1)": {
+   "success_rate": 0.9453125,
+   "table_collision_rate": 0.0546875,
+   "timeout_rate": 0.0,
+   "jerk_max_lin": 2.3819570541381836,
+   "terms_und": {
+    "progress": 1.010219931602478,
+    "goal": 0.9453125,
+    "penetration": 0.0,
+    "jerk": -0.11514769494533539,
+    "time": -2.7887494564056396,
+    "failure": -0.0546875
+   },
+   "terms_dis": {
+    "progress": 0.8620067834854126,
+    "goal": 0.7160420417785645,
+    "penetration": 0.0,
+    "jerk": -0.1019192561507225,
+    "time": -2.424102783203125,
+    "failure": -0.04722634702920914
+   }
+  },
+  "slow smooth approach (N1, 2x duration)": {
+   "success_rate": 0.94140625,
+   "table_collision_rate": 0.05859375,
+   "timeout_rate": 0.0,
+   "jerk_max_lin": 0.22127820551395416,
+   "terms_und": {
+    "progress": 0.9972434043884277,
+    "goal": 0.94140625,
+    "penetration": 0.0,
+    "jerk": -0.0020394697785377502,
+    "time": -5.769684314727783,
+    "failure": -0.05859375
+   },
+   "terms_dis": {
+    "progress": 0.717341423034668,
+    "goal": 0.5263559818267822,
+    "penetration": 0.0,
+    "jerk": -0.0017324269283562899,
+    "time": -4.338715553283691,
+    "failure": -0.043088316917419434
+   }
+  },
+  "fast jerky approach (high-gain tracking at the limits)": {
+   "success_rate": 0.9609375,
+   "table_collision_rate": 0.0390625,
+   "timeout_rate": 0.0,
+   "jerk_max_lin": 5.70539665222168,
+   "terms_und": {
+    "progress": 1.00974440574646,
+    "goal": 0.9609375,
+    "penetration": 0.0,
+    "jerk": -1.5782201290130615,
+    "time": -2.3489842414855957,
+    "failure": -0.0390625
+   },
+   "terms_dis": {
+    "progress": 0.9082027673721313,
+    "goal": 0.7599575519561768,
+    "penetration": 0.0,
+    "jerk": -1.460592269897461,
+    "time": -2.0940380096435547,
+    "failure": -0.035118646919727325
+   }
+  },
+  "sharp turn (side point 0.3 m, switch at 1.5 s)": {
+   "success_rate": 0.94140625,
+   "table_collision_rate": 0.05859375,
+   "timeout_rate": 0.0,
+   "jerk_max_lin": 3.0057637691497803,
+   "terms_und": {
+    "progress": 1.0062767267227173,
+    "goal": 0.94140625,
+    "penetration": 0.0,
+    "jerk": -0.20055973529815674,
+    "time": -3.1503117084503174,
+    "failure": -0.05859375
+   },
+   "terms_dis": {
+    "progress": 0.8479169607162476,
+    "goal": 0.6852023601531982,
+    "penetration": 0.0,
+    "jerk": -0.17162162065505981,
+    "time": -2.7037153244018555,
+    "failure": -0.049897585064172745
+   }
+  },
+  "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": {
+   "success_rate": 0.9453125,
+   "table_collision_rate": 0.0546875,
+   "timeout_rate": 0.0,
+   "jerk_max_lin": 1.44968581199646,
+   "terms_und": {
+    "progress": 1.001436471939087,
+    "goal": 0.9453125,
+    "penetration": 0.0,
+    "jerk": -0.10791574418544769,
+    "time": -4.835310459136963,
+    "failure": -0.0546875
+   },
+   "terms_dis": {
+    "progress": 0.7645990252494812,
+    "goal": 0.5820056796073914,
+    "penetration": 0.0,
+    "jerk": -0.08679153025150299,
+    "time": -3.7898221015930176,
+    "failure": -0.042715467512607574
+   }
+  },
+  "excessive penetration (goal +0.15 m deeper)": {
+   "success_rate": 0.0,
+   "table_collision_rate": 0.12109375,
+   "timeout_rate": 0.87890625,
+   "jerk_max_lin": 2.990097999572754,
+   "terms_und": {
+    "progress": 0.8599853515625,
+    "goal": 0.0,
+    "penetration": -6.8502397537231445,
+    "jerk": -0.13096356391906738,
+    "time": -13.396736145019531,
+    "failure": -0.12109375
+   },
+   "terms_dis": {
+    "progress": 0.7366037368774414,
+    "goal": 0.0,
+    "penetration": -2.978074550628662,
+    "jerk": -0.1048913300037384,
+    "time": -7.037003040313721,
+    "failure": -0.10227703303098679
+   }
+  },
+  "staying still": {
+   "success_rate": 0.0,
+   "table_collision_rate": 0.0,
+   "timeout_rate": 1.0,
+   "jerk_max_lin": 0.0,
+   "terms_und": {
+    "progress": 0.0,
+    "goal": 0.0,
+    "penetration": 0.0,
+    "jerk": 0.0,
+    "time": -15.000020980834961,
+    "failure": 0.0
+   },
+   "terms_dis": {
+    "progress": 0.0,
+    "goal": 0.0,
+    "penetration": 0.0,
+    "jerk": 0.0,
+    "time": -7.7854790687561035,
+    "failure": 0.0
+   }
+  },
+  "through the table top (goal 0.1 m below the top)": {
+   "success_rate": 0.0,
+   "table_collision_rate": 1.0,
+   "timeout_rate": 0.0,
+   "jerk_max_lin": 1.835250735282898,
+   "terms_und": {
+    "progress": 0.7515062093734741,
+    "goal": 0.0,
+    "penetration": 0.0,
+    "jerk": -0.07022207975387573,
+    "time": -2.063046932220459,
+    "failure": -1.0
+   },
+   "terms_dis": {
+    "progress": 0.6548989415168762,
+    "goal": 0.0,
+    "penetration": 0.0,
+    "jerk": -0.06546849012374878,
+    "time": -1.8546741008758545,
+    "failure": -0.8193576335906982
+   }
+  },
+  "smooth pass-through (N1 with the goal velocity)": {
+   "success_rate": 0.71484375,
+   "table_collision_rate": 0.10546875,
+   "timeout_rate": 0.1796875,
+   "jerk_max_lin": 4.128481864929199,
+   "terms_und": {
+    "progress": 0.9705999493598938,
+    "goal": 0.71484375,
+    "penetration": -0.039497632533311844,
+    "jerk": -0.7537249326705933,
+    "time": -5.264768600463867,
+    "failure": -0.10546875
+   },
+   "terms_dis": {
+    "progress": 0.8213274478912354,
+    "goal": 0.5168738961219788,
+    "penetration": -0.021938882768154144,
+    "jerk": -0.4102851152420044,
+    "time": -3.5765347480773926,
+    "failure": -0.08992692828178406
+   }
+  },
+  "stopping at a pass-through goal": {
+   "success_rate": 0.0,
+   "table_collision_rate": 0.0546875,
+   "timeout_rate": 0.9453125,
+   "jerk_max_lin": 3.2107973098754883,
+   "terms_und": {
+    "progress": 1.0126829147338867,
+    "goal": 0.0,
+    "penetration": 0.0,
+    "jerk": -0.1720736026763916,
+    "time": -14.263612747192383,
+    "failure": -0.0546875
+   },
+   "terms_dis": {
+    "progress": 0.8638530969619751,
+    "goal": 0.0,
+    "penetration": 0.0,
+    "jerk": -0.144878551363945,
+    "time": -7.436941146850586,
+    "failure": -0.04722634702920914
+   }
+  }
+ },
+ "grid": [
+  {
+   "w_jerk": 0.1,
+   "w_time": 0.1,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.938844680786133,
+     "slow smooth approach (N1, 2x duration)": 24.57354736328125,
+     "fast jerky approach (high-gain tracking at the limits)": 24.773162841796875,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 24.894376754760742,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 24.68213653564453,
+     "excessive penetration (goal +0.15 m deeper)": -11.96426010131836,
+     "staying still": -1.500002145767212,
+     "through the table top (goal 0.1 m below the top)": -6.455796241760254,
+     "smooth pass-through (N1 with the goal velocity)": 24.657718658447266,
+     "stopping at a pass-through goal": 3.5993664264678955
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 19.283443450927734,
+     "slow smooth approach (N1, 2x duration)": 14.34980583190918,
+     "fast jerky approach (high-gain tracking at the limits)": 20.084383010864258,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 18.648208618164062,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 15.755472183227539,
+     "excessive penetration (goal +0.15 m deeper)": -4.010089874267578,
+     "staying still": -0.7785479426383972,
+     "through the table top (goal 0.1 m below the top)": -5.111095905303955,
+     "smooth pass-through (N1 with the goal velocity)": 18.41722297668457,
+     "stopping at a pass-through goal": 3.575079917907715
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 0.1,
+   "w_time": 0.3,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.358863830566406,
+     "slow smooth approach (N1, 2x duration)": 23.374156951904297,
+     "fast jerky approach (high-gain tracking at the limits)": 24.291231155395508,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 24.244150161743164,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 23.673873901367188,
+     "excessive penetration (goal +0.15 m deeper)": -14.643608093261719,
+     "staying still": -4.500006675720215,
+     "through the table top (goal 0.1 m below the top)": -6.868405342102051,
+     "smooth pass-through (N1 with the goal velocity)": 23.98825454711914,
+     "stopping at a pass-through goal": 0.5993620753288269
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 18.780961990356445,
+     "slow smooth approach (N1, 2x duration)": 13.453801155090332,
+     "fast jerky approach (high-gain tracking at the limits)": 19.655454635620117,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 18.091659545898438,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 14.969873428344727,
+     "excessive penetration (goal +0.15 m deeper)": -5.4174909591674805,
+     "staying still": -2.335643768310547,
+     "through the table top (goal 0.1 m below the top)": -5.482030868530273,
+     "smooth pass-through (N1 with the goal velocity)": 17.85315704345703,
+     "stopping at a pass-through goal": 2.017983913421631
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 0.1,
+   "w_time": 1.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 22.32892417907715,
+     "slow smooth approach (N1, 2x duration)": 19.17629051208496,
+     "fast jerky approach (high-gain tracking at the limits)": 22.604475021362305,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 21.968358993530273,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 20.14496421813965,
+     "excessive penetration (goal +0.15 m deeper)": -24.021324157714844,
+     "staying still": -15.000020980834961,
+     "through the table top (goal 0.1 m below the top)": -8.312538146972656,
+     "smooth pass-through (N1 with the goal velocity)": 21.645130157470703,
+     "stopping at a pass-through goal": -9.900651931762695
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 17.02227210998535,
+     "slow smooth approach (N1, 2x duration)": 10.317789077758789,
+     "fast jerky approach (high-gain tracking at the limits)": 18.15421485900879,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 16.14373016357422,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 12.2202787399292,
+     "excessive penetration (goal +0.15 m deeper)": -10.343392372131348,
+     "staying still": -7.7854790687561035,
+     "through the table top (goal 0.1 m below the top)": -6.780302047729492,
+     "smooth pass-through (N1 with the goal velocity)": 15.878926277160645,
+     "stopping at a pass-through goal": -3.431851387023926
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 0.1,
+   "w_time": 3.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 16.52910041809082,
+     "slow smooth approach (N1, 2x duration)": 7.182384490966797,
+     "fast jerky approach (high-gain tracking at the limits)": 17.785171508789062,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 15.466100692749023,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 10.062359809875488,
+     "excessive penetration (goal +0.15 m deeper)": -50.814796447753906,
+     "staying still": -45.00006103515625,
+     "through the table top (goal 0.1 m below the top)": -12.438631057739258,
+     "smooth pass-through (N1 with the goal velocity)": 14.950488090515137,
+     "stopping at a pass-through goal": -39.900691986083984
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 11.997443199157715,
+     "slow smooth approach (N1, 2x duration)": 1.3577522039413452,
+     "fast jerky approach (high-gain tracking at the limits)": 13.864961624145508,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 10.578219413757324,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 4.364295482635498,
+     "excessive penetration (goal +0.15 m deeper)": -24.41739845275879,
+     "staying still": -23.35643768310547,
+     "through the table top (goal 0.1 m below the top)": -10.48965072631836,
+     "smooth pass-through (N1 with the goal velocity)": 10.238262176513672,
+     "stopping at a pass-through goal": -19.002809524536133
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 0.3,
+   "w_time": 0.1,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.917020797729492,
+     "slow smooth approach (N1, 2x duration)": 24.57317352294922,
+     "fast jerky approach (high-gain tracking at the limits)": 24.45366859436035,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 24.85463523864746,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 24.661149978637695,
+     "excessive penetration (goal +0.15 m deeper)": -11.990453720092773,
+     "staying still": -1.500002145767212,
+     "through the table top (goal 0.1 m below the top)": -6.469840049743652,
+     "smooth pass-through (N1 with the goal velocity)": 24.598594665527344,
+     "stopping at a pass-through goal": 3.5634570121765137
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 19.26433753967285,
+     "slow smooth approach (N1, 2x duration)": 14.349492073059082,
+     "fast jerky approach (high-gain tracking at the limits)": 19.789159774780273,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 18.6143741607666,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 15.738760948181152,
+     "excessive penetration (goal +0.15 m deeper)": -4.031068325042725,
+     "staying still": -0.7785479426383972,
+     "through the table top (goal 0.1 m below the top)": -5.124189376831055,
+     "smooth pass-through (N1 with the goal velocity)": 18.371604919433594,
+     "stopping at a pass-through goal": 3.5448169708251953
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 0.3,
+   "w_time": 0.3,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.337039947509766,
+     "slow smooth approach (N1, 2x duration)": 23.373781204223633,
+     "fast jerky approach (high-gain tracking at the limits)": 23.97174072265625,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 24.204410552978516,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 23.652891159057617,
+     "excessive penetration (goal +0.15 m deeper)": -14.669801712036133,
+     "staying still": -4.500006675720215,
+     "through the table top (goal 0.1 m below the top)": -6.882450103759766,
+     "smooth pass-through (N1 with the goal velocity)": 23.929128646850586,
+     "stopping at a pass-through goal": 0.5634526014328003
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 18.76185417175293,
+     "slow smooth approach (N1, 2x duration)": 13.453487396240234,
+     "fast jerky approach (high-gain tracking at the limits)": 19.3602352142334,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 18.057825088500977,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 14.95316219329834,
+     "excessive penetration (goal +0.15 m deeper)": -5.438468933105469,
+     "staying still": -2.335643768310547,
+     "through the table top (goal 0.1 m below the top)": -5.495124340057373,
+     "smooth pass-through (N1 with the goal velocity)": 17.807537078857422,
+     "stopping at a pass-through goal": 1.98772132396698
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 0.3,
+   "w_time": 1.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 22.307100296020508,
+     "slow smooth approach (N1, 2x duration)": 19.175914764404297,
+     "fast jerky approach (high-gain tracking at the limits)": 22.284982681274414,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 21.928617477416992,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 20.123979568481445,
+     "excessive penetration (goal +0.15 m deeper)": -24.047515869140625,
+     "staying still": -15.000020980834961,
+     "through the table top (goal 0.1 m below the top)": -8.326581954956055,
+     "smooth pass-through (N1 with the goal velocity)": 21.58600425720215,
+     "stopping at a pass-through goal": -9.936561584472656
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 17.003162384033203,
+     "slow smooth approach (N1, 2x duration)": 10.317474365234375,
+     "fast jerky approach (high-gain tracking at the limits)": 17.85899543762207,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 16.109893798828125,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 12.203568458557129,
+     "excessive penetration (goal +0.15 m deeper)": -10.364370346069336,
+     "staying still": -7.7854790687561035,
+     "through the table top (goal 0.1 m below the top)": -6.793396472930908,
+     "smooth pass-through (N1 with the goal velocity)": 15.833306312561035,
+     "stopping at a pass-through goal": -3.462114095687866
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 0.3,
+   "w_time": 3.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 16.50727653503418,
+     "slow smooth approach (N1, 2x duration)": 7.182008266448975,
+     "fast jerky approach (high-gain tracking at the limits)": 17.465679168701172,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 15.426360130310059,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 10.041377067565918,
+     "excessive penetration (goal +0.15 m deeper)": -50.84098815917969,
+     "staying still": -45.00006103515625,
+     "through the table top (goal 0.1 m below the top)": -12.452676773071289,
+     "smooth pass-through (N1 with the goal velocity)": 14.891361236572266,
+     "stopping at a pass-through goal": -39.93659973144531
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 11.978334426879883,
+     "slow smooth approach (N1, 2x duration)": 1.3574384450912476,
+     "fast jerky approach (high-gain tracking at the limits)": 13.569741249084473,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 10.54438304901123,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 4.347584247589111,
+     "excessive penetration (goal +0.15 m deeper)": -24.43837547302246,
+     "staying still": -23.35643768310547,
+     "through the table top (goal 0.1 m below the top)": -10.502744674682617,
+     "smooth pass-through (N1 with the goal velocity)": 10.192641258239746,
+     "stopping at a pass-through goal": -19.033071517944336
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 1.0,
+   "w_time": 0.1,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.840641021728516,
+     "slow smooth approach (N1, 2x duration)": 24.571857452392578,
+     "fast jerky approach (high-gain tracking at the limits)": 23.335445404052734,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 24.71554183959961,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 24.58770751953125,
+     "excessive penetration (goal +0.15 m deeper)": -12.082128524780273,
+     "staying still": -1.500002145767212,
+     "through the table top (goal 0.1 m below the top)": -6.518996238708496,
+     "smooth pass-through (N1 with the goal velocity)": 24.39164924621582,
+     "stopping at a pass-through goal": 3.437774181365967
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 19.19745635986328,
+     "slow smooth approach (N1, 2x duration)": 14.348392486572266,
+     "fast jerky approach (high-gain tracking at the limits)": 18.75588607788086,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 18.495948791503906,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 15.680273056030273,
+     "excessive penetration (goal +0.15 m deeper)": -4.1044921875,
+     "staying still": -0.7785479426383972,
+     "through the table top (goal 0.1 m below the top)": -5.170017242431641,
+     "smooth pass-through (N1 with the goal velocity)": 18.211933135986328,
+     "stopping at a pass-through goal": 3.438898801803589
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 1.0,
+   "w_time": 0.3,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.260658264160156,
+     "slow smooth approach (N1, 2x duration)": 23.37246322631836,
+     "fast jerky approach (high-gain tracking at the limits)": 22.853513717651367,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 24.06531524658203,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 23.579448699951172,
+     "excessive penetration (goal +0.15 m deeper)": -14.761475563049316,
+     "staying still": -4.500006675720215,
+     "through the table top (goal 0.1 m below the top)": -6.931605339050293,
+     "smooth pass-through (N1 with the goal velocity)": 23.72218132019043,
+     "stopping at a pass-through goal": 0.43776947259902954
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 18.694971084594727,
+     "slow smooth approach (N1, 2x duration)": 13.45238971710205,
+     "fast jerky approach (high-gain tracking at the limits)": 18.326961517333984,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 17.93939971923828,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 14.894675254821777,
+     "excessive penetration (goal +0.15 m deeper)": -5.511892795562744,
+     "staying still": -2.335643768310547,
+     "through the table top (goal 0.1 m below the top)": -5.540952205657959,
+     "smooth pass-through (N1 with the goal velocity)": 17.647865295410156,
+     "stopping at a pass-through goal": 1.8818025588989258
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 1.0,
+   "w_time": 1.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 22.23072052001953,
+     "slow smooth approach (N1, 2x duration)": 19.17460060119629,
+     "fast jerky approach (high-gain tracking at the limits)": 21.166757583618164,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 21.78952407836914,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 20.050537109375,
+     "excessive penetration (goal +0.15 m deeper)": -24.139192581176758,
+     "staying still": -15.000020980834961,
+     "through the table top (goal 0.1 m below the top)": -8.375738143920898,
+     "smooth pass-through (N1 with the goal velocity)": 21.379056930541992,
+     "stopping at a pass-through goal": -10.06224536895752
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 16.936281204223633,
+     "slow smooth approach (N1, 2x duration)": 10.316375732421875,
+     "fast jerky approach (high-gain tracking at the limits)": 16.825721740722656,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 15.991469383239746,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 12.145079612731934,
+     "excessive penetration (goal +0.15 m deeper)": -10.437793731689453,
+     "staying still": -7.7854790687561035,
+     "through the table top (goal 0.1 m below the top)": -6.839223861694336,
+     "smooth pass-through (N1 with the goal velocity)": 15.673632621765137,
+     "stopping at a pass-through goal": -3.5680325031280518
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 1.0,
+   "w_time": 3.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 16.43089485168457,
+     "slow smooth approach (N1, 2x duration)": 7.180693626403809,
+     "fast jerky approach (high-gain tracking at the limits)": 16.347454071044922,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 15.28726577758789,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 9.967933654785156,
+     "excessive penetration (goal +0.15 m deeper)": -50.93266296386719,
+     "staying still": -45.00006103515625,
+     "through the table top (goal 0.1 m below the top)": -12.5018310546875,
+     "smooth pass-through (N1 with the goal velocity)": 14.684414863586426,
+     "stopping at a pass-through goal": -40.062286376953125
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 11.911453247070312,
+     "slow smooth approach (N1, 2x duration)": 1.356339931488037,
+     "fast jerky approach (high-gain tracking at the limits)": 12.536465644836426,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 10.425958633422852,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 4.289095878601074,
+     "excessive penetration (goal +0.15 m deeper)": -24.51180076599121,
+     "staying still": -23.35643768310547,
+     "through the table top (goal 0.1 m below the top)": -10.548572540283203,
+     "smooth pass-through (N1 with the goal velocity)": 10.032970428466797,
+     "stopping at a pass-through goal": -19.138992309570312
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": false,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   }
+  },
+  {
+   "w_jerk": 3.0,
+   "w_time": 0.1,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.622406005859375,
+     "slow smooth approach (N1, 2x duration)": 24.568099975585938,
+     "fast jerky approach (high-gain tracking at the limits)": 20.140522003173828,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 24.318132400512695,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 24.377872467041016,
+     "excessive penetration (goal +0.15 m deeper)": -12.34405517578125,
+     "staying still": -1.500002145767212,
+     "through the table top (goal 0.1 m below the top)": -6.659440040588379,
+     "smooth pass-through (N1 with the goal velocity)": 23.800376892089844,
+     "stopping at a pass-through goal": 3.078679323196411
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 19.00636863708496,
+     "slow smooth approach (N1, 2x duration)": 14.345254898071289,
+     "fast jerky approach (high-gain tracking at the limits)": 15.803671836853027,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 18.157590866088867,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 15.513161659240723,
+     "excessive penetration (goal +0.15 m deeper)": -4.314274787902832,
+     "staying still": -0.7785479426383972,
+     "through the table top (goal 0.1 m below the top)": -5.300954341888428,
+     "smooth pass-through (N1 with the goal velocity)": 17.75572967529297,
+     "stopping at a pass-through goal": 3.1362736225128174
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 3.0,
+   "w_time": 0.3,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 24.042423248291016,
+     "slow smooth approach (N1, 2x duration)": 23.368711471557617,
+     "fast jerky approach (high-gain tracking at the limits)": 19.658588409423828,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 23.667903900146484,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 23.369613647460938,
+     "excessive penetration (goal +0.15 m deeper)": -15.02340316772461,
+     "staying still": -4.500006675720215,
+     "through the table top (goal 0.1 m below the top)": -7.072049140930176,
+     "smooth pass-through (N1 with the goal velocity)": 23.13091468811035,
+     "stopping at a pass-through goal": 0.07867490500211716
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 18.503883361816406,
+     "slow smooth approach (N1, 2x duration)": 13.449250221252441,
+     "fast jerky approach (high-gain tracking at the limits)": 15.374747276306152,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 17.60103988647461,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 14.727563858032227,
+     "excessive penetration (goal +0.15 m deeper)": -5.721675872802734,
+     "staying still": -2.335643768310547,
+     "through the table top (goal 0.1 m below the top)": -5.671889305114746,
+     "smooth pass-through (N1 with the goal velocity)": 17.19166374206543,
+     "stopping at a pass-through goal": 1.5791778564453125
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 3.0,
+   "w_time": 1.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 22.01248550415039,
+     "slow smooth approach (N1, 2x duration)": 19.17084312438965,
+     "fast jerky approach (high-gain tracking at the limits)": 17.971834182739258,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 21.392114639282227,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 19.840700149536133,
+     "excessive penetration (goal +0.15 m deeper)": -24.401119232177734,
+     "staying still": -15.000020980834961,
+     "through the table top (goal 0.1 m below the top)": -8.516181945800781,
+     "smooth pass-through (N1 with the goal velocity)": 20.78778839111328,
+     "stopping at a pass-through goal": -10.42133903503418
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 16.745193481445312,
+     "slow smooth approach (N1, 2x duration)": 10.313237190246582,
+     "fast jerky approach (high-gain tracking at the limits)": 13.87350845336914,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 15.653111457824707,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 11.977970123291016,
+     "excessive penetration (goal +0.15 m deeper)": -10.647577285766602,
+     "staying still": -7.7854790687561035,
+     "through the table top (goal 0.1 m below the top)": -6.970160961151123,
+     "smooth pass-through (N1 with the goal velocity)": 15.21743106842041,
+     "stopping at a pass-through goal": -3.870657444000244
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 3.0,
+   "w_time": 3.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 16.212661743164062,
+     "slow smooth approach (N1, 2x duration)": 7.176937103271484,
+     "fast jerky approach (high-gain tracking at the limits)": 13.1525297164917,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 14.88985538482666,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 9.758097648620605,
+     "excessive penetration (goal +0.15 m deeper)": -51.19459533691406,
+     "staying still": -45.00006103515625,
+     "through the table top (goal 0.1 m below the top)": -12.6422758102417,
+     "smooth pass-through (N1 with the goal velocity)": 14.093145370483398,
+     "stopping at a pass-through goal": -40.42137908935547
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 11.720364570617676,
+     "slow smooth approach (N1, 2x duration)": 1.3532013893127441,
+     "fast jerky approach (high-gain tracking at the limits)": 9.584253311157227,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 10.087601661682129,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 4.121986389160156,
+     "excessive penetration (goal +0.15 m deeper)": -24.721582412719727,
+     "staying still": -23.35643768310547,
+     "through the table top (goal 0.1 m below the top)": -10.679509162902832,
+     "smooth pass-through (N1 with the goal velocity)": 9.576767921447754,
+     "stopping at a pass-through goal": -19.441614151000977
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 10.0,
+   "w_time": 0.1,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 23.85858917236328,
+     "slow smooth approach (N1, 2x duration)": 24.554954528808594,
+     "fast jerky approach (high-gain tracking at the limits)": 8.958283424377441,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 22.927194595336914,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 23.643447875976562,
+     "excessive penetration (goal +0.15 m deeper)": -13.2608003616333,
+     "staying still": -1.500002145767212,
+     "through the table top (goal 0.1 m below the top)": -7.150994300842285,
+     "smooth pass-through (N1 with the goal velocity)": 21.730932235717773,
+     "stopping at a pass-through goal": 1.8218483924865723
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": false,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 18.337554931640625,
+     "slow smooth approach (N1, 2x duration)": 14.334269523620605,
+     "fast jerky approach (high-gain tracking at the limits)": 5.470926761627197,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 16.97334098815918,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 14.928277969360352,
+     "excessive penetration (goal +0.15 m deeper)": -5.048514366149902,
+     "staying still": -0.7785479426383972,
+     "through the table top (goal 0.1 m below the top)": -5.7592339515686035,
+     "smooth pass-through (N1 with the goal velocity)": 16.159019470214844,
+     "stopping at a pass-through goal": 2.077087163925171
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 10.0,
+   "w_time": 0.3,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 23.278608322143555,
+     "slow smooth approach (N1, 2x duration)": 23.355560302734375,
+     "fast jerky approach (high-gain tracking at the limits)": 8.476351737976074,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 22.27696990966797,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 22.63518714904785,
+     "excessive penetration (goal +0.15 m deeper)": -15.94014835357666,
+     "staying still": -4.500006675720215,
+     "through the table top (goal 0.1 m below the top)": -7.56360387802124,
+     "smooth pass-through (N1 with the goal velocity)": 21.06146812438965,
+     "stopping at a pass-through goal": -1.1781561374664307
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": false,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": false
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 17.835073471069336,
+     "slow smooth approach (N1, 2x duration)": 13.438265800476074,
+     "fast jerky approach (high-gain tracking at the limits)": 5.042001724243164,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 16.416790008544922,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 14.142679214477539,
+     "excessive penetration (goal +0.15 m deeper)": -6.455914497375488,
+     "staying still": -2.335643768310547,
+     "through the table top (goal 0.1 m below the top)": -6.130168914794922,
+     "smooth pass-through (N1 with the goal velocity)": 15.594951629638672,
+     "stopping at a pass-through goal": 0.519991397857666
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 10.0,
+   "w_time": 1.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 21.24867057800293,
+     "slow smooth approach (N1, 2x duration)": 19.157695770263672,
+     "fast jerky approach (high-gain tracking at the limits)": 6.789596080780029,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 20.001178741455078,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 19.106277465820312,
+     "excessive penetration (goal +0.15 m deeper)": -25.31786346435547,
+     "staying still": -15.000020980834961,
+     "through the table top (goal 0.1 m below the top)": -9.007736206054688,
+     "smooth pass-through (N1 with the goal velocity)": 18.718341827392578,
+     "stopping at a pass-through goal": -11.678170204162598
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 16.07638168334961,
+     "slow smooth approach (N1, 2x duration)": 10.302252769470215,
+     "fast jerky approach (high-gain tracking at the limits)": 3.540762186050415,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 14.46886157989502,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 11.393084526062012,
+     "excessive penetration (goal +0.15 m deeper)": -11.381816864013672,
+     "staying still": -7.7854790687561035,
+     "through the table top (goal 0.1 m below the top)": -7.428440570831299,
+     "smooth pass-through (N1 with the goal velocity)": 13.620719909667969,
+     "stopping at a pass-through goal": -4.929843902587891
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  },
+  {
+   "w_jerk": 10.0,
+   "w_time": 3.0,
+   "und": {
+    "totals": {
+     "smooth approach (N1)": 15.448843955993652,
+     "slow smooth approach (N1, 2x duration)": 7.163788795471191,
+     "fast jerky approach (high-gain tracking at the limits)": 1.9702924489974976,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 13.498919486999512,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 9.023673057556152,
+     "excessive penetration (goal +0.15 m deeper)": -52.11133575439453,
+     "staying still": -45.00006103515625,
+     "through the table top (goal 0.1 m below the top)": -13.133830070495605,
+     "smooth pass-through (N1 with the goal velocity)": 12.023701667785645,
+     "stopping at a pass-through goal": -41.67820739746094
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   },
+   "dis": {
+    "totals": {
+     "smooth approach (N1)": 11.051554679870605,
+     "slow smooth approach (N1, 2x duration)": 1.3422163724899292,
+     "fast jerky approach (high-gain tracking at the limits)": -0.7484926581382751,
+     "sharp turn (side point 0.3 m, switch at 1.5 s)": 8.903350830078125,
+     "slow zigzag (0.15 m/s, +-0.15 m sine, 4 s period)": 3.5371012687683105,
+     "excessive penetration (goal +0.15 m deeper)": -25.455821990966797,
+     "staying still": -23.35643768310547,
+     "through the table top (goal 0.1 m below the top)": -11.137788772583008,
+     "smooth pass-through (N1 with the goal velocity)": 7.9800567626953125,
+     "stopping at a pass-through goal": -20.500802993774414
+    },
+    "checks": {
+     "still_below_all_successes": true,
+     "smooth_ge_sharp": true,
+     "smooth_ge_zigzag": true,
+     "smooth_ge_fast_jerky": true,
+     "smooth_ge_slow_smooth": true,
+     "pass_gt_stop_at_pass_goal": true,
+     "still_negative": true
+    },
+    "all_ok": true
+   }
+  }
+ ]
+}

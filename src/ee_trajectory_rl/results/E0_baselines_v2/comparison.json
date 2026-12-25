@@ -1,0 +1,2358 @@
+{
+ "episodes": 1024,
+ "seed": 50000,
+ "conditions": {
+  "S0_stop": {
+   "stage": "4",
+   "init_vel": false,
+   "init_acc": false,
+   "pass_share": 0.0,
+   "edge_start_share": 0.0,
+   "depart": false
+  },
+  "S1_init_vel": {
+   "stage": "4",
+   "init_vel": true,
+   "init_acc": false,
+   "pass_share": 0.0,
+   "edge_start_share": 0.0,
+   "depart": false
+  },
+  "S2_pass": {
+   "stage": "4",
+   "init_vel": false,
+   "init_acc": false,
+   "pass_share": 1.0,
+   "edge_start_share": 0.0,
+   "depart": false
+  },
+  "S3_edge": {
+   "stage": "4",
+   "init_vel": true,
+   "init_acc": false,
+   "pass_share": 0.5,
+   "edge_start_share": 1.0,
+   "depart": false
+  },
+  "S4_depart": {
+   "stage": "4",
+   "init_vel": true,
+   "init_acc": false,
+   "pass_share": 1.0,
+   "edge_start_share": 0.5,
+   "depart": true
+  },
+  "stage2d_no_table": {
+   "stage": "2d"
+  },
+  "stage4_full": {
+   "stage": "4"
+  },
+  "stage4_unseen_size": {
+   "stage": "4",
+   "table_width_range": [
+    1.5,
+    2.0
+   ],
+   "table_depth_range": [
+    1.2,
+    1.5
+   ]
+  },
+  "stage4_unseen_height": {
+   "stage": "4",
+   "table_height_range": [
+    0.9,
+    1.0
+   ]
+  },
+  "stage4_edge_depth": {
+   "stage": "4",
+   "depth_mode": "edge"
+  }
+ },
+ "results": {
+  "N0_min_jerk": {
+   "S0_stop": {
+    "success_rate": 0.939453125,
+    "table_collision_rate": 0.060546875,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.0268194675445557,
+    "pos_error": 0.027224214747548103,
+    "yaw_error": 0.03249066323041916,
+    "terminal_speed_error_pass": NaN,
+    "pass_dir_error_success": 0.0,
+    "depart_max_excess": 0.0,
+    "path": 0.7918027639389038,
+    "max_tcp_depth": 0.10011500120162964,
+    "max_depth": 0.13698336482048035,
+    "max_excess": 0.0,
+    "excess_time": 0.0,
+    "excess_integral": 0.0,
+    "excess_episode_rate": 0.0,
+    "jerk_rms_lin": 0.7495540380477905,
+    "jerk_max_lin": 1.7700263261795044,
+    "jerk_rms_yaw": 0.9401057958602905,
+    "jerk_max_yaw": 2.207284450531006,
+    "jerk_sq_integral": 0.09059906005859375,
+    "v_max": 0.47116944193840027,
+    "a_max": 0.48780322074890137,
+    "curvature_mean": 2.0789362679352053e-05,
+    "curvature_max": 0.0006363607244566083,
+    "curvature_change": 8.828845238895155e-06,
+    "overlap_pos": 3.515341973070463e-08,
+    "overlap_yaw": 3.12297778748416e-08,
+    "overlap_vel": 4.1513871451570594e-08,
+    "overlap_acc": 5.33266373281549e-08,
+    "jerk_jump": 0.03811151534318924,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.0,
+    "pred_interference_rate": 0.060546875,
+    "pred_jerk": 0.039376791566610336,
+    "start_ok_rate": 1.0
+   },
+   "S1_init_vel": {
+    "success_rate": 0.9150390625,
+    "table_collision_rate": 0.0849609375,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.0451443195343018,
+    "pos_error": 0.037587083876132965,
+    "yaw_error": 0.04690951853990555,
+    "terminal_speed_error_pass": NaN,
+    "pass_dir_error_success": 0.0,
+    "depart_max_excess": 0.0,
+    "path": 0.8614481091499329,
+    "max_tcp_depth": 0.09789855033159256,
+    "max_depth": 0.13415993750095367,
+    "max_excess": 4.8509740736335516e-05,
+    "excess_time": 0.001015624962747097,
+    "excess_integral": 1.9249726392445154e-05,
+    "excess_episode_rate": 0.001953125,
+    "jerk_rms_lin": 0.7252160310745239,
+    "jerk_max_lin": 1.6844117641448975,
+    "jerk_rms_yaw": 1.0617129802703857,
+    "jerk_max_yaw": 2.4981610774993896,
+    "jerk_sq_integral": 0.09016349911689758,
+    "v_max": 0.46807509660720825,
+    "a_max": 0.5161268711090088,
+    "curvature_mean": 2.5586342811584473,
+    "curvature_max": 26.390243530273438,
+    "curvature_change": 0.4076743721961975,
+    "overlap_pos": 3.52283677784726e-08,
+    "overlap_yaw": 3.480186805404628e-08,
+    "overlap_vel": 4.068644443577796e-08,
+    "overlap_acc": 5.129079028165506e-08,
+    "jerk_jump": 0.03724978491663933,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 7.690959319006652e-05,
+    "pred_interference_rate": 0.0849609375,
+    "pred_jerk": 0.039616212248802185,
+    "start_ok_rate": 1.0
+   },
+   "S2_pass": {
+    "success_rate": 0.8994140625,
+    "table_collision_rate": 0.1005859375,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.5285561084747314,
+    "pos_error": 0.05261433497071266,
+    "yaw_error": 0.04816912114620209,
+    "terminal_speed_error_pass": 0.007174920290708542,
+    "pass_dir_error_success": 0.06636139005422592,
+    "depart_max_excess": 0.0,
+    "path": 0.8935031890869141,
+    "max_tcp_depth": 0.13323937356472015,
+    "max_depth": 0.17032358050346375,
+    "max_excess": 0.017909318208694458,
+    "excess_time": 0.29931640625,
+    "excess_integral": 0.01769646257162094,
+    "excess_episode_rate": 0.2646484375,
+    "jerk_rms_lin": 0.7186824679374695,
+    "jerk_max_lin": 1.6135215759277344,
+    "jerk_rms_yaw": 0.7987606525421143,
+    "jerk_max_yaw": 1.8102734088897705,
+    "jerk_sq_integral": 0.08712343871593475,
+    "v_max": 0.47191834449768066,
+    "a_max": 0.5244166851043701,
+    "curvature_mean": 4.334227085113525,
+    "curvature_max": 51.40248489379883,
+    "curvature_change": 0.6696611642837524,
+    "overlap_pos": 4.19901127202138e-08,
+    "overlap_yaw": 3.0566880582227896e-08,
+    "overlap_vel": 4.350394533503277e-08,
+    "overlap_acc": 5.258870316993125e-08,
+    "jerk_jump": 0.03432900086045265,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.02036120742559433,
+    "pred_interference_rate": 0.1005859375,
+    "pred_jerk": 0.03288150951266289,
+    "start_ok_rate": 1.0
+   },
+   "S3_edge": {
+    "success_rate": 0.998046875,
+    "table_collision_rate": 0.001953125,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 2.2731900215148926,
+    "pos_error": 0.011437026783823967,
+    "yaw_error": 0.0017550676129758358,
+    "terminal_speed_error_pass": 0.011283598840236664,
+    "pass_dir_error_success": 0.05059416592121124,
+    "depart_max_excess": 0.0,
+    "path": 0.6892722845077515,
+    "max_tcp_depth": 0.12911108136177063,
+    "max_depth": 0.16892282664775848,
+    "max_excess": 0.007650881540030241,
+    "excess_time": 0.11931641399860382,
+    "excess_integral": 0.004808176774531603,
+    "excess_episode_rate": 0.162109375,
+    "jerk_rms_lin": 1.110262393951416,
+    "jerk_max_lin": 2.51431941986084,
+    "jerk_rms_yaw": 0.9352524876594543,
+    "jerk_max_yaw": 2.2757463455200195,
+    "jerk_sq_integral": 0.12862437963485718,
+    "v_max": 0.460750937461853,
+    "a_max": 0.6438519954681396,
+    "curvature_mean": 4.912863731384277,
+    "curvature_max": 40.51633071899414,
+    "curvature_change": 0.7420415878295898,
+    "overlap_pos": 2.3497396028915318e-08,
+    "overlap_yaw": 1.5420226873175125e-08,
+    "overlap_vel": 3.295608763664859e-08,
+    "overlap_acc": 5.741121000824023e-08,
+    "jerk_jump": 0.06698770076036453,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.007791826501488686,
+    "pred_interference_rate": 0.001953125,
+    "pred_jerk": 0.05860968679189682,
+    "start_ok_rate": 1.0
+   },
+   "S4_depart": {
+    "success_rate": 0.93359375,
+    "table_collision_rate": 0.06640625,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.70491623878479,
+    "pos_error": 0.15180884301662445,
+    "yaw_error": 0.0359635204076767,
+    "terminal_speed_error_pass": 0.008829403668642044,
+    "pass_dir_error_success": 0.08073271065950394,
+    "depart_max_excess": 6.9461093517020345e-06,
+    "path": 0.9898087382316589,
+    "max_tcp_depth": 0.138337641954422,
+    "max_depth": 0.17609071731567383,
+    "max_excess": 0.016530202701687813,
+    "excess_time": 0.26537108421325684,
+    "excess_integral": 0.013882718980312347,
+    "excess_episode_rate": 0.283203125,
+    "jerk_rms_lin": 0.8655673265457153,
+    "jerk_max_lin": 2.2551772594451904,
+    "jerk_rms_yaw": 0.8490099906921387,
+    "jerk_max_yaw": 2.2201342582702637,
+    "jerk_sq_integral": 0.1328565776348114,
+    "v_max": 0.4650218188762665,
+    "a_max": 0.5946253538131714,
+    "curvature_mean": 5.398113250732422,
+    "curvature_max": 62.524044036865234,
+    "curvature_change": 0.8855992555618286,
+    "overlap_pos": 3.288832317593915e-08,
+    "overlap_yaw": 2.0938475842058324e-08,
+    "overlap_vel": 3.098600132034335e-08,
+    "overlap_acc": 4.307581491502788e-08,
+    "jerk_jump": 0.0604826956987381,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.01770825684070587,
+    "pred_interference_rate": 0.06640625,
+    "pred_jerk": 0.03388028219342232,
+    "start_ok_rate": 1.0
+   },
+   "stage2d_no_table": {
+    "success_rate": 0.9990234375,
+    "table_collision_rate": 0.0,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.0,
+    "time_success": 3.6984360218048096,
+    "pos_error": 0.01625775545835495,
+    "yaw_error": 0.004070525523275137,
+    "terminal_speed_error_pass": 0.005337035283446312,
+    "pass_dir_error_success": 0.03878401219844818,
+    "depart_max_excess": 0.0,
+    "path": 1.082222819328308,
+    "max_tcp_depth": 0.0,
+    "max_depth": 0.0,
+    "max_excess": 0.0,
+    "excess_time": 0.0,
+    "excess_integral": 0.0,
+    "excess_episode_rate": 0.0,
+    "jerk_rms_lin": 0.6244040131568909,
+    "jerk_max_lin": 1.499029517173767,
+    "jerk_rms_yaw": 1.286834955215454,
+    "jerk_max_yaw": 3.1771183013916016,
+    "jerk_sq_integral": 0.10204395651817322,
+    "v_max": 0.4621579945087433,
+    "a_max": 0.4979307949542999,
+    "curvature_mean": 5.6282806396484375,
+    "curvature_max": 48.811370849609375,
+    "curvature_change": 0.6968879699707031,
+    "overlap_pos": 5.548822201717485e-08,
+    "overlap_yaw": 9.14293707410252e-08,
+    "overlap_vel": 5.386917223404453e-08,
+    "overlap_acc": 5.465843599949949e-08,
+    "jerk_jump": 0.025551199913024902,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0017110008047893643,
+    "violation_rate": 0.0017110008047893643,
+    "pred_max_excess": 0.0,
+    "pred_interference_rate": 0.0,
+    "pred_jerk": 0.027505310252308846,
+    "start_ok_rate": 1.0
+   },
+   "stage4_full": {
+    "success_rate": 0.89453125,
+    "table_collision_rate": 0.10546875,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.3912668228149414,
+    "pos_error": 0.1276141107082367,
+    "yaw_error": 0.051271118223667145,
+    "terminal_speed_error_pass": 0.008492459543049335,
+    "pass_dir_error_success": 0.05907945707440376,
+    "depart_max_excess": 2.518304972909391e-05,
+    "path": 0.9226364493370056,
+    "max_tcp_depth": 0.12387740612030029,
+    "max_depth": 0.16060537099838257,
+    "max_excess": 0.011945432052016258,
+    "excess_time": 0.1951562464237213,
+    "excess_integral": 0.00965379923582077,
+    "excess_episode_rate": 0.212890625,
+    "jerk_rms_lin": 0.9134471416473389,
+    "jerk_max_lin": 2.3013088703155518,
+    "jerk_rms_yaw": 1.2726389169692993,
+    "jerk_max_yaw": 3.483731985092163,
+    "jerk_sq_integral": 0.1473163664340973,
+    "v_max": 0.4629654884338379,
+    "a_max": 0.5874213576316833,
+    "curvature_mean": 5.181041717529297,
+    "curvature_max": 52.21190643310547,
+    "curvature_change": 0.7932506799697876,
+    "overlap_pos": 3.357191502573187e-08,
+    "overlap_yaw": 3.622772126732343e-08,
+    "overlap_vel": 3.486504596139639e-08,
+    "overlap_acc": 4.698520683632523e-08,
+    "jerk_jump": 0.05884431302547455,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.000248579541221261,
+    "violation_rate": 0.000248579541221261,
+    "pred_max_excess": 0.01477113738656044,
+    "pred_interference_rate": 0.10546875,
+    "pred_jerk": 0.03904758393764496,
+    "start_ok_rate": 1.0
+   },
+   "stage4_unseen_size": {
+    "success_rate": 0.8935546875,
+    "table_collision_rate": 0.1064453125,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.4131147861480713,
+    "pos_error": 0.12922623753547668,
+    "yaw_error": 0.05207068473100662,
+    "terminal_speed_error_pass": 0.00835685059428215,
+    "pass_dir_error_success": 0.05777044966816902,
+    "depart_max_excess": 6.301925168372691e-06,
+    "path": 0.9249885082244873,
+    "max_tcp_depth": 0.12760567665100098,
+    "max_depth": 0.16427049040794373,
+    "max_excess": 0.014806203544139862,
+    "excess_time": 0.22785156965255737,
+    "excess_integral": 0.013895786367356777,
+    "excess_episode_rate": 0.22265625,
+    "jerk_rms_lin": 0.9053316116333008,
+    "jerk_max_lin": 2.279611110687256,
+    "jerk_rms_yaw": 1.2662043571472168,
+    "jerk_max_yaw": 3.4592506885528564,
+    "jerk_sq_integral": 0.14538231492042542,
+    "v_max": 0.4623415470123291,
+    "a_max": 0.5837380886077881,
+    "curvature_mean": 5.136064529418945,
+    "curvature_max": 51.29899978637695,
+    "curvature_change": 0.7742294669151306,
+    "overlap_pos": 3.436417372881806e-08,
+    "overlap_yaw": 3.663609504656051e-08,
+    "overlap_vel": 3.483525290448597e-08,
+    "overlap_acc": 4.6702876232984636e-08,
+    "jerk_jump": 0.058149971067905426,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.000248579541221261,
+    "violation_rate": 0.000248579541221261,
+    "pred_max_excess": 0.018414579331874847,
+    "pred_interference_rate": 0.1064453125,
+    "pred_jerk": 0.03849896788597107,
+    "start_ok_rate": 1.0
+   },
+   "stage4_unseen_height": {
+    "success_rate": 0.8935546875,
+    "table_collision_rate": 0.10546875,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.0,
+    "time_success": 3.386448383331299,
+    "pos_error": 0.12867355346679688,
+    "yaw_error": 0.05176354572176933,
+    "terminal_speed_error_pass": 0.0084915766492486,
+    "pass_dir_error_success": 0.05914279446005821,
+    "depart_max_excess": 2.518304972909391e-05,
+    "path": 0.9207366704940796,
+    "max_tcp_depth": 0.12374897301197052,
+    "max_depth": 0.16044031083583832,
+    "max_excess": 0.011945432052016258,
+    "excess_time": 0.1951562464237213,
+    "excess_integral": 0.00965379923582077,
+    "excess_episode_rate": 0.212890625,
+    "jerk_rms_lin": 0.9136257171630859,
+    "jerk_max_lin": 2.3013088703155518,
+    "jerk_rms_yaw": 1.2730830907821655,
+    "jerk_max_yaw": 3.483731985092163,
+    "jerk_sq_integral": 0.14730548858642578,
+    "v_max": 0.46270591020584106,
+    "a_max": 0.5874213576316833,
+    "curvature_mean": 5.182968616485596,
+    "curvature_max": 52.20295333862305,
+    "curvature_change": 0.7933427095413208,
+    "overlap_pos": 3.3722180603490415e-08,
+    "overlap_yaw": 3.605324749855754e-08,
+    "overlap_vel": 3.4775823110066995e-08,
+    "overlap_acc": 4.695525035458559e-08,
+    "jerk_jump": 0.05884767323732376,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.000248579541221261,
+    "violation_rate": 0.000248579541221261,
+    "pred_max_excess": 0.01477113738656044,
+    "pred_interference_rate": 0.10546875,
+    "pred_jerk": 0.03905101865530014,
+    "start_ok_rate": 1.0
+   },
+   "stage4_edge_depth": {
+    "success_rate": 0.89453125,
+    "table_collision_rate": 0.10546875,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.3912668228149414,
+    "pos_error": 0.1276141107082367,
+    "yaw_error": 0.051271118223667145,
+    "terminal_speed_error_pass": 0.008492459543049335,
+    "pass_dir_error_success": 0.05907945707440376,
+    "depart_max_excess": 0.0,
+    "path": 0.9226364493370056,
+    "max_tcp_depth": 0.13167886435985565,
+    "max_depth": 0.16993781924247742,
+    "max_excess": 0.01726267859339714,
+    "excess_time": 0.24945314228534698,
+    "excess_integral": 0.016710223630070686,
+    "excess_episode_rate": 0.2373046875,
+    "jerk_rms_lin": 0.9134471416473389,
+    "jerk_max_lin": 2.3013088703155518,
+    "jerk_rms_yaw": 1.2726389169692993,
+    "jerk_max_yaw": 3.483731985092163,
+    "jerk_sq_integral": 0.1473163664340973,
+    "v_max": 0.4629654884338379,
+    "a_max": 0.5874213576316833,
+    "curvature_mean": 5.181041717529297,
+    "curvature_max": 52.21190643310547,
+    "curvature_change": 0.7932506799697876,
+    "overlap_pos": 3.357191502573187e-08,
+    "overlap_yaw": 3.622772126732343e-08,
+    "overlap_vel": 3.486504596139639e-08,
+    "overlap_acc": 4.698520683632523e-08,
+    "jerk_jump": 0.05884431302547455,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.000248579541221261,
+    "violation_rate": 0.000248579541221261,
+    "pred_max_excess": 0.022006245329976082,
+    "pred_interference_rate": 0.10546875,
+    "pred_jerk": 0.03904758393764496,
+    "start_ok_rate": 1.0
+   }
+  },
+  "N1_online_min_jerk": {
+   "S0_stop": {
+    "success_rate": 0.939453125,
+    "table_collision_rate": 0.060546875,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 2.8218295574188232,
+    "pos_error": 0.025371046736836433,
+    "yaw_error": 0.031058628112077713,
+    "terminal_speed_error_pass": NaN,
+    "pass_dir_error_success": 0.0,
+    "depart_max_excess": 0.0,
+    "path": 0.7936403751373291,
+    "max_tcp_depth": 0.10137107968330383,
+    "max_depth": 0.1382066160440445,
+    "max_excess": 0.0,
+    "excess_time": 0.0,
+    "excess_integral": 0.0,
+    "excess_episode_rate": 0.0,
+    "jerk_rms_lin": 0.928889274597168,
+    "jerk_max_lin": 2.2707324028015137,
+    "jerk_rms_yaw": 1.092327356338501,
+    "jerk_max_yaw": 2.5863332748413086,
+    "jerk_sq_integral": 0.11926327645778656,
+    "v_max": 0.4858335256576538,
+    "a_max": 0.7036172747612,
+    "curvature_mean": 1.964438342838548e-05,
+    "curvature_max": 0.0007752697565592825,
+    "curvature_change": 7.087938229233259e-06,
+    "overlap_pos": 0.0019298059633001685,
+    "overlap_yaw": 0.0020751385018229485,
+    "overlap_vel": 0.006271300837397575,
+    "overlap_acc": 0.01906590908765793,
+    "jerk_jump": 0.21899423003196716,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.0,
+    "pred_interference_rate": 0.060546875,
+    "pred_jerk": 0.05889712646603584,
+    "start_ok_rate": 1.0
+   },
+   "S1_init_vel": {
+    "success_rate": 0.916015625,
+    "table_collision_rate": 0.083984375,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 2.839552402496338,
+    "pos_error": 0.03576476126909256,
+    "yaw_error": 0.045265596359968185,
+    "terminal_speed_error_pass": NaN,
+    "pass_dir_error_success": 0.0,
+    "depart_max_excess": 0.0,
+    "path": 0.8636221885681152,
+    "max_tcp_depth": 0.09917604923248291,
+    "max_depth": 0.13538125157356262,
+    "max_excess": 5.0817790906876326e-05,
+    "excess_time": 0.000937500037252903,
+    "excess_integral": 1.976421663130168e-05,
+    "excess_episode_rate": 0.001953125,
+    "jerk_rms_lin": 0.9080983996391296,
+    "jerk_max_lin": 2.194974899291992,
+    "jerk_rms_yaw": 1.2307883501052856,
+    "jerk_max_yaw": 2.8656294345855713,
+    "jerk_sq_integral": 0.12054216861724854,
+    "v_max": 0.483031690120697,
+    "a_max": 0.6974579095840454,
+    "curvature_mean": 2.6463236808776855,
+    "curvature_max": 26.08038330078125,
+    "curvature_change": 0.4177335202693939,
+    "overlap_pos": 0.0019018234452232718,
+    "overlap_yaw": 0.00225553079508245,
+    "overlap_vel": 0.006171338260173798,
+    "overlap_acc": 0.018916893750429153,
+    "jerk_jump": 0.21667897701263428,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 7.944807293824852e-05,
+    "pred_interference_rate": 0.0869140625,
+    "pred_jerk": 0.06021212041378021,
+    "start_ok_rate": 1.0
+   },
+   "S2_pass": {
+    "success_rate": 0.6826171875,
+    "table_collision_rate": 0.1005859375,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.216796875,
+    "time_success": 3.248354911804199,
+    "pos_error": 0.059127096086740494,
+    "yaw_error": 0.04767470061779022,
+    "terminal_speed_error_pass": 0.02007288858294487,
+    "pass_dir_error_success": 0.13889005780220032,
+    "depart_max_excess": 0.0,
+    "path": 1.091958999633789,
+    "max_tcp_depth": 0.12268637120723724,
+    "max_depth": 0.15950694680213928,
+    "max_excess": 0.008153733797371387,
+    "excess_time": 0.6673433780670166,
+    "excess_integral": 0.016145795583724976,
+    "excess_episode_rate": 0.21484375,
+    "jerk_rms_lin": 1.450822353363037,
+    "jerk_max_lin": 4.136072158813477,
+    "jerk_rms_yaw": 0.867538571357727,
+    "jerk_max_yaw": 2.3831565380096436,
+    "jerk_sq_integral": 0.8601033687591553,
+    "v_max": 0.4859345257282257,
+    "a_max": 0.8076173067092896,
+    "curvature_mean": 3.913365364074707,
+    "curvature_max": 71.02698516845703,
+    "curvature_change": 0.8584925532341003,
+    "overlap_pos": 0.004052099771797657,
+    "overlap_yaw": 0.0017371822614222765,
+    "overlap_vel": 0.012979963794350624,
+    "overlap_acc": 0.03924252465367317,
+    "jerk_jump": 0.46520116925239563,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.012252233922481537,
+    "pred_interference_rate": 0.1005859375,
+    "pred_jerk": 0.0711529403924942,
+    "start_ok_rate": 1.0
+   },
+   "S3_edge": {
+    "success_rate": 0.8681640625,
+    "table_collision_rate": 0.0009765625,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.130859375,
+    "time_success": 2.2546684741973877,
+    "pos_error": 0.015451514162123203,
+    "yaw_error": 0.0015131349209696054,
+    "terminal_speed_error_pass": 0.021786419674754143,
+    "pass_dir_error_success": 0.06243051588535309,
+    "depart_max_excess": 0.0,
+    "path": 0.8380939960479736,
+    "max_tcp_depth": 0.1275869458913803,
+    "max_depth": 0.16729804873466492,
+    "max_excess": 0.0059447321109473705,
+    "excess_time": 0.43373021483421326,
+    "excess_integral": 0.01090710423886776,
+    "excess_episode_rate": 0.150390625,
+    "jerk_rms_lin": 1.5135023593902588,
+    "jerk_max_lin": 3.601895332336426,
+    "jerk_rms_yaw": 0.9131790399551392,
+    "jerk_max_yaw": 2.324911117553711,
+    "jerk_sq_integral": 0.6229439973831177,
+    "v_max": 0.47170543670654297,
+    "a_max": 0.7872778177261353,
+    "curvature_mean": 4.273242950439453,
+    "curvature_max": 45.96192169189453,
+    "curvature_change": 0.7061288356781006,
+    "overlap_pos": 0.003346662037074566,
+    "overlap_yaw": 0.0010619352106004953,
+    "overlap_vel": 0.01043027825653553,
+    "overlap_acc": 0.033540550619363785,
+    "jerk_jump": 0.43206077814102173,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.007298457436263561,
+    "pred_interference_rate": 0.0009765625,
+    "pred_jerk": 0.0824696496129036,
+    "start_ok_rate": 1.0
+   },
+   "S4_depart": {
+    "success_rate": 0.728515625,
+    "table_collision_rate": 0.0625,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.208984375,
+    "time_success": 3.637533664703369,
+    "pos_error": 0.05591187626123428,
+    "yaw_error": 0.036557383835315704,
+    "terminal_speed_error_pass": 0.021192438900470734,
+    "pass_dir_error_success": 0.13329598307609558,
+    "depart_max_excess": 0.0,
+    "path": 1.1006600856781006,
+    "max_tcp_depth": 0.13130593299865723,
+    "max_depth": 0.16934163868427277,
+    "max_excess": 0.009809829294681549,
+    "excess_time": 0.644511342048645,
+    "excess_integral": 0.016061078757047653,
+    "excess_episode_rate": 0.248046875,
+    "jerk_rms_lin": 1.7897348403930664,
+    "jerk_max_lin": 4.371618270874023,
+    "jerk_rms_yaw": 0.8482940196990967,
+    "jerk_max_yaw": 2.483447551727295,
+    "jerk_sq_integral": 1.0397722721099854,
+    "v_max": 0.4768846929073334,
+    "a_max": 0.824329137802124,
+    "curvature_mean": 6.275530815124512,
+    "curvature_max": 84.3992691040039,
+    "curvature_change": 1.2422351837158203,
+    "overlap_pos": 0.004834442399442196,
+    "overlap_yaw": 0.0012645190581679344,
+    "overlap_vel": 0.0148750189691782,
+    "overlap_acc": 0.0487821139395237,
+    "jerk_jump": 0.6295738220214844,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.01309212762862444,
+    "pred_interference_rate": 0.0654296875,
+    "pred_jerk": 0.08066394925117493,
+    "start_ok_rate": 1.0
+   },
+   "stage2d_no_table": {
+    "success_rate": 0.8212890625,
+    "table_collision_rate": 0.0,
+    "out_of_bounds_rate": 0.0068359375,
+    "timeout_rate": 0.171875,
+    "time_success": 3.3919143676757812,
+    "pos_error": 0.03530457615852356,
+    "yaw_error": 0.015206010080873966,
+    "terminal_speed_error_pass": 0.021594297140836716,
+    "pass_dir_error_success": 0.08358840644359589,
+    "depart_max_excess": 0.0,
+    "path": 1.238694429397583,
+    "max_tcp_depth": 0.0,
+    "max_depth": 0.0,
+    "max_excess": 0.0,
+    "excess_time": 0.0,
+    "excess_integral": 0.0,
+    "excess_episode_rate": 0.0,
+    "jerk_rms_lin": 1.2576324939727783,
+    "jerk_max_lin": 3.689483642578125,
+    "jerk_rms_yaw": 1.46923828125,
+    "jerk_max_yaw": 4.075238227844238,
+    "jerk_sq_integral": 0.7188286781311035,
+    "v_max": 0.47939786314964294,
+    "a_max": 0.755691409111023,
+    "curvature_mean": 5.1894426345825195,
+    "curvature_max": 57.38937759399414,
+    "curvature_change": 0.7799349427223206,
+    "overlap_pos": 0.0036731455475091934,
+    "overlap_yaw": 0.002897308673709631,
+    "overlap_vel": 0.01176293846219778,
+    "overlap_acc": 0.03451158478856087,
+    "jerk_jump": 0.4209364354610443,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0023685707710683346,
+    "violation_rate": 0.0023685707710683346,
+    "pred_max_excess": 0.0,
+    "pred_interference_rate": 0.0,
+    "pred_jerk": 0.06842706352472305,
+    "start_ok_rate": 1.0
+   },
+   "stage4_full": {
+    "success_rate": 0.7392578125,
+    "table_collision_rate": 0.1005859375,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.1591796875,
+    "time_success": 3.2574636936187744,
+    "pos_error": 0.06326648592948914,
+    "yaw_error": 0.05102963745594025,
+    "terminal_speed_error_pass": 0.019988149404525757,
+    "pass_dir_error_success": 0.09411093592643738,
+    "depart_max_excess": 0.0,
+    "path": 1.0199532508850098,
+    "max_tcp_depth": 0.11982715874910355,
+    "max_depth": 0.15673521161079407,
+    "max_excess": 0.007966705597937107,
+    "excess_time": 0.551991879940033,
+    "excess_integral": 0.014016048051416874,
+    "excess_episode_rate": 0.1875,
+    "jerk_rms_lin": 1.5999507904052734,
+    "jerk_max_lin": 3.8185536861419678,
+    "jerk_rms_yaw": 1.2910535335540771,
+    "jerk_max_yaw": 3.6322789192199707,
+    "jerk_sq_integral": 0.8319423198699951,
+    "v_max": 0.47681134939193726,
+    "a_max": 0.7826995849609375,
+    "curvature_mean": 5.678586959838867,
+    "curvature_max": 65.39923095703125,
+    "curvature_change": 1.0127651691436768,
+    "overlap_pos": 0.003991242498159409,
+    "overlap_yaw": 0.0015942743048071861,
+    "overlap_vel": 0.012362563982605934,
+    "overlap_acc": 0.040292687714099884,
+    "jerk_jump": 0.5113635659217834,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.011766120791435242,
+    "pred_interference_rate": 0.103515625,
+    "pred_jerk": 0.07876826822757721,
+    "start_ok_rate": 1.0
+   },
+   "stage4_unseen_size": {
+    "success_rate": 0.7421875,
+    "table_collision_rate": 0.1005859375,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.15625,
+    "time_success": 3.271052837371826,
+    "pos_error": 0.0647602453827858,
+    "yaw_error": 0.05147428438067436,
+    "terminal_speed_error_pass": 0.01993425376713276,
+    "pass_dir_error_success": 0.09357760101556778,
+    "depart_max_excess": 0.0,
+    "path": 1.0193382501602173,
+    "max_tcp_depth": 0.12227586656808853,
+    "max_depth": 0.15888512134552002,
+    "max_excess": 0.009045027196407318,
+    "excess_time": 0.6228511929512024,
+    "excess_integral": 0.0163851547986269,
+    "excess_episode_rate": 0.2021484375,
+    "jerk_rms_lin": 1.5921400785446167,
+    "jerk_max_lin": 3.8058393001556396,
+    "jerk_rms_yaw": 1.2893728017807007,
+    "jerk_max_yaw": 3.608859062194824,
+    "jerk_sq_integral": 0.8213707208633423,
+    "v_max": 0.4763358533382416,
+    "a_max": 0.7820425033569336,
+    "curvature_mean": 5.658299446105957,
+    "curvature_max": 64.8258285522461,
+    "curvature_change": 0.9987334609031677,
+    "overlap_pos": 0.003973490558564663,
+    "overlap_yaw": 0.0015971353277564049,
+    "overlap_vel": 0.012316958978772163,
+    "overlap_acc": 0.040138956159353256,
+    "jerk_jump": 0.509006679058075,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.0137087507173419,
+    "pred_interference_rate": 0.1044921875,
+    "pred_jerk": 0.07821477949619293,
+    "start_ok_rate": 1.0
+   },
+   "stage4_unseen_height": {
+    "success_rate": 0.73828125,
+    "table_collision_rate": 0.1005859375,
+    "out_of_bounds_rate": 0.001953125,
+    "timeout_rate": 0.1591796875,
+    "time_success": 3.2533068656921387,
+    "pos_error": 0.06453176587820053,
+    "yaw_error": 0.05086800828576088,
+    "terminal_speed_error_pass": 0.019945401698350906,
+    "pass_dir_error_success": 0.09422364830970764,
+    "depart_max_excess": 0.0,
+    "path": 1.0184690952301025,
+    "max_tcp_depth": 0.11969868093729019,
+    "max_depth": 0.15657010674476624,
+    "max_excess": 0.007966705597937107,
+    "excess_time": 0.551991879940033,
+    "excess_integral": 0.014016048051416874,
+    "excess_episode_rate": 0.1875,
+    "jerk_rms_lin": 1.5991181135177612,
+    "jerk_max_lin": 3.8145599365234375,
+    "jerk_rms_yaw": 1.2911872863769531,
+    "jerk_max_yaw": 3.6318445205688477,
+    "jerk_sq_integral": 0.8315061926841736,
+    "v_max": 0.47653329372406006,
+    "a_max": 0.7821351885795593,
+    "curvature_mean": 5.678556442260742,
+    "curvature_max": 65.30690002441406,
+    "curvature_change": 1.0123863220214844,
+    "overlap_pos": 0.003988811280578375,
+    "overlap_yaw": 0.0015936543932184577,
+    "overlap_vel": 0.012354763224720955,
+    "overlap_acc": 0.040269024670124054,
+    "jerk_jump": 0.5110781192779541,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.011766120791435242,
+    "pred_interference_rate": 0.103515625,
+    "pred_jerk": 0.07873013615608215,
+    "start_ok_rate": 1.0
+   },
+   "stage4_edge_depth": {
+    "success_rate": 0.7392578125,
+    "table_collision_rate": 0.1005859375,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.1591796875,
+    "time_success": 3.2574636936187744,
+    "pos_error": 0.06326648592948914,
+    "yaw_error": 0.05102963745594025,
+    "terminal_speed_error_pass": 0.019988149404525757,
+    "pass_dir_error_success": 0.09411093592643738,
+    "depart_max_excess": 0.0,
+    "path": 1.0199532508850098,
+    "max_tcp_depth": 0.1254459023475647,
+    "max_depth": 0.1637682169675827,
+    "max_excess": 0.010805968195199966,
+    "excess_time": 0.6646480560302734,
+    "excess_integral": 0.018589040264487267,
+    "excess_episode_rate": 0.2177734375,
+    "jerk_rms_lin": 1.5999507904052734,
+    "jerk_max_lin": 3.8185536861419678,
+    "jerk_rms_yaw": 1.2910535335540771,
+    "jerk_max_yaw": 3.6322789192199707,
+    "jerk_sq_integral": 0.8319423198699951,
+    "v_max": 0.47681134939193726,
+    "a_max": 0.7826995849609375,
+    "curvature_mean": 5.678586959838867,
+    "curvature_max": 65.39923095703125,
+    "curvature_change": 1.0127651691436768,
+    "overlap_pos": 0.003991242498159409,
+    "overlap_yaw": 0.0015942743048071861,
+    "overlap_vel": 0.012362563982605934,
+    "overlap_acc": 0.040292687714099884,
+    "jerk_jump": 0.5113635659217834,
+    "lam_mean": 1.0,
+    "correction_rate": 0.0,
+    "fallback_rate": 0.0,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.0,
+    "pred_max_excess": 0.0163438580930233,
+    "pred_interference_rate": 0.103515625,
+    "pred_jerk": 0.07876826822757721,
+    "start_ok_rate": 1.0
+   }
+  },
+  "B3_reference_only": {
+   "S0_stop": {
+    "success_rate": 0.939453125,
+    "table_collision_rate": 0.060546875,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.0216217041015625,
+    "pos_error": 0.02555481716990471,
+    "yaw_error": 0.031123101711273193,
+    "terminal_speed_error_pass": NaN,
+    "pass_dir_error_success": 0.0,
+    "depart_max_excess": 0.0,
+    "path": 0.7934765219688416,
+    "max_tcp_depth": 0.10124614834785461,
+    "max_depth": 0.13808561861515045,
+    "max_excess": 0.0,
+    "excess_time": 0.0,
+    "excess_integral": 0.0,
+    "excess_episode_rate": 0.0,
+    "jerk_rms_lin": 0.845836877822876,
+    "jerk_max_lin": 1.9998581409454346,
+    "jerk_rms_yaw": 0.9886777997016907,
+    "jerk_max_yaw": 2.3452916145324707,
+    "jerk_sq_integral": 0.10786953568458557,
+    "v_max": 0.47241002321243286,
+    "a_max": 0.6209982633590698,
+    "curvature_mean": 1.6051069906097837e-05,
+    "curvature_max": 0.00028279301477596164,
+    "curvature_change": 2.9770999390166253e-06,
+    "overlap_pos": 0.0032365580555051565,
+    "overlap_yaw": 0.00367535836994648,
+    "overlap_vel": 0.010158615186810493,
+    "overlap_acc": 0.032301753759384155,
+    "jerk_jump": 0.34275588393211365,
+    "lam_mean": 0.99974524974823,
+    "correction_rate": 0.00025475543225184083,
+    "fallback_rate": 0.00025475543225184083,
+    "raw_violation_rate": 0.0,
+    "violation_rate": 0.00025475543225184083,
+    "pred_max_excess": 0.0,
+    "pred_interference_rate": 0.060546875,
+    "pred_jerk": 0.03190627694129944,
+    "start_ok_rate": 1.0
+   },
+   "S1_init_vel": {
+    "success_rate": 0.9150390625,
+    "table_collision_rate": 0.0849609375,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.0,
+    "time_success": 3.059765100479126,
+    "pos_error": 0.03582128882408142,
+    "yaw_error": 0.0453982912003994,
+    "terminal_speed_error_pass": NaN,
+    "pass_dir_error_success": 0.0,
+    "depart_max_excess": 0.0,
+    "path": 0.8700420260429382,
+    "max_tcp_depth": 0.09925393760204315,
+    "max_depth": 0.1354796290397644,
+    "max_excess": 6.358831888064742e-05,
+    "excess_time": 0.001054687425494194,
+    "excess_integral": 2.599030631245114e-05,
+    "excess_episode_rate": 0.001953125,
+    "jerk_rms_lin": 0.8556796908378601,
+    "jerk_max_lin": 2.111644744873047,
+    "jerk_rms_yaw": 1.177922248840332,
+    "jerk_max_yaw": 2.967583179473877,
+    "jerk_sq_integral": 0.12324608117341995,
+    "v_max": 0.46666228771209717,
+    "a_max": 0.6104810833930969,
+    "curvature_mean": 2.5052499771118164,
+    "curvature_max": 24.136762619018555,
+    "curvature_change": 0.3634849488735199,
+    "overlap_pos": 0.0038762858603149652,
+    "overlap_yaw": 0.005575432907789946,
+    "overlap_vel": 0.012272689491510391,
+    "overlap_acc": 0.036260366439819336,
+    "jerk_jump": 0.38647934794425964,
+    "lam_mean": 0.9939072728157043,
+    "correction_rate": 0.006177044473588467,
+    "fallback_rate": 0.006092125549912453,
+    "raw_violation_rate": 8.491847984259948e-05,
+    "violation_rate": 0.006092125549912453,
+    "pred_max_excess": 9.876099647954106e-05,
+    "pred_interference_rate": 0.0888671875,
+    "pred_jerk": 0.032424867153167725,
+    "start_ok_rate": 1.0
+   },
+   "S2_pass": {
+    "success_rate": 0.0517578125,
+    "table_collision_rate": 0.1005859375,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.84765625,
+    "time_success": 2.9150943756103516,
+    "pos_error": 0.07523483037948608,
+    "yaw_error": 0.047572508454322815,
+    "terminal_speed_error_pass": 0.0009552924893796444,
+    "pass_dir_error_success": 0.24619857966899872,
+    "depart_max_excess": 0.0,
+    "path": 1.1978771686553955,
+    "max_tcp_depth": 0.123864084482193,
+    "max_depth": 0.160819411277771,
+    "max_excess": 0.008835994638502598,
+    "excess_time": 1.7623636722564697,
+    "excess_integral": 0.03186608850955963,
+    "excess_episode_rate": 0.2548828125,
+    "jerk_rms_lin": 1.3922019004821777,
+    "jerk_max_lin": 3.9502501487731934,
+    "jerk_rms_yaw": 0.4741610288619995,
+    "jerk_max_yaw": 2.149775505065918,
+    "jerk_sq_integral": 1.5452725887298584,
+    "v_max": 0.4749950170516968,
+    "a_max": 0.7171614766120911,
+    "curvature_mean": 2.1161928176879883,
+    "curvature_max": 53.78973388671875,
+    "curvature_change": 0.3971901535987854,
+    "overlap_pos": 0.00955086201429367,
+    "overlap_yaw": 0.001242572208866477,
+    "overlap_vel": 0.02843690849840641,
+    "overlap_acc": 0.08620572090148926,
+    "jerk_jump": 0.9279561042785645,
+    "lam_mean": 0.9990990161895752,
+    "correction_rate": 0.0012499999720603228,
+    "fallback_rate": 0.0007812500116415322,
+    "raw_violation_rate": 0.00047526039998047054,
+    "violation_rate": 0.0007812500116415322,
+    "pred_max_excess": 0.013519363477826118,
+    "pred_interference_rate": 0.1025390625,
+    "pred_jerk": 0.04483168572187424,
+    "start_ok_rate": 1.0
+   },
+   "S3_edge": {
+    "success_rate": 0.5087890625,
+    "table_collision_rate": 0.001953125,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.4892578125,
+    "time_success": 2.206141710281372,
+    "pos_error": 0.024036170914769173,
+    "yaw_error": 0.0015886453911662102,
+    "terminal_speed_error_pass": 0.0012418528785929084,
+    "pass_dir_error_success": 0.013694445602595806,
+    "depart_max_excess": 0.0,
+    "path": 0.9042131304740906,
+    "max_tcp_depth": 0.12839046120643616,
+    "max_depth": 0.16827964782714844,
+    "max_excess": 0.006530380342155695,
+    "excess_time": 1.1862506866455078,
+    "excess_integral": 0.022614628076553345,
+    "excess_episode_rate": 0.16796875,
+    "jerk_rms_lin": 1.3304375410079956,
+    "jerk_max_lin": 3.4630022048950195,
+    "jerk_rms_yaw": 0.656000018119812,
+    "jerk_max_yaw": 2.2417874336242676,
+    "jerk_sq_integral": 1.002669095993042,
+    "v_max": 0.452504962682724,
+    "a_max": 0.6902109384536743,
+    "curvature_mean": 2.854778528213501,
+    "curvature_max": 37.2377815246582,
+    "curvature_change": 0.3686448335647583,
+    "overlap_pos": 0.0072783734649419785,
+    "overlap_yaw": 0.001701864879578352,
+    "overlap_vel": 0.021613020449876785,
+    "overlap_acc": 0.06799938529729843,
+    "jerk_jump": 0.7505216598510742,
+    "lam_mean": 0.9978588819503784,
+    "correction_rate": 0.0022827694192528725,
+    "fallback_rate": 0.002106988336890936,
+    "raw_violation_rate": 0.00017578124243300408,
+    "violation_rate": 0.002106988336890936,
+    "pred_max_excess": 0.008818434551358223,
+    "pred_interference_rate": 0.0029296875,
+    "pred_jerk": 0.044888414442539215,
+    "start_ok_rate": 1.0
+   },
+   "S4_depart": {
+    "success_rate": 0.0595703125,
+    "table_collision_rate": 0.0634765625,
+    "out_of_bounds_rate": 0.0,
+    "timeout_rate": 0.876953125,
+    "time_success": 3.273770332336426,
+    "pos_error": 0.06322574615478516,
+    "yaw_error": 0.034806035459041595,
+    "terminal_speed_error_pass": 0.001107185147702694,
+    "pass_dir_error_success": 0.1903936266899109,
+    "depart_max_excess": 0.0,
+    "path": 1.2024381160736084,
+    "max_tcp_depth": 0.13223674893379211,
+    "max_depth": 0.1705814003944397,
+    "max_excess": 0.010762038640677929,
+    "excess_time": 1.8900396823883057,
+    "excess_integral": 0.03382779657840729,
+    "excess_episode_rate": 0.2841796875,
+    "jerk_rms_lin": 1.4696910381317139,
+    "jerk_max_lin": 4.16140079498291,
+    "jerk_rms_yaw": 0.47490358352661133,
+    "jerk_max_yaw": 2.4539523124694824,
+    "jerk_sq_integral": 1.6627898216247559,
+    "v_max": 0.46116694808006287,
+    "a_max": 0.7234259843826294,
+    "curvature_mean": 3.6135306358337402,
+    "curvature_max": 62.511688232421875,
+    "curvature_change": 0.580342173576355,
+    "overlap_pos": 0.010069959796965122,
+    "overlap_yaw": 0.001281796838156879,
+    "overlap_vel": 0.029945801943540573,
+    "overlap_acc": 0.09070659428834915,
+    "jerk_jump": 0.9846929907798767,
+    "lam_mean": 0.9978060722351074,
+    "correction_rate": 0.0027645216323435307,
+    "fallback_rate": 0.002052521565929055,
+    "raw_violation_rate": 0.0007120001828297973,
+    "violation_rate": 0.0020460111554712057,
+    "pred_max_excess": 0.015125799924135208,
+    "pred_interference_rate": 0.06640625,
+    "pred_jerk": 0.04693672060966492,
+    "start_ok_rate": 1.0
+   },
+   "stage2d_no_table": {
+    "success_rate": 0.3525390625,
+    "table_collision_rate": 0.0,
+    "out_of_bounds_rate": 0.0068359375,
+    "timeout_rate": 0.640625,
+    "time_success": 3.3667590618133545,
+    "pos_error": 0.049111466854810715,
+    "yaw_error": 0.014643440023064613,
+    "terminal_speed_error_pass": 0.0028765988536179066,
+    "pass_dir_error_success": 0.06212020292878151,
+    "depart_max_excess": 0.0,
+    "path": 1.3568421602249146,
+    "max_tcp_depth": 0.0,
+    "max_depth": 0.0,
+    "max_excess": 0.0,
+    "excess_time": 0.0,
+    "excess_integral": 0.0,
+    "excess_episode_rate": 0.0,
+    "jerk_rms_lin": 1.3210309743881226,
+    "jerk_max_lin": 3.6612324714660645,
+    "jerk_rms_yaw": 1.0101242065429688,
+    "jerk_max_yaw": 3.84647798538208,
+    "jerk_sq_integral": 1.3462185859680176,
+    "v_max": 0.46535438299179077,
+    "a_max": 0.6667214632034302,
+    "curvature_mean": 3.847761631011963,
+    "curvature_max": 49.57801818847656,
+    "curvature_change": 0.5188074111938477,
+    "overlap_pos": 0.00865705031901598,
+    "overlap_yaw": 0.0031988737173378468,
+    "overlap_vel": 0.02592679113149643,
+    "overlap_acc": 0.07765015959739685,
+    "jerk_jump": 0.851109504699707,
+    "lam_mean": 0.9972051978111267,
+    "correction_rate": 0.0043478249572217464,
+    "fallback_rate": 0.002649846253916621,
+    "raw_violation_rate": 0.0016979787033051252,
+    "violation_rate": 0.002649846253916621,
+    "pred_max_excess": 0.0,
+    "pred_interference_rate": 0.0,
+    "pred_jerk": 0.04394226521253586,
+    "start_ok_rate": 1.0
+   },
+   "stage4_full": {
+    "success_rate": 0.27734375,
+    "table_collision_rate": 0.10546875,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.6162109375,
+    "time_success": 2.7186620235443115,
+    "pos_error": 0.0700683668255806,
+    "yaw_error": 0.053264886140823364,
+    "terminal_speed_error_pass": 0.0010832279222086072,
+    "pass_dir_error_success": 0.02870054543018341,
+    "depart_max_excess": 0.0,
+    "path": 1.0840425491333008,
+    "max_tcp_depth": 0.11980947852134705,
+    "max_depth": 0.15660376846790314,
+    "max_excess": 0.008666818961501122,
+    "excess_time": 1.3789067268371582,
+    "excess_integral": 0.027270101010799408,
+    "excess_episode_rate": 0.205078125,
+    "jerk_rms_lin": 1.3472113609313965,
+    "jerk_max_lin": 3.6836910247802734,
+    "jerk_rms_yaw": 0.9333667755126953,
+    "jerk_max_yaw": 3.7317185401916504,
+    "jerk_sq_integral": 1.2448890209197998,
+    "v_max": 0.45959943532943726,
+    "a_max": 0.684283435344696,
+    "curvature_mean": 3.7295875549316406,
+    "curvature_max": 48.8232421875,
+    "curvature_change": 0.528950572013855,
+    "overlap_pos": 0.008349116891622543,
+    "overlap_yaw": 0.002551476936787367,
+    "overlap_vel": 0.025023765861988068,
+    "overlap_acc": 0.07576800882816315,
+    "jerk_jump": 0.8220608234405518,
+    "lam_mean": 0.9966123700141907,
+    "correction_rate": 0.003845455124974251,
+    "fallback_rate": 0.0032638967968523502,
+    "raw_violation_rate": 0.0005880686803720891,
+    "violation_rate": 0.0032638967968523502,
+    "pred_max_excess": 0.013395427726209164,
+    "pred_interference_rate": 0.1123046875,
+    "pred_jerk": 0.04510895907878876,
+    "start_ok_rate": 1.0
+   },
+   "stage4_unseen_size": {
+    "success_rate": 0.279296875,
+    "table_collision_rate": 0.10546875,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.6142578125,
+    "time_success": 2.737762212753296,
+    "pos_error": 0.07195731997489929,
+    "yaw_error": 0.05396237224340439,
+    "terminal_speed_error_pass": 0.0010832288535311818,
+    "pass_dir_error_success": 0.028499843552708626,
+    "depart_max_excess": 0.0,
+    "path": 1.084865927696228,
+    "max_tcp_depth": 0.12262658774852753,
+    "max_depth": 0.15919452905654907,
+    "max_excess": 0.009931279346346855,
+    "excess_time": 1.541914701461792,
+    "excess_integral": 0.031339745968580246,
+    "excess_episode_rate": 0.21875,
+    "jerk_rms_lin": 1.3424402475357056,
+    "jerk_max_lin": 3.6635825634002686,
+    "jerk_rms_yaw": 0.9352871179580688,
+    "jerk_max_yaw": 3.714890480041504,
+    "jerk_sq_integral": 1.2400128841400146,
+    "v_max": 0.4591425955295563,
+    "a_max": 0.6834484338760376,
+    "curvature_mean": 3.7088980674743652,
+    "curvature_max": 48.28670120239258,
+    "curvature_change": 0.5217218399047852,
+    "overlap_pos": 0.008319422602653503,
+    "overlap_yaw": 0.002588219242170453,
+    "overlap_vel": 0.02493548020720482,
+    "overlap_acc": 0.07550536096096039,
+    "jerk_jump": 0.8189948797225952,
+    "lam_mean": 0.9966748952865601,
+    "correction_rate": 0.0038118064403533936,
+    "fallback_rate": 0.003200700506567955,
+    "raw_violation_rate": 0.0006176159949973226,
+    "violation_rate": 0.003200700506567955,
+    "pred_max_excess": 0.015861453488469124,
+    "pred_interference_rate": 0.11328125,
+    "pred_jerk": 0.04487987607717514,
+    "start_ok_rate": 1.0
+   },
+   "stage4_unseen_height": {
+    "success_rate": 0.27734375,
+    "table_collision_rate": 0.10546875,
+    "out_of_bounds_rate": 0.0029296875,
+    "timeout_rate": 0.6142578125,
+    "time_success": 2.7186620235443115,
+    "pos_error": 0.07292675971984863,
+    "yaw_error": 0.05488687753677368,
+    "terminal_speed_error_pass": 0.001083228038623929,
+    "pass_dir_error_success": 0.028700552880764008,
+    "depart_max_excess": 0.0,
+    "path": 1.0797444581985474,
+    "max_tcp_depth": 0.11955653131008148,
+    "max_depth": 0.15624606609344482,
+    "max_excess": 0.008666818961501122,
+    "excess_time": 1.3789067268371582,
+    "excess_integral": 0.027270101010799408,
+    "excess_episode_rate": 0.205078125,
+    "jerk_rms_lin": 1.3447332382202148,
+    "jerk_max_lin": 3.675626754760742,
+    "jerk_rms_yaw": 0.9336656332015991,
+    "jerk_max_yaw": 3.7291011810302734,
+    "jerk_sq_integral": 1.2414155006408691,
+    "v_max": 0.45919251441955566,
+    "a_max": 0.6836706399917603,
+    "curvature_mean": 3.730563163757324,
+    "curvature_max": 48.80406188964844,
+    "curvature_change": 0.5289101600646973,
+    "overlap_pos": 0.00833120383322239,
+    "overlap_yaw": 0.0025504822842776775,
+    "overlap_vel": 0.02497035637497902,
+    "overlap_acc": 0.07561112940311432,
+    "jerk_jump": 0.82026207447052,
+    "lam_mean": 0.9966123700141907,
+    "correction_rate": 0.003845455124974251,
+    "fallback_rate": 0.0032638967968523502,
+    "raw_violation_rate": 0.0005880686803720891,
+    "violation_rate": 0.0032638967968523502,
+    "pred_max_excess": 0.013395427726209164,
+    "pred_interference_rate": 0.1123046875,
+    "pred_jerk": 0.04503250867128372,
+    "start_ok_rate": 1.0
+   },
+   "stage4_edge_depth": {
+    "success_rate": 0.27734375,
+    "table_collision_rate": 0.10546875,
+    "out_of_bounds_rate": 0.0009765625,
+    "timeout_rate": 0.6162109375,
+    "time_success": 2.7186620235443115,
+    "pos_error": 0.0700683668255806,
+    "yaw_error": 0.053264886140823364,
+    "terminal_speed_error_pass": 0.0010832279222086072,
+    "pass_dir_error_success": 0.02870054543018341,
+    "depart_max_excess": 0.0,
+    "path": 1.0840425491333008,
+    "max_tcp_depth": 0.12622997164726257,
+    "max_depth": 0.1647360771894455,
+    "max_excess": 0.011928447522222996,
+    "excess_time": 1.63285231590271,
+    "excess_integral": 0.035197578370571136,
+    "excess_episode_rate": 0.2314453125,
+    "jerk_rms_lin": 1.3472113609313965,
+    "jerk_max_lin": 3.6836910247802734,
+    "jerk_rms_yaw": 0.9333667755126953,
+    "jerk_max_yaw": 3.7317185401916504,
+    "jerk_sq_integral": 1.2448890209197998,
+    "v_max": 0.45959943532943726,
+    "a_max": 0.684283435344696,
+    "curvature_mean": 3.7295875549316406,
+    "curvature_max": 48.8232421875,
+    "curvature_change": 0.528950572013855,
+    "overlap_pos": 0.008349116891622543,
+    "overlap_yaw": 0.002551476936787367,
+    "overlap_vel": 0.025023765861988068,
+    "overlap_acc": 0.07576800882816315,
+    "jerk_jump": 0.8220608234405518,
+    "lam_mean": 0.9966123700141907,
+    "correction_rate": 0.003845455124974251,
+    "fallback_rate": 0.0032638967968523502,
+    "raw_violation_rate": 0.0005880686803720891,
+    "violation_rate": 0.0032638967968523502,
+    "pred_max_excess": 0.018955174833536148,
+    "pred_interference_rate": 0.1123046875,
+    "pred_jerk": 0.04510895907878876,
+    "start_ok_rate": 1.0
+   }
+  }
+ },
+ "breakdown": {
+  "N0_min_jerk": {
+   "S0_stop": {
+    "goal_stop": {
+     "n": 1024,
+     "success": 0.939453125,
+     "excess": 0.0,
+     "collision": 0.060546875
+    }
+   },
+   "S1_init_vel": {
+    "vel_toward": {
+     "n": 233,
+     "success": 0.9141631126403809,
+     "excess": 0.0,
+     "collision": 0.08583690971136093
+    },
+    "vel_ortho": {
+     "n": 208,
+     "success": 0.9278846383094788,
+     "excess": 0.0,
+     "collision": 0.07211538404226303
+    },
+    "vel_away": {
+     "n": 192,
+     "success": 0.953125,
+     "excess": 0.0,
+     "collision": 0.046875
+    },
+    "vel_inward": {
+     "n": 195,
+     "success": 0.8615384697914124,
+     "excess": 0.010256410576403141,
+     "collision": 0.13846154510974884
+    },
+    "vel_edge": {
+     "n": 196,
+     "success": 0.918367326259613,
+     "excess": 0.0,
+     "collision": 0.08163265138864517
+    },
+    "goal_stop": {
+     "n": 1024,
+     "success": 0.9150390625,
+     "excess": 0.001953125,
+     "collision": 0.0849609375
+    }
+   },
+   "S2_pass": {
+    "goal_pass": {
+     "n": 1024,
+     "success": 0.8994140625,
+     "excess": 0.2646484375,
+     "collision": 0.1005859375
+    }
+   },
+   "S3_edge": {
+    "vel_inward": {
+     "n": 523,
+     "success": 0.9961758852005005,
+     "excess": 0.1797323077917099,
+     "collision": 0.00382409174926579
+    },
+    "vel_edge": {
+     "n": 501,
+     "success": 1.0,
+     "excess": 0.14371258020401,
+     "collision": 0.0
+    },
+    "goal_stop": {
+     "n": 485,
+     "success": 1.0,
+     "excess": 0.004123711492866278,
+     "collision": 0.0
+    },
+    "goal_pass": {
+     "n": 539,
+     "success": 0.9962894320487976,
+     "excess": 0.30426716804504395,
+     "collision": 0.003710575168952346
+    }
+   },
+   "S4_depart": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.8303571939468384,
+     "excess": 0.25,
+     "collision": 0.1696428656578064
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.8878504633903503,
+     "excess": 0.28037381172180176,
+     "collision": 0.11214952915906906
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.910891056060791,
+     "excess": 0.21782177686691284,
+     "collision": 0.089108906686306
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.9556786417961121,
+     "excess": 0.3379501402378082,
+     "collision": 0.04432132840156555
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.965014636516571,
+     "excess": 0.2565597891807556,
+     "collision": 0.03498542308807373
+    },
+    "goal_pass": {
+     "n": 1024,
+     "success": 0.93359375,
+     "excess": 0.283203125,
+     "collision": 0.06640625
+    }
+   },
+   "stage2d_no_table": {
+    "vel_toward": {
+     "n": 328,
+     "success": 0.9999999403953552,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "vel_ortho": {
+     "n": 375,
+     "success": 1.0,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "vel_away": {
+     "n": 321,
+     "success": 0.9968847036361694,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "goal_stop": {
+     "n": 254,
+     "success": 1.0,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "goal_pass": {
+     "n": 770,
+     "success": 0.998701274394989,
+     "excess": 0.0,
+     "collision": 0.0
+    }
+   },
+   "stage4_full": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.7946428656578064,
+     "excess": 0.133928582072258,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.822429895401001,
+     "excess": 0.2897196114063263,
+     "collision": 0.17757008969783783
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.8415841460227966,
+     "excess": 0.19801980257034302,
+     "collision": 0.15841583907604218
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.9141274094581604,
+     "excess": 0.23822714388370514,
+     "collision": 0.0858725756406784
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.9446064233779907,
+     "excess": 0.19241982698440552,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.886274516582489,
+     "excess": 0.2849673330783844,
+     "collision": 0.11372549086809158
+    }
+   },
+   "stage4_unseen_size": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.8035714626312256,
+     "excess": 0.1607142984867096,
+     "collision": 0.196428582072258
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.822429895401001,
+     "excess": 0.30841121077537537,
+     "collision": 0.17757008969783783
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.8514851331710815,
+     "excess": 0.21782177686691284,
+     "collision": 0.14851485192775726
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.9113573431968689,
+     "excess": 0.24099722504615784,
+     "collision": 0.0886426568031311
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.9387755393981934,
+     "excess": 0.19825074076652527,
+     "collision": 0.06122449040412903
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9266409277915955,
+     "excess": 0.0038610037881881,
+     "collision": 0.07335907220840454
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.8823529481887817,
+     "excess": 0.2967320382595062,
+     "collision": 0.11764705926179886
+    }
+   },
+   "stage4_unseen_height": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.7946428656578064,
+     "excess": 0.133928582072258,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.813084065914154,
+     "excess": 0.2897196114063263,
+     "collision": 0.17757008969783783
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.8415841460227966,
+     "excess": 0.19801980257034302,
+     "collision": 0.15841583907604218
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.9141274094581604,
+     "excess": 0.23822714388370514,
+     "collision": 0.0858725756406784
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.9446064233779907,
+     "excess": 0.19241982698440552,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.8849673271179199,
+     "excess": 0.2849673330783844,
+     "collision": 0.11372549086809158
+    }
+   },
+   "stage4_edge_depth": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.7946428656578064,
+     "excess": 0.1607142984867096,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.822429895401001,
+     "excess": 0.3457943797111511,
+     "collision": 0.17757008969783783
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.8415841460227966,
+     "excess": 0.21782177686691284,
+     "collision": 0.15841583907604218
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.9141274094581604,
+     "excess": 0.2603878080844879,
+     "collision": 0.0858725756406784
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.9446064233779907,
+     "excess": 0.20991253852844238,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0038610037881881,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.886274516582489,
+     "excess": 0.3163398802280426,
+     "collision": 0.11372549086809158
+    }
+   }
+  },
+  "N1_online_min_jerk": {
+   "S0_stop": {
+    "goal_stop": {
+     "n": 1024,
+     "success": 0.939453125,
+     "excess": 0.0,
+     "collision": 0.060546875
+    }
+   },
+   "S1_init_vel": {
+    "vel_toward": {
+     "n": 233,
+     "success": 0.9227467775344849,
+     "excess": 0.0,
+     "collision": 0.07725322246551514
+    },
+    "vel_ortho": {
+     "n": 208,
+     "success": 0.9278846383094788,
+     "excess": 0.0,
+     "collision": 0.07211538404226303
+    },
+    "vel_away": {
+     "n": 192,
+     "success": 0.953125,
+     "excess": 0.0,
+     "collision": 0.046875
+    },
+    "vel_inward": {
+     "n": 195,
+     "success": 0.8564102649688721,
+     "excess": 0.010256410576403141,
+     "collision": 0.14358974993228912
+    },
+    "vel_edge": {
+     "n": 196,
+     "success": 0.918367326259613,
+     "excess": 0.0,
+     "collision": 0.08163265138864517
+    },
+    "goal_stop": {
+     "n": 1024,
+     "success": 0.916015625,
+     "excess": 0.001953125,
+     "collision": 0.083984375
+    }
+   },
+   "S2_pass": {
+    "goal_pass": {
+     "n": 1024,
+     "success": 0.6826171875,
+     "excess": 0.21484375,
+     "collision": 0.1005859375
+    }
+   },
+   "S3_edge": {
+    "vel_inward": {
+     "n": 523,
+     "success": 0.8699808716773987,
+     "excess": 0.16252389550209045,
+     "collision": 0.001912045874632895
+    },
+    "vel_edge": {
+     "n": 501,
+     "success": 0.8662674427032471,
+     "excess": 0.13772454857826233,
+     "collision": 0.0
+    },
+    "goal_stop": {
+     "n": 485,
+     "success": 1.0,
+     "excess": 0.004123711492866278,
+     "collision": 0.0
+    },
+    "goal_pass": {
+     "n": 539,
+     "success": 0.7495361566543579,
+     "excess": 0.2820037007331848,
+     "collision": 0.001855287584476173
+    }
+   },
+   "S4_depart": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.6785714626312256,
+     "excess": 0.2142857313156128,
+     "collision": 0.1607142984867096
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.7102803587913513,
+     "excess": 0.23364485800266266,
+     "collision": 0.11214952915906906
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.7326732277870178,
+     "excess": 0.178217813372612,
+     "collision": 0.07920791953802109
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.7257617712020874,
+     "excess": 0.2963988780975342,
+     "collision": 0.03878116235136986
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.7521865963935852,
+     "excess": 0.233236163854599,
+     "collision": 0.03498542308807373
+    },
+    "goal_pass": {
+     "n": 1024,
+     "success": 0.728515625,
+     "excess": 0.248046875,
+     "collision": 0.0625
+    }
+   },
+   "stage2d_no_table": {
+    "vel_toward": {
+     "n": 328,
+     "success": 0.8231707215309143,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "vel_ortho": {
+     "n": 375,
+     "success": 0.8240000009536743,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "vel_away": {
+     "n": 321,
+     "success": 0.8161993622779846,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "goal_stop": {
+     "n": 254,
+     "success": 1.0,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "goal_pass": {
+     "n": 770,
+     "success": 0.7623376250267029,
+     "excess": 0.0,
+     "collision": 0.0
+    }
+   },
+   "stage4_full": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.660714328289032,
+     "excess": 0.1071428656578064,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.6542055606842041,
+     "excess": 0.23364485800266266,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.7326732277870178,
+     "excess": 0.13861386477947235,
+     "collision": 0.13861386477947235
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.7673130035400391,
+     "excess": 0.21883656084537506,
+     "collision": 0.08033240586519241
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.7638484239578247,
+     "excess": 0.1807580292224884,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.6784313917160034,
+     "excess": 0.250980406999588,
+     "collision": 0.10718954354524612
+    }
+   },
+   "stage4_unseen_size": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.6696428656578064,
+     "excess": 0.1428571492433548,
+     "collision": 0.196428582072258
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.663551390171051,
+     "excess": 0.2710280418395996,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.7425742745399475,
+     "excess": 0.14851485192775726,
+     "collision": 0.12871286273002625
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.7673130035400391,
+     "excess": 0.22714680433273315,
+     "collision": 0.08033240586519241
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.7638484239578247,
+     "excess": 0.18950438499450684,
+     "collision": 0.06122449040412903
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9266409277915955,
+     "excess": 0.0038610037881881,
+     "collision": 0.07335907220840454
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.6797385811805725,
+     "excess": 0.2692810595035553,
+     "collision": 0.10980392247438431
+    }
+   },
+   "stage4_unseen_height": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.660714328289032,
+     "excess": 0.1071428656578064,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.644859790802002,
+     "excess": 0.23364485800266266,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.7326732277870178,
+     "excess": 0.13861386477947235,
+     "collision": 0.13861386477947235
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.7673130035400391,
+     "excess": 0.21883656084537506,
+     "collision": 0.08033240586519241
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.7638484239578247,
+     "excess": 0.1807580292224884,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.6771242022514343,
+     "excess": 0.250980406999588,
+     "collision": 0.10718954354524612
+    }
+   },
+   "stage4_edge_depth": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.660714328289032,
+     "excess": 0.133928582072258,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.6542055606842041,
+     "excess": 0.29906541109085083,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.7326732277870178,
+     "excess": 0.1683168262243271,
+     "collision": 0.13861386477947235
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.7673130035400391,
+     "excess": 0.24930746853351593,
+     "collision": 0.08033240586519241
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.7638484239578247,
+     "excess": 0.20116618275642395,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0038610037881881,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.6784313917160034,
+     "excess": 0.29019609093666077,
+     "collision": 0.10718954354524612
+    }
+   }
+  },
+  "B3_reference_only": {
+   "S0_stop": {
+    "goal_stop": {
+     "n": 1024,
+     "success": 0.939453125,
+     "excess": 0.0,
+     "collision": 0.060546875
+    }
+   },
+   "S1_init_vel": {
+    "vel_toward": {
+     "n": 233,
+     "success": 0.9141631126403809,
+     "excess": 0.0,
+     "collision": 0.08583690971136093
+    },
+    "vel_ortho": {
+     "n": 208,
+     "success": 0.9278846383094788,
+     "excess": 0.0,
+     "collision": 0.07211538404226303
+    },
+    "vel_away": {
+     "n": 192,
+     "success": 0.953125,
+     "excess": 0.0,
+     "collision": 0.046875
+    },
+    "vel_inward": {
+     "n": 195,
+     "success": 0.8615384697914124,
+     "excess": 0.010256410576403141,
+     "collision": 0.13846154510974884
+    },
+    "vel_edge": {
+     "n": 196,
+     "success": 0.918367326259613,
+     "excess": 0.0,
+     "collision": 0.08163265138864517
+    },
+    "goal_stop": {
+     "n": 1024,
+     "success": 0.9150390625,
+     "excess": 0.001953125,
+     "collision": 0.0849609375
+    }
+   },
+   "S2_pass": {
+    "goal_pass": {
+     "n": 1024,
+     "success": 0.0517578125,
+     "excess": 0.2548828125,
+     "collision": 0.1005859375
+    }
+   },
+   "S3_edge": {
+    "vel_inward": {
+     "n": 523,
+     "success": 0.514340341091156,
+     "excess": 0.17782026529312134,
+     "collision": 0.00382409174926579
+    },
+    "vel_edge": {
+     "n": 501,
+     "success": 0.5029940009117126,
+     "excess": 0.15768462419509888,
+     "collision": 0.0
+    },
+    "goal_stop": {
+     "n": 485,
+     "success": 1.0,
+     "excess": 0.004123711492866278,
+     "collision": 0.0
+    },
+    "goal_pass": {
+     "n": 539,
+     "success": 0.06679034978151321,
+     "excess": 0.3153989017009735,
+     "collision": 0.003710575168952346
+    }
+   },
+   "S4_depart": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.0357142873108387,
+     "excess": 0.2589285969734192,
+     "collision": 0.1517857164144516
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.028037382289767265,
+     "excess": 0.25233644247055054,
+     "collision": 0.11214952915906906
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.089108906686306,
+     "excess": 0.20792078971862793,
+     "collision": 0.07920791953802109
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.08033240586519241,
+     "excess": 0.32963988184928894,
+     "collision": 0.04432132840156555
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.04664723202586174,
+     "excess": 0.27696794271469116,
+     "collision": 0.03498542308807373
+    },
+    "goal_pass": {
+     "n": 1024,
+     "success": 0.0595703125,
+     "excess": 0.2841796875,
+     "collision": 0.0634765625
+    }
+   },
+   "stage2d_no_table": {
+    "vel_toward": {
+     "n": 328,
+     "success": 0.32926827669143677,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "vel_ortho": {
+     "n": 375,
+     "success": 0.35999998450279236,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "vel_away": {
+     "n": 321,
+     "success": 0.3676012456417084,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "goal_stop": {
+     "n": 254,
+     "success": 1.0,
+     "excess": 0.0,
+     "collision": 0.0
+    },
+    "goal_pass": {
+     "n": 770,
+     "success": 0.1389610320329666,
+     "excess": 0.0,
+     "collision": 0.0
+    }
+   },
+   "stage4_full": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.2946428656578064,
+     "excess": 0.125,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.242990642786026,
+     "excess": 0.28037381172180176,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.1683168262243271,
+     "excess": 0.14851485192775726,
+     "collision": 0.15841583907604218
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.3019390404224396,
+     "excess": 0.23822714388370514,
+     "collision": 0.0886426568031311
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.2886297404766083,
+     "excess": 0.18950438499450684,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.06013071909546852,
+     "excess": 0.27450981736183167,
+     "collision": 0.11372549086809158
+    }
+   },
+   "stage4_unseen_size": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.2946428656578064,
+     "excess": 0.1607142984867096,
+     "collision": 0.196428582072258
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.25233644247055054,
+     "excess": 0.3177570104598999,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.1683168262243271,
+     "excess": 0.1683168262243271,
+     "collision": 0.14851485192775726
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.3019390404224396,
+     "excess": 0.24376730620861053,
+     "collision": 0.0886426568031311
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.29154521226882935,
+     "excess": 0.1953352838754654,
+     "collision": 0.06122449040412903
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9266409277915955,
+     "excess": 0.0038610037881881,
+     "collision": 0.07335907220840454
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.06013071909546852,
+     "excess": 0.29150328040122986,
+     "collision": 0.11633986979722977
+    }
+   },
+   "stage4_unseen_height": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.2946428656578064,
+     "excess": 0.125,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.242990642786026,
+     "excess": 0.28037381172180176,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.1683168262243271,
+     "excess": 0.14851485192775726,
+     "collision": 0.15841583907604218
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.3019390404224396,
+     "excess": 0.23822714388370514,
+     "collision": 0.0886426568031311
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.2886297404766083,
+     "excess": 0.18950438499450684,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.06013071909546852,
+     "excess": 0.27450981736183167,
+     "collision": 0.11372549086809158
+    }
+   },
+   "stage4_edge_depth": {
+    "vel_toward": {
+     "n": 112,
+     "success": 0.2946428656578064,
+     "excess": 0.1517857164144516,
+     "collision": 0.2053571492433548
+    },
+    "vel_ortho": {
+     "n": 107,
+     "success": 0.242990642786026,
+     "excess": 0.3364485800266266,
+     "collision": 0.1682242900133133
+    },
+    "vel_away": {
+     "n": 101,
+     "success": 0.1683168262243271,
+     "excess": 0.178217813372612,
+     "collision": 0.15841583907604218
+    },
+    "vel_inward": {
+     "n": 361,
+     "success": 0.3019390404224396,
+     "excess": 0.2631578743457794,
+     "collision": 0.0886426568031311
+    },
+    "vel_edge": {
+     "n": 343,
+     "success": 0.2886297404766083,
+     "excess": 0.2069970965385437,
+     "collision": 0.05539358779788017
+    },
+    "goal_stop": {
+     "n": 259,
+     "success": 0.9189189076423645,
+     "excess": 0.0038610037881881,
+     "collision": 0.0810810774564743
+    },
+    "goal_pass": {
+     "n": 765,
+     "success": 0.06013071909546852,
+     "excess": 0.30849674344062805,
+     "collision": 0.11372549086809158
+    }
+   }
+  }
+ }
+}
