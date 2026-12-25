@@ -1,0 +1,142 @@
+{
+ "device": "auto",
+ "num_envs": 4096,
+ "seed": 1,
+ "horizon": 1.0,
+ "replan": 0.1,
+ "sample_dt": 0.02,
+ "max_time": 10.0,
+ "v_max": 0.5,
+ "w_max": 1.5,
+ "a_max": 1.0,
+ "alpha_max": 3.0,
+ "action_mode": "C",
+ "waypoints": 5,
+ "stage": 1,
+ "arena": 2.0,
+ "bound": 3.5,
+ "goal_distance": [
+  0.5,
+  2.0
+ ],
+ "pos_tol": 0.05,
+ "yaw_tol": 0.15,
+ "opening": 0.09,
+ "finger_length": 0.07,
+ "finger_thickness": 0.005,
+ "palm_depth": 0.03,
+ "obstacles": [
+  1,
+  4
+ ],
+ "obstacle_size": [
+  0.08,
+  0.4
+ ],
+ "obstacle_shapes": [
+  "rect",
+  "square",
+  "circle",
+  "trapezoid"
+ ],
+ "obstacle_on_path": 1.0,
+ "tables": 1,
+ "table_size": [
+  0.6,
+  1.4
+ ],
+ "table_shapes": [
+  "rect",
+  "square",
+  "circle",
+  "ellipse",
+  "trapezoid",
+  "L"
+ ],
+ "object_size": 0.04,
+ "spawn_clearance": 0.05,
+ "spawn_candidates": 16,
+ "polygon_vertices": 12,
+ "collision_substeps": 4,
+ "sensor": "base",
+ "rays": 32,
+ "ray_range": 1.0,
+ "obs_noise": 0.0,
+ "base_shoulder": -0.22,
+ "base_distance": 0.5,
+ "base_reach": [
+  0.32,
+  0.75
+ ],
+ "base_v_max": 0.6,
+ "base_w_max": 1.5,
+ "base_a_max": 1.0,
+ "base_alpha_max": 3.0,
+ "base_k_v": 3.0,
+ "base_k_w": 3.0,
+ "base_init_yaw": 0.5,
+ "base_footprint": [
+  -0.552,
+  0.098,
+  0.341
+ ],
+ "base_avoid": true,
+ "base_avoid_margin": 0.05,
+ "base_avoid_look": 1.2,
+ "base_memory": 8,
+ "base_terminate": true,
+ "base_obs_sectors": 16,
+ "base_obs_range": 1.0,
+ "lidar_offset": 0.09,
+ "lidar_rays": 180,
+ "lidar_fov": 4.1887902047863905,
+ "lidar_min_range": 0.1,
+ "lidar_range": 4.0,
+ "camera": true,
+ "camera_fov": 0.8517,
+ "camera_range": 1.5,
+ "camera_offset": 0.0,
+ "camera_noise": 0.0,
+ "object_noise": 0.0,
+ "track_pos_noise": 0.0,
+ "track_yaw_noise": 0.0,
+ "w_progress": 1.0,
+ "yaw_weight": 0.2,
+ "r_success": 10.0,
+ "r_collision": -10.0,
+ "r_time": -0.01,
+ "aux_prediction": false,
+ "w_aux_collision": 1.0,
+ "w_aux_violation": 1.0,
+ "rollout_steps": 32,
+ "epochs": 5,
+ "minibatches": 8,
+ "lr": 0.0003,
+ "gamma": 0.99,
+ "gae_lambda": 0.95,
+ "clip": 0.2,
+ "entropy": 0.003,
+ "value_coef": 0.5,
+ "max_grad_norm": 0.5,
+ "hidden": 256,
+ "init_log_std": -0.5,
+ "total_transitions": 2000000,
+ "stages": [
+  [
+   1,
+   2000000
+  ],
+  [
+   2,
+   3000000
+  ],
+  [
+   3,
+   45000000
+  ]
+ ],
+ "eval_every": 5000000,
+ "eval_episodes": 1024,
+ "eval_seed": 10000,
+ "compile_filter": true
+}

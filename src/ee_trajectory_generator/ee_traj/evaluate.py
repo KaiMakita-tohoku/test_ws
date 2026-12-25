@@ -40,7 +40,8 @@ def evaluate(cfg, act, device, episodes, seed, **override):
                        reference_violation_rate=m[:, names.index('violation_sum')] / steps,
                        reference_deviation=m[:, names.index('deviation_sum')] / steps,
                        base_collision=m[:, names.index('base_collision')],
-                       reach_out_rate=m[:, names.index('reach_out')] / samples)
+                       reach_out_rate=m[:, names.index('reach_out')] / samples,
+                       base_stuck_rate=m[:, names.index('base_stuck')] / steps)
             for k, v in row.items():
                 rec.setdefault(k, torch.zeros(episodes, dtype=v.dtype, device=device))
                 rec[k] = torch.where(done, v, rec[k])

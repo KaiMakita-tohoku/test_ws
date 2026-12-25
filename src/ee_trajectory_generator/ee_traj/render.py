@@ -25,6 +25,8 @@ def rollout(cfg, act, device, seed, **override):
         if ecfg.sensor == 'base':
             o, d, r = env.lidar()
             lidar = dict(base=np_(env.base[0]), origin=np_(o[0]), dirs=np_(d[0]), ranges=np_(r[0]))
+            if ecfg.camera:
+                lidar['camera'] = np_(env.camera()[0])
         obs, _, term, trunc, info = env.step(act(env, obs))
         plan = info['plan']
         frames.append(dict(time=k * ecfg.replan, pose=np_(pose), speed=float(vel[:2].norm()), omega=float(vel[2]),
@@ -92,15 +94,29 @@ def write_video(ep, path, fps=None, dpi=90):
                 for e in ends[~hit][::6]:
                     ax.plot([L['origin'][0], e[0]], [L['origin'][1], e[1]], color='olivedrab', lw=.4, alpha=.15)
                 ax.plot(*ends[hit].T, '.', color='orangered', ms=3, label='base LiDAR hits')
+            # wrist camera field; solid when the object's box is detected
+            if not last and f.get('lidar') is not None and 'camera' in f['lidar']:
+                vis = f['lidar']['camera'][0] > 0.5
+                ends = [pose[:2] + cfg.camera_range * np.array([np.cos(pose[2] + s * cfg.camera_fov / 2),
+                                                                np.sin(pose[2] + s * cfg.camera_fov / 2)])
+                        for s in (-1, 1)]
+                ax.fill([pose[0], ends[0][0], ends[1][0]], [pose[1], ends[0][1], ends[1][1]],
+                        color='limegreen' if vis else 'gray', alpha=.18 if vis else .06,
+                        label='camera: object seen' if vis else 'camera field')
             # observation around the EE (sector distances)
             if not last:
                 d = f['rays']
                 dirs = rotate(torch.tensor(pose[2]), torch.tensor(ep['ray_dirs'])).numpy()
-                for r, u in zip(d, dirs):
-                    hit = r < cfg.ray_range - 1e-6
-                    end = pose[:2] + u * r
-                    ax.plot([pose[0], end[0]], [pose[1], end[1]], color='red' if hit else 'lightsteelblue',
-                            lw=.6, alpha=.8 if hit else .35)
+                hit = d < cfg.ray_range - 1e-6
+                if cfg.sensor == 'base':        # no sensor at the EE: mark the observed nearest point per sector
+                    ends = pose[:2] + dirs[hit] * d[hit][:, None]
+                    ax.plot(*ends.T, 'x', color='purple', ms=5, mew=1.2,
+                            label='observed: nearest per EE sector (from base LiDAR)')
+                else:                           # sensor 'ee': the virtual rays really start at the EE
+                    for r, u, h in zip(d, dirs, hit):
+                        end = pose[:2] + u * r
+                        ax.plot([pose[0], end[0]], [pose[1], end[1]], color='red' if h else 'lightsteelblue',
+                                lw=.6, alpha=.8 if h else .35)
             k = i if not last else len(frames)
             ax.plot(*path_xy[:k + 1].T, color='navy', lw=1.5, label='executed')
             if not last:

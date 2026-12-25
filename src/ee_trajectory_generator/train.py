@@ -12,7 +12,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ee_traj.config import Config  # noqa: E402
-from ee_traj.env import EETrajectoryEnv  # noqa: E402
+from ee_traj.env import REASONS, EETrajectoryEnv  # noqa: E402
 from ee_traj.evaluate import evaluate, policy_actor  # noqa: E402
 from ee_traj.ppo import PPO  # noqa: E402
 
@@ -63,7 +63,7 @@ def train(cfg, out):
             row = dict(transitions=ppo.transitions, stage=stage, seconds=dt,
                        transitions_per_second=scfg.rollout_steps * env.N / dt,
                        episodes=int(counts[1:].sum()), **{f'{r}_rate': counts[i].item() / ended
-                       for i, r in enumerate(('running', 'success', 'collision', 'out_of_bounds', 'timeout')) if i},
+                       for i, r in enumerate(REASONS) if i},
                        **stats, timing={k: v for k, v in ppo.timing.items()})
             log.write(json.dumps(row) + '\n')
             log.flush()

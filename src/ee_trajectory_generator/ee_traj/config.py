@@ -57,22 +57,53 @@ class Config:
     rays: int = 32                  # EE-centred sectors (= rays for 'ee')
     ray_range: float = 1.0          # sector range around the EE
     obs_noise: float = 0.0          # std of range noise (m), evaluation of robustness
-    # --- mobile base ('base' sensor): unicycle that follows the EE with a simple controller ---
-    base_distance: float = 0.55     # desired EE distance from the base centre (arm reach)
-    base_reach: tuple = (0.3, 0.8)  # EE distance range counted as reachable (metric only)
+    # --- mobile base ('base' sensor), from src/urdf_zentai (base_link frame: x forward, origin = turning centre) ---
+    # unicycle that follows the EE: the shoulder (arm base) keeps base_distance from the EE.
+    base_shoulder: float = -0.22    # shoulder (Arm_Base_Link) x; the arm reaches 0.04..0.77 m from it horizontally
+    base_distance: float = 0.5      # desired horizontal EE distance from the shoulder
+    base_reach: tuple = (0.32, 0.75)  # reachable: in front of the chassis front (0.10 = 0.32 from the shoulder)
     base_v_max: float = 0.6
     base_w_max: float = 1.5
     base_a_max: float = 1.0
     base_alpha_max: float = 3.0
     base_k_v: float = 3.0           # v = k_v (distance - base_distance) cos(bearing)
-    base_k_w: float = 3.0           # w = k_w bearing (bearing of the EE seen from the base)
-    base_init_yaw: float = 0.5      # initial base heading: EE yaw + U(-x, x); the base starts base_distance behind
-    base_length: float = 0.5        # footprint for the base collision metric (the base does not end episodes)
-    base_width: float = 0.4
-    lidar_offset: float = 0.2       # LiDAR position forward of the base centre
+    base_k_w: float = 3.0           # w = k_w bearing (bearing of the EE seen from the base origin)
+    base_init_yaw: float = 0.5      # initial base heading: start-to-goal direction + U(-x, x); the shoulder starts
+                                    # base_distance behind the EE (the EE yaw is free: shoulder and wrist turn fully)
+    base_footprint: tuple = (-0.552, 0.098, 0.341)  # chassis + wheels: x from rear to front, half width
+    # obstacle avoidance of the base with its own LiDAR (user decision 2026-12-24 "1"), once per policy step
+    # (= the 10 Hz scan): the base heads for the free direction nearest to the EE (no scan point in a corridor
+    # of its width + margin over base_avoid_look ahead), brakes to stop short of points in front of it and limits
+    # its yaw rate so that the body's swing does not reach points alongside it (current scan + short-term map).
+    # Forward only (the LiDAR does not see behind). Not an episode end: base_collision / base_stuck are reported.
+    base_avoid: bool = True
+    base_avoid_margin: float = 0.05
+    base_avoid_look: float = 1.2
+    base_memory: int = 8            # scans kept as a short-term map (odometry), every 2nd ray; 0 = current scan only
+    # the EE trajectory must keep the whole body feasible (user decision 2026-12-24): the episode ends with
+    # r_collision when the base footprint touches an obstacle or the EE leaves base_reach from the shoulder
+    base_terminate: bool = True
+    # obstacles around the base for the policy: per base sector (from the footprint centre), the distance from the
+    # footprint to the nearest scan point of the current scan + short-term map (base_obs_range = nothing); 0 = off
+    base_obs_sectors: int = 16
+    base_obs_range: float = 1.0
+    # Livox MID-360 on the chassis front (x 0.090, height 0.511), pitched 45 deg: the band -7..52 deg covers the
+    # front down to the floor; behind it sees only above 27..37 deg and the chassis (up to 0.77 m) blocks it.
+    # In the plane: rays over the front `lidar_fov`, from the mount point.
+    lidar_offset: float = 0.090
     lidar_rays: int = 180
-    lidar_fov: float = 6.283185307179586
+    lidar_fov: float = 4.1887902047863905   # 240 deg (bearing +-120 deg: world elevation from +5.5 deg)
+    lidar_min_range: float = 0.1
     lidar_range: float = 4.0
+    # wrist camera (Logitech C270 on Gripper_Base_Link, looking along the approach axis, RGB only, no depth):
+    # bounding box of the target object, when it is in the field and in line of sight: visible flag, centre
+    # (tan(bearing) / tan(fov/2)) and width (object_size / distance / tan(fov/2)), as a detector would give.
+    camera: bool = False
+    camera_fov: float = 0.8517      # horizontal (55 deg diagonal, 16:9 -> 48.8 deg)
+    camera_range: float = 1.5       # detection limit assumed for the detector
+    camera_offset: float = 0.0      # camera x in the EE frame (0.024 ahead and 0.07 above the gripper base)
+    camera_noise: float = 0.0       # std of the box centre and width (normalised image units)
+    object_noise: float = 0.0       # std of a per-episode offset of the known object position (m)
     # --- tracking error of a future whole-body controller (off for training) ---
     track_pos_noise: float = 0.0    # std per policy step (m)
     track_yaw_noise: float = 0.0    # std per policy step (rad)

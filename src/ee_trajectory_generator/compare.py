@@ -25,10 +25,11 @@ CONDITIONS = {
     'stage3_obs_noise': dict(stage=3, obs_noise=0.02),
     'stage3_tracking_error': dict(stage=3, track_pos_noise=0.01, track_yaw_noise=0.02),
 }
-KEYS = ('success_rate', 'collision_rate', 'timeout_rate', 'out_of_bounds_rate', 'pos_error', 'yaw_error',
+KEYS = ('success_rate', 'collision_rate', 'timeout_rate', 'out_of_bounds_rate', 'base_collision_rate',
+        'out_of_reach_rate', 'pos_error', 'yaw_error',
         'time_to_goal_success', 'path', 'speed_mean', 'speed_max', 'omega_mean', 'omega_max', 'acc_max',
         'alpha_max', 'jerk_mean', 'min_clearance', 'replan_jump_mean', 'pred_collision_rate',
-        'reference_violation_rate', 'reference_deviation', 'base_collision', 'reach_out_rate')
+        'reference_violation_rate', 'reference_deviation', 'base_collision', 'reach_out_rate', 'base_stuck_rate')
 
 
 def load_policy(run, device):

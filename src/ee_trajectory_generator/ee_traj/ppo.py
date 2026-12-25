@@ -5,6 +5,8 @@ import time
 import torch
 import torch.nn as nn
 
+from .env import REASONS
+
 
 class RunningNorm(nn.Module):
     def __init__(self, dim, clip=10.0):
@@ -99,7 +101,7 @@ class PPO:
             self.obs = obs
         self.transitions += c.rollout_steps * env.N
         reasons = torch.stack(episode)
-        return torch.bincount(reasons.flatten(), minlength=5)
+        return torch.bincount(reasons.flatten(), minlength=len(REASONS))
 
     def update(self):
         c, b = self.cfg, self.buf

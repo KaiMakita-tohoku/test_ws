@@ -264,24 +264,128 @@ def base_lidar_sees_with_occlusion_in_ee_frame():
 
 @test
 def base_follows_the_ee_within_limits():
-    cfg = Config(num_envs=2, action_mode='A', stage=1, sensor='base')
+    cfg = Config(num_envs=2, action_mode='A', stage=1, sensor='base', base_avoid=False)
     env = EETrajectoryEnv(cfg, DEV, seed=22)
-    d0 = (env.pose[:, :2] - env.base[:, :2]).norm(dim=-1)
+    d0 = (env.pose[:, :2] - env.shoulder()).norm(dim=-1)
     assert torch.allclose(d0, torch.full_like(d0, cfg.base_distance), atol=1e-5)
     env.pose[:] = torch.tensor([0., 0., 0.], **F)
-    env.base[:] = torch.tensor([-cfg.base_distance, 0., 0.], **F)
+    env.base[:] = torch.tensor([-cfg.base_distance - cfg.base_shoulder, 0., 0.], **F)
     env.vel[:] = 0
     env.goal[:] = torch.tensor([3., 0., 0.], **F)
     env.prev_dist = env._distance(env.pose)
     for _ in range(30):                                                   # 3 s straight at full speed
         obs, r, term, trunc, info = env.step(torch.tensor([[1., 0., 0.]] * 2, **F))
         assert (env.base_vel[:, 0].abs() <= cfg.base_v_max + 1e-5).all()
-    gap = (env.pose[:, :2] - env.base[:, :2]).norm(dim=-1)
+    gap = (env.pose[:, :2] - env.shoulder()).norm(dim=-1)
     lag = cfg.v_max / cfg.base_k_v
     assert torch.allclose(gap, torch.full_like(gap, cfg.base_distance + lag), atol=0.02), gap
     assert env.base[:, 1].abs().max() < 1e-4 and obs.shape[1] == env.obs_dim
     rel = env.base_relative()
     assert torch.allclose(rel[:, 0], -gap / cfg.base_distance, atol=1e-4)
+
+
+@test
+def base_avoids_what_its_lidar_sees():
+    # the EE passes 0.22 m beside a post; the 0.68 m wide base behind it would hit the post unless it steers
+    out = {}
+    for avoid in (False, True):
+        cfg = Config(num_envs=2, action_mode='A', stage=3, sensor='base', base_avoid=avoid)
+        env = EETrajectoryEnv(cfg, DEV, seed=26, record_metrics=True)
+        env.obstacles[:] = FAR
+        post = square(1.2, 0.3, 0.08)
+        env.obstacles[:, 0, :4] = post
+        env.obstacles[:, 0, 4:] = post[-1]
+        env.pose[:] = torch.tensor([0., 0., 0.], **F)
+        env.base[:] = torch.tensor([-cfg.base_distance - cfg.base_shoulder, 0., 0.], **F)
+        env.base_vel[:] = 0
+        env.vel[:] = 0
+        env.goal[:] = torch.tensor([3., 0., 0.], **F)
+        env.prev_dist = env._distance(env.pose)
+        env.observe()
+        reasons, vmin, gap = [], 0., 0.
+        for _ in range(45):
+            gap = max(gap, float((env.pose[:, :2] - env.shoulder()).norm(dim=-1).max()))
+            obs, r, term, trunc, info = env.step(torch.tensor([[1., 0., 0.]] * 2, **F))
+            vmin = min(vmin, float(env.base_vel[:, 0].min()))
+            if (term | trunc).any():
+                reasons.append(int(info['reason'][0]))
+                assert (r < -5).all()
+                break
+        out[avoid] = (reasons, gap, vmin)
+    assert out[False][0] == [5], out        # without avoidance the base hits the post: the episode ends
+    assert out[True][0] == [] and out[True][2] >= 0, out    # with it: no end, forward only
+    assert out[True][1] < cfg.base_reach[1], out            # and the EE stays within reach
+
+
+@test
+def out_of_reach_ends_and_base_sectors():
+    cfg = Config(num_envs=2, action_mode='A', stage=1, sensor='base', base_v_max=0.1)   # a base too slow to follow
+    env = EETrajectoryEnv(cfg, DEV, seed=27)
+    env.pose[:] = torch.tensor([0., 0., 0.], **F)
+    env.base[:] = torch.tensor([-cfg.base_distance - cfg.base_shoulder, 0., 0.], **F)
+    env.base_vel[:] = 0
+    env.vel[:] = 0
+    env.goal[:] = torch.tensor([3., 0., 0.], **F)
+    env.prev_dist = env._distance(env.pose)
+    env.observe()
+    for k in range(30):
+        obs, r, term, trunc, info = env.step(torch.tensor([[1., 0., 0.]] * 2, **F))
+        if term.any():
+            break
+    assert (info['reason'] == 6).all() and (r < -5).all(), info['reason']
+    # base sectors: a wall 0.3 m in front of the footprint shows in the front sector as 0.3 / base_obs_range
+    cfg = Config(num_envs=1, action_mode='A', stage=3, sensor='base', base_memory=0)
+    env = EETrajectoryEnv(cfg, DEV, seed=28)
+    env.obstacles[:] = FAR
+    wall = torch.tensor([[0.398, -1.], [0.5, -1.], [0.5, 1.], [0.398, 1.]], **F)
+    env.obstacles[:, 0, :4] = wall
+    env.obstacles[:, 0, 4:] = wall[-1]
+    env.base[:] = torch.tensor([0., 0., 0.], **F)
+    env.pose[:] = torch.tensor([0.25, 0., 0.], **F)
+    env.lidar()
+    sec = env.base_sectors()[0]
+    assert abs(float(sec[0]) * cfg.base_obs_range - 0.3) < 2e-3 and float(sec[8]) == 1.0, sec
+
+
+@test
+def lidar_field_and_wrist_camera():
+    cfg = Config(num_envs=1, action_mode='A', stage=3, sensor='base', camera=True, lidar_offset=0.)
+    env = EETrajectoryEnv(cfg, DEV, seed=23)
+    env.obstacles[:] = FAR
+    def put(i, poly):
+        env.obstacles[:, i, :4] = poly
+        env.obstacles[:, i, 4:] = poly[-1]
+    env.base[:] = torch.tensor([0., 0., 0.], **F)
+    env.pose[:] = torch.tensor([-0.4, 0., math.pi], **F)                  # EE behind the base, facing backwards
+    put(0, square(-0.9, 0.3, 0.05))
+    assert (env.sense(env.pose)[0] >= cfg.ray_range - 1e-6).all(), 'behind the base: outside the LiDAR field'
+    half = math.tan(cfg.camera_fov / 2)
+    env.object[:] = torch.tensor([-0.9, 0., 0.], **F)                     # 0.5 m straight ahead of the EE
+    vis, centre, width = env.camera()[0].tolist()
+    assert vis == 1 and abs(centre) < 1e-5 and abs(width - cfg.object_size / 0.5 / half) < 1e-5
+    env.object[:] = torch.tensor([-0.9, -0.1, 0.], **F)                   # to the EE's left (EE faces -x)
+    vis, centre, _ = env.camera()[0].tolist()
+    assert vis == 1 and abs(centre - 0.1 / 0.5 / half) < 1e-5
+    for deg, seen in ((20, True), (30, False), (-20, True), (-30, False)):  # field edge +-24.4 deg
+        a = math.pi + math.radians(deg)
+        env.object[:] = torch.tensor([-0.4 + 0.5 * math.cos(a), 0.5 * math.sin(a), 0.], **F)
+        assert bool(env.camera()[0, 0]) == seen, deg
+    env.object[:] = torch.tensor([-2.1, 0., 0.], **F)                     # beyond camera_range
+    assert env.camera()[0, 0] == 0
+    env.object[:] = torch.tensor([-0.9, 0., 0.], **F)
+    put(1, square(-0.6, 0., 0.03))                                        # an obstacle on the line of sight
+    assert env.camera()[0].tolist() == [0., 0., 0.]
+    env.pose[:] = torch.tensor([-0.4, 0., 0.], **F)                       # facing away
+    assert env.camera()[0, 0] == 0
+    assert env.observe().shape[1] == env.obs_dim
+    # known object position error: a per-episode offset; the camera uses the true object
+    noisy = EETrajectoryEnv(replace(cfg, num_envs=4096, object_noise=0.05), DEV, seed=24)
+    off = noisy.object_offset
+    assert abs(float(off.std()) - 0.05) < 0.003 and torch.equal(noisy.object_offset, off)
+    # the base starts clear of the obstacles
+    big = EETrajectoryEnv(replace(cfg, num_envs=4096), DEV, seed=25)
+    fp = transform(big.base, big.base_shape[None])
+    assert not overlap(fp[:, None], big.obstacles).any()
 
 
 @test

@@ -28,7 +28,7 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     seeds = range(a.seed, a.seed + a.tries)
-    eps = find_episodes(cfg, act, device, dict(success=2, collision=2, timeout=1, out_of_bounds=1), seeds,
+    eps = find_episodes(cfg, act, device, dict(success=2, collision=2, timeout=1, out_of_bounds=1, base_collision=1, out_of_reach=1), seeds,
                         stage=a.stage, aux_prediction=False)
     # oscillation: the largest mean replanning jump among the first 40 seeds
     worst, worst_jump = None, -1.0

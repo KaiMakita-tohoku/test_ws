@@ -85,19 +85,39 @@ added to the state after execution (off in training).
 velocity (3, normalised), goal position (2) and distance (1), goal yaw error as sin/cos (2), object position (2),
 32 EE-centred sectors over 360° (range 1.0 m, obstacles only; nearest distance/range and a hit mask, 64),
 the unexecuted part of the previous trajectory at +0.1…0.9 s (9 × (x, y, θ)), the previous action, and with
-`sensor='base'` the base pose in the EE frame (4).
+`sensor='base'` the shoulder position and base yaw in the EE frame (4) and the 16 base sectors, and with
+`camera` the object's box (3).
 Not observed: obstacle shapes, hidden regions, collision flags. The absolute EE pose enters only through
 these relative quantities.
 
 Obstacle sensor (`sensor`):
-- `'base'` (use this; the robot's EE carries no LiDAR): a mobile base follows the EE as a unicycle
-  (`base_*`: desired EE distance 0.55 m, speed 0.6 m/s, 1.5 rad/s, acceleration limits, proportional
-  controller on distance and bearing). Its LiDAR (`lidar_*`: 0.2 m ahead of the base centre, 180 rays over
-  360°, 4 m) casts from the base, so obstacles hidden behind others are not seen. The hit points are moved
-  into the EE frame (base-EE pose from the arm kinematics on the robot) and the nearest one per sector is
-  observed. The base does not end episodes and does not avoid obstacles; `base_collision` (episodes where the
-  base footprint 0.5 × 0.4 m overlapped an obstacle) and `reach_out_rate` (samples with the EE outside
-  0.3–0.8 m of the base) are reported. Ray casting is compiled on CUDA (~2e-6 m from eager).
+- `'base'` (use this; the robot's EE carries no LiDAR). Placement from `src/urdf_zentai`: a mobile base
+  follows the EE as a unicycle (`base_*`): the shoulder (Arm_Base_Link, 0.22 m behind the base origin) keeps
+  0.5 m from the EE (the arm reaches 0.04–0.77 m horizontally; reachable counted as 0.32–0.75 m, in front of
+  the chassis), 0.6 m/s, 1.5 rad/s, acceleration limits, proportional control on distance and bearing.
+  The Livox MID-360 sits on the chassis front (x 0.090 m, height 0.511 m) pitched 45°: its −7…52° band covers
+  the front down to the floor, while behind it sees only upwards and the chassis (up to 0.77 m) blocks it.
+  In the plane: 180 rays over the front 240°, 0.1–4 m, cast from the mount point, so obstacles hidden behind
+  others are not seen. The hit points are moved into the EE frame (shoulder-EE pose from the arm kinematics)
+  and the nearest one per sector is observed, with the shoulder position and base yaw in the EE frame (4).
+  The base starts facing the goal (±0.5 rad) and clear of obstacles. It avoids obstacles with its own LiDAR
+  (user decision 2026-12-24, `base_avoid`), once per policy step (the 10 Hz scan): it heads for the free
+  direction nearest to the EE (no scan point in a corridor of its width + 0.05 m over 1.2 m), brakes to stop
+  short of points in front, limits its yaw rate so the body's swing does not reach points alongside it, and
+  uses the current scan plus the last 8 scans kept in the world frame (odometry); forward only (no rear view).
+  The EE trajectory has to keep the whole body feasible (user decision 2026-12-24, `base_terminate`): the
+  episode ends with r_collision when the base footprint touches an obstacle (`base_collision`) or the EE leaves
+  0.32–0.75 m from the shoulder (`out_of_reach`). The policy also observes, per 16 base sectors (from the
+  footprint centre), the distance from the footprint to the nearest point of the current scan + short-term map
+  (`base_obs_sectors`, up to 1 m); `base_collision` (episodes where the footprint,
+  x −0.552…0.098 m and y ±0.341 m from the base origin, overlapped an obstacle), `reach_out_rate` and
+  `base_stuck_rate` (steps with no free direction) are reported. Ray casting is compiled on CUDA (~2e-6 m from eager).
+- `camera` (off by default): the wrist camera (Logitech C270 on Gripper_Base_Link, looking along the approach
+  axis, RGB only) gives the target object's bounding box, for when the known object position is noisy
+  (`object_noise`: per-episode offset of that position). Observed (3): visible, box centre
+  tan(bearing)/tan(fov/2) and width object_size/distance/tan(fov/2), zero when not visible. Visible: in front,
+  centre within the 48.8° horizontal field, within 1.5 m, no obstacle on the line of sight. `camera_noise` adds
+  noise to centre and width. The camera does not observe obstacles.
 - `'ee'` (default, only so that earlier runs reproduce): virtual rays cast from the EE origin. Not available
   on the robot. All runs up to `runs/long_*` used it.
 
