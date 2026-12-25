@@ -1,0 +1,891 @@
+{
+ "run": {
+  "commit": "8dd1cd3f3fe041e83b24d0b176eb0ee797b38a83",
+  "uncommitted_code": true,
+  "command": "far_eval.py reward --levels L2 L3 --episodes 1024",
+  "time": "2026-12-25 23:08:14"
+ },
+ "forms": {
+  "P1 time": {
+   "in_time": 2.0,
+   "in_depth": 0.0
+  },
+  "P2 depth": {
+   "in_time": 0.0,
+   "in_depth": 1.2
+  },
+  "P3 both": {
+   "in_time": 1.0,
+   "in_depth": 0.5
+  },
+  "P3 x2": {
+   "in_time": 2.0,
+   "in_depth": 1.0
+  }
+ },
+ "order": "all / front / back: discounted return for P1 time, P2 depth, P3 both, P3 x2",
+ "levels": {
+  "L2": {
+   "straight (B0)": {
+    "success": 0.9990234375,
+    "time": 10.287578582763672,
+    "jerk": 4.6305437088012695,
+    "depth": 0.2517726719379425,
+    "in_time": 2.8441827297210693,
+    "parts": {
+     "progress": 7.866,
+     "grasp": 5.0,
+     "lift": 0.0,
+     "exit": 6.844,
+     "pass": 3.0,
+     "success": 7.0,
+     "fail": 0.0,
+     "in_time": -2.795,
+     "in_depth": -5.724,
+     "jerk": -0.046,
+     "jerk_yaw": -0.005,
+     "time": -3.087,
+     "limit": 0.0,
+     "request": -0.0
+    },
+    "all": {
+     "P1 time": 14.2,
+     "P2 depth": 8.35,
+     "P3 both": 12.1,
+     "P3 x2": 5.97
+    },
+    "front": {
+     "P1 time": 15.17,
+     "P2 depth": 13.12,
+     "P3 both": 14.58,
+     "P3 x2": 10.79
+    },
+    "back": {
+     "P1 time": 13.04,
+     "P2 depth": 0.56,
+     "P3 both": 8.25,
+     "P3 x2": -1.52
+    },
+    "jerk_weight": {
+     "1.0": 12.12,
+     "4.0": 12.1,
+     "10.0": 12.05,
+     "20.0": 11.96
+    }
+   },
+   "round, stops (B2)": {
+    "success": 0.9677734375,
+    "time": 15.936586380004883,
+    "jerk": 41.13053512573242,
+    "depth": 0.14376628398895264,
+    "in_time": 1.2165279388427734,
+    "parts": {
+     "progress": 7.934,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.681,
+     "pass": 2.921,
+     "success": 6.795,
+     "fail": -0.146,
+     "in_time": -1.195,
+     "in_depth": -0.945,
+     "jerk": -0.405,
+     "jerk_yaw": -0.101,
+     "time": -4.776,
+     "limit": 0.0,
+     "request": -0.0
+    },
+    "all": {
+     "P1 time": 12.04,
+     "P2 depth": 12.16,
+     "P3 both": 12.22,
+     "P3 x2": 10.9
+    },
+    "front": {
+     "P1 time": 13.81,
+     "P2 depth": 13.99,
+     "P3 both": 14.02,
+     "P3 x2": 12.6
+    },
+    "back": {
+     "P1 time": 9.7,
+     "P2 depth": 9.72,
+     "P3 both": 9.82,
+     "P3 x2": 8.63
+    },
+    "jerk_weight": {
+     "1.0": 12.41,
+     "4.0": 12.22,
+     "10.0": 11.84,
+     "20.0": 11.21
+    }
+   },
+   "round, smooth (B3)": {
+    "success": 0.9755859375,
+    "time": 14.221050262451172,
+    "jerk": 17.07518196105957,
+    "depth": 0.1433446705341339,
+    "in_time": 1.4152543544769287,
+    "parts": {
+     "progress": 7.909,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.681,
+     "pass": 2.927,
+     "success": 6.829,
+     "fail": -0.122,
+     "in_time": -1.359,
+     "in_depth": -0.979,
+     "jerk": -0.168,
+     "jerk_yaw": -0.121,
+     "time": -4.243,
+     "limit": 0.0,
+     "request": -0.038
+    },
+    "all": {
+     "P1 time": 13.02,
+     "P2 depth": 13.29,
+     "P3 both": 13.28,
+     "P3 x2": 11.74
+    },
+    "front": {
+     "P1 time": 14.76,
+     "P2 depth": 15.04,
+     "P3 both": 15.04,
+     "P3 x2": 13.34
+    },
+    "back": {
+     "P1 time": 10.82,
+     "P2 depth": 11.09,
+     "P3 both": 11.06,
+     "P3 x2": 9.74
+    },
+    "jerk_weight": {
+     "1.0": 13.36,
+     "4.0": 13.28,
+     "10.0": 13.11,
+     "20.0": 12.84
+    }
+   },
+   "grazes the edge": {
+    "success": 0.9833984375,
+    "time": 13.793049812316895,
+    "jerk": 19.105133056640625,
+    "depth": 0.1428823322057724,
+    "in_time": 1.4147953987121582,
+    "parts": {
+     "progress": 7.923,
+     "grasp": 4.922,
+     "lift": 0.0,
+     "exit": 6.742,
+     "pass": 2.953,
+     "success": 6.891,
+     "fail": -0.078,
+     "in_time": -1.337,
+     "in_depth": -0.955,
+     "jerk": -0.189,
+     "jerk_yaw": -0.043,
+     "time": -4.127,
+     "limit": 0.0,
+     "request": -0.033
+    },
+    "all": {
+     "P1 time": 13.53,
+     "P2 depth": 13.8,
+     "P3 both": 13.79,
+     "P3 x2": 12.27
+    },
+    "front": {
+     "P1 time": 14.98,
+     "P2 depth": 15.27,
+     "P3 both": 15.26,
+     "P3 x2": 13.59
+    },
+    "back": {
+     "P1 time": 10.86,
+     "P2 depth": 10.97,
+     "P3 both": 11.03,
+     "P3 x2": 9.66
+    },
+    "jerk_weight": {
+     "1.0": 13.88,
+     "4.0": 13.79,
+     "10.0": 13.6,
+     "20.0": 13.29
+    }
+   },
+   "round, abrupt turns": {
+    "success": 0.9755859375,
+    "time": 13.096911430358887,
+    "jerk": 171.26658630371094,
+    "depth": 0.14442136883735657,
+    "in_time": 0.9957851767539978,
+    "parts": {
+     "progress": 7.942,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.684,
+     "pass": 2.927,
+     "success": 6.829,
+     "fail": -0.122,
+     "in_time": -0.961,
+     "in_depth": -0.799,
+     "jerk": -1.684,
+     "jerk_yaw": -0.17,
+     "time": -3.908,
+     "limit": 0.0,
+     "request": -0.337
+    },
+    "all": {
+     "P1 time": 13.09,
+     "P2 depth": 13.13,
+     "P3 both": 13.21,
+     "P3 x2": 12.03
+    },
+    "front": {
+     "P1 time": 14.78,
+     "P2 depth": 14.87,
+     "P3 both": 14.94,
+     "P3 x2": 13.65
+    },
+    "back": {
+     "P1 time": 10.93,
+     "P2 depth": 11.02,
+     "P3 both": 11.06,
+     "P3 x2": 10.04
+    },
+    "jerk_weight": {
+     "1.0": 14.07,
+     "4.0": 13.21,
+     "10.0": 11.51,
+     "20.0": 8.68
+    }
+   },
+   "round, passes the grasp 0.3 m/s": {
+    "success": 0.7421875,
+    "time": 14.29748249053955,
+    "jerk": 36.68836212158203,
+    "depth": 0.17634548246860504,
+    "in_time": 1.5108410120010376,
+    "parts": {
+     "progress": 7.354,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.69,
+     "pass": 2.927,
+     "success": 6.829,
+     "fail": -0.122,
+     "in_time": -1.443,
+     "in_depth": -1.266,
+     "jerk": -0.374,
+     "jerk_yaw": -0.121,
+     "time": -4.358,
+     "limit": 0.0,
+     "request": -0.129
+    },
+    "all": {
+     "P1 time": 12.07,
+     "P2 depth": 12.0,
+     "P3 both": 12.2,
+     "P3 x2": 10.44
+    },
+    "front": {
+     "P1 time": 13.72,
+     "P2 depth": 13.62,
+     "P3 both": 13.85,
+     "P3 x2": 11.91
+    },
+    "back": {
+     "P1 time": 10.01,
+     "P2 depth": 9.97,
+     "P3 both": 10.13,
+     "P3 x2": 8.61
+    },
+    "jerk_weight": {
+     "1.0": 12.38,
+     "4.0": 12.2,
+     "10.0": 11.83,
+     "20.0": 11.22
+    }
+   },
+   "straight, gentle": {
+    "success": 0.9970703125,
+    "time": 15.969565391540527,
+    "jerk": 0.3995616137981415,
+    "depth": 0.25184208154678345,
+    "in_time": 4.390690803527832,
+    "parts": {
+     "progress": 7.766,
+     "grasp": 5.0,
+     "lift": 0.0,
+     "exit": 6.844,
+     "pass": 3.0,
+     "success": 6.973,
+     "fail": -0.02,
+     "in_time": -4.309,
+     "in_depth": -8.896,
+     "jerk": -0.004,
+     "jerk_yaw": -0.001,
+     "time": -4.799,
+     "limit": 0.0,
+     "request": 0.0
+    },
+    "all": {
+     "P1 time": 8.48,
+     "P2 depth": 0.92,
+     "P3 both": 5.76,
+     "P3 x2": -2.11
+    },
+    "front": {
+     "P1 time": 9.76,
+     "P2 depth": 7.17,
+     "P3 both": 9.02,
+     "P3 x2": 4.24
+    },
+    "back": {
+     "P1 time": 6.94,
+     "P2 depth": -9.28,
+     "P3 both": 0.72,
+     "P3 x2": -11.94
+    },
+    "jerk_weight": {
+     "1.0": 5.76,
+     "4.0": 5.76,
+     "10.0": 5.75,
+     "20.0": 5.75
+    }
+   },
+   "very slow (15 %)": {
+    "success": 0.0009765625,
+    "time": 24.42046356201172,
+    "jerk": 0.3580586910247803,
+    "depth": 0.26540958881378174,
+    "in_time": 4.570009708404541,
+    "parts": {
+     "progress": 5.003,
+     "grasp": 2.505,
+     "lift": 0.0,
+     "exit": 1.105,
+     "pass": 0.003,
+     "success": 0.007,
+     "fail": -4.995,
+     "in_time": -1.554,
+     "in_depth": -1.585,
+     "jerk": -0.002,
+     "jerk_yaw": -0.0,
+     "time": -7.479,
+     "limit": 0.0,
+     "request": -0.004
+    },
+    "all": {
+     "P1 time": -3.35,
+     "P2 depth": -3.58,
+     "P3 both": -3.35,
+     "P3 x2": -4.44
+    },
+    "front": {
+     "P1 time": -1.92,
+     "P2 depth": -2.5,
+     "P3 both": -1.97,
+     "P3 x2": -4.25
+    },
+    "back": {
+     "P1 time": -4.85,
+     "P2 depth": -4.83,
+     "P3 both": -4.84,
+     "P3 x2": -4.86
+    },
+    "jerk_weight": {
+     "1.0": -3.35,
+     "4.0": -3.35,
+     "10.0": -3.35,
+     "20.0": -3.36
+    }
+   },
+   "still": {
+    "success": 0.0,
+    "time": NaN,
+    "jerk": NaN,
+    "depth": NaN,
+    "in_time": NaN,
+    "parts": {
+     "progress": 0.0,
+     "grasp": 0.0,
+     "lift": 0.0,
+     "exit": 0.0,
+     "pass": 0.0,
+     "success": 0.0,
+     "fail": -5.0,
+     "in_time": 0.0,
+     "in_depth": 0.0,
+     "jerk": 0.0,
+     "jerk_yaw": 0.0,
+     "time": -7.5,
+     "limit": 0.0,
+     "request": 0.0
+    },
+    "all": {
+     "P1 time": -5.72,
+     "P2 depth": -5.72,
+     "P3 both": -5.72,
+     "P3 x2": -5.72
+    },
+    "front": {
+     "P1 time": -5.72,
+     "P2 depth": -5.72,
+     "P3 both": -5.72,
+     "P3 x2": -5.72
+    },
+    "back": {
+     "P1 time": -5.72,
+     "P2 depth": -5.72,
+     "P3 both": -5.72,
+     "P3 x2": -5.72
+    },
+    "jerk_weight": {
+     "1.0": -5.72,
+     "4.0": -5.72,
+     "10.0": -5.72,
+     "20.0": -5.72
+    }
+   },
+   "round minus straight, paired, from behind": {
+    "P1 time": -1.57,
+    "P2 depth": 11.22,
+    "P3 both": 3.48,
+    "P3 x2": 11.88
+   }
+  },
+  "L3": {
+   "straight (B0)": {
+    "success": 1.0,
+    "time": 6.827073097229004,
+    "jerk": 28.221317291259766,
+    "depth": 0.25255459547042847,
+    "in_time": 1.9863461256027222,
+    "parts": {
+     "progress": 7.945,
+     "grasp": 5.0,
+     "lift": 0.0,
+     "exit": 6.848,
+     "pass": 3.0,
+     "success": 7.0,
+     "fail": 0.0,
+     "in_time": -1.952,
+     "in_depth": -3.915,
+     "jerk": -0.282,
+     "jerk_yaw": -0.022,
+     "time": -2.048,
+     "limit": 0.0,
+     "request": 0.0
+    },
+    "all": {
+     "P1 time": 18.4,
+     "P2 depth": 13.94,
+     "P3 both": 16.81,
+     "P3 x2": 12.04
+    },
+    "front": {
+     "P1 time": 19.04,
+     "P2 depth": 17.34,
+     "P3 both": 18.55,
+     "P3 x2": 15.45
+    },
+    "back": {
+     "P1 time": 17.78,
+     "P2 depth": 8.56,
+     "P3 both": 14.26,
+     "P3 x2": 6.91
+    },
+    "jerk_weight": {
+     "1.0": 16.98,
+     "4.0": 16.81,
+     "10.0": 16.46,
+     "20.0": 15.87
+    }
+   },
+   "round, stops (B2)": {
+    "success": 0.9736328125,
+    "time": 12.261679649353027,
+    "jerk": 67.6826400756836,
+    "depth": 0.14384043216705322,
+    "in_time": 1.2152748107910156,
+    "parts": {
+     "progress": 7.933,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.685,
+     "pass": 2.927,
+     "success": 6.829,
+     "fail": -0.122,
+     "in_time": -1.179,
+     "in_depth": -0.919,
+     "jerk": -0.667,
+     "jerk_yaw": -0.135,
+     "time": -3.662,
+     "limit": 0.0,
+     "request": -0.0
+    },
+    "all": {
+     "P1 time": 14.52,
+     "P2 depth": 14.67,
+     "P3 both": 14.72,
+     "P3 x2": 13.25
+    },
+    "front": {
+     "P1 time": 16.3,
+     "P2 depth": 16.5,
+     "P3 both": 16.54,
+     "P3 x2": 14.95
+    },
+    "back": {
+     "P1 time": 12.45,
+     "P2 depth": 12.63,
+     "P3 both": 12.65,
+     "P3 x2": 11.37
+    },
+    "jerk_weight": {
+     "1.0": 15.07,
+     "4.0": 14.72,
+     "10.0": 14.01,
+     "20.0": 12.83
+    }
+   },
+   "round, smooth (B3)": {
+    "success": 0.9755859375,
+    "time": 11.955244064331055,
+    "jerk": 33.26891326904297,
+    "depth": 0.1443314403295517,
+    "in_time": 1.484703540802002,
+    "parts": {
+     "progress": 7.91,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.684,
+     "pass": 2.927,
+     "success": 6.829,
+     "fail": -0.122,
+     "in_time": -1.415,
+     "in_depth": -0.991,
+     "jerk": -0.327,
+     "jerk_yaw": -0.14,
+     "time": -3.563,
+     "limit": 0.0,
+     "request": -0.04
+    },
+    "all": {
+     "P1 time": 14.63,
+     "P2 depth": 14.96,
+     "P3 both": 14.94,
+     "P3 x2": 13.2
+    },
+    "front": {
+     "P1 time": 16.36,
+     "P2 depth": 16.67,
+     "P3 both": 16.68,
+     "P3 x2": 14.73
+    },
+    "back": {
+     "P1 time": 12.58,
+     "P2 depth": 12.88,
+     "P3 both": 12.86,
+     "P3 x2": 11.3
+    },
+    "jerk_weight": {
+     "1.0": 15.12,
+     "4.0": 14.94,
+     "10.0": 14.58,
+     "20.0": 13.99
+    }
+   },
+   "grazes the edge": {
+    "success": 0.984375,
+    "time": 11.232671737670898,
+    "jerk": 36.628501892089844,
+    "depth": 0.1435501128435135,
+    "in_time": 1.4522310495376587,
+    "parts": {
+     "progress": 7.923,
+     "grasp": 4.922,
+     "lift": 0.0,
+     "exit": 6.745,
+     "pass": 2.953,
+     "success": 6.891,
+     "fail": -0.078,
+     "in_time": -1.364,
+     "in_depth": -0.946,
+     "jerk": -0.362,
+     "jerk_yaw": -0.061,
+     "time": -3.359,
+     "limit": 0.0,
+     "request": -0.033
+    },
+    "all": {
+     "P1 time": 15.44,
+     "P2 depth": 15.78,
+     "P3 both": 15.75,
+     "P3 x2": 14.05
+    },
+    "front": {
+     "P1 time": 16.69,
+     "P2 depth": 16.99,
+     "P3 both": 17.0,
+     "P3 x2": 15.12
+    },
+    "back": {
+     "P1 time": 12.74,
+     "P2 depth": 13.03,
+     "P3 both": 13.0,
+     "P3 x2": 11.54
+    },
+    "jerk_weight": {
+     "1.0": 15.96,
+     "4.0": 15.75,
+     "10.0": 15.34,
+     "20.0": 14.66
+    }
+   },
+   "round, abrupt turns": {
+    "success": 0.9755859375,
+    "time": 9.980352401733398,
+    "jerk": 274.5623779296875,
+    "depth": 0.14442546665668488,
+    "in_time": 1.0004698038101196,
+    "parts": {
+     "progress": 7.942,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.687,
+     "pass": 2.927,
+     "success": 6.829,
+     "fail": -0.122,
+     "in_time": -0.983,
+     "in_depth": -0.872,
+     "jerk": -2.699,
+     "jerk_yaw": -0.237,
+     "time": -2.985,
+     "limit": 0.0,
+     "request": -0.267
+    },
+    "all": {
+     "P1 time": 14.7,
+     "P2 depth": 14.69,
+     "P3 both": 14.82,
+     "P3 x2": 13.47
+    },
+    "front": {
+     "P1 time": 16.45,
+     "P2 depth": 16.55,
+     "P3 both": 16.63,
+     "P3 x2": 15.21
+    },
+    "back": {
+     "P1 time": 12.56,
+     "P2 depth": 12.42,
+     "P3 both": 12.62,
+     "P3 x2": 11.3
+    },
+    "jerk_weight": {
+     "1.0": 16.32,
+     "4.0": 14.82,
+     "10.0": 11.82,
+     "20.0": 6.83
+    }
+   },
+   "round, passes the grasp 0.3 m/s": {
+    "success": 0.8271484375,
+    "time": 12.136427879333496,
+    "jerk": 54.25705337524414,
+    "depth": 0.1777334064245224,
+    "in_time": 1.5904356241226196,
+    "parts": {
+     "progress": 7.353,
+     "grasp": 4.878,
+     "lift": 0.0,
+     "exit": 6.694,
+     "pass": 2.927,
+     "success": 6.829,
+     "fail": -0.122,
+     "in_time": -1.498,
+     "in_depth": -1.308,
+     "jerk": -0.541,
+     "jerk_yaw": -0.14,
+     "time": -3.678,
+     "limit": 0.0,
+     "request": -0.13
+    },
+    "all": {
+     "P1 time": 13.59,
+     "P2 depth": 13.52,
+     "P3 both": 13.74,
+     "P3 x2": 11.74
+    },
+    "front": {
+     "P1 time": 15.22,
+     "P2 depth": 15.11,
+     "P3 both": 15.37,
+     "P3 x2": 13.16
+    },
+    "back": {
+     "P1 time": 11.66,
+     "P2 depth": 11.63,
+     "P3 both": 11.81,
+     "P3 x2": 10.04
+    },
+    "jerk_weight": {
+     "1.0": 14.03,
+     "4.0": 13.74,
+     "10.0": 13.15,
+     "20.0": 12.18
+    }
+   },
+   "straight, gentle": {
+    "success": 1.0,
+    "time": 9.786231994628906,
+    "jerk": 10.070213317871094,
+    "depth": 0.25237178802490234,
+    "in_time": 2.7241897583007812,
+    "parts": {
+     "progress": 7.872,
+     "grasp": 5.0,
+     "lift": 0.0,
+     "exit": 6.845,
+     "pass": 3.0,
+     "success": 7.0,
+     "fail": 0.0,
+     "in_time": -2.674,
+     "in_depth": -5.415,
+     "jerk": -0.101,
+     "jerk_yaw": -0.003,
+     "time": -2.936,
+     "limit": 0.0,
+     "request": 0.0
+    },
+    "all": {
+     "P1 time": 14.82,
+     "P2 depth": 9.29,
+     "P3 both": 12.84,
+     "P3 x2": 6.99
+    },
+    "front": {
+     "P1 time": 15.7,
+     "P2 depth": 13.79,
+     "P3 both": 15.16,
+     "P3 x2": 11.54
+    },
+    "back": {
+     "P1 time": 13.95,
+     "P2 depth": 2.08,
+     "P3 both": 9.41,
+     "P3 x2": 0.08
+    },
+    "jerk_weight": {
+     "1.0": 12.9,
+     "4.0": 12.84,
+     "10.0": 12.72,
+     "20.0": 12.53
+    }
+   },
+   "very slow (15 %)": {
+    "success": 0.0654296875,
+    "time": 21.281435012817383,
+    "jerk": 5.897003173828125,
+    "depth": 0.16504044830799103,
+    "in_time": 3.0062661170959473,
+    "parts": {
+     "progress": 5.034,
+     "grasp": 2.661,
+     "lift": 0.0,
+     "exit": 1.802,
+     "pass": 0.214,
+     "success": 0.458,
+     "fail": -4.673,
+     "in_time": -1.492,
+     "in_depth": -1.216,
+     "jerk": -0.015,
+     "jerk_yaw": -0.0,
+     "time": -7.302,
+     "limit": 0.0,
+     "request": -0.007
+    },
+    "all": {
+     "P1 time": -2.52,
+     "P2 depth": -2.49,
+     "P3 both": -2.41,
+     "P3 x2": -3.46
+    },
+    "front": {
+     "P1 time": 0.19,
+     "P2 depth": 0.19,
+     "P3 both": 0.38,
+     "P3 x2": -1.73
+    },
+    "back": {
+     "P1 time": -5.1,
+     "P2 depth": -5.06,
+     "P3 both": -5.08,
+     "P3 x2": -5.13
+    },
+    "jerk_weight": {
+     "1.0": -2.41,
+     "4.0": -2.41,
+     "10.0": -2.42,
+     "20.0": -2.43
+    }
+   },
+   "still": {
+    "success": 0.0,
+    "time": NaN,
+    "jerk": NaN,
+    "depth": NaN,
+    "in_time": NaN,
+    "parts": {
+     "progress": 0.0,
+     "grasp": 0.0,
+     "lift": 0.0,
+     "exit": 0.0,
+     "pass": 0.0,
+     "success": 0.0,
+     "fail": -5.0,
+     "in_time": 0.0,
+     "in_depth": 0.0,
+     "jerk": 0.0,
+     "jerk_yaw": 0.0,
+     "time": -7.5,
+     "limit": 0.0,
+     "request": 0.0
+    },
+    "all": {
+     "P1 time": -5.72,
+     "P2 depth": -5.72,
+     "P3 both": -5.72,
+     "P3 x2": -5.72
+    },
+    "front": {
+     "P1 time": -5.72,
+     "P2 depth": -5.72,
+     "P3 both": -5.72,
+     "P3 x2": -5.72
+    },
+    "back": {
+     "P1 time": -5.72,
+     "P2 depth": -5.72,
+     "P3 both": -5.72,
+     "P3 x2": -5.72
+    },
+    "jerk_weight": {
+     "1.0": -5.72,
+     "4.0": -5.72,
+     "10.0": -5.72,
+     "20.0": -5.72
+    }
+   },
+   "round minus straight, paired, from behind": {
+    "P1 time": -4.46,
+    "P2 depth": 5.14,
+    "P3 both": -0.62,
+    "P3 x2": 5.12
+   }
+  }
+ }
+}

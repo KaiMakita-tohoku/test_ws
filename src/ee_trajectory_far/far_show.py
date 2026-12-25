@@ -1,0 +1,267 @@
+"""Reward check, figures and videos of far_eval.py."""
+import json
+import math
+
+import torch
+
+import far_eval as FE
+from far_base import Script
+from far_config import LEVELS, asdict, make, parse_set, run_info
+from far_env import REASONS, FarEnv
+
+
+# ------------------------------------------------------------------ reward check
+def motions(env):
+    st = lambda *a, **k: (lambda: Script(env, *a, **k))
+    zero = torch.zeros(env.N, 9, device=env.device)
+    return {'straight (B0)': st('B0'), 'round, stops (B2)': st('B2'), 'round, smooth (B3)': st('B3'), 'grazes the edge': st('B3', margin=(.0, .06)), 'round, abrupt turns': st('B2', speed=.98, jerk=8., t_min=.25),
+            'round, passes the grasp 0.3 m/s': st('B3', vg=.3), 'straight, gentle': st('B0', speed=.5), 'very slow (15 %)': st('B3', speed=.15), 'still': lambda: (lambda e: e.make_plan(zero))}
+
+
+W0 = dict(in_time=1., in_depth=.5, jerk=4., time=.3)
+
+
+def total(k, disc=True, **w):
+    """Return with other weights: every cost is linear in its weight."""
+    p = 'd_' if disc else 'r_'
+    t = k['discounted'] if disc else k['return']
+    return t + sum((w[q] / k['w_' + q] - 1) * k[p + q] for q in w)
+
+
+def reward(a, runs):
+    n, L = min(a.episodes, 1024), a.levels
+    over = parse_set(a.set)
+    back, out = FE.backend(make(**{**LEVELS[L[0]], 'num_envs': n, 'seed': FE.SEED, **over})), {}
+    # forms of the intrusion cost; scaled so that a normal grasp from the front (B3) costs about the same in all three
+    forms = {'P1 time': dict(in_time=2., in_depth=0.), 'P2 depth': dict(in_time=0., in_depth=1.2), 'P3 both': dict(in_time=1., in_depth=.5), 'P3 x2': dict(in_time=2., in_depth=1.)}
+    for l in L:
+        env, K = FarEnv(make(**{**LEVELS[l], 'num_envs': n, 'seed': FE.SEED, 'max_time': 25., **over}), FE.DEV, back, record=True), {}
+        for m, mk in motions(env).items():
+            env.gen.manual_seed(FE.SEED)
+            with torch.inference_mode():
+                k = FE.rollout(env, mk())
+            c = env.cfg
+            k.update(w_in_time=c.w_in_t, w_in_depth=c.w_in_d, w_jerk=c.w_jerk, w_time=c.w_time)
+            K[m] = k
+        side = K['straight (B0)']['i_side'].abs() * 180 / math.pi
+        groups = {'all': side > -1, 'front': side < 45, 'back': side > 135}
+        res = {}
+        for m, k in K.items():
+            ok = k['true_success'] > 0
+            res[m] = dict(success=float(ok.float().mean()), time=float(k['time'][ok].mean()), jerk=float(k['jerk_int'][ok].mean()), depth=float(k['depth_max'][ok].mean()), in_time=float(k['in_time'][ok].mean()), parts={q[2:]: round(float(x.mean()), 3) for q, x in k.items() if q.startswith('r_')},
+                          **{g: {f: round(float(total(k, **w)[i].mean()), 2) for f, w in forms.items()} for g, i in groups.items()}, jerk_weight={str(w): round(float(total(k, jerk=w).mean()), 2) for w in (1., 4., 10., 20.)})
+            print('RES', l, f'{m:32s}', f"succ {res[m]['success']:.2f} time {res[m]['time']:.1f} jerk {res[m]['jerk']:.1f} depth {100 * res[m]['depth']:.0f}cm in {res[m]['in_time']:.1f}s", *(f'| {g} ' + ' '.join(f'{v:.2f}' for v in res[m][g].values()) for g in groups), '| w_jerk', *res[m]['jerk_weight'].values(), flush=True)
+        ref = K['round, smooth (B3)']
+        both = lambda k: (k['true_success'] > 0) & (ref['true_success'] > 0)
+        res['round minus straight, paired, from behind'] = {f: round(float((total(ref, **w) - total(K['straight (B0)'], **w))[both(K['straight (B0)']) & groups['back']].mean()), 2) for f, w in forms.items()}
+        print('RES', l, res['round minus straight, paired, from behind'])
+        out[l] = res
+    json.dump(dict(run=run_info(), forms=forms, order='all / front / back: discounted return for ' + ', '.join(forms), levels=out), open(FE.OUT / 'reward.json', 'w'), indent=1)
+    FE.leave()
+
+
+# ------------------------------------------------------------------ figures
+def figures(a, runs):
+    """From results/<name>.json and the training logs (--runs label=dir ...)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 9})
+    R = json.load(open(FE.OUT / f'{a.name}.json'))['levels']
+    ink, blue = '#191919', '#257de0'
+    name = lambda m: {'B0': 'straight', 'B1': 'stops, straight', 'B2': 'round, stops', 'B3': 'round, smooth', 'D05': 'D0.5 (old)', 'D2A': 'D2-A (learned)'}.get(m, m)
+    l = a.levels[-1]
+    M = [m for m in ('B0', 'B3', 'D2A') if m in R[l]]
+    # heat maps distance x direction
+    fig, ax = plt.subplots(3, len(M), figsize=(4.6 * len(M) + .8, 9.6), squeeze=False, gridspec_kw=dict(hspace=.35))
+    for r, (t, i, s, lo, hi, cm) in enumerate((('true success [%]', 1, 100, 0, 100, 'Blues'), ('largest intrusion depth, all episodes [cm]', 2, 100, 0, 60, 'Oranges'), ('squared jerk integral, successes [m2/s5]', 3, 1, 0, None, 'Purples'))):
+        X = {m: np.array([[c[i] * s if len(c) > i and c[i] == c[i] else np.nan for c in row] for row in R[l][m]['grid']], float) for m in M}
+        top = hi or np.nanmax(np.stack(list(X.values())))
+        for c, m in enumerate(M):
+            q = ax[r, c]
+            im = q.imshow(X[m], origin='lower', cmap=cm, vmin=lo, vmax=top, aspect='auto')
+            for y in range(X[m].shape[0]):
+                for x in range(X[m].shape[1]):
+                    if X[m][y, x] == X[m][y, x]:
+                        q.text(x, y, f'{X[m][y, x]:.0f}' if s > 1 else f'{X[m][y, x]:.1f}', ha='center', va='center', fontsize=8, color='white' if X[m][y, x] > .6 * top else ink)
+            q.set(xticks=range(6), xticklabels=[f'{30 * v}-{30 * v + 30}' for v in range(6)], yticks=range(4), yticklabels=['1-2', '2-3', '3-4', '4-5'], title=f'{name(m)}: {t}')
+            q.title.set_fontsize(8)
+            q.tick_params(labelsize=7)
+            if c == 0:
+                q.set_ylabel('start distance [m]')
+            if r == 2:
+                q.set_xlabel('start direction from the outward edge normal [deg]\n0 front, 90 side, 180 behind the table')
+        fig.colorbar(im, ax=ax[r, :].tolist(), fraction=.03, pad=.02)
+    fig.suptitle(f'{l}: {R[l][M[0]]["n"]} identical episodes per method', fontsize=10)
+    fig.savefig(FE.OUT / f'heat_{l}.png', dpi=110, bbox_inches='tight')
+    # comparison
+    lv = [x for x in a.levels if x in R]
+    P = (('true success [%]', lambda r: [100 * v for v in r['success']]), ('largest intrusion depth [cm]', lambda r: r['success_stats']['depth_max'] and [100 * r['success_stats']['depth_max'][0]]), ('intrusion time [s]', lambda r: r['success_stats']['in_time'] and [r['success_stats']['in_time'][0]]),
+         ('squared jerk integral [m2/s5]', lambda r: r['success_stats']['jerk_int'] and [r['success_stats']['jerk_int'][0]]), ('time [s]', lambda r: r['success_stats']['time'] and [r['success_stats']['time'][0]]), ('speed at the IR reading [m/s]', lambda r: r['success_stats']['v_at_ir'] and [r['success_stats']['v_at_ir'][0]]))
+    ms = [m for m in ('B0', 'B1', 'B2', 'B3', 'D05', 'D2A') if any(m in R[x] for x in lv)]
+    fig, ax = plt.subplots(2, 3, figsize=(13, 7))
+    mk = dict(zip(lv, 'osD^v'))
+    for q, (t, f) in zip(ax.flat, P):
+        for j, x in enumerate(lv):
+            for i, m in enumerate(ms):
+                if m in R[x] and (v := f(R[x][m])):
+                    y = i + (j - (len(lv) - 1) / 2) * .18
+                    q.plot(v[0], y, mk[x], color=blue if m == 'D2A' else '#666666', ms=7, label=x if i == 0 else None)
+                    if len(v) == 3:
+                        q.plot(v[1:], [y, y], color=blue if m == 'D2A' else '#666666', lw=1)
+        q.set(yticks=range(len(ms)), yticklabels=[name(m) for m in ms])
+        q.invert_yaxis()
+        q.set_title(t, fontsize=10)
+        q.grid(axis='x', color='#e8e7e3')
+        q.set_xlim(left=0)
+    ax[0, 0].legend(frameon=False, title='level')
+    fig.suptitle('Same episodes for every method. All but success: means over the successful episodes of each method', fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, .97))
+    fig.savefig(FE.OUT / 'compare.png', dpi=110)
+    # learning curves
+    rows = [{**json.loads(x), 'run': n} for n, d in runs for x in open(f'{d}/log.jsonl')]
+    if rows:
+        fig, ax = plt.subplots(1, 4, figsize=(16, 3.8))
+        t = [r['transitions'] / 1e6 for r in rows]
+        for q, ks, ttl in ((ax[0], ('success_true', 'held'), 'share of ended episodes with true success; share of lanes holding'), (ax[1], ('table', 'pushed', 'drop', 'outside', 'timeout'), 'failed episodes by reason (share)'), (ax[2], ('r_progress', 'r_in_depth', 'r_in_time', 'r_jerk', 'r_fail'), 'reward terms per rollout'), (ax[3], ('kept', 'braked', 'corrected', 'std'), 'plans continued / braked / stretched; action std')):
+            for c, k in zip(('#257de0', '#f47230', '#19a06e', '#a04fc4', '#7a7a7a'), ks):
+                q.plot(t, [r[k] for r in rows], color=c, label=k, lw=1.8)
+            for r0, r1 in zip(rows, rows[1:]):
+                if r0['run'] != r1['run']:
+                    q.axvline(r0['transitions'] / 1e6, color=ink, lw=.8, ls=':')
+            q.set_title(ttl, fontsize=9)
+            q.set_xlabel('million transitions')
+            q.grid(color='#e8e7e3')
+            q.legend(frameon=False, fontsize=8)
+        fig.suptitle('Training, one seed, with exploration noise. Level ' + ' - '.join(dict.fromkeys(r['level'] for r in rows)) + '. Dotted: continued with a changed reward', fontsize=10)
+        fig.tight_layout(rect=(0, 0, 1, .95))
+        fig.savefig(FE.OUT / 'learning.png', dpi=110)
+    print('figures in', FE.OUT)
+
+
+# ------------------------------------------------------------------ videos
+def pick(k, l):
+    """Lanes for the videos asked for: closest start to the condition, a success if there is one."""
+    ok, d, s = k['true_success'] > 0, k['i_dist'], k['i_side'].abs() * 180 / math.pi
+    want = {'front_1m': (d - 1).abs() + (s / 60), 'side_3m': (d - 3).abs() + (s - 90).abs() / 45, 'back_3m': (d - 3).abs() + (180 - s) / 45, 'back_5m': (d - 5).abs() + (180 - s) / 45, 'corner': 1 - k['i_corner'], 'fast': -k['v_max']}
+    out = {}
+    for n, c in want.items():
+        i = int((c + 100 * ~ok + 1000 * torch.tensor([j in out.values() for j in range(len(d))])).argmin())
+        if n not in ('front_1m', 'side_3m', 'back_3m', 'back_5m') or c[i] < .8 or l != 'L0':
+            out[n] = i
+    for r in (2, 3, 4, 5, 6, 7):
+        if ((k['reason'] == r) & ~ok).any():
+            out['fail_' + REASONS[r]] = int(((k['reason'] == r) & ~ok).float().argmax())
+    return out, ok
+
+
+def video(a, runs):
+    n = min(a.episodes, 256)
+    back = None
+    for l in a.levels:
+        for m, p in runs:
+            c = FE.cfg_of(m, p, {**LEVELS[l], 'num_envs': n, 'seed': FE.SEED, **parse_set(a.set)})
+            back = back or FE.backend(c)
+            env = FarEnv(c, FE.DEV, back, record=True)
+            env.gen.manual_seed(FE.SEED)
+            with torch.inference_mode():
+                fn = FE.method(env, m, p)
+                env.reset(torch.ones(n, dtype=torch.bool, device=FE.DEV))
+                env.gen.manual_seed(FE.SEED)
+                scene = {}
+
+                def first(e, fn=fn):
+                    if not scene:
+                        scene.update({q: x.cpu() for q, x in e.scene.items()})
+                    return fn(e)
+                k, rec = FE.rollout(env, first, keep_frames=True)
+            lanes, ok = pick(k, l)
+            d = FE.OUT / 'videos' / f'{l}_{m}'
+            d.mkdir(parents=True, exist_ok=True)
+            for name, i in lanes.items():
+                draw(env, scene, rec, i, d / f"{name}_{'ok' if ok[i] else REASONS[int(k['reason'][i])]}.mp4", f'{m} {l} {name}', k)
+            print('RES', l, m, {q: (i, bool(ok[i])) for q, i in lanes.items()}, flush=True)
+    FE.leave()
+
+
+def draw(env, scene, rec, i, path, title, k, stride=5):
+    import imageio.v2 as imageio
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    import gripper as G
+    from trajectory import Planner
+    s = {q: x[i].numpy() for q, x in scene.items()}
+    F, plans = [], []
+    for pl, fr, done in rec:
+        if bool(done[i]):
+            break
+        T = pl['T1'] + pl['T2']
+        u = torch.linspace(0, 1, 25, device=T.device)[None] * T[i:i + 1, None]
+        plans.append((Planner.sample({q: pl[q][i:i + 1] for q in ('c1', 'c2', 'T1', 'T2')}, u)[0][0].cpu().numpy(), float(T[i])))
+        F += [({q: x[i].cpu().numpy() for q, x in f.items()}, len(plans) - 1) for f in fr if bool(f['live'][i])]
+    A = lambda q: np.stack([f[q] for f, _ in F])
+    P, V, Aref, J, D, S = A('p'), A('v'), A('aref'), A('jref'), A('depth'), A('state')
+    t = (np.arange(len(F)) + 1) * env.cfg.tick
+    c_, s_ = math.cos(s['tyaw']), math.sin(s['tyaw'])
+    tab = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]) * s['half'] @ np.array([[c_, s_], [-s_, c_]]) + s['centre']
+    allp = np.concatenate((P[:, :2], tab, s['region'][None]))
+    mid, half = (allp.max(0) + allp.min(0)) / 2, max((allp.max(0) - allp.min(0)).max() / 2 + .3, .8)
+    pts = G.GripperPoints('cpu')
+    outline = lambda p, q: pts(torch.tensor(p[None]), torch.tensor(q[None]))[0].numpy()
+    fig = plt.figure(figsize=(12.8, 7.2), dpi=100)
+    big, zoom, side = fig.add_axes([.04, .07, .43, .84]), fig.add_axes([.52, .50, .25, .42]), fig.add_axes([.52, .30, .25, .13])
+    ser = [fig.add_axes([.82, y, .165, .13]) for y in (.79, .60, .41, .22)]
+    txt = fig.text(.52, .235, '', va='top', family='monospace', fontsize=9.5)
+    fig.text(.04, .96, title, fontsize=12)
+    col = ('#7a7a7a', '#f47230', '#19a06e')
+    vh, jn = np.linalg.norm(V[:, :2], axis=1), np.linalg.norm(J[:, :3], axis=1)
+    for q, y, n in zip(ser, (vh, np.linalg.norm(Aref[:, :2], axis=1), jn, 100 * D), ('speed [m/s]', 'acceleration [m/s2]', 'jerk [m/s3]', 'intrusion depth [cm]')):
+        q.plot(t, y, color='#257de0', lw=1)
+        q.set_title(n, fontsize=8)
+        q.tick_params(labelsize=7)
+        q.set_xlim(0, t[-1])
+    cur = [q.axvline(0, color='#191919', lw=.8) for q in ser]
+    w = imageio.get_writer(path, fps=round(1 / (stride * env.cfg.tick)), macro_block_size=8, codec='libx264', quality=7)
+    ang = np.linspace(0, 2 * np.pi, 40)
+    ids = list(range(0, len(F), stride)) + [len(F) - 1] * 20
+    for n in ids:
+        f, j = F[n]
+        g = outline(f['p'], f['q'])
+        for ax, lim in ((big, None), (zoom, .32)):
+            ax.clear()
+            ax.fill(tab[:, 0], tab[:, 1], color='#e3d2b8')
+            ax.plot(tab[:, 0], tab[:, 1], color='#8a6d3b', lw=1)
+            ax.add_patch(plt.Circle(s['region'], env.cfg.region_r, color='#19a06e', fill=bool(f['passed']), alpha=.6 if f['passed'] else 1, lw=1.5))
+            ax.plot(P[:n + 1, 0], P[:n + 1, 1], color='#191919', lw=1.3)
+            ax.plot(plans[j][0][:, 0], plans[j][0][:, 1], color='#c026a8', lw=2)
+            ax.plot(*plans[j][0][-1, :2], 'D', color='#c026a8', ms=5)
+            ax.plot(g[:, 0], g[:, 1], '.', color=col[int(f['state'])], ms=2 if lim is None else 5)
+            ax.fill(f['obj'][0] + s['d'] / 2 * np.cos(ang), f['obj'][1] + s['d'] / 2 * np.sin(ang), color='#257de0')
+            ax.set_aspect('equal')
+            ax.tick_params(labelsize=7)
+        big.plot(*P[0, :2], 'o', mfc='none', color='#191919', ms=8)
+        big.set(xlim=(mid[0] - half, mid[0] + half), ylim=(mid[1] - half, mid[1] + half))
+        zoom.set(xlim=(f['p'][0] - .32, f['p'][0] + .32), ylim=(f['p'][1] - .32, f['p'][1] + .32))
+        big.set_title('top view [m]: black path so far, magenta current plan, green circle exit', fontsize=9)
+        zoom.set_title('around the gripper', fontsize=9)
+        side.clear()
+        side.plot(t[:n + 1], P[:n + 1, 2] - s['top'], color='#191919', lw=1)
+        side.plot(t[:n + 1], A('obj')[:n + 1, 2] - s['h'] / 2 - s['top'], color='#257de0', lw=1)
+        side.axhline(0, color='#8a6d3b', lw=1)
+        side.set(xlim=(0, t[-1]), ylim=(-.05, .5))
+        side.set_title('height above the table [m]: TCP black, bottom of the object blue', fontsize=7.5)
+        side.tick_params(labelsize=7)
+        for x in cur:
+            x.set_xdata([t[n]] * 2)
+        end = n == len(F) - 1
+        txt.set_text('\n'.join((f't {t[n]:5.2f} s     speed {vh[n]:4.2f} m/s  (limit {float(s["v_max"]):.2f})', f"gripper {('OPEN', 'CLOSING', 'HOLDING')[int(f['state'])]:8s} IR {'blocked' if f['ir'] else 'clear'}", f"held {'yes' if f['held'] else 'no '}     exit {'passed' if f['passed'] else 'not yet'}",
+                                f'intrusion {100 * D[n]:4.1f} cm', f'plan duration {plans[j][1]:.2f} s', (f"RESULT: {'true success' if k['true_success'][i] > 0 else 'failed'} ({REASONS[int(k['reason'][i])]})" if end else ''))))
+        fig.canvas.draw()
+        w.append_data(np.asarray(fig.canvas.buffer_rgba())[..., :3])
+    w.close()
+    fig.savefig(str(path)[:-4] + '.png', dpi=80)                             # last frame with the time series
+    plt.close(fig)

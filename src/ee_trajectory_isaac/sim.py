@@ -75,7 +75,7 @@ class PhysicsBackend:
                 'fingers': ImplicitActuatorCfg(joint_names_expr=['slide_.*'], stiffness=c.finger_kp, damping=c.finger_kd,
                                                effort_limit_sim=c.grip_force)})
         cp = su.CollisionPropertiesCfg(contact_offset=0.003, rest_offset=0.0)
-        scene = InteractiveSceneCfg(num_envs=N, env_spacing=4.0, replicate_physics=c.replicate)      # both settings fail the self check now and then (README)
+        scene = InteractiveSceneCfg(num_envs=N, env_spacing=getattr(c, 'env_spacing', 4.0), replicate_physics=c.replicate)      # both settings fail the self check now and then (README)
         scene.light = AssetBaseCfg(prim_path='/World/light', spawn=su.DomeLightCfg(intensity=2500.0, color=(0.9, 0.9, 0.95)))
         scene.robot = rob
         scene.table = RigidObjectCfg(prim_path='{ENV_REGEX_NS}/Table', spawn=su.CuboidCfg(
@@ -126,7 +126,7 @@ class PhysicsBackend:
         c = self.cfg
         row = dict(event=event, time=time.strftime('%F %T'), pid=os.getpid(), start=int(os.environ.get('EE_SIM_RESTARTS', 0)) + 1, command=' '.join(sys.argv)[-200:], seed=c.seed, num_envs=c.num_envs,
                    replicate_physics=c.replicate, dt=c.tick / c.substeps, solver=[c.solver_pos, c.solver_vel], contact_offset=0.003, rest_offset=0.0, **kw)
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'results/sim_events.jsonl')
+        path = os.environ.get('EE_SIM_EVENTS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'results/sim_events.jsonl')
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, 'a').write(json.dumps(row) + '\n')
 

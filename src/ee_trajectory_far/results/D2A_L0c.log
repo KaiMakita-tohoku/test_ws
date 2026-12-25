@@ -1,0 +1,64 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798209271.404307 1817704 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798209271.404372 1817704 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_train.py:94: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  row = dict(transitions=n, level=a.level, seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, success_true=float(acc.pop('true')) * c.rollout * env.N / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+   7340032 L0 rew -0.263 succ 0.00/0.00 held 0.00 table:0.32 pushed:0.68 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 4.4e-04 keep 0.00 v 0.55 9329/s
+   7471104 L0 rew -0.321 succ 0.00/0.00 held 0.00 table:0.25 pushed:0.75 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 6.7e-04 keep 0.00 v 0.64 8304/s
+   7602176 L0 rew -0.423 succ 0.00/0.00 held 0.00 table:0.25 pushed:0.75 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 4.4e-04 keep 0.00 v 0.62 8377/s
+   7733248 L0 rew -0.422 succ 0.00/0.00 held 0.00 table:0.27 pushed:0.73 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 4.4e-04 keep 0.00 v 0.61 6448/s
+   7864320 L0 rew -0.403 succ 0.00/0.00 held 0.00 table:0.28 pushed:0.72 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 6.7e-04 keep 0.00 v 0.61 6052/s
+   7995392 L0 rew -0.398 succ 0.00/0.00 held 0.00 table:0.29 pushed:0.71 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 4.4e-04 keep 0.00 v 0.61 6093/s
+   8126464 L0 rew -0.406 succ 0.00/0.00 held 0.00 table:0.29 pushed:0.71 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 4.4e-04 keep 0.00 v 0.61 6109/s
+finished 8126464 transitions 130 s

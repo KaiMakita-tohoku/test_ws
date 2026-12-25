@@ -1,0 +1,96 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798208187.635666 1811579 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798208187.635727 1811579 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_train.py:94: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  row = dict(transitions=n, level=a.level, seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, success_true=float(acc.pop('true')) * c.rollout * env.N / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+    131072 L0 rew -0.211 succ 0.00/0.00 held 0.00 table:0.01 pushed:0.00 empty:0.00 drop:0.00 outside:0.99 timeout:0.00 std 0.50 lr 1.0e-05 keep 0.00 v 0.35 10253/s
+    262144 L0 rew -0.258 succ 0.00/0.00 held 0.00 table:0.03 pushed:0.00 empty:0.00 drop:0.00 outside:0.91 timeout:0.06 std 0.50 lr 1.0e-05 keep 0.00 v 0.46 10169/s
+    393216 L0 rew -0.245 succ 0.00/0.00 held 0.00 table:0.04 pushed:0.00 empty:0.00 drop:0.00 outside:0.63 timeout:0.33 std 0.50 lr 7.6e-05 keep 0.00 v 0.52 9830/s
+    524288 L0 rew -0.222 succ 0.00/0.00 held 0.00 table:0.11 pushed:0.01 empty:0.00 drop:0.00 outside:0.70 timeout:0.18 std 0.50 lr 1.7e-04 keep 0.00 v 0.56 9605/s
+    655360 L0 rew -0.212 succ 0.00/0.00 held 0.00 table:0.17 pushed:0.00 empty:0.00 drop:0.00 outside:0.61 timeout:0.22 std 0.50 lr 2.6e-04 keep 0.00 v 0.63 9410/s
+    786432 L0 rew -0.212 succ 0.00/0.00 held 0.00 table:0.19 pushed:0.02 empty:0.00 drop:0.00 outside:0.43 timeout:0.37 std 0.50 lr 2.6e-04 keep 0.00 v 0.65 9055/s
+    917504 L0 rew -0.216 succ 0.00/0.00 held 0.00 table:0.21 pushed:0.02 empty:0.00 drop:0.00 outside:0.33 timeout:0.44 std 0.50 lr 3.8e-04 keep 0.00 v 0.64 9475/s
+   1048576 L0 rew -0.223 succ 0.00/0.00 held 0.00 table:0.28 pushed:0.01 empty:0.00 drop:0.00 outside:0.31 timeout:0.39 std 0.50 lr 5.8e-04 keep 0.00 v 0.62 9485/s
+   1179648 L0 rew -0.211 succ 0.00/0.00 held 0.00 table:0.29 pushed:0.01 empty:0.00 drop:0.00 outside:0.30 timeout:0.40 std 0.50 lr 3.8e-04 keep 0.00 v 0.61 9331/s
+   1310720 L0 rew -0.199 succ 0.00/0.00 held 0.00 table:0.28 pushed:0.02 empty:0.00 drop:0.00 outside:0.27 timeout:0.43 std 0.49 lr 5.8e-04 keep 0.00 v 0.60 9099/s
+   1441792 L0 rew -0.192 succ 0.00/0.00 held 0.00 table:0.32 pushed:0.02 empty:0.00 drop:0.00 outside:0.28 timeout:0.38 std 0.49 lr 8.6e-04 keep 0.00 v 0.61 8943/s
+   1572864 L0 rew -0.191 succ 0.00/0.00 held 0.00 table:0.33 pushed:0.03 empty:0.00 drop:0.00 outside:0.28 timeout:0.36 std 0.49 lr 5.8e-04 keep 0.00 v 0.62 9116/s
+   1703936 L0 rew -0.180 succ 0.00/0.00 held 0.00 table:0.33 pushed:0.02 empty:0.00 drop:0.00 outside:0.31 timeout:0.34 std 0.49 lr 8.6e-04 keep 0.00 v 0.61 9094/s
+   1835008 L0 rew -0.178 succ 0.00/0.00 held 0.00 table:0.38 pushed:0.02 empty:0.00 drop:0.00 outside:0.33 timeout:0.26 std 0.49 lr 8.6e-04 keep 0.00 v 0.60 9122/s
+   1966080 L0 rew -0.169 succ 0.00/0.00 held 0.00 table:0.43 pushed:0.02 empty:0.00 drop:0.00 outside:0.36 timeout:0.20 std 0.49 lr 1.3e-03 keep 0.00 v 0.59 8792/s
+   2097152 L0 rew -0.168 succ 0.00/0.00 held 0.00 table:0.45 pushed:0.02 empty:0.00 drop:0.00 outside:0.38 timeout:0.15 std 0.49 lr 8.6e-04 keep 0.00 v 0.59 8876/s
+   2228224 L0 rew -0.169 succ 0.00/0.00 held 0.00 table:0.47 pushed:0.03 empty:0.00 drop:0.00 outside:0.40 timeout:0.10 std 0.48 lr 8.6e-04 keep 0.00 v 0.59 8888/s
+   2359296 L0 rew -0.160 succ 0.00/0.00 held 0.00 table:0.52 pushed:0.03 empty:0.00 drop:0.00 outside:0.39 timeout:0.06 std 0.48 lr 8.6e-04 keep 0.00 v 0.58 8735/s
+   2490368 L0 rew -0.157 succ 0.00/0.00 held 0.00 table:0.53 pushed:0.02 empty:0.00 drop:0.00 outside:0.42 timeout:0.03 std 0.48 lr 3.8e-04 keep 0.00 v 0.57 8714/s
+   2621440 L0 rew -0.147 succ 0.00/0.00 held 0.00 table:0.53 pushed:0.02 empty:0.00 drop:0.00 outside:0.44 timeout:0.01 std 0.47 lr 2.6e-04 keep 0.00 v 0.57 8844/s
+   2752512 L0 rew -0.137 succ 0.00/0.00 held 0.00 table:0.54 pushed:0.02 empty:0.00 drop:0.00 outside:0.44 timeout:0.00 std 0.47 lr 2.6e-04 keep 0.00 v 0.57 8784/s
+   2883584 L0 rew -0.128 succ 0.00/0.00 held 0.00 table:0.57 pushed:0.01 empty:0.00 drop:0.00 outside:0.41 timeout:0.00 std 0.46 lr 2.6e-04 keep 0.00 v 0.59 8862/s
+   3014656 L0 rew -0.116 succ 0.00/0.00 held 0.00 table:0.60 pushed:0.02 empty:0.00 drop:0.00 outside:0.38 timeout:0.00 std 0.46 lr 3.8e-04 keep 0.00 v 0.60 8938/s
+   3145728 L0 rew -0.107 succ 0.00/0.00 held 0.00 table:0.66 pushed:0.01 empty:0.00 drop:0.00 outside:0.33 timeout:0.00 std 0.45 lr 3.8e-04 keep 0.00 v 0.61 8850/s
+   3276800 L0 rew -0.099 succ 0.00/0.00 held 0.00 table:0.72 pushed:0.02 empty:0.00 drop:0.00 outside:0.26 timeout:0.00 std 0.45 lr 3.8e-04 keep 0.00 v 0.61 8906/s
+   3407872 L0 rew -0.092 succ 0.00/0.00 held 0.00 table:0.80 pushed:0.02 empty:0.00 drop:0.00 outside:0.18 timeout:0.00 std 0.44 lr 3.8e-04 keep 0.00 v 0.62 8859/s
+   3538944 L0 rew -0.083 succ 0.00/0.00 held 0.00 table:0.86 pushed:0.03 empty:0.00 drop:0.00 outside:0.12 timeout:0.00 std 0.44 lr 2.6e-04 keep 0.00 v 0.62 8837/s
+   3670016 L0 rew -0.077 succ 0.00/0.00 held 0.00 table:0.90 pushed:0.03 empty:0.00 drop:0.00 outside:0.07 timeout:0.00 std 0.43 lr 1.7e-04 keep 0.00 v 0.62 8697/s
+   3801088 L0 rew -0.070 succ 0.00/0.00 held 0.00 table:0.92 pushed:0.04 empty:0.00 drop:0.00 outside:0.04 timeout:0.00 std 0.43 lr 1.1e-04 keep 0.00 v 0.63 8618/s
+   3932160 L0 rew -0.064 succ 0.00/0.00 held 0.00 table:0.93 pushed:0.05 empty:0.00 drop:0.00 outside:0.02 timeout:0.00 std 0.43 lr 5.1e-05 keep 0.00 v 0.63 8806/s
+   4063232 L0 rew -0.055 succ 0.00/0.00 held 0.00 table:0.92 pushed:0.07 empty:0.00 drop:0.00 outside:0.01 timeout:0.00 std 0.43 lr 1.1e-04 keep 0.00 v 0.63 8382/s
+   4194304 L0 rew -0.050 succ 0.00/0.00 held 0.00 table:0.91 pushed:0.09 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.42 lr 1.7e-04 keep 0.00 v 0.63 8432/s
+   4325376 L0 rew -0.042 succ 0.00/0.00 held 0.00 table:0.88 pushed:0.12 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.42 lr 1.7e-04 keep 0.00 v 0.63 8372/s
+   4456448 L0 rew -0.036 succ 0.00/0.00 held 0.00 table:0.84 pushed:0.16 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.42 lr 1.7e-04 keep 0.00 v 0.63 8476/s
+   4587520 L0 rew -0.031 succ 0.00/0.00 held 0.00 table:0.83 pushed:0.17 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 2.6e-04 keep 0.00 v 0.63 8376/s
+   4718592 L0 rew -0.025 succ 0.00/0.00 held 0.00 table:0.81 pushed:0.19 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 2.6e-04 keep 0.00 v 0.63 8346/s
+   4849664 L0 rew -0.022 succ 0.00/0.00 held 0.00 table:0.78 pushed:0.22 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 keep 0.00 v 0.63 8405/s
+   4980736 L0 rew -0.015 succ 0.00/0.00 held 0.00 table:0.77 pushed:0.23 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 2.6e-04 keep 0.00 v 0.63 8424/s
+   5111808 L0 rew -0.013 succ 0.00/0.00 held 0.00 table:0.73 pushed:0.27 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 2.6e-04 keep 0.00 v 0.63 8387/s
+finished 5111808 transitions 574 s

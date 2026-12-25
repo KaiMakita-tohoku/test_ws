@@ -1,0 +1,254 @@
+"""Evaluation of the long-range task on identical episodes, reward check, figures, videos.
+
+  python far_eval.py collect --levels L0 L1 L2 --runs B0 B1 B2 B3 D05=<model.pt> D2A=<model.pt>    # results/ep (not in git) + results/<name>.json
+  python far_eval.py report --name baselines
+  python far_eval.py reward --levels L2                 # P1, P2, P3 and the weights on the diagnostic motions
+  python far_eval.py figures --name ...
+  python far_eval.py video --levels L2 --runs D2A=<model.pt>
+Intervals: 95 % over the episodes of one trained policy, not over training seeds.
+"""
+import argparse
+import hashlib
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+import torch
+
+from far_config import HERE, LEVELS, asdict, make, parse_set, run_info
+from far_base import Old, Script
+from far_env import REASONS, FarEnv
+
+OUT, EP, DEV, SEED = HERE / 'results', HERE / 'results/ep', 'cuda:0', 80000
+CODE = [HERE / f for f in ('far_env.py', 'far_policy.py', 'far_config.py', 'far_base.py', 'far_eval.py')] + [HERE.parent / 'ee_trajectory_isaac' / f for f in ('trajectory.py', 'gripper.py', 'sim.py', 'map_provider.py', 'env.py', 'config.py')]
+
+
+def backend(c):
+    import sim
+    return sim.PhysicsBackend(c)
+
+
+def leave(code=0):
+    sys.stdout.flush()
+    os._exit(code)                                                          # Kit can hang while closing
+
+
+def method(env, label, path):
+    if label in ('B0', 'B1', 'B2', 'B3'):
+        return Script(env, label)
+    if label == 'zero':
+        return lambda e: e.make_plan(torch.zeros(e.N, 9, device=e.device))
+    if label.startswith('D05'):
+        return Old(env, path)
+    from far_train import load_policy
+    act = load_policy(path, env, env.cfg)
+    return lambda e: e.make_plan(act(e))
+
+
+def cfg_of(label, path, over):
+    base = json.load(open(Path(path).parent / 'config.json')) if label.startswith('D2') else {}
+    return make(**{**base, **over})
+
+
+def rollout(env, fn, keep_frames=False):
+    """First episode of every lane."""
+    N, dev, dt = env.N, env.device, env.cfg.tick
+    env.last_plan = None
+    if hasattr(env, 'j_last'):
+        del env.j_last
+    env.reset(torch.ones(N, dtype=torch.bool, device=dev))
+    init, done, K, disc, d_r, tr, rec, vs = env.start_info(), torch.zeros(N, dtype=torch.bool, device=dev), {}, torch.zeros(N, device=dev), {}, [], [], []
+    for k in range(env.cfg.max_steps):
+        r, te, _, info = env.step_plan(fn(env))
+        disc += r * ~done * env.cfg.gamma ** k
+        for q, x in info['parts'].items():
+            d_r['d_' + q] = d_r.get('d_' + q, 0.) + x * ~done * env.cfg.gamma ** k
+        new = te & ~done
+        for q, x in {**info['episode'], 'reason': info['reason'].float(), 'true_success': info['true'].float(), 'fault': info['fault'].float()}.items():
+            K[q] = torch.where(new, x.float(), K.get(q, torch.zeros(N, device=dev)))
+        F = info['frames']
+        tr.append(torch.stack([torch.stack([f['jref'][:, :3].square().sum(-1) * f['live'] * ~done for f in F], 1), torch.stack([(f['live'] & ~done).float() for f in F], 1)]))
+        vs.append([{q: f[q] for q in ('v', 'p', 'obj', 'state')} for f in F])
+        if keep_frames:
+            rec.append((info['plan'], F, done.clone()))
+        done |= new
+        env.reset(te)
+        if done.all():
+            break
+    j2, live = torch.cat(tr, 2)
+    cs = torch.cat((torch.zeros(N, 1, device=dev), (j2.double() * dt).cumsum(1).float()), 1)
+    w, L = round(.5 / dt), j2.shape[1]
+    K['jerk_local_max'] = (cs[:, w:] - cs[:, :-w]).amax(1)                    # largest integral over any 0.5 s
+    i = (K['t_ir'] / dt).round().long()
+    ar = torch.arange(N, device=dev)
+    K['jerk_grasp'] = torch.where(i > 0, cs[ar, (i + w).clamp_max(L)] - cs[ar, (i - w).clamp_min(0)], 0.)        # 0.5 s before and after the IR reading
+    K['jerk_dimless'] = K['jerk_int'] * K['time'] ** 5 / K['path'].clamp_min(.05) ** 2
+    K.update(motion(torch.cat([torch.stack([f['v'][:, :2] for f in F], 1) for F in vs], 1), torch.cat([torch.stack([torch.cat((f['p'], f['v'][:, 3:], f['obj'][:, :2]), -1) for f in F], 1) for F in vs], 1),
+                    torch.cat([torch.stack([f['state'] for f in F], 1) for F in vs], 1), live > 0, K, dt))
+    K['return'] = sum(K[q] for q in K if q.startswith('r_'))
+    out = {q: x.cpu() for q, x in {**init, **K, **d_r, 'discounted': disc}.items()}
+    return (out, rec) if keep_frames else out
+
+
+def motion(v, x, st, live, K, dt):
+    """Taking the object along in motion (evaluation only, no reward): directions before and after the grasp, reversals, speeds, preparation of the yaw.
+    v [N, T, 2], x [N, T, 7] = x y z yaw, yaw rate, object x y. Directions are means over 0.3 s; below 0.05 m/s there is no direction (nan)."""
+    N, T, dev = *v.shape[:2], v.device
+    t, ar, nan, w = torch.arange(T, device=dev)[None], torch.arange(N, device=dev), math.nan, round(.3 / dt)
+    first = lambda m: torch.where(m.any(1), m.float().argmax(1), -1)
+    ir, shut = (K['t_ir'] / dt).round().long() - 1, first((st == 2) & live)
+    on = ir >= 0
+    both = on & (shut > 0)
+    mean = lambda a, b: (v * ((t >= a[:, None]) & (t < b[:, None]) & live)[..., None]).sum(1) / ((t >= a[:, None]) & (t < b[:, None]) & live).sum(1).clamp_min(1)[:, None]
+    ang = lambda a, b: torch.where((a.norm(dim=-1) > .05) & (b.norm(dim=-1) > .05), torch.arccos((torch.nn.functional.normalize(a, dim=-1) * torch.nn.functional.normalize(b, dim=-1)).sum(-1).clamp(-1, 1)) * 180 / math.pi, nan)
+    pick = lambda m, y: torch.where(m, y, nan)
+    b0, a0, a1 = mean(ir - w, ir), mean(shut, shut + w), mean(ir, ir + w)
+    sp = v.norm(dim=-1)
+    near = (t >= ir[:, None] - 50) & (t <= shut[:, None] + 50) & live
+    i, s = ir.clamp(0, T - 1), shut.clamp(0, T - 1)
+    pi, ps = x[ar, i], x[ar, s]
+    yaw = pi[:, 3]
+    fwd = torch.stack((torch.cos(yaw), torch.sin(yaw)), -1)
+    vi = v[ar, i]
+    # reversals: the direction of 0.1 s means turned by more than 90 deg from the last counted one
+    n = T // 10
+    vm, lv = v[:, :n * 10].view(N, n, 10, 2).mean(2), live[:, :n * 10].view(N, n, 10).all(2)
+    last, cnt = torch.zeros(N, 2, device=dev), torch.zeros(N, device=dev)
+    for k in range(n):
+        ok = lv[:, k] & (vm[:, k].norm(dim=-1) > .05)
+        turn = ok & ((vm[:, k] * last).sum(-1) < 0)
+        cnt += turn
+        new = ok & (turn | (last.norm(dim=-1) == 0) | ((torch.nn.functional.normalize(vm[:, k], dim=-1) * last).sum(-1) > .3))
+        last = torch.where(new[:, None], torch.nn.functional.normalize(vm[:, k], dim=-1), last)
+    # distance to the object from which the yaw stays within 10 deg of the yaw at the beam reading
+    off = ((x[..., 3] - yaw[:, None]).abs() > 10 * math.pi / 180) & (t < ir[:, None])
+    k = (off * (t + 1)).amax(1).clamp_max(T - 1)
+    obj0 = x[:, 0, 5:7]
+    fast = (t >= shut[:, None]) & (sp > .3) & live
+    lo = torch.where(near, sp, 9.).amin(1)
+    return dict(turn_ir=pick(on, ang(b0, a1)), turn_grasp=pick(both, ang(b0, a0)), reversals=cnt, v_min_grasp=pick(both, lo), reaccel=pick(both & fast.any(1), (fast.float().argmax(1) - shut) * dt), prep_dist=pick(on, (x[ar, k, :2] - obj0).norm(dim=-1)),
+                v_fwd_ir=pick(on, (vi * fwd).sum(-1)), v_side_ir=pick(on, (vi[:, 0] * -fwd[:, 1] + vi[:, 1] * fwd[:, 0]).abs()), w_ir=pick(on, x[ar, i, 4].abs() * 180 / math.pi), close_time=pick(both, (shut - ir) * dt), close_move=pick(both, (ps[:, :2] - pi[:, :2]).norm(dim=-1)), close_yaw=pick(both, (ps[:, 3] - yaw).abs() * 180 / math.pi),
+                obj_before_hold=pick(both, (ps[:, 5:7] - obj0).norm(dim=-1)))
+
+
+MOTION = ('turn_ir', 'turn_grasp', 'reversals', 'v_min_grasp', 'reaccel', 'prep_dist', 'v_fwd_ir', 'v_side_ir', 'w_ir', 'close_time', 'close_move', 'close_yaw', 'obj_before_hold', 'slip_hold')
+
+
+# ------------------------------------------------------------------ collection
+def key_of(c, label, path):
+    h = hashlib.sha256(json.dumps([asdict(c), label], sort_keys=True).encode())
+    for f in CODE + ([Path(path)] if path else []):
+        h.update(hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()[:16]
+
+
+def collect(levels, runs, n, over, tag=''):
+    EP.mkdir(parents=True, exist_ok=True)
+    todo = []
+    for l in levels:
+        for m, p in runs:
+            c = cfg_of(m, p, {**LEVELS[l], 'num_envs': n, 'seed': SEED, **over})
+            f, key = EP / f'{l}_{m}{tag}.pt', key_of(c, m, p)
+            if f.exists():
+                if (old := torch.load(f, weights_only=False)['key']) == key:
+                    continue
+                (EP / 'old').mkdir(exist_ok=True)
+                f.rename(EP / 'old' / f'{f.stem}.{old}.pt')
+            todo.append((l, m, p, c, key, f))
+    if not todo:
+        return
+    back, sizes = None, None
+    for l, m, p, c, key, f in todo:
+        if back is None:
+            back, sizes = backend(c), (c.table_w, c.table_d, c.obj_d)
+        assert (c.table_w, c.table_d, c.obj_d) == sizes, 'other sizes (L5): own process'
+        env = FarEnv(c, DEV, back, record=True)
+        env.gen.manual_seed(SEED)
+        with torch.inference_mode():
+            k = rollout(env, method(env, m, p))
+        torch.save(dict(k=k, key=key, config=asdict(c), path=p, run=run_info()), f)
+        print('RES', line(l, m + tag, one(k)), flush=True)
+
+
+# ------------------------------------------------------------------ statistics
+Q = ('time', 'path', 't_ir', 'v_max', 'v_mean', 'v_at_ir', 'v_at_hold', 'v_at_pass', 'stall', 'stop_time', 'stop_after_grasp', 'plan_change', 'jerk_int', 'jerk_rms', 'jerk_max', 'jerk_yaw_int', 'jerk_grasp', 'jerk_local_max', 'jerk_dimless',
+     'depth_max', 'depth_ref_max', 'depth_pred_max', 'depth_tcp_max', 'in_time', 'tcp_in_time', 'in_int', 'in_sq', 'contact_table', 'track_err', 'jump_p', 'jump_v', 'jump_a', 'jump_j')
+
+
+def wilson(m):
+    n, p, z = len(m), float(m.float().mean()), 1.96
+    c, h = (p + z * z / (2 * n)) / (1 + z * z / n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return [round(x, 4) for x in (p, c - h, c + h)]
+
+
+def masks(k):
+    ok = k['true_success'] > 0
+    return ok, ok & (k['exec_ratio'] <= 1.01)
+
+
+def one(k):
+    good = k['i_ok'] > 0
+    k = {q: x[good] for q, x in k.items()}
+    st = k['steps'].clamp_min(1)
+    k['v_mean'], k['jerk_rms'], k['plan_change'] = k['path'] / k['time'].clamp_min(.01), (k['jerk_int'] / k['time'].clamp_min(.01)).sqrt(), k['plan_change'] / st
+    ok, lim = masks(k)
+    g = lambda q: round(float((k[q] > 0).float().mean()), 4)
+    q3 = lambda x: [float(f'{v:.4g}') for v in (float(x.mean()), *x.quantile(torch.tensor([.5, .95, 1.])).tolist())] if len(x) else None
+    out = dict(n=len(ok), success=wilson(ok), success_in_limits=wilson(lim), true_grasp=wilson(k['true_grasp'] > 0), true_pass=g('true_pass'), proxy_success=round(float((k['reason'] == 1).float().mean()), 4), proxy_not_true=int(((k['reason'] == 1) & ~ok).sum()), true_not_proxy=int(((k['reason'] != 1) & ok).sum()),
+               reasons={r: int((k['reason'] == i).sum()) for i, r in enumerate(REASONS) if i}, ir=g('ir_object'), knocked=g('knocked'), dropped_after_grasp=g('true_drop'), table_contact=round(float((k['contact_table'] > .5).float().mean()), 4), exec_violation_episodes=g('exec_viol'),
+               kept=float((k['kept'] / st).mean()), braked=float((k['braked'] / st).mean()), unsafe=float((k['unsafe'] / st).mean()), unsafe_episodes=g('unsafe'), corrected=float((k['corrected'] / st).mean()), sim_fault=int(k['fault'].sum()),
+               success_stats={q: q3(k[q][ok].float()) for q in Q}, all_stats={q: q3(k[q].float()) for q in ('depth_max', 'in_time', 'contact_table', 'time')}, returned=float(k['return'].mean()), discounted=float(k['discounted'].mean()), parts={q[2:]: round(float(x.mean()), 3) for q, x in k.items() if q.startswith('r_')})
+    fin = lambda x: x[x == x]
+    out['motion'] = {q: q3(fin(k[q][ok])) for q in MOTION}
+    out['motion']['directions_defined'] = float((k['turn_grasp'] == k['turn_grasp'])[ok].float().mean()) if ok.any() else None
+    if 'cand_steps' in k:
+        out['candidate_update'] = {q: q3(k[q] / k['cand_steps'].clamp_min(1)) for q in ('cand_pos', 'cand_yaw', 'cand_exit')}
+    sd = k['i_side'].abs() * 180 / math.pi
+    out['side'] = {n: dict(n=int(m.sum()), success=wilson(ok[m]), grasp=wilson(k['true_grasp'][m] > 0), depth_max=float(k['depth_max'][m & ok].mean()), in_time=float(k['in_time'][m & ok].mean()), jerk_int=float(k['jerk_int'][m & ok].mean()), time=float(k['time'][m & ok].mean())) for n, m in
+                   (('front <45', sd < 45), ('side 45-135', (sd >= 45) & (sd < 135)), ('back >135', sd >= 135), ('corner', k['i_corner'] > 0)) if m.any()}
+    b = torch.tensor([1., 2., 3., 4., 5.001])
+    out['grid'] = [[(lambda m: [int(m.sum())] + ([round(float(x), 4) for x in (ok[m].float().mean(), k['depth_max'][m].mean(), k['jerk_int'][m & ok].mean())] if m.any() else []))((k['i_dist'] >= b[i]) & (k['i_dist'] < b[i + 1]) & (sd >= a) & (sd < a + 30)) for a in range(0, 180, 30)] for i in range(4)]
+    out['speed_limit'] = {f'{a}-{a + .5}': dict(n=int(m.sum()), success=wilson(ok[m]), v_max=float(k['v_max'][m & ok].mean()), time=float(k['time'][m & ok].mean())) for a in (1., 1.5, 2., 2.5) if (m := (k['i_v_lim'] >= a) & (k['i_v_lim'] <= a + .5)).any()}
+    return out
+
+
+def line(l, m, r):
+    s = r['success_stats']
+    v = lambda q, i=0: s[q][i] if s[q] else float('nan')
+    return (f"{l} {m:10s} succ {100 * r['success'][0]:5.1f} [{100 * r['success'][1]:.1f},{100 * r['success'][2]:.1f}] lim {100 * r['success_in_limits'][0]:5.1f} grasp {100 * r['true_grasp'][0]:5.1f} side " + '/'.join(f"{100 * x['success'][0]:.0f}" for x in r['side'].values())
+            + f" | time {v('time'):.2f} path {v('path'):.2f} vmax {v('v_max'):.2f} vir {v('v_at_ir'):.2f} vpass {v('v_at_pass'):.2f} jerk {v('jerk_int'):.1f} loc {v('jerk_local_max'):.1f} depth {100 * v('depth_max'):.1f}cm in {v('in_time'):.2f}s | fail " + ' '.join(f'{q}:{n}' for q, n in r['reasons'].items() if n and q != 'success')
+            + f" | kept {100 * r['kept']:.1f} brk {100 * r['braked']:.1f} uns {100 * r['unsafe']:.2f} mism {r['proxy_not_true']}+{r['true_not_proxy']} fault {r['sim_fault']} ret {r['returned']:.1f}")
+
+
+def report(name):
+    D, keys = {}, {}
+    for f in sorted(EP.glob('*.pt')):
+        l, m = f.stem.split('_', 1)
+        x = torch.load(f, weights_only=False)
+        assert torch.equal(keys.setdefault(l, x['k']['i_key']), x['k']['i_key']), f'{f.name}: other initial conditions'
+        D.setdefault(l, {})[m] = one(x['k'])
+        print(line(l, m, D[l][m]))
+    json.dump(dict(run=run_info(), seed=SEED, levels=D), open(OUT / f'{name}.json', 'w'), separators=(',', ':'))
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('what', choices=('collect', 'report', 'reward', 'figures', 'video'))
+    ap.add_argument('--levels', nargs='*', default=['L0'])
+    ap.add_argument('--runs', nargs='*', default=[])
+    ap.add_argument('--episodes', type=int, default=2048)
+    ap.add_argument('--tag', default='')
+    ap.add_argument('--name', default='report')
+    ap.add_argument('--set', nargs='*')
+    a = ap.parse_args()
+    runs = [tuple(r.split('=', 1)) if '=' in r else (r, None) for r in a.runs]
+    if a.what == 'collect':
+        collect(a.levels, runs, a.episodes, parse_set(a.set), a.tag)
+        leave()
+    if a.what == 'report':
+        report(a.name)
+    else:
+        import far_show
+        {'reward': far_show.reward, 'figures': far_show.figures, 'video': far_show.video}[a.what](a, runs)
