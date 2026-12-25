@@ -40,6 +40,7 @@ class Config:
     j_lim: tuple = (5.0, 3.0, 720 * DEG)
     stretch: tuple = tuple(round(50.0 ** (i / 31), 4) for i in range(32))   # duration factors tried by the constraint handling; 50 x 0.1 s = t_max (stage 1: 11 factors up to 17, too short while closing)
     on_infeasible: str = 'least'         # no duration keeps the limits: 'least' violating one (stages 1, 2) | 'keep' the rest of the previous plan of the policy, else brake
+    eta_slack: float = None              # the planned grasp time may slip by at most this much per replanning [s], after the constraint handling (None: free, stages 1 - 3)
     t_max: float = 5.0                   # longest segment after stretching
     plan_samples: int = 24               # samples per segment for limits and predicted costs
     # gripper (provisional: speed, force, delay, noise)
@@ -108,6 +109,8 @@ class Config:
     w_success: float = 10.0
     w_fail: float = 10.0                 # table contact, empty closing, drop (proxy)
     w_excess: float = 8.0                # 2: 4 mm overruns practically free; 20: a deep but successful grasp ranks below standing still
+    w_excess_lin: float = 0.0            # per second and d_ref of excess depth, on top of the quadratic term
+    w_excess_peak: float = 0.0           # per d_ref of growth of the deepest excess so far in the episode
     w_jerk: float = 4.0                  # 1: braking first (twice the jerk) costs almost nothing; 8: slower motions start to pay off
     lam_yaw_jerk: float = 0.3
     w_time: float = 0.3

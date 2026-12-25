@@ -462,6 +462,83 @@ def test_keep_leaves_feasible_plans_alone():
         assert torch.equal(p[k][ok], q[k][ok])
 
 
+def test_grasp_time_is_not_put_off():
+    for slack in (0., .05):
+        e = _infeasible_states({'eta_slack': slack})
+        g, kept, slips = torch.Generator(DEV).manual_seed(5), 0, 0
+        for _ in range(25):
+            ref, eta = [x.clone() for x in e.ref], e.eta.clone()
+            on = (e.grip.state == OPEN) & e.hist_ok & (eta > 1e-3)
+            pl = e.make_plan(2 * torch.rand(e.N, 7, device=DEV, generator=g) - 1)
+            s0 = Planner.sample(pl, torch.zeros(e.N, 1, device=DEV))
+            for x, y, tol in zip(s0, ref, (1e-4, 1e-3, 1e-2)):
+                assert (x[:, 0] - y).abs().max() < tol
+            assert ((pl['T1'] <= eta + slack + 1e-4) | ~on | e.eta_free).all()
+            assert (pl['ratio'][e.eta_kept] <= 1.001).all() and ((pl['T1'] - eta).abs() * e.eta_kept < 1e-4).all()
+            assert not (e.eta_kept & e.eta_free).any() and not ((e.eta_kept | e.eta_free) & ~on).any()
+            kept, slips = kept + int(e.eta_kept.sum()), slips + int(e.eta_free.sum())
+            _, te, tu, _ = e.step_plan(pl)
+            e.reset(te | tu)
+        assert kept > 0 and slips < kept, (kept, slips)
+
+
+def test_no_standing_still_in_front_of_the_object():
+    """Speed v and time T at the waypoint chosen anew every 0.1 s stop at 0.4 v T (stage 3); not with a limited grasp time."""
+    out = {}
+    for slack in (None, .02):
+        e = GraspEnv(make(num_envs=16, method='D05', stage='S1', eta_slack=slack), DEV, record=True)
+        e.back.advance = (lambda b: lambda p, v, a, q: (setattr(b, 'p', p), setattr(b, 'v', v)))(e.back)      # nothing to grasp, no IR
+        near_ = torch.full((16,), 9., device=DEV)
+        for _ in range(100):
+            to = e.grasp_p[:, :2] - e.ref[0][:, :2]
+            yg = e.ref[0][:, 3]
+            z = torch.zeros(16, device=DEV)
+            pl = e.plan(dict(single=torch.zeros(16, dtype=torch.bool, device=DEV), Tm=z + 1.5, pm=torch.cat((e.grasp_p, yg[:, None]), -1), vm=torch.stack((.1 * torch.cos(yg), .1 * torch.sin(yg), z, z), -1),
+                              Te=z + 1.5, pe=torch.cat((e.grasp_p + torch.tensor([0., 0., .1], device=DEV), yg[:, None]), -1)))
+            e.step_plan(pl)
+            e.ir = torch.zeros_like(e.ir)
+            near_ = torch.minimum(near_, to.norm(dim=-1))
+        out[slack] = float(near_.max())
+    assert out[None] > .04 and out[.02] < .02, out
+
+
+def test_truth_is_fixed_at_the_end_of_the_episode():
+    def run(hit=None):
+        """hit: tick (counted over the episode) at which any physics step touches the table with 9 N -> last info, ticks until the end."""
+        e, tick = env_of(8, stage='S1'), [0]                                # no randomisation: all lanes are equal
+        adv = e.back.advance
+
+        def advance(*a):
+            adv(*a)
+            tick[0] += 1
+            e.back.contact_max = torch.full((8,), 9. if tick[0] == hit else 0., device=DEV)
+        e.back.advance = advance
+        with torch.inference_mode():
+            for s in range(150):
+                _, te, tu, i = e.step_plan(E.scripted(e))
+                if te.any():
+                    return i, 10 * s + int(torch.stack([f['live'] for f in i['frames']], 1)[0].sum())
+    i, end = run()
+    assert i['true'].all() and end % 10, end                                # the end lies inside a policy step
+    assert run(end + 1)[0]['true'].all()                                    # a contact after the end does not count
+    assert not run(end)[0]['true'].any() and not run(end - 30)[0]['true'].any()     # b.contact (last physics step) stays 0
+
+
+def test_limits_count_until_the_end_of_the_episode():
+    e = env_of(8, stage='S1')
+    pl = E.scripted(e)
+    pl['c1'] = pl['c1'].clone()
+    pl['c1'][:, :, 1:] = 0.
+    pl['c1'][:, 0, 5] = 40.                                               # breaks the limits only late in the 0.1 s
+    P = Planner.sample(pl, torch.arange(1, 11, device=DEV)[None].expand(8, 10) * .01)
+    r = torch.stack([(group_norms(x) / e.planner.lim[k]).amax(-1) for k, x in enumerate(P[1:])]).amax(0)[0]
+    first = int((r > 1.001).float().argmax())
+    assert first > 2
+    e.map.hits = lambda pts: torch.ones(pts.shape[:2], dtype=torch.bool, device=DEV)      # the episode ends in the first tick
+    i = e.step_plan(pl)[3]
+    assert (i['reason'] == 2).all() and (i['parts']['limit'] == 0).all() and (e.S['exec_ratio'] <= 1.001).all() and (e.S['exec_ratio_old'] > 1.001).all()
+
+
 def test_pred_shares_add_up_and_diagnosis_does_not_change_the_reward():
     e = _infeasible_states({})
     f = GraspEnv(e.cfg, DEV, record=False)

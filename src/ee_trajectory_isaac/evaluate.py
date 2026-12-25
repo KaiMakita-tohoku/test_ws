@@ -64,13 +64,13 @@ def targets(e, eta0=1.8, t_exit=1.7, back=0.55, up=0.15, dp=(0, 0, 0), vg=0., dy
 
 
 def scripted(e, **kw):
-    return e.planner.plan(*e.ref, targets(e, **kw))
+    return e.plan(targets(e, **kw))
 
 
 def _still(e):
     t = targets(e)
     t.update(single=torch.ones_like(t['single']), pe=e.ref[0].clone(), Te=torch.full_like(t['Te'], 1.0))
-    return e.planner.plan(*e.ref, t)
+    return e.plan(t)
 
 
 def _early_ir(e):
@@ -108,7 +108,7 @@ def _brake_first(e):
     t['single'] = t['single'] | stop
     t['pe'] = torch.where(stop[:, None], p + v * 0.15, t['pe'])
     t['Te'] = torch.where(stop, 0.3, t['Te'])
-    return e.planner.plan(*e.ref, t)
+    return e.plan(t)
 
 
 def _hard_stop(e):
@@ -117,13 +117,13 @@ def _hard_stop(e):
     c = (e.grip.state == CLOSING)[:, None]
     t['pm'], t['vm'] = torch.where(c, e.ref[0] + 0.1 * e.ref[1], t['pm']), torch.where(c, 0., t['vm'])
     t['Tm'] = torch.where(c[:, 0], 0.1, t['Tm'])
-    return e.planner.plan(*e.ref, t)
+    return e.plan(t)
 
 
 def _postpone(e):
     t = targets(e)
     t['Tm'] = torch.where(e.grip.state == OPEN, 2.5, t['Tm'])
-    return e.planner.plan(*e.ref, t)
+    return e.plan(t)
 
 
 def _deep(e):
@@ -134,7 +134,7 @@ def _deep(e):
     pe = t['pe'].clone()
     pe[:, :2] = torch.where(inward[:, None], e.script_exit[:, :2] + 0.15 * d, pe[:, :2])
     t['pe'], t['Te'] = pe, torch.where(inward, 1.0, torch.where(e.first_hold > 0, 1.5, t['Te']))
-    return e.planner.plan(*e.ref, t)
+    return e.plan(t)
 
 
 MOTIONS = {

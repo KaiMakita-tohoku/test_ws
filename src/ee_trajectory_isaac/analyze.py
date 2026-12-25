@@ -185,7 +185,7 @@ def grasp_collect(kind, seed, back, N):
         wp = torch.stack((torch.cos(yg) * fwd - torch.sin(yg) * side, torch.sin(yg) * fwd + torch.cos(yg) * side, up), -1)
         t['pm'][:, :3] += wp * (e.grip.state == OPEN)[:, None]
         t['Te'] = torch.minimum(t['Te'], fast)
-        return e.planner.plan(*e.ref, t)
+        return e.plan(t)
     X = {k: [] for k in ('dop', 'st', 'held', 'live', 'lift', 'tilt', 'moved', 'dist')}
 
     def tick(f, a):

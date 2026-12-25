@@ -1,7 +1,7 @@
 # EE単体の学習ベースオンライン把持軌道生成（Isaac Sim / Isaac Lab、IR自動閉鎖グリッパ）
 
 Updated: 2026-12-25
-Status: 第3段階（D0.5・D0の累積20M、対応比較、報酬・環境数の検証、D1の診断）まで完了。複数seedの本学習は承認待ち
+Status: 第3段階まで完了。第4段階は評価処理の修正と到達時刻の制限の検証まで行い、残りの学習と複数seed学習はユーザー指示（2026-12-25）で保留。長距離・高速のEE軌道生成を優先する
 
 ユーザー指示（2026-12-25、仕様書「EE単体の学習ベースオンライン把持軌道生成の実装」を貼付）。実装は `src/ee_trajectory_isaac`、環境は `env/isaaclab_venv`（git対象外）。
 仕様・全結果・コマンドは `src/ee_trajectory_isaac/README.md`、作業規則は同 `AGENTS.md`。
@@ -76,6 +76,14 @@ Source: src/ee_trajectory_isaac/results/stage3/reward_T5.json
 Source: src/ee_trajectory_isaac/README.md
 
 - 起動時の接触の抜けは、別のIsaac SimがGPUで動いているときに頻発（約45回の約3/4、単独では54回中3回）。1プロセスずつ動かす。
+
+## 第4段階の所見（2026-12-25、途中で保留、T5、各2,048話）
+
+Source: src/ee_trajectory_isaac/results/stage4/time_limit.json
+
+- 評価の修正（終了時点で判定を確定、接触力は200 Hzの全ステップ）による成功数の差は最大4話／2,048話。第3段階の結論は変わらない。
+- 到達予定時刻の先送りを再計画ごとに0.05 sまでに制限すると、手前での停滞は0になり、学習済みD0.5の成功率は+1.5 pt。過剰進入は8.1→16.0%、∫Jerk²は+0.64。制限を入れた学習は未完了（E4-Bは中断、E4-C・Dは未実施）。
+- 過剰進入の二乗の罰は5〜10 mmで1話あたり約0.04しかなく、軽い過剰進入に効かない。
 
 ## 限界
 

@@ -57,12 +57,14 @@ class Planner:
         _, *d = poly(c, self.u[None] * T[:, None])
         return torch.stack([(group_norms(x) / self.lim[i]).amax((1, 2)) for i, x in enumerate(d)], -1)
 
-    def stretch(self, s0, s1, T):
+    def stretch(self, s0, s1, T, cap=None):
         """Shortest duration factor keeping the limits; -> T used, ratios [N, 3] at the requested T
-        and at the used T."""
+        and at the used T. cap [N]: no duration beyond it is tried."""
         N, F = T.shape[0], len(self.fac)
         rep = lambda x: x.repeat_interleave(F, 0)
         Ts = (T[:, None] * self.fac).clamp_max(self.cfg.t_max)
+        if cap is not None:
+            Ts = torch.minimum(Ts, cap[:, None])
         r = self.ratio(quintic(*(rep(x) for x in s0), *(rep(x) for x in s1), Ts.flatten()), Ts.flatten()).view(N, F, 3)
         w = r.amax(-1)
         ok = w <= 1.0
@@ -71,11 +73,14 @@ class Planner:
         return Ts[ar, i], r[:, 0], r[ar, i]
 
     def plan(self, p0, v0, a0, tg):
-        """tg: single [N] bool (skip the first segment), Tm, pm, vm (waypoint, zero acceleration), Te, pe (exit, rest)."""
+        """tg: single [N] bool (skip the first segment), Tm, pm, vm (waypoint, zero acceleration), Te, pe (exit, rest),
+        optional cap: longest first segment. in_cap: the first segment keeps the limits (within the cap)."""
         z = torch.zeros_like(p0)
         one = tg['single']
         o4 = one[:, None]
-        T1, r1, u1 = self.stretch((p0, v0, a0), (tg['pm'], tg['vm'], z), tg['Tm'])
+        cap = tg.get('cap')
+        Tm = tg['Tm'] if cap is None else torch.minimum(tg['Tm'], cap)
+        T1, r1, u1 = self.stretch((p0, v0, a0), (tg['pm'], tg['vm'], z), Tm, cap)
         s = [torch.where(o4, x, y) for x, y in ((p0, tg['pm']), (v0, tg['vm']), (a0, z))]
         T2, r2, u2 = self.stretch(s, (tg['pe'], z, z), tg['Te'])
         c1 = quintic(p0, v0, a0, tg['pm'], tg['vm'], z, T1)
@@ -83,9 +88,9 @@ class Planner:
         T1 = torch.where(one, 0., T1)
         raw = torch.where(o4, r2, torch.maximum(r1, r2))                       # [N, 3]: velocity, acceleration, jerk
         used = torch.where(o4, u2, torch.maximum(u1, u2))
-        req = torch.where(one, 0., tg['Tm']) + tg['Te']
+        req = torch.where(one, 0., Tm) + tg['Te']
         return dict(c1=c1, c2=c2, T1=T1, T2=T2, single=one, pm=tg['pm'], pe=tg['pe'], raw_ratio=raw.amax(-1), ratio=used.amax(-1),
-                    raw_orders=raw, orders=used,
+                    raw_orders=raw, orders=used, in_cap=one | (u1.amax(-1) <= 1.001),
                     corrected=(T1 + T2 > req + 1e-4), correction=T1 + T2 - req)
 
     def brake(self, p0, v0, a0, Ts=(0.2, 0.3, 0.45, 0.65, 0.9, 1.2, 1.6, 2.2, 3.0)):

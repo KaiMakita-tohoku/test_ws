@@ -1,22 +1,24 @@
-"""Stage 3: evaluation of all methods on identical initial conditions, paired comparison, failure classes.
+"""Stages 3 and 4: evaluation of all methods on identical initial conditions, paired comparison, failure classes.
 
   python compare.py collect --tasks T5 T5H --runs straight tuned brake zero D05@20M=results/stage3/D05_20M/model_20M.pt
-  python compare.py report --name paired                     # results/stage3/paired.json
-  python compare.py figures                                # curves.png, tradeoff.png, against_brake.png
+  python compare.py report --name paired                     # results/<stage>/paired.json, --stage stage4 is the default
+  python compare.py figures --stage stage3                                # curves.png, tradeoff.png, against_brake.png
   python compare.py stalled --runs D05@20M=results/stage3/D05_20M/model_20M.pt   # episodes that never reach the object
   python compare.py d1 --runs results/stage2/T5_D1/model.pt results/stage3/D05_20M/model_20M.pt --episodes 1024
   python compare.py reward --tasks T5                       # reward terms of the reference motions, w_jerk 4 / 8 / 16
 
 One simulator start per task list: table and object sizes depend on the environment index and the seed only, all other
 initial values on the seed of the reset, so lane i is the same episode for every method ('i_key' is checked). Per-lane
-values go to results/stage3/ep/<task>_<label>.pt (not in git), only summaries are written as JSON.
+values go to results/<stage>/ep/<task>_<label>.pt (not in git), only summaries are written as JSON. Every file carries a key of the
+checkpoint, all settings and the code: a file with another key is moved to ep/old and collected again, never reused.
 Uncertainty: 95 % intervals over episodes (one trained policy). They say nothing about the spread between training seeds.
 """
 import argparse
+import hashlib
 import json
 import math
 import sys
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import torch
@@ -25,7 +27,7 @@ import evaluate as E
 from config import TASKS, Config, make, parse_set, run_info
 
 HERE = Path(__file__).resolve().parent
-OUT, DEV = HERE / 'results/stage3', 'cuda:0'
+OUT, DEV = HERE / 'results/stage4', 'cuda:0'                                # --stage
 EP = OUT / 'ep'
 BASE = {'straight': 'scripted', 'tuned': 'scripted tuned', 'brake': 'scripted brake', 'zero': 'zero'}
 SEED = 80000
@@ -59,20 +61,43 @@ def plan_fn(env, c, task, label, path):
 def cfg_of(label, path, over):
     if label in BASE:
         return make(**{**dict(method='D0'), **over})
-    old = json.load(open(Path(path).parent / 'config.json'))
-    return make(**{**{k: old[k] for k in ('method', 'obs_exit', 'hidden', 'vg_max') if k in old}, **over})
+    return make(**{**json.load(open(Path(path).parent / 'config.json')), **over})    # all settings of the training, then the evaluation condition
+
+
+CODE = ('env.py', 'trajectory.py', 'gripper.py', 'sim.py', 'map_provider.py', 'config.py', 'evaluate.py')
+PHYS = ('tick', 'substeps', 'solver_pos', 'solver_vel', 'friction', 'grip_force', 'finger_kp', 'finger_kd', 'ee_kp', 'ee_kd', 'ee_force', 'yaw_kp', 'yaw_kd', 'yaw_torque', 'table_w', 'table_d', 'table_t', 'obj_d', 'obj_h', 'obj_m', 'random_physics', 'num_envs', 'seed')
+
+
+def key_of(c, label, path):
+    """Identity of one result: settings, weights, code and, for the tuned baseline, its settings."""
+    h = hashlib.sha256(json.dumps([asdict(c), BASE.get(label)], sort_keys=True).encode())
+    for f in [HERE / x for x in CODE] + ([Path(path)] if path else []) + ([HERE / 'results/stage2/tune.json'] if label == 'tuned' else []):
+        h.update(hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()[:16]
 
 
 def collect(tasks, runs, n, over, tag=''):
     import sim
     EP.mkdir(parents=True, exist_ok=True)
-    todo = [(t, l, p) for t in tasks for l, p in runs if not (EP / f'{t}_{l}{tag}.pt').exists()]
+    todo = []
+    for t in tasks:
+        for l, p in runs:
+            c = cfg_of(l, p, {**TASKS[t], 'exit_share': 1.0, 'mode': 'physics', 'num_envs': n, 'seed': SEED, **over})
+            f, key = EP / f'{t}_{l}{tag}.pt', key_of(c, l, p)
+            if f.exists():
+                old = torch.load(f, weights_only=False).get('key')
+                if old == key:
+                    continue
+                (EP / 'old').mkdir(exist_ok=True)
+                f.rename(EP / 'old' / f'{f.stem}.{old}.pt')
+                print('other checkpoint, settings or code, collected again:', f.name, flush=True)
+            todo.append((t, l, p, c, key))
     if not todo:
         return
     back = sim.PhysicsBackend(make(mode='physics', stage='S5', num_envs=n, seed=SEED))
     keys = {}
-    for t, l, p in todo:
-        c = cfg_of(l, p, {**TASKS[t], 'exit_share': 1.0, 'mode': 'physics', 'num_envs': n, 'seed': SEED, **over})
+    for t, l, p, c, key in todo:
+        assert all(getattr(c, q) == getattr(back.cfg, q) for q in PHYS), 'the running simulation has other physics settings'
         if c.exit_mode == 'region' and l not in BASE and not c.obs_exit:
             print('RES', t, l, 'not applicable: the policy does not observe the demanded exit')
             continue
@@ -81,7 +106,7 @@ def collect(tasks, runs, n, over, tag=''):
         with torch.inference_mode():
             k = E.rollout(env, plan_fn(env, c, t, l, p))
         assert torch.equal(keys.setdefault(t, k['i_key']), k['i_key']), 'initial conditions differ between the methods'
-        torch.save(dict(k={q: x.cpu() for q, x in k.items()}, run=run_info(), label=l, path=p, over=over), EP / f'{t}_{l}{tag}.pt')
+        torch.save(dict(k={q: x.cpu() for q, x in k.items()}, run=run_info(), label=l, path=p, over=over, config=asdict(c), key=key), EP / f'{t}_{l}{tag}.pt')
         s = E.summarize(k)
         print('RES', t, l + tag, ' '.join(f'{q} {s[q]:.3f}' for q in ('success_true', 'success_in_limits', 'ir', 'knocked', 'table', 'timeout', 'excess_rate', 'jerk_int_ok', 'time_ok', 'viol_rate', 'exec_viol_episodes', 'sim_fault')), flush=True)
 
@@ -106,14 +131,14 @@ def classes(k):
     g = k['true_grasp'] > 0
     c = torch.full_like(k['reason'], 6).long()
     for i, m in ((5, g & (k['reason'] == 5)), (4, g & (k['true_drop'] > 0)), (3, ~g & (k['ir_object'] > 0)), (2, ~g & (k['ir_object'] == 0) & (k['knocked'] == 0)),
-                 (1, k['knocked'] > 0), (0, (k['reason'] == 2) | (k['contact_table'] > 2))):
+                 (1, k['knocked'] > 0), (0, (k['reason'] == 2) | (k['contact_table_all'] > 2))):
         c[m] = i
     return torch.where(ok, -1, c)
 
 
 METRICS = {'jerk_int': lambda k: k['jerk_int'], 'excess_mm': lambda k: 1000 * k['excess_max'], 'excess_over_1mm': lambda k: (k['excess_max'] > 1e-3).float(), 'time': lambda k: k['time'],
            'jerk_rms': lambda k: (k['jerk_int'] / k['time'].clamp_min(1e-3)).sqrt(), 'jerk_yaw_int': lambda k: k['jerk_yaw_int'], 'jact_rms': lambda k: k['jact_rms'],
-           'v_at_ir': lambda k: k['v_at_ir'], 'path': lambda k: k['path']}
+           'excess_ref_mm': lambda k: 1000 * k.get('excess_ref_max', k['excess_max'] * math.nan), 'v_at_ir': lambda k: k['v_at_ir'], 'path': lambda k: k['path']}
 
 
 def boot(x, B=4000, seed=0):
@@ -135,8 +160,8 @@ def wilson(m):
 
 
 def quality(k, m):
-    q = lambda x: [round(float(v), 4) for v in x[m].float().quantile(torch.tensor([.25, .5, .75, .95]))] if m.any() else None
-    return dict(n=int(m.sum()), **{a: boot(f(k)[m]) for a, f in METRICS.items()}, jerk_int_q=q(k['jerk_int']), excess_mm_q=q(1000 * k['excess_max']), time_q=q(k['time']))
+    q = lambda x: [round(float(v), 4) for v in x[m].float().quantile(torch.tensor([.25, .5, .75, .95, 1.]))] if m.any() else None    # last: maximum
+    return dict(n=int(m.sum()), **{a: boot(f(k)[m]) for a, f in METRICS.items()}, jerk_int_q=q(k['jerk_int']), excess_mm_q=q(1000 * k['excess_max']), excess_ref_mm_q=q(METRICS['excess_ref_mm'](k)), time_q=q(k['time']))
 
 
 def one(k):
@@ -152,6 +177,16 @@ def one(k):
                 failures={CLASSES[i]: int((c == i).sum()) for i in range(7)}, all=quality(k, torch.ones_like(ok)), succeeded=quality(k, ok), succeeded_in_limits=quality(k, lim),
                 failed={CLASSES[i]: quality(k, c == i) for i in range(7) if (c == i).any()},
                 excess_by_outcome=dict(success=share(ov[ok]), failure=share(ov[~ok]), reached_ir=share(ov[ir]), no_ir=share(ov[~ir])))
+
+
+def timing(k):
+    """Put-off grasp times, standing still in front of the grasp point, state at the IR reading, continued plans."""
+    st, ir, lim = k['steps'], k['ir_object'] > 0, lambda m: round(float(m.float().mean()), 4)
+    q = lambda x: [round(float(v), 4) for v in x[ir].quantile(torch.tensor([.25, .5, .75, .95]))] if ir.any() else None
+    return dict(put_off_per_episode=float(k['late_n'].mean()), put_off_s_per_episode=float(k['late_s'].mean()), put_off_s_q=[round(float(v), 3) for v in k['late_s'].quantile(torch.tensor([.5, .95, 1.]))],
+                stalled_1s=lim(k['stall_max'] >= 1.), speed_at_ir_q=q(k['v_at_ir']), yaw_error_at_ir_deg_q=q(k['yaw_err_ir'] * 57.2958), kept_for_time=float((k['eta_kept'] / st).mean()), kept_for_time_open=float(k['eta_kept'].sum() / k['eta_steps'].sum().clamp_min(1)),
+                limits_before_time=float((k['eta_free'] / st).mean()), episodes_limits_before_time=lim(k['eta_free'] > 0), new_time_after_arrival=lim(k['retry'] > 0), kept_for_limits=float((k['kept'] / st).mean()) if 'kept' in k else None,
+                old_rule=dict(success=lim(k['true_old'] > 0), success_in_limits=lim((k['true_old'] > 0) & (k['exec_ratio_old'] <= 1.01)), only_old=int(((k['true_old'] > 0) & (k['true_success'] == 0)).sum()), only_new=int(((k['true_old'] == 0) & (k['true_success'] > 0)).sum())))
 
 
 def wrapd(a):
@@ -230,16 +265,17 @@ def load():
 def report(pairs, name='report'):
     D, out = load(), {}
     for t, m in D.items():
-        out[t] = dict(methods={l: dict(**one(k), violations=violations(k), first_touch=touch(k)) for l, k in m.items()},
+        out[t] = dict(methods={l: dict(**one(k), violations=violations(k), first_touch=touch(k), **({'timing': timing(k)} if 'late_n' in k else {})) for l, k in m.items()},
                       pairs={f'{a} - {b}': pair(m[a], m[b]) for a, b in pairs if a in m and b in m},
                       strata={s: {l: dict(n=int(i.sum()), success=round(float(masks(k)[0][i].float().mean()), 4), in_limits=round(float(masks(k)[1][i].float().mean()), 4), excess_rate=round(float((k['excess_max'][i] > 1e-3).float().mean()), 4),
-                                          jerk_ok=float(k['jerk_int'][i & masks(k)[0]].mean()), time_ok=float(k['time'][i & masks(k)[0]].mean())) for l, k in m.items()} for s, i in strata(next(iter(m.values()))).items()} if t.startswith('T5') else None)
+                                          jerk_ok=float(k['jerk_int'][i & masks(k)[0]].mean()), time_ok=float(k['time'][i & masks(k)[0]].mean())) for l, k in m.items()} for s, i in strata(next(iter(m.values()))).items() if i.any()})
     save(name, dict(seed=SEED, tasks=out))
     f3 = lambda x: f'{100 * x[0]:5.1f} [{100 * x[1]:.1f},{100 * x[2]:.1f}]'
     for t, o in out.items():
         for l, r in o['methods'].items():
             q = r['succeeded']
-            print(t, f'{l:14s}', 'succ', f3(r['success']), 'lim', f3(r['success_in_limits']), 'exc', f"{100 * r['excess_rate'][0]:.1f}", 'exc|ok', f"{100 * q['excess_over_1mm'][0]:.1f}", 'jerk', f"{q['jerk_int'][0]:.2f}", 'time', f"{q['time'][0]:.2f}", 'fail', list(r['failures'].values()))
+            print(t, f'{l:14s}', 'succ', f3(r['success']), 'lim', f3(r['success_in_limits']), 'exc', f"{100 * r['excess_rate'][0]:.1f}", 'exc|ok', f"{100 * q['excess_over_1mm'][0]:.1f}", 'jerk', f"{q['jerk_int'][0]:.2f}", 'time', f"{q['time'][0]:.2f}", 'fail', list(r['failures'].values()),
+                  *((lambda u: ('| late', f"{u['put_off_per_episode']:.1f} {u['put_off_s_per_episode']:.2f}s stall {100 * u['stalled_1s']:.1f} kept {100 * u['kept_for_time_open']:.1f} free {100 * u['episodes_limits_before_time']:.1f} old {100 * u['old_rule']['success']:.1f}/{100 * u['old_rule']['success_in_limits']:.1f}"))(r['timing']) if 'timing' in r else ()))
         for p, r in o['pairs'].items():
             b = r['both_succeed']
             print('  ', p, 'dsucc', f3(r['success']['diff']), 'n', b['n'], *(f"{q} {b[q]['diff'][0]:+.3f} [{b[q]['diff'][1]:+.3f},{b[q]['diff'][2]:+.3f}]" for q in ('jerk_int', 'excess_mm', 'excess_over_1mm', 'time') if b['n']))
@@ -260,7 +296,7 @@ def reward(task, n=512, weights=(4., 8., 16.)):
     def announced(e):                                                       # same motion until the hold, longer exit in the plan
         t = E.targets(e)
         t['Te'] = torch.where(e.grip.state == 2, t['Te'], 4.0)
-        return e.planner.plan(*e.ref, t)
+        return e.plan(t)
     M['baseline, announces a 4 s exit'] = announced
     K = {}
     with torch.inference_mode():
@@ -520,9 +556,12 @@ if __name__ == '__main__':
     ap.add_argument('--pairs', nargs='*', default=PAIRS, help='a:b')
     ap.add_argument('--episodes', type=int, default=2048)
     ap.add_argument('--tag', default='')
+    ap.add_argument('--stage', default='stage4', help='directory under results')
     ap.add_argument('--name', default='report')
     ap.add_argument('--set', nargs='*')
     a = ap.parse_args()
+    OUT = HERE / 'results' / a.stage
+    EP = OUT / 'ep'
     if a.what == 'collect':
         collect(a.tasks, [tuple(r.split('=', 1)) if '=' in r else (r, None) for r in a.runs], a.episodes, parse_set(a.set), a.tag)
         sys.stdout.flush()

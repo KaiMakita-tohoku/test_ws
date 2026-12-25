@@ -67,6 +67,7 @@ def main():
     ap.add_argument('--minutes', type=float, default=60, help='hard limit on the wall time')
     ap.add_argument('--init', help='checkpoint to continue from (policy, critic, optimizer)')
     ap.add_argument('--resume', action='store_true', help='with --init: --transitions and the log count from the start of the first run')
+    ap.add_argument('--new-optimizer', action='store_true', help='with --init: weights only, the optimizer starts anew as with --lift (fair comparison D0.5 against D1)')
     ap.add_argument('--lift', help='D0.5 checkpoint to start a D1 policy from (same mean trajectory, new components at 0)')
     ap.add_argument('--save-at', type=float, nargs='*', default=[], help='keep a checkpoint model_<x>M.pt at these million transitions')
     ap.add_argument('--eval-every', type=int, default=8, help='PPO iterations between evaluations (geometric)')
@@ -88,7 +89,11 @@ def main():
     n0 = 0
     if a.init:
         ck = torch.load(a.init, map_location=env.device, weights_only=False)
-        alg.load(ck['alg'], None, True)
+        if a.new_optimizer:
+            alg.actor.load_state_dict(ck['alg']['actor_state_dict'])
+            alg.critic.load_state_dict(ck['alg']['critic_state_dict'])
+        else:
+            alg.load(ck['alg'], None, True)
         if a.resume:                                                        # policy, critic, normalisation, optimizer continue; the episodes start anew
             n0 = ck['transitions']
             torch.manual_seed(c.seed + n0)                                  # not the same exploration and starts again
@@ -119,7 +124,7 @@ def main():
                 act = alg.act(obs)
                 obs, r, done, ex = env.step(act)
                 pl, op = env.info['plan'], env.info['state0'] == 0           # OPEN at the start of the step
-                for k, x in dict(corrected=pl['corrected'], infeasible=pl['ratio'] > 1.001, open_corrected=pl['corrected'] & op, open_share=op,
+                for k, x in dict(corrected=pl['corrected'], infeasible=pl['ratio'] > 1.001, eta_kept=env.eta_kept, eta_free=env.eta_free, open_corrected=pl['corrected'] & op, open_share=op,
                                  clipped=(act.abs() > 1).float().mean(-1), correction_s=pl['correction'],
                                  v_waypoint=pl['c2'][:, :2, 1].norm(dim=-1) * op).items():
                     acc[k] = acc.get(k, 0) + x.float().mean()
@@ -149,7 +154,7 @@ def main():
         row = dict(transitions=n, stage=c.stage, seconds=round(t3 - t0, 1), reward=float(rew) / c.rollout, episodes=tot,
                    success=cnt[1] / tot, success_true=float(acc['true']) / tot, table=cnt[2] / tot, empty=cnt[3] / tot, drop=cnt[4] / tot,
                    timeout=cnt[5] / tot, sim_fault=int(acc['fault']), std=float(alg.get_policy().output_std.mean()), collect_s=t2 - t1, update_s=t3 - t2,
-                   throughput=c.rollout * env.N / (t3 - t1), **{k: float(acc[k]) / c.rollout for k in ('corrected', 'infeasible', 'open_corrected', 'open_share', 'clipped', 'correction_s', 'v_waypoint')},
+                   throughput=c.rollout * env.N / (t3 - t1), **{k: float(acc[k]) / c.rollout for k in ('corrected', 'infeasible', 'eta_kept', 'eta_free', 'open_corrected', 'open_share', 'clipped', 'correction_s', 'v_waypoint')},
                    action_mean=[round(x, 3) for x in (acc['mu'] / c.rollout).tolist()], action_std=[round(x, 3) for x in alg.get_policy().output_std.reshape(-1, c.act_dim)[0].tolist()], **{'r_' + k: float(x) for k, x in parts.items()}, **{k: float(v) for k, v in loss.items()})
         if geometric and it % a.eval_every == 0:
             alg.eval_mode()

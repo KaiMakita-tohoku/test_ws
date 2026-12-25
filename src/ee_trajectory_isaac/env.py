@@ -102,6 +102,8 @@ class GraspEnv:
         self.t, self.first_ir, self.first_hold, self.max_contact = z(), z() - 1, z() - 1, z()
         self.hold_p, self.hold_t, self.was_held, self.was_true = z(), z(), z().bool(), z().bool()
         self.ir = z().bool()
+        self.ex_peak, self.contact_last, self.stall_t = z(), z(), z()
+        self.eta_kept = self.eta_free = z().bool()
         self.S = {}                                                         # per-episode sums / maxima
         self.reject = z()
         # rsl_rl VecEnv attributes
@@ -215,7 +217,7 @@ class GraspEnv:
         self.ref = [w(x, y) for x, y in zip((p, v, a), self.ref)]
         self.v_prev, self.a_est = w(v, self.v_prev), w(a, self.a_est)
         self.yaw_l, self.prev_yaw = w(p[:, 3], self.yaw_l), w(p[:, 3], self.prev_yaw)
-        for k, x in dict(eta=0., hist=0., t=0., hold_p=0., hold_t=0., exit_d=0., exit_lift=0., z_hold=0., max_contact=0.,
+        for k, x in dict(eta=0., hist=0., t=0., hold_p=0., hold_t=0., exit_d=0., exit_lift=0., z_hold=0., max_contact=0., ex_peak=0., contact_last=0., stall_t=0.,
                          first_ir=-1., first_hold=-1.).items():
             setattr(self, k, w(torch.full_like(getattr(self, k), x), getattr(self, k)))
         for k in ('hist_ok', 'was_held', 'was_true', 'ir'):
@@ -277,7 +279,36 @@ class GraspEnv:
     # ------------------------------------------------------------------ step
     def make_plan(self, action):
         tg = decode(self.cfg, action, self.ref[0], self.grip.state, self.grasp_p, self.yaw_l)
-        return self.planner.plan(*self.ref, tg)
+        return self.plan(tg)
+
+    def plan(self, tg):
+        """Targets -> plan. eta_slack: while the gripper is open and the planned grasp time is still ahead, the new grasp time (after
+        the stretching) is at most the remaining one + eta_slack. If no such duration keeps the motion limits, the rest of the
+        previous plan goes on (same gripper state, same grasp time); if that one breaks a limit too, the limits come first and the
+        time may slip (eta_free). After the arrival without an IR reading, or once the IR reacted, a new time is free."""
+        c, off = self.cfg, torch.zeros(self.N, dtype=torch.bool, device=self.device)
+        self.eta_kept = self.eta_free = off
+        if c.eta_slack is None:
+            return self.planner.plan(*self.ref, tg)
+        on = (self.grip.state == OPEN) & self.hist_ok & (self.eta > 1e-3) & ~tg['single']
+        new = self.planner.plan(*self.ref, {**tg, 'cap': torch.where(on, self.eta + c.eta_slack, math.inf)})
+        late = on & ~new['in_cap']
+        if not bool(late.any()):
+            return new
+        keep = late & (self.last_plan['ratio'] <= 1.001)
+        out = self._swap(new, late & ~keep, self.planner.plan(*self.ref, tg), all_keys=True)
+        out = self._swap(out, keep, Planner.rest_of(self.last_plan, c.dt))
+        self.eta_kept, self.eta_free = keep, late & ~keep
+        out['corrected'] = out['corrected'] | late
+        return out
+
+    @staticmethod
+    def _swap(plan, m, other, all_keys=False):
+        """Trajectory of other in the lanes m; the request (raw_ratio, correction) stays the one of plan unless all_keys."""
+        out = dict(plan)
+        for k in plan if all_keys else ('c1', 'c2', 'T1', 'T2', 'single', 'pe', 'pm', 'ratio'):
+            out[k] = torch.where(m.view(-1, *([1] * (plan[k].dim() - 1))), other[k], plan[k])
+        return out
 
     def step(self, action):
         reward, term, trunc, info = self.step_plan(self.make_plan(action))
@@ -313,12 +344,14 @@ class GraspEnv:
         live = torch.ones(N, dtype=torch.bool, device=self.device)
         reason = torch.zeros(N, dtype=torch.long, device=self.device)
         parts = {k: z.clone() for k in ('progress', 'grasp', 'lift', 'exit', 'success', 'fail', 'excess', 'jerk', 'time')}
-        true_ok = z.bool()
+        true_ok = true_now = true_old = z.bool()
+        ran = []                                                            # ticks before and at the end of the episode
         frames = []
         for k in range(K):
             f = live.float()
+            ran.append(live)
             q_cmd = self.grip.tick(self.ir, b.q.mean(-1))
-            # finished lanes hold their last reference until the reset at the end of the policy step
+            # finished lanes follow the plan until the reset at the end of the policy step, but no longer count
             pk, vk, ak = P[:, k], V[:, k], A[:, k]
             b.advance(pk, vk, ak, q_cmd)
             self.t = self.t + dt * f
@@ -367,11 +400,12 @@ class GraspEnv:
             self.dist = d
             jr = jerk_cost_rate(J[:, k], c)
             parts['jerk'] -= f * c.w_jerk * jr * dt
-            parts['excess'] -= f * c.w_excess * (excess / c.d_ref) ** 2 * dt
+            parts['excess'] -= f * (c.w_excess * (excess / c.d_ref) ** 2 * dt + c.w_excess_lin * excess / c.d_ref * dt + c.w_excess_peak * (excess - self.ex_peak).clamp_min(0) / c.d_ref)
+            self.ex_peak = torch.maximum(self.ex_peak, excess * f)
             parts['time'] -= f * c.w_time * dt
             # strict (simulator) evaluation
             hold = b.held()
-            self.max_contact = torch.maximum(self.max_contact, b.contact * f)
+            self.max_contact = torch.maximum(self.max_contact, b.contact_max * f)       # every physics step
             if not b.can_resize:
                 self._add('touch', b.touch, 'max')
                 first = (self.S.get('t_moved', self.t * 0) == 0) & ((b.obj_p - s['obj']).norm(dim=-1) > 0.004)
@@ -382,10 +416,14 @@ class GraspEnv:
             self.hold_t = torch.where(hold, self.hold_t + dt, 0.)
             self.was_true |= self.hold_t > 0.1
             bottom = b.obj_p[:, 2] - s['h'] / 2 - s['top']
-            true_ok = (self.hold_t >= c.hold_time) & (bottom >= c.lift) & (m.sdf(b.obj_p[:, None, :2])[:, 0] - s['d'] / 2 >= c.clear) \
-                & (self.max_contact <= 2.0)
+            placed = (self.hold_t >= c.hold_time) & (bottom >= c.lift) & (m.sdf(b.obj_p[:, None, :2])[:, 0] - s['d'] / 2 >= c.clear)
             if region:
-                true_ok = true_ok & (free | ((b.obj_p[:, :2] - s['region']).norm(dim=-1) <= c.region_r))
+                placed = placed & (free | ((b.obj_p[:, :2] - s['region']).norm(dim=-1) <= c.region_r))
+            true_now = placed & (self.max_contact <= 2.0)
+            true_ok = torch.where(live, true_now, true_ok)                  # fixed at the tick that ends the episode
+            if self.record:                                                 # stages 1 - 3: end of the policy step, contact of the last physics step only
+                self.contact_last = torch.maximum(self.contact_last, b.contact * f)
+                true_old = placed & (self.contact_last <= 2.0)
             # events: failure first
             ok = self.was_held & (self.hold_p >= c.hold_time) & (li_now >= 1 + 0.004 / c.lift) & (sd >= goal_sd)
             if region:
@@ -394,14 +432,15 @@ class GraspEnv:
             ev = torch.where(table, 2, torch.where(lost & ~self.was_held, 3, torch.where(lost, 4, torch.where(ok, 1, 0))))
             new = live & (ev > 0)
             reason = torch.where(new, ev, reason)
-            self._sum(f, now_ir, by_obj, by_tab, got, p, v, J[:, k], jr, j_act, depth, excess, pts, hold, bottom, true_ok, pk, new, st, hit_act, hit_ref)
+            self._sum(f, now_ir, by_obj, by_tab, got, p, v, J[:, k], jr, j_act, depth, excess, pts, hold, bottom, true_now, pk, new, st, hit_act, hit_ref, plan)
             live = live & (ev == 0)
             if self.record:
                 frames.append(dict(p=p.clone(), v=v.clone(), a=self.a_est.clone(), pref=pk, vref=vk, aref=ak, jref=J[:, k], q=q.clone(), ir=self.ir.clone(),
                                    state=st.clone(), obj=b.obj_p.clone(), axis=b.obj_axis.clone(), depth=depth, excess=excess, contact=b.contact_max.clone(), held=hold.clone(), hit_ref=hit_ref, hit_act=hit_act,
                                    live=f > 0, tip1=e1, tip2=e2))
-        # limits broken in the 0.1 s that is executed: never silent (cost, statistics)
-        ex = torch.stack([(group_norms(x) / self.planner.lim[i]).amax((1, 2)) for i, x in enumerate((V, A, J))], -1).amax(-1)
+        # limits broken in the part of the 0.1 s that is executed (until the end of the episode): never silent (cost, statistics)
+        ex = torch.stack([(group_norms(x) / self.planner.lim[i]).amax(-1) for i, x in enumerate((V, A, J))], -1).amax(-1)
+        ex_all, ex = ex.amax(-1), (ex * torch.stack(ran, 1)).amax(-1)
         parts['limit'] = -c.w_limit * c.dt * (ex > 1.001).float()
         if self.record:
             self._causes(plan, ex)
@@ -414,6 +453,13 @@ class GraspEnv:
             self.j_last = J[:, -1]
             self._add('exec_viol', (ex > 1.001).float())
             self._add('exec_ratio', ex, 'max')
+            self._add('exec_ratio_old', ex_all, 'max')
+            self.S['true_old'] = true_old.float()
+            ahead = self.hist_ok & (st0 == OPEN) & two & (self.eta > 1e-3)
+            late = torch.where(ahead, plan['T1'] - self.eta, 0.)            # planned grasp time put off before the arrival
+            for n, x in dict(late_n=(late > 1e-3).float(), late_s=late.clamp_min(0), eta_steps=ahead.float(), eta_kept=self.eta_kept.float(), eta_free=self.eta_free.float(),
+                             retry=(self.hist_ok & (st0 == OPEN) & two & (self.eta <= 1e-3)).float()).items():
+                self._add(n, x)
             jt, jy = jerk_integral(plan)
             T = plan['T1'] + plan['T2']
             for n, x in dict(plan_jerk_int=jt, plan_jerk_yaw_int=jy, plan_jerk_ms=jt / T, plan_jerk_yaw_ms=jy / T, plan_time=T,
@@ -487,14 +533,10 @@ class GraspEnv:
         z = torch.zeros_like(pe)
         stop = {'c1': plan['c1'], 'c2': quintic(*self.ref, pe, z, z, T), 'T1': 0 * T, 'T2': T, 'single': torch.ones_like(bad), 'pe': pe, 'pm': plan['pm'], 'ratio': r}
         brake, out = bad & (r < plan['ratio']), dict(plan)
-        pick = lambda m, x, y: torch.where(m.view(-1, *([1] * (x.dim() - 1))), x, y)
-        for k, x in stop.items():
-            out[k] = pick(brake, x, out[k])
+        out = self._swap(out, brake, stop)
         if hasattr(self, 'last_plan'):
-            old = Planner.rest_of(self.last_plan, self.cfg.dt)
             keep = bad & self.hist_ok & (self.last_plan['ratio'] <= 1.001)
-            for k in ('c1', 'c2', 'T1', 'T2', 'single', 'pe', 'pm', 'ratio'):
-                out[k] = pick(keep, old[k], out[k])
+            out = self._swap(out, keep, Planner.rest_of(self.last_plan, self.cfg.dt))
             brake = brake & ~keep
             self.n_keep = keep
         self.n_brake = brake
@@ -562,7 +604,7 @@ class GraspEnv:
                     excess_mean=er.mean(-1), excess_int=er.mean(-1) * T, excess_max=ex.amax(-1), hit_share=hit.mean(-1))
 
     # ------------------------------------------------------------------ statistics
-    def _sum(self, f, now_ir, by_obj, by_tab, got, p, v, j, jr, j_act, depth, excess, pts, hold, bottom, true_ok, pref, new, st, hit_act, hit_ref):
+    def _sum(self, f, now_ir, by_obj, by_tab, got, p, v, j, jr, j_act, depth, excess, pts, hold, bottom, true_ok, pref, new, st, hit_act, hit_ref, plan):
         if not self.record:
             return
         s, b, dt = self.scene, self.back, self.cfg.tick
@@ -574,6 +616,12 @@ class GraspEnv:
         a('closed', (st > 0).float(), 'max')
         a('v_at_ir', now_ir.float() * sp, 'max')
         self._add('yaw_at_ir', now_ir * f * p[:, 3])
+        a('yaw_err_ir', now_ir.float() * wrap(plan['pm'][:, 3] - p[:, 3]).abs(), 'max')
+        # standing still in front of the grasp point: open, slower than 0.02 m/s, 0.02 - 0.15 m away
+        dist = (p[:, :3] - self.grasp_p).norm(dim=-1)
+        self.stall_t = torch.where((st == OPEN) & (sp < 0.02) & (dist > 0.02) & (dist < 0.15), self.stall_t + dt, 0.)
+        a('stall_max', self.stall_t, 'max')
+        a('excess_ref_max', ((-self.map.sdf(self.points(pref, b.q)[..., :2])).amax(-1) - self.obj_depth - self.cfg.d_allow).clamp_min(0), 'max')
         a('v_at_hold', got.float() * sp, 'max')
         a('proxy_grasp', self.was_held.float(), 'max')
         a('true_grasp', (self.hold_t > 0.1).float(), 'max')
