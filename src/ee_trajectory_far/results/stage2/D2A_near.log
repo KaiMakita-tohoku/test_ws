@@ -1,0 +1,117 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798217714.373611 1865274 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798217714.373666 1865274 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_train.py:143: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  row = dict(transitions=n, level=a.levels[lv], seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, true_grasp=float(ended['grasp']) / tot, true_success=float(ended['true']) / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+    327680 L-2 rew -0.645 true grasp 0.00 true success 0.00 table:0.15 pushed:0.06 empty:0.01 drop:0.00 outside:0.36 timeout:0.43 std 0.50 lr 3.8e-04 T 0.88 v 0.33 8196/s
+EVAL   0.52M L-2  mean action: true grasp 0.4 success 0.0 IR 0.5 {'table': 473, 'pushed': 402, 'empty': 3, 'outside': 391, 'timeout': 2827}
+    655360 L-2 rew -0.659 true grasp 0.00 true success 0.00 table:0.60 pushed:0.28 empty:0.01 drop:0.00 outside:0.11 timeout:0.00 std 0.49 lr 5.8e-04 T 0.84 v 0.29 7917/s
+    983040 L-2 rew -0.400 true grasp 0.01 true success 0.00 table:0.62 pushed:0.23 empty:0.01 drop:0.00 outside:0.01 timeout:0.13 std 0.48 lr 1.7e-04 T 0.86 v 0.22 7887/s
+EVAL   0.98M L-2  mean action: true grasp 1.5 success 0.0 IR 2.0 {'success': 1, 'table': 120, 'pushed': 2519, 'empty': 25, 'drop': 7, 'timeout': 1424}
+   1310720 L-2 rew -0.418 true grasp 0.02 true success 0.00 table:0.56 pushed:0.31 empty:0.01 drop:0.00 outside:0.00 timeout:0.11 std 0.46 lr 5.8e-04 T 0.87 v 0.19 7670/s
+EVAL   1.51M L-2  mean action: true grasp 44.1 success 1.6 IR 48.9 {'success': 64, 'table': 473, 'pushed': 1800, 'empty': 33, 'drop': 11, 'timeout': 1715}
+   1638400 L-2 rew -0.416 true grasp 0.01 true success 0.00 table:0.49 pushed:0.48 empty:0.03 drop:0.01 outside:0.00 timeout:0.00 std 0.45 lr 3.8e-04 T 0.85 v 0.23 7647/s
+   1966080 L-2 rew -0.202 true grasp 0.30 true success 0.00 table:0.27 pushed:0.42 empty:0.04 drop:0.01 outside:0.00 timeout:0.26 std 0.44 lr 3.8e-04 T 1.09 v 0.31 7204/s
+EVAL   1.97M L-2  mean action: true grasp 92.5 success 1.6 IR 93.2 {'success': 55, 'pushed': 279, 'empty': 21, 'drop': 6, 'timeout': 3735}
+   2293760 L-2 rew -0.062 true grasp 0.71 true success 0.01 table:0.10 pushed:0.18 empty:0.02 drop:0.01 outside:0.00 timeout:0.68 std 0.43 lr 3.8e-04 T 1.22 v 0.27 7396/s
+EVAL   2.49M L-2  mean action: true grasp 99.5 success 10.6 IR 99.7 {'success': 401, 'pushed': 13, 'empty': 3, 'timeout': 3679}
+   2621440 L-2 rew -0.019 true grasp 0.19 true success 0.00 table:0.35 pushed:0.41 empty:0.10 drop:0.14 outside:0.00 timeout:0.00 std 0.43 lr 1.7e-04 T 1.03 v 0.34 7247/s
+   2949120 L-2 rew 0.120 true grasp 0.86 true success 0.47 table:0.05 pushed:0.07 empty:0.01 drop:0.01 outside:0.00 timeout:0.33 std 0.42 lr 1.1e-04 T 1.40 v 0.36 7200/s
+EVAL   3.01M L-2  mean action: true grasp 100.0 success 51.5 IR 100.0 {'success': 1891, 'drop': 1, 'timeout': 2204}
+   3276800 L-2 rew 0.241 true grasp 0.95 true success 0.27 table:0.01 pushed:0.03 empty:0.01 drop:0.00 outside:0.00 timeout:0.68 std 0.42 lr 1.7e-04 T 1.30 v 0.39 7479/s
+EVAL   3.54M L-2  mean action: true grasp 100.0 success 85.9 IR 100.0 {'success': 3539, 'pushed': 1, 'timeout': 556}
+   3604480 L-2 rew 0.802 true grasp 0.04 true success 0.00 table:0.20 pushed:0.63 empty:0.13 drop:0.03 outside:0.00 timeout:0.00 std 0.42 lr 2.6e-04 T 0.83 v 0.29 8225/s
+   3932160 L-2 rew 0.285 true grasp 0.94 true success 0.77 table:0.01 pushed:0.03 empty:0.01 drop:0.00 outside:0.00 timeout:0.08 std 0.41 lr 1.7e-04 T 1.30 v 0.46 7288/s
+EVAL   4.06M L-2  mean action: true grasp 99.7 success 90.5 IR 100.0 {'success': 4095, 'empty': 1}
+LEVEL L-1 from 4063232
+   4259840 L-1 rew 0.179 true grasp 0.56 true success 0.49 table:0.01 pushed:0.38 empty:0.05 drop:0.01 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.20 v 0.48 7395/s
+   4587520 L-1 rew 0.373 true grasp 0.84 true success 0.75 table:0.01 pushed:0.14 empty:0.01 drop:0.00 outside:0.00 timeout:0.03 std 0.41 lr 1.1e-04 T 1.09 v 0.46 7542/s
+EVAL   4.59M L-1  mean action: true grasp 87.8 success 85.2 IR 88.1 {'success': 3596, 'pushed': 486, 'empty': 14}
+   4915200 L-1 rew 0.491 true grasp 0.66 true success 0.58 table:0.03 pushed:0.29 empty:0.03 drop:0.00 outside:0.00 timeout:0.07 std 0.41 lr 5.1e-05 T 0.96 v 0.48 7620/s
+EVAL   4.98M L-1  mean action: true grasp 94.3 success 90.0 IR 94.6 {'success': 3868, 'pushed': 222, 'empty': 6}
+EVAL   4.98M L-2  mean action: true grasp 99.9 success 91.3 IR 100.0 {'success': 4094, 'timeout': 2}
+LEVEL L0 from 4980736
+   5242880 L0 rew 0.385 true grasp 0.99 true success 0.90 table:0.00 pushed:0.00 empty:0.00 drop:0.00 outside:0.00 timeout:0.05 std 0.40 lr 2.6e-04 T 1.18 v 0.53 7703/s
+EVAL   5.51M L0   mean action: true grasp 100.0 success 97.1 IR 100.0 {'success': 4095, 'pushed': 1}
+   5570560 L0 rew 0.113 true grasp 0.00 true success 0.00 table:0.00 pushed:0.00 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 7.6e-05 T 0.99 v 0.66 9993/s
+   5898240 L0 rew 0.552 true grasp 0.72 true success 0.69 table:0.07 pushed:0.17 empty:0.03 drop:0.00 outside:0.00 timeout:0.02 std 0.40 lr 2.6e-04 T 0.91 v 0.58 7656/s
+EVAL   6.03M L0   mean action: true grasp 100.0 success 98.2 IR 100.0 {'success': 4096}
+LEVEL L1 from 6029312
+   6225920 L1 rew 0.346 true grasp 0.17 true success 0.16 table:0.09 pushed:0.70 empty:0.05 drop:0.01 outside:0.00 timeout:0.00 std 0.40 lr 1.7e-04 T 1.01 v 0.59 7534/s
+   6553600 L1 rew 0.325 true grasp 0.79 true success 0.75 table:0.02 pushed:0.18 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 7.6e-05 T 1.09 v 0.63 7686/s
+EVAL   6.55M L1   mean action: true grasp 93.6 success 92.5 IR 93.8 {'success': 3834, 'table': 1, 'pushed': 256, 'empty': 4, 'timeout': 1}
+   6881280 L1 rew 0.351 true grasp 0.97 true success 0.91 table:0.00 pushed:0.03 empty:0.00 drop:0.00 outside:0.00 timeout:0.01 std 0.39 lr 1.0e-05 T 1.17 v 0.61 7811/s
+EVAL   7.08M L1   mean action: true grasp 97.5 success 96.2 IR 97.5 {'success': 3993, 'table': 1, 'pushed': 100, 'empty': 2}
+LEVEL L2 from 7077888
+   7208960 L2 rew 0.036 true grasp 0.00 true success 0.00 table:0.04 pushed:0.94 empty:0.02 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 7.6e-05 T 1.17 v 0.73 8100/s
+   7536640 L2 rew 0.183 true grasp 0.84 true success 0.79 table:0.02 pushed:0.14 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 1.1e-04 T 1.17 v 0.68 7851/s
+EVAL   7.60M L2   mean action: true grasp 90.8 success 89.1 IR 91.0 {'success': 3718, 'table': 2, 'pushed': 367, 'empty': 8, 'drop': 1}
+   7864320 L2 rew 0.212 true grasp 0.68 true success 0.64 table:0.06 pushed:0.24 empty:0.02 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 1.1e-04 T 1.11 v 0.65 7537/s
+EVAL   8.13M L2   mean action: true grasp 93.3 success 91.1 IR 93.5 {'success': 3815, 'table': 1, 'pushed': 266, 'empty': 4, 'drop': 4, 'timeout': 6}
+   8192000 L2 rew 0.028 true grasp 0.00 true success 0.00 table:0.00 pushed:0.00 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 1.1e-04 T 1.22 v 0.65 9837/s
+   8519680 L2 rew 0.216 true grasp 0.93 true success 0.89 table:0.01 pushed:0.05 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 1.1e-04 T 1.18 v 0.70 7652/s
+EVAL   8.65M L2   mean action: true grasp 92.9 success 90.8 IR 93.3 {'success': 3805, 'table': 2, 'pushed': 273, 'empty': 13, 'drop': 3}
+   8847360 L2 rew 0.152 true grasp 0.09 true success 0.08 table:0.15 pushed:0.68 empty:0.09 drop:0.01 outside:0.00 timeout:0.00 std 0.39 lr 1.7e-04 T 1.08 v 0.69 7803/s
+   9175040 L2 rew 0.174 true grasp 0.74 true success 0.72 table:0.06 pushed:0.19 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.39 lr 1.7e-04 T 1.14 v 0.69 7690/s
+EVAL   9.18M L2   mean action: true grasp 95.0 success 92.9 IR 95.0 {'success': 3885, 'table': 6, 'pushed': 199, 'empty': 2, 'timeout': 4}
+   9502720 L2 rew 0.283 true grasp 0.94 true success 0.90 table:0.01 pushed:0.05 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.38 lr 1.7e-04 T 1.15 v 0.70 7463/s
+EVAL   9.70M L2   mean action: true grasp 95.7 success 94.0 IR 95.8 {'success': 3920, 'table': 15, 'pushed': 147, 'empty': 3, 'timeout': 11}
+   9830400 L2 rew 0.056 true grasp 0.01 true success 0.00 table:0.30 pushed:0.68 empty:0.02 drop:0.01 outside:0.00 timeout:0.00 std 0.38 lr 1.7e-04 T 1.19 v 0.72 8473/s
+EVAL   9.96M L2   mean action: true grasp 96.1 success 94.5 IR 96.2 {'success': 3935, 'table': 24, 'pushed': 130, 'empty': 2, 'timeout': 5}
+EVAL   9.96M L-2  mean action: true grasp 100.0 success 92.4 IR 100.0 {'success': 3666, 'pushed': 1, 'empty': 1, 'timeout': 428}
+EVAL   9.96M L-1  mean action: true grasp 99.8 success 95.3 IR 99.9 {'success': 3854, 'pushed': 5, 'empty': 1, 'timeout': 236}
+EVAL   9.96M L0   mean action: true grasp 100.0 success 96.4 IR 100.0 {'success': 3909, 'timeout': 187}
+EVAL   9.96M L1   mean action: true grasp 99.7 success 97.9 IR 99.8 {'success': 4047, 'table': 3, 'pushed': 6, 'timeout': 40}
+EVAL   9.96M L2   mean action: true grasp 96.1 success 94.5 IR 96.2 {'success': 3935, 'table': 24, 'pushed': 130, 'empty': 2, 'timeout': 5}
+finished 9961472 transitions 3063 s, stopped by: budget level L2

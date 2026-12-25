@@ -140,6 +140,65 @@ def figures(a, runs):
     print('figures in', FE.OUT)
 
 
+def stage2(a, runs):
+    """Learning by level and grasps in motion (results/stage2)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 9})
+    D = FE.OUT / 'stage2'
+    run = D / 'D2A_near'
+    L, V = ([json.loads(x) for x in open(run / f)] for f in ('log.jsonl', 'eval.jsonl'))
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
+    t = [r['transitions'] / 1e6 for r in L]
+    smooth = lambda k: np.convolve(np.pad([r[k] for r in L], 2, 'edge'), np.ones(5) / 5, 'valid')
+    now, cur = [], None
+    for v in V:                                                             # evaluations of the level being trained
+        lv = next((r['level'] for r in reversed(L) if r['transitions'] <= v['transitions']), None)
+        if v['level'] == lv:
+            now.append(v)
+    q = ax[0]
+    for k, c, n in (('grasp', '#257de0', 'true grasp'), ('success', '#f47230', 'true success')):
+        q.plot([v['transitions'] / 1e6 for v in now], [100 * v[k] for v in now], 'o-', color=c, ms=5, lw=1.8, label=n + ', mean action')
+        q.plot(t, 100 * smooth('true_' + k), color=c, lw=1, alpha=.5, label=n + ', while exploring')
+    q.set(title='share of episodes [%], level being trained', ylim=(0, 102))
+    for k, c in (('table', '#257de0'), ('pushed', '#f47230'), ('empty', '#19a06e'), ('drop', '#a04fc4'), ('outside', '#7a7a7a'), ('timeout', '#c9a100')):
+        ax[1].plot(t, 100 * smooth(k), color=c, lw=1.5, label=k)
+    ax[1].set(title='failed episodes while exploring [%]')
+    for k, c in (('r_progress', '#257de0'), ('r_grasp', '#19a06e'), ('r_in_depth', '#f47230'), ('r_jerk', '#a04fc4'), ('r_fail', '#7a7a7a')):
+        ax[2].plot(t, smooth(k), color=c, lw=1.5, label=k)
+    ax[2].set(title='reward terms per step')
+    for q in ax:
+        q.grid(color='#e8e7e3')
+        q.set_xlabel('million transitions')
+        q.legend(frameon=False, fontsize=7.5)
+        for r0, r1 in zip(L, L[1:]):
+            if r0['level'] != r1['level']:
+                q.axvline(r0['transitions'] / 1e6, color='#191919', lw=.8, ls=':')
+    y = 3
+    for lv in dict.fromkeys(r['level'] for r in L):
+        ax[0].text(next(r['transitions'] for r in L if r['level'] == lv) / 1e6, y, ' ' + lv, fontsize=9, color='#191919')
+    fig.suptitle('D2-A, one seed, from near starts outwards. Dotted: next level', fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, .95))
+    fig.savefig(D / 'learning.png', dpi=110)
+
+    P = json.load(open(D / 'passing.json'))
+    fig, ax = plt.subplots(2, 2, figsize=(10, 8))
+    for q, (n, key, ttl) in zip(ax.flat, (('on_yaw', 'yaw', 'goes on, yaw error [deg]'), ('back_yaw', 'yaw', 'turns back, yaw error [deg]'), ('on_side', 'side_mm', 'goes on, lateral offset [mm]'), ('back_side', 'side_mm', 'turns back, lateral offset [mm]'))):
+        X, Y = sorted({r[key] for r in P[n]}), sorted({r['speed'] for r in P[n]})
+        Z = np.array([[next(100 * r['carried'] for r in P[n] if r[key] == x and r['speed'] == y_) for x in X] for y_ in Y])
+        im = q.imshow(Z, origin='lower', cmap='Blues', vmin=0, vmax=100, aspect='auto')
+        for i in range(len(Y)):
+            for j in range(len(X)):
+                q.text(j, i, f'{Z[i, j]:.0f}', ha='center', va='center', fontsize=8.5, color='white' if Z[i, j] > 60 else '#191919')
+        q.set(xticks=range(len(X)), xticklabels=X, yticks=range(len(Y)), yticklabels=Y, title=ttl, ylabel='commanded speed [m/s]')
+    fig.colorbar(im, ax=ax.ravel().tolist(), fraction=.03, pad=.02)
+    fig.suptitle('Object still carried 0.5 s and longer after a grasp in motion [%]. Scripted diagnosis of the gripper, not a policy', fontsize=10)
+    fig.savefig(D / 'passing.png', dpi=110, bbox_inches='tight')
+    print('figures in', D)
+
+
 # ------------------------------------------------------------------ videos
 def pick(k, l):
     """Lanes for the videos asked for: closest start to the condition, a success if there is one."""

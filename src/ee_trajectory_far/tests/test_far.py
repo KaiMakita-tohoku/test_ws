@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from far_config import LEVELS, make  # noqa: E402
+from far_config import LEVELS, make, replace  # noqa: E402
 import far_eval as FE  # noqa: E402
 import gripper as G  # noqa: E402
 from far_base import Script, route  # noqa: E402
@@ -92,7 +92,7 @@ def test_actions_respect_the_limits():
 
 
 def test_replanning_is_c2_and_the_fallback_is_honest():
-    e = env_of('L4', 2048)
+    e = env_of('L4', 2048, act_share=1.5, t_pred=(.5, 2.))                  # requests far beyond the limits
     n = dict(kept=0, braked=0, unsafe=0, steps=0, viol=0)
     for _ in range(60):
         ref = [x.clone() for x in e.ref]
@@ -178,7 +178,11 @@ def test_time_over_and_push_end_the_episode():
     p = torch.cat((o + rot2(torch.zeros(64, device=DEV), torch.tensor([[-.03, .042, 0.]], device=DEV).expand(64, 3)), torch.zeros(64, 1, device=DEV)), -1)
     e.ref = [p, 0 * p, 0 * p]
     e.hist_ok[:] = False
-    r, te, _, i = e.step_plan(e.make_plan(torch.zeros(64, 9, device=DEV)))
+    for k in range(4):                                                      # not at once: the beam may still react
+        r, te, _, i = e.step_plan(e.make_plan(torch.zeros(64, 9, device=DEV)))
+        assert te.any() == (k == 3) or k == 2
+        if te.all():
+            break
     assert (i['reason'] == REASONS.index('pushed')).float().mean() > .9, i['reason']
 
 
@@ -275,6 +279,129 @@ def test_d3_candidates_are_kept_in_the_world():
     b[:, [12, 14]] -= .7 / math.pi
     e.make_plan(b)
     assert (e.cand[:, :3] - old[:, :3]).abs().max() < 1e-5 and wrap(e.cand[:, [3, 5]] - old[:, [3, 5]]).abs().max() < 1e-4 and e.cand_upd.max() < 1e-2
+
+
+def test_near_starts_are_open_empty_and_clear():
+    for l in ('L-2', 'L-1'):
+        e = env_of(l, 8192)
+        s, p = e.scene, e.ref[0]
+        i, pts = e.start_info(), e.points(p, torch.full((e.N, 2), G.TRAVEL, device=DEV))
+        good = s['start_ok'] > 0
+        r = pts - s['obj'][:, None]
+        gap = torch.maximum(r[..., :2].norm(dim=-1) - s['d'][:, None] / 2, r[..., 2].abs() - s['h'][:, None] / 2).amin(-1)
+        assert good.float().mean() > .999 and (gap[good] > .009).all() and not e.map.hits(pts)[good].any() and (e.grip.state == 0).all()
+        assert not G.segment_cylinder(*G.ir_segment(p, torch.full((e.N, 2), G.TRAVEL, device=DEV)), s['obj'], torch.tensor([[0., 0., 1.]], device=DEV).expand(e.N, 3), s['d'] / 2, s['h'])[good].any()
+        assert ((-e.map.sdf(pts[..., :2])).amax(-1)[good] <= e.cfg.start_depth + 1e-4).all() and i['i_dist'].min() >= e.cfg.r0[0] - 1e-3
+        assert i['i_yaw'].abs().max() * 180 / math.pi <= e.cfg.yaw0 + .1 and torch.histc(p[:, 3], 8, -math.pi, math.pi).min() > 600        # no preferred direction in the world
+
+
+def test_capture_distance_knows_front_side_and_back():
+    e = env_of('L-2', 8, obj_d=(.04, .04))
+    f = lambda x, y=0., z=0.: float(e.capture(torch.tensor([[x, y, z]], device=DEV).expand(8, 3))[0])
+    assert f(G.IR_X) < 1e-6 and f(.08) < f(.12) and f(.08, .01) < f(.08, .02)
+    assert f(.012, .06) > f(.08, .06) - .05 and f(.012, .06) > f(.09) and f(-.09) > f(-.05) and f(.05, .06) > f(.08)
+    assert abs(f(.05, .03) - f(.05, -.03)) < 1e-6 and f(.012, 0, .05) > .09
+
+
+def test_reward_order_near_the_object():
+    """Grasping has to be worth more than every failure, even without leaving afterwards; standing still is the worst way to end but knocking is no way out."""
+    import far_diag as D
+    v = {}
+    for m, kw in {'success': {}, 'grasp, stays': dict(leave=False), 'knocks': dict(off=(0, .045, 0)), 'side': dict(dyaw=90)}.items():
+        e = env_of('L-2', 128)
+        with torch.inference_mode():
+            v[m] = float(FE.rollout(e, D.Reach(e, **kw))['discounted'].mean())
+    assert v['success'] > v['grasp, stays'] + 5 and v['grasp, stays'] > max(v['knocks'], v['side']) + 2, v
+
+
+def _commit(e, on=1., **k):
+    a = torch.zeros(e.N, 17, device=DEV)
+    a[:, 16] = on
+    for i, x in k.items():
+        a[:, int(i[1:])] = x
+    return a
+
+
+def test_d3g_runs_through_its_candidate():
+    e = env_of('L-1', 1024, method='D3G')
+    a = _commit(e, a8=.5, a13=-.6, a14=.3, a15=-.2)
+    loc = e.make_plan(_commit(e, -1., a8=.5))
+    assert not e.commit.any() and loc['single'].all()                       # switch off: the free local plan of D2-A
+    pl = e.make_plan(a)
+    on = e.commit
+    assert on.float().mean() > .5 and (pl['ratio'][on] <= 1.001).all() and (pl['T1'][on] <= e.cfg.c_time[1] + 1e-4).all() and (~pl['single'])[on].all()
+    s = Planner.sample(pl, pl['T1'][:, None] - 1e-4)
+    q = e.cand
+    assert (s[0][:, 0, :3] - q[:, :3])[on].abs().max() < 1e-3 and wrap(s[0][:, 0, 3] - q[:, 3])[on].abs().max() < 1e-2
+    want = q[:, 4:5] * torch.stack((torch.cos(q[:, 3]), torch.sin(q[:, 3])), -1)
+    assert (s[1][:, 0, :2] - want)[on].abs().max() < 1e-2
+    end = Planner.sample(pl, (pl['T1'] + pl['T2'])[:, None] - 1e-4)[1][:, 0, :2]
+    assert (end - q[:, 6:7] * torch.stack((torch.cos(q[:, 5]), torch.sin(q[:, 5])), -1))[on].abs().max() < 1e-2      # leaves in motion
+    # out of reach: the switch has no effect
+    f = env_of('L2', 1024, method='D3G')
+    f.make_plan(_commit(f))
+    d = f.start_info()['i_dist']
+    assert not f.commit[d > 2.2].any()
+
+
+def test_d3g_is_continuous_and_cannot_put_the_grasp_off():
+    e = env_of('L-1', 1024, method='D3G')
+    g, used, eta_free = torch.Generator(DEV).manual_seed(1), 0, 0
+    for _ in range(40):
+        ref, eta, was, st = [x.clone() for x in e.ref], e.eta.clone(), e.commit.clone(), e.grip.state.clone()
+        a = .5 * torch.randn(e.N, 17, device=DEV, generator=g)
+        a[:, 16] += .8
+        pl = e.make_plan(a)
+        both = was & e.commit & (st == 0) & (eta > 1e-3)
+        assert (pl['T1'] <= eta + e.cfg.c_slack + 1e-3)[both].all()
+        used += int(both.sum())
+        _, te, _, i = e.step_plan(pl)
+        s0 = Planner.sample(i['plan'], torch.zeros(e.N, 1, device=DEV))
+        for x, y, tol in zip(s0, ref, (1e-4, 1e-3, 1e-2)):
+            assert (x[:, 0] - y).abs().max() < tol
+        e.reset(te)
+    assert used > 1000
+
+
+def test_d3g_probability_and_ppo():
+    e, alg = _d3('D3G', 256)
+    obs, net = e.get_observations(), alg.actor
+    a = alg.act(obs)
+    old = alg.transition.actions_log_prob.clone()
+    net(obs, stochastic_output=True)
+    assert a.shape[1] == 17 and (net.get_output_log_prob(a) - old).abs().max() < 1e-3
+    alg.train_mode()
+    with torch.inference_mode():
+        for _ in range(e.cfg.rollout):
+            obs, r, d, ex = e.step(alg.act(obs))
+            alg.process_env_step(obs, r, d, {})
+        alg.compute_returns(obs)
+    assert all(math.isfinite(v) for v in alg.update().values())
+
+
+def test_yaw_count_is_moved_by_full_turns_without_a_change():
+    e = env_of('L3', 256)
+    e.ref[0][:, 3] = e.back.p[:, 3] = 1.39 * math.pi
+    a = torch.zeros(256, 9, device=DEV)
+    a[:, 3], a[:, 7] = 1., 1.
+    seen = False
+    for _ in range(12):
+        o0 = e.last_plan
+        _, _, _, i = e.step_plan(e.make_plan(a))
+        end = Planner.sample(i['plan'], torch.full((256, 1), .1, device=DEV))
+        rest = Planner.sample(Planner.rest_of(e.last_plan, .1), torch.zeros(256, 1, device=DEV))
+        assert wrap(end[0][:, 0, 3] - e.ref[0][:, 3]).abs().max() < 1e-4 and (rest[0][:, 0] - e.ref[0]).abs().max() < 1e-3 and e.ref[0][:, 3].abs().max() < 1.5 * math.pi
+        seen |= bool((end[0][:, 0, 3] - e.ref[0][:, 3]).abs().max() > 6)
+    assert seen
+
+
+def test_levels_do_not_leave_settings_behind():
+    from far_train import at_level
+    from far_config import asdict
+    c = make(**LEVELS['L-2'])
+    for l in LEVELS:
+        if l != 'L5':
+            assert asdict(at_level(c, l, {})) == asdict(make(**LEVELS[l])), l
 
 
 def test_yaw_and_translation_limits_are_separate():
@@ -377,8 +504,19 @@ def physics():
             rows.append((v0, float(tick.float().mean()), float(mid.float().mean()), float(back.held().float().mean())))
             print(f'     pass at {v0} m/s: IR at the ticks {rows[-1][1]:.3f}, with half ticks {rows[-1][2]:.3f}, held afterwards {rows[-1][3]:.3f}', flush=True)
         check('IR sees the object at every speed', all(r[2] == 1 for r in rows if r[0] <= 1.), str([r[2] for r in rows]))
+        # 3b more than one full turn: the yaw joint wraps at 2 pi
+        f = FarEnv(make(**{**LEVELS['L3'], 'num_envs': N, 'seed': 5, 'max_time': 25.}), DEV, back, record=True)
+        act = torch.zeros(N, 9, device=DEV)
+        act[:, 3] = act[:, 7] = torch.where(line % 2 == 0, 1., -1.)
+        worst, turned = 0., torch.zeros(N, device=DEV)
+        f.cfg = replace(f.cfg, z_hi=9., z_lo=-9.)
+        for _ in range(90):
+            _, te, _, i = f.step_plan(f.make_plan(act))
+            worst = max(worst, float(torch.stack([(x['p'][:, :3] - x['pref'][:, :3]).norm(dim=-1) for x in i['frames']]).max()))
+            turned += i['frames'][-1]['v'][:, 3] * .1
+        check('turning past 360 deg', worst < .003 and turned.abs().min() > 6.5, f'turned at least {float(turned.abs().min()) * 57.3:.0f} deg, position error {1000 * worst:.2f} mm')
         # 4 whole task by contact only
-        for l, m in (('L2', 'B1'), ('L4', 'B3')):
+        for l, m in (('L-2', 'B0'), ('L2', 'B3'), ('L4', 'B3')):
             f = FarEnv(make(**{**LEVELS[l], 'num_envs': N, 'seed': 5}), DEV, back, record=True)
             r = FE.one(FE.rollout(f, Script(f, m)))
             print(FE.line(l, m, r), flush=True)

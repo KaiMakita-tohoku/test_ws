@@ -1,16 +1,23 @@
-"""PPO (RSL-RL 5) for D2-A, one level per process.
+"""PPO (RSL-RL 5) with levels in one process.
 
-  python far_train.py --out results/L0 --level L0 --transitions 5000000
-  python far_train.py --out results/L1 --level L1 --init results/L0/model.pt --transitions 7500000     # cumulative count
+  python far_train.py --out results/stage2/D2A_near --levels L-2 L-1 L0 L1 L2 --transitions 10000000 --gate 5
+  python far_train.py --out ... --levels L0 --init <model.pt> --transitions 7500000                 # cumulative count
+
+Mean-action evaluation on a fixed set every --eval-every transitions. Next level after two evaluations in a row with true grasp >= 80 % and true success
+>= 70 %; a level once passed is evaluated again at the marks. --gate M: stop at M million transitions if the true grasp hardly ever happens.
+The count never exceeds --transitions: a rollout that would is not started.
 """
 import argparse
 import json
+import math
+import os
+import sys
 import time
 from pathlib import Path
 
 import torch
 
-from far_config import LEVELS, make, parse_set, run_info
+from far_config import LEVELS, make, parse_set, replace, run_info
 from far_env import REASONS, FarEnv
 
 
@@ -36,17 +43,25 @@ def load_policy(path, env, c):
     return lambda e: net(e.get_observations())
 
 
+def at_level(c, level, over):
+    return replace(c, **{**{k: tuple(v) if isinstance(v, list) else v for k, v in LEVELS[level].items()}, **over})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
-    ap.add_argument('--level', choices=tuple(LEVELS), default='L0')
-    ap.add_argument('--transitions', type=int, default=5_000_000, help='cumulative over --init')
-    ap.add_argument('--minutes', type=float, default=30)
+    ap.add_argument('--levels', nargs='+', choices=tuple(LEVELS), default=['L0'])
+    ap.add_argument('--transitions', type=int, default=5_000_000, help='cumulative over --init, never exceeded')
+    ap.add_argument('--minutes', type=float, default=90)
     ap.add_argument('--init')
-    ap.add_argument('--save-at', type=float, nargs='*', default=[])
+    ap.add_argument('--eval-every', type=float, default=.5, help='million transitions')
+    ap.add_argument('--marks', type=float, nargs='*', default=[1, 2, 5, 10], help='checkpoints and evaluation of all levels passed so far')
+    ap.add_argument('--gate', type=float, default=0, help='million transitions')
     ap.add_argument('--set', nargs='*')
     a = ap.parse_args()
-    c = make(**{**LEVELS[a.level], **parse_set(a.set)})
+    over = {k: tuple(v) if isinstance(v, list) else v for k, v in parse_set(a.set).items()}
+    lv = 0
+    c = make(**{**LEVELS[a.levels[0]], **over})
     out = Path(a.out)
     assert not (out.exists() and any(out.iterdir())), f'{out} is not empty'
     torch.manual_seed(c.seed)
@@ -57,7 +72,7 @@ def main():
     env = FarEnv(c, 'cuda:0', back)
     out.mkdir(parents=True, exist_ok=True)
     c.save(out / 'config.json')
-    json.dump(run_info(), open(out / 'run.json', 'w'), indent=1)
+    json.dump(dict(**run_info(), levels=a.levels), open(out / 'run.json', 'w'), indent=1)
     alg, n = build(env, c), 0
     if a.init:
         ck = torch.load(a.init, map_location=env.device, weights_only=False)
@@ -65,48 +80,97 @@ def main():
         n = ck['transitions']
         torch.manual_seed(c.seed + n)
         env.gen.manual_seed(c.seed + n)
-    env.reset(torch.ones(env.N, dtype=torch.bool, device=env.device))
-    env.episode_length_buf = torch.randint(0, c.max_steps // 2, (env.N,), device=env.device)          # lanes do not end together
-    env.t = env.episode_length_buf * c.dt
-    marks, obs, t0, log = sorted(x for x in a.save_at if x * 1e6 > n), env.get_observations(), time.time(), open(out / 'log.jsonl', 'w')
-    save = lambda name: torch.save(dict(alg=alg.save(), transitions=n, level=a.level), out / name)
-    it = 0
-    while n < a.transitions and time.time() - t0 < a.minutes * 60:
+
+    def start(level):
+        """New level or back from an evaluation (the simulator is shared): all lanes begin again, not together."""
+        nonlocal c, env
+        c = at_level(c, level, over)
+        gen = env.gen
+        env = FarEnv(c, 'cuda:0', back)
+        env.gen = gen
+        env.reset(torch.ones(env.N, dtype=torch.bool, device=env.device))
+        env.episode_length_buf = torch.randint(0, c.max_steps // 2, (env.N,), device=env.device)
+        env.t = env.episode_length_buf * c.dt
+        return env.get_observations()
+
+    def evaluate(level):
+        import far_eval as FE
+        torch_state = torch.cuda.get_rng_state()
+        e = FarEnv(at_level(c, level, over), 'cuda:0', back, record=True)
+        e.gen.manual_seed(FE.SEED)
+        alg.eval_mode()
+        net = alg.get_policy()
+        with torch.inference_mode():
+            r = FE.one(FE.rollout(e, lambda e_: e_.make_plan(net(e_.get_observations()))))
+        torch.cuda.set_rng_state(torch_state)
+        s = r['success_stats']
+        row = dict(transitions=n, level=level, grasp=r['true_grasp'][0], success=r['success'][0], in_limits=r['success_in_limits'][0], ir=r['ir'], reasons=r['reasons'], jerk=s['jerk_int'] and s['jerk_int'][0], time=s['time'] and s['time'][0], depth=s['depth_max'] and s['depth_max'][0], v_ir=r['reached'].get('speed'), yaw_ir=r['reached'].get('yaw'))
+        ev.write(json.dumps(row) + '\n')
+        ev.flush()
+        print(f"EVAL {n / 1e6:6.2f}M {level:4s} mean action: true grasp {100 * row['grasp']:.1f} success {100 * row['success']:.1f} IR {100 * row['ir']:.1f}", {q: x for q, x in row['reasons'].items() if x}, flush=True)
+        return row
+
+    ev, log = open(out / 'eval.jsonl', 'w'), open(out / 'log.jsonl', 'w')
+    save = lambda name: torch.save(dict(alg=alg.save(), transitions=n, level=a.levels[lv]), out / name)
+    obs, t0, it, good, next_ev = start(a.levels[0]), time.time(), 0, 0, n + a.eval_every * 1e6
+    marks, per, stop, recent = sorted(x for x in a.marks if x * 1e6 > n), c.rollout * c.num_envs, 'budget', []
+    while n + per <= a.transitions and time.time() - t0 < a.minutes * 60:
         alg.train_mode()
         t1, acc, parts, cnt = time.time(), {}, {}, 0
+        ended = dict(grasp=0., true=0.)
         with torch.inference_mode():
             for _ in range(c.rollout):
                 act = alg.act(obs)
+                held = env.was_true.clone()
                 obs, r, done, ex = env.step(act)
                 ex.pop('time_outs')                                         # the time limit is part of the task and observed: a true end
                 alg.process_env_step(obs, r, done, ex)
                 i = env.info
+                ended['grasp'] += ((held | i['true']) & done.bool()).float().sum()
+                ended['true'] += (i['true'] & done.bool()).float().sum()
                 cnt = cnt + torch.bincount(i['reason'], minlength=len(REASONS))
-                for k, x in dict(reward=r, true=i['true'] & (i['reason'] == 1), kept=env.kept, braked=env.braked, unsafe=env.unsafe, corrected=i['plan']['corrected'], plan_time=i['plan']['T2'], clipped=(act.abs() > 1).float().mean(-1), speed=env.back.v[:, :2].norm(dim=-1), held=env.was_held, passed=env.passed).items():
+                for k, x in dict(reward=r, kept=env.kept, braked=env.braked, unsafe=env.unsafe, corrected=i['plan']['corrected'], plan_time=i['plan']['T2'], clipped=(act.abs() > 1).float().mean(-1), speed=env.back.v[:, :2].norm(dim=-1), held=env.was_held).items():
                     acc[k] = acc.get(k, 0) + x.float().mean() / c.rollout
                 for k, x in i['parts'].items():
-                    parts['r_' + k] = parts.get('r_' + k, 0) + x.mean()
+                    parts['r_' + k] = parts.get('r_' + k, 0) + x.mean() / c.rollout
             alg.compute_returns(obs)
         torch.cuda.synchronize()
         t2 = time.time()
         loss = alg.update()
-        t3, it, n = time.time(), it + 1, n + c.rollout * env.N
+        t3, it, n = time.time(), it + 1, n + per
         cnt = cnt.tolist()
         tot = max(sum(cnt[1:]), 1)
-        row = dict(transitions=n, level=a.level, seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, success_true=float(acc.pop('true')) * c.rollout * env.N / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
-                   lr=float(alg.learning_rate), collect_s=t2 - t1, update_s=t3 - t2, throughput=c.rollout * env.N / (t3 - t1), vram_mb=torch.cuda.memory_reserved() / 2 ** 20, **{k: float(v) for k, v in parts.items()}, **{k: float(v) for k, v in loss.items()})
+        row = dict(transitions=n, level=a.levels[lv], seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, true_grasp=float(ended['grasp']) / tot, true_success=float(ended['true']) / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
+                   lr=float(alg.learning_rate), collect_s=t2 - t1, update_s=t3 - t2, throughput=per / (t3 - t1), vram_mb=torch.cuda.memory_reserved() / 2 ** 20, **{k: float(v) for k, v in parts.items()}, **{k: float(v) for k, v in loss.items()})
         log.write(json.dumps(row) + '\n')
         log.flush()
-        print(f"{n:>10d} {a.level} rew {row['reward']:.3f} succ {row['success']:.2f}/{row['success_true']:.2f} held {row['held']:.2f} " + ' '.join(f'{q}:{row[q]:.2f}' for q in REASONS[2:]) + f" std {row['std']:.2f} lr {row['lr']:.1e} keep {row['kept']:.2f} v {row['speed']:.2f} {row['throughput']:.0f}/s", flush=True)
-        if it % 10 == 0:
+        if it % 5 == 0:
+            print(f"{n:>10d} {row['level']} rew {row['reward']:.3f} true grasp {row['true_grasp']:.2f} true success {row['true_success']:.2f} " + ' '.join(f'{q}:{row[q]:.2f}' for q in REASONS[2:]) + f" std {row['std']:.2f} lr {row['lr']:.1e} T {row['plan_time']:.2f} v {row['speed']:.2f} {row['throughput']:.0f}/s", flush=True)
+        mark = marks and n + per > marks[0] * 1e6                           # last rollout that ends at or before the mark
+        if n >= next_ev or mark:
+            next_ev = n + a.eval_every * 1e6
+            e = evaluate(a.levels[lv])
+            recent.append(e)
+            if mark:
+                save(f'model_{marks[0]:g}M.pt')
+                for l in a.levels[:lv]:                                     # forgotten?
+                    evaluate(l)
+                m = marks.pop(0)
+                if a.gate and m == a.gate and lv == 0 and max(x['grasp'] for x in recent[-3:]) < .1:
+                    stop = f'gate at {m} M: true grasp below 10 %'
+                    break
+            good = good + 1 if e['grasp'] >= .8 and e['success'] >= .7 else 0
+            if good >= 2 and lv + 1 < len(a.levels):
+                save(f'model_{a.levels[lv]}.pt')
+                lv, good = lv + 1, 0
+                print('LEVEL', a.levels[lv], 'from', n, flush=True)
+            obs = start(a.levels[lv])
+        if it % 20 == 0:
             save('model.pt')
-        while marks and n >= marks[0] * 1e6:
-            save(f'model_{marks.pop(0):g}M.pt')
     save('model.pt')
-    print('finished', n, 'transitions', round(time.time() - t0), 's', flush=True)
+    evaluate(a.levels[lv])
+    print('finished', n, 'transitions', round(time.time() - t0), 's, stopped by:', stop, 'level', a.levels[lv], flush=True)
     if back is not None:
-        import os
-        import sys
         sys.stdout.flush()
         os._exit(0)
 

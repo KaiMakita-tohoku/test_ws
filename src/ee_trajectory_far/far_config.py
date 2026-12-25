@@ -29,6 +29,8 @@ class Far(Config):
     fan0: float = 30.0                   # start direction within +- fan0 of the outward normal of the nearest edge [deg]; 180: all around
     yaw0: float = 60.0                   # start yaw relative to the bearing of the object [deg]
     start_z: tuple = (0.07, 0.35)
+    start_depth: float = -0.02           # largest depth of any gripper point inside the table outline at the start (< 0: this far outside); > 0: shallow starts above the table
+    start_gap: float = 0.01              # room between gripper and object at the start
     v0: float = 0.0                      # start speed up to this share of the speed limit of the lane, any direction
     a0: float = 0.0                      # start acceleration, share of the limit
     w0: float = 0.0                      # start yaw rate, share of the limit
@@ -48,7 +50,7 @@ class Far(Config):
     t_max: float = 20.0                  # longest segment after stretching (straight baseline over 5 m)
     plan_samples: int = 40
     # action
-    t_pred: tuple = (0.5, 2.0)           # duration of the local plan, log scale
+    t_pred: tuple = (0.5, 1.2)           # duration of the local plan, log scale. Stage 1: up to 2.0, where the same braking request needs 2.5 times the distance (far_diag action)
     act_share: float = 0.5               # largest change of velocity and position asked for, share of what the limits allow within the duration
     # work space of the virtual drive (not a region of the table)
     r_max: float = 8.0
@@ -63,22 +65,25 @@ class Far(Config):
     w_progress: float = 5.0              # potential: share of the start distance covered
     w_near: float = 3.0                  # potential: object between the fingers (gripper frame, any direction)
     near_len: float = 0.20
-    w_grasp: float = 5.0
+    near_form: str = 'mouth'             # 'ball': weighted distance only (stage 1; front, side and back alike) | 'mouth': the object has to enter between the finger tips
+    push_wait: float = 0.3               # a push ends the episode only if the beam has not reacted this long after it (far_diag push: a slightly pushed object is often still caught)
+    push_end: bool = True                # False (diagnosis): the push flag is recorded, the episode goes on
+    w_grasp: float = 10.0                # stage 1: 5, with which grasping and staying was worth less than knocking the object over
     w_lift: float = 2.0
     w_exit: float = 5.0                  # potential: share of the distance object - exit covered while holding
     w_pass: float = 3.0
     w_success: float = 7.0
     w_fail: float = 5.0                  # table contact, bump, empty closing, drop, out of the work space, time over
-    w_contact: float = 7.0               # table contact or object pushed away, on top of w_fail. A failure also pays w_time for the time left: an early end must not save cost
+    w_contact: float = 5.0               # table contact or object pushed away, on top of w_fail. A failure also pays w_time for the time left: an early end must not save cost
     w_ir: float = 2.0                    # once: the beam reacted
-    w_in_t: float = 2.0                  # intrusion: per second inside, saturating at d_s
+    w_in_t: float = 0.5                  # intrusion: per second inside, saturating at d_s; stage 1: 2
     d_s: float = 0.02
-    w_in_d: float = 1.0                  # intrusion: per second, (depth / d_in)^2
+    w_in_d: float = 0.75                 # intrusion: per second, (depth / d_in)^2; stage 1: 1
     d_in: float = 0.10
     w_jerk: float = 10.0                 # translation, per (j / j_ref)^2 s
     w_jerk_yaw: float = 1.0
     j_ref: float = 20.0
-    w_time: float = 0.3
+    w_time: float = 0.1                  # stage 1: 0.3
     w_limit: float = 2.0
     w_req: float = 0.1                   # request beyond the limits
     bump_tol: float = 0.004              # a gripper point this deep inside the known object before the IR reacted: pushed away
@@ -97,21 +102,28 @@ class Far(Config):
     # D3 candidates
     c_speed_in: float = 1.0              # largest entry speed along the gripper axis (0 allowed); passes above 1 m/s hardly hold (tests: physics)
     c_forward: float = 0.02              # TCP along the gripper axis relative to the object axis; beam at +0.012, fingers -0.038 .. 0.038
+    c_lift: float = 0.20                 # D3-G: largest height gained in the second segment
+    c_time: tuple = (0.3, 2.0)           # D3-G: time to the grasp candidate; a candidate that needs longer is not used as a waypoint
+    c_exit_time: float = 1.0             # D3-G: duration of the second segment
+    c_slack: float = 0.05                # D3-G: the planned grasp time may slip by this much per replanning
     c_side_gap: float = 0.003            # room left between object and open finger at the largest lateral offset
 
     @property
     def act_dim(self):
-        return {'D2A': 9, 'D3A': 13, 'D3B': 16}[self.method]
+        return {'D2A': 9, 'D3A': 13, 'D3B': 16, 'D3G': 17}[self.method]
 
 
-_l = dict(v0=0., a0=0., w0=0., obj_corner=0.0, v_max=(1.0, 1.0))
-LEVELS = {'L0': {**_l, 'r0': (1., 2.), 'fan0': 30., 'yaw0': 60., 'exit_r': (1., 2.), 'exit_fan': 75., 'max_time': 12.},
+_l = dict(v0=0., a0=0., w0=0., obj_corner=0.0, v_max=(1.0, 1.0), start_z=(.07, .35), start_depth=-.02)      # every level sets every scene field: levels follow each other in one process
+LEVELS = {'L-2': {**_l, 'r0': (.15, .35), 'fan0': 90., 'yaw0': 15., 'start_z': (.053, .075), 'start_depth': .12, 'exit_r': (1., 2.), 'exit_fan': 75., 'max_time': 8.},
+          'L-1': {**_l, 'r0': (.3, 1.), 'fan0': 60., 'yaw0': 60., 'start_z': (.055, .2), 'start_depth': .05, 'exit_r': (1., 2.), 'exit_fan': 75., 'max_time': 10.},
+          'L0': {**_l, 'r0': (1., 2.), 'fan0': 30., 'yaw0': 60., 'exit_r': (1., 2.), 'exit_fan': 75., 'max_time': 12.},
           'L1': {**_l, 'r0': (1., 3.), 'fan0': 110., 'yaw0': 120., 'exit_r': (1., 2.5), 'exit_fan': 110., 'obj_corner': 0.3, 'max_time': 15.},
           'L2': {**_l, 'r0': (1., 5.), 'fan0': 180., 'yaw0': 180., 'exit_r': (1., 3.), 'exit_fan': 180., 'obj_corner': 0.3, 'max_time': 25.}}
 LEVELS['L3'] = {**LEVELS['L2'], 'v_max': (1., 3.)}
 LEVELS['L4'] = {**LEVELS['L3'], 'v0': .8, 'a0': .5, 'w0': .5}
 LEVELS['L5'] = {**LEVELS['L4'], 'table_w': (0.4, 2.0), 'table_d': (0.4, 1.6), 'obj_d': (0.025, 0.055), 'obj_corner': 0.5}      # sizes outside the training range (evaluation only)
 LEVELS = {k: {**v, 'task': k} for k, v in LEVELS.items()}
+assert all(set(v) - {'table_w', 'table_d', 'obj_d'} == set(LEVELS['L-2']) for v in LEVELS.values())
 
 
 def make(**kw):

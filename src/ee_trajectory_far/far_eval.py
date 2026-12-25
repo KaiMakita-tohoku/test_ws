@@ -123,13 +123,14 @@ def motion(v, x, st, live, K, dt):
         new = ok & (turn | (last.norm(dim=-1) == 0) | ((torch.nn.functional.normalize(vm[:, k], dim=-1) * last).sum(-1) > .3))
         last = torch.where(new[:, None], torch.nn.functional.normalize(vm[:, k], dim=-1), last)
     # distance to the object from which the yaw stays within 10 deg of the yaw at the beam reading
-    off = ((x[..., 3] - yaw[:, None]).abs() > 10 * math.pi / 180) & (t < ir[:, None])
+    off = ((torch.remainder(x[..., 3] - yaw[:, None] + math.pi, 2 * math.pi) - math.pi).abs() > 10 * math.pi / 180) & (t < ir[:, None])
     k = (off * (t + 1)).amax(1).clamp_max(T - 1)
     obj0 = x[:, 0, 5:7]
+    k0 = (i - w).clamp_min(0)                                               # yaw against the direction to the object 0.3 s before the reading
     fast = (t >= shut[:, None]) & (sp > .3) & live
     lo = torch.where(near, sp, 9.).amin(1)
     return dict(turn_ir=pick(on, ang(b0, a1)), turn_grasp=pick(both, ang(b0, a0)), reversals=cnt, v_min_grasp=pick(both, lo), reaccel=pick(both & fast.any(1), (fast.float().argmax(1) - shut) * dt), prep_dist=pick(on, (x[ar, k, :2] - obj0).norm(dim=-1)),
-                v_fwd_ir=pick(on, (vi * fwd).sum(-1)), v_side_ir=pick(on, (vi[:, 0] * -fwd[:, 1] + vi[:, 1] * fwd[:, 0]).abs()), w_ir=pick(on, x[ar, i, 4].abs() * 180 / math.pi), close_time=pick(both, (shut - ir) * dt), close_move=pick(both, (ps[:, :2] - pi[:, :2]).norm(dim=-1)), close_yaw=pick(both, (ps[:, 3] - yaw).abs() * 180 / math.pi),
+                v_fwd_ir=pick(on, (vi * fwd).sum(-1)), v_side_ir=pick(on, (vi[:, 0] * -fwd[:, 1] + vi[:, 1] * fwd[:, 0]).abs()), w_ir=pick(on, x[ar, i, 4].abs() * 180 / math.pi), yaw_ir=pick(on, (torch.remainder(torch.atan2(obj0[:, 1] - x[ar, k0, 1], obj0[:, 0] - x[ar, k0, 0]) - yaw + math.pi, 2 * math.pi) - math.pi).abs() * 180 / math.pi), close_time=pick(both, (shut - ir) * dt), close_move=pick(both, (ps[:, :2] - pi[:, :2]).norm(dim=-1)), close_yaw=pick(both, (torch.remainder(ps[:, 3] - yaw + math.pi, 2 * math.pi) - math.pi).abs() * 180 / math.pi),
                 obj_before_hold=pick(both, (ps[:, 5:7] - obj0).norm(dim=-1)))
 
 
@@ -201,6 +202,9 @@ def one(k):
                kept=float((k['kept'] / st).mean()), braked=float((k['braked'] / st).mean()), unsafe=float((k['unsafe'] / st).mean()), unsafe_episodes=g('unsafe'), corrected=float((k['corrected'] / st).mean()), sim_fault=int(k['fault'].sum()),
                success_stats={q: q3(k[q][ok].float()) for q in Q}, all_stats={q: q3(k[q].float()) for q in ('depth_max', 'in_time', 'contact_table', 'time')}, returned=float(k['return'].mean()), discounted=float(k['discounted'].mean()), parts={q[2:]: round(float(x.mean()), 3) for q, x in k.items() if q.startswith('r_')})
     fin = lambda x: x[x == x]
+    seen = k['t_ir'] > 0                                                    # state at the beam reading, all episodes that got there
+    out['reached'] = dict(n=int(seen.sum()), speed=q3(fin(k['v_at_ir'][seen])), yaw=q3(fin(k['yaw_ir'][seen])), side_speed=q3(fin(k['v_side_ir'][seen])), hold_speed=q3(fin(k['v_at_hold'][k['v_at_hold'] > 0])))
+    out['start_rejected'] = float(k['i_rejected'].mean())
     out['motion'] = {q: q3(fin(k[q][ok])) for q in MOTION}
     out['motion']['directions_defined'] = float((k['turn_grasp'] == k['turn_grasp'])[ok].float().mean()) if ok.any() else None
     if 'cand_steps' in k:
@@ -226,6 +230,8 @@ def report(name):
     D, keys = {}, {}
     for f in sorted(EP.glob('*.pt')):
         l, m = f.stem.split('_', 1)
+        if m.endswith('_v1'):                                               # other speed limits: other episodes
+            l, m = l + '_v1', m[:-3]
         x = torch.load(f, weights_only=False)
         assert torch.equal(keys.setdefault(l, x['k']['i_key']), x['k']['i_key']), f'{f.name}: other initial conditions'
         D.setdefault(l, {})[m] = one(x['k'])

@@ -134,7 +134,8 @@ class Script:
             self.eta = torch.where(nxt, (self.T[ar, self.i.clamp_max(self.M - 1)] + left).clamp_min(.1), torch.where(run, left, self.eta))
         end = self.i >= self.n
         i, j = self.i.clamp_max(self.M - 1), (self.i + 1).clamp_max(self.M - 1)
-        tg = dict(single=end, Tm=self.eta.clamp_min(.02), pm=self.W[ar, i], vm=self.V[ar, i], Te=torch.where(end, zero + .5, self.T[ar, j].clamp_min(self.t_min)), pe=self.W[ar, j])
+        near = lambda w: torch.cat((w[:, :3], (p[:, 3] + wrap(w[:, 3] - p[:, 3]))[:, None]), -1)      # the yaw count of the environment may have been moved by a turn
+        tg = dict(single=end, Tm=self.eta.clamp_min(.02), pm=near(self.W[ar, i]), vm=self.V[ar, i], Te=torch.where(end, zero + .5, self.T[ar, j].clamp_min(self.t_min)), pe=near(self.W[ar, j]))
         return e.plan(tg)
 
 

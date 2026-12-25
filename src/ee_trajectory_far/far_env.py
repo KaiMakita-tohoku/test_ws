@@ -80,9 +80,9 @@ class FarEnv:
         self.back = backend or GeometricBackend(cfg, self.device)
         self.dims = None if self.back.can_resize else self.back.dims
         z = lambda *s: torch.zeros(N, *s, device=self.device)
-        self.scene = dict(centre=z(2), tyaw=z(), half=z(2), top=z(), thick=z(), d=z(), h=z(), m=z(), obj=z(3), edge_n=z(2), region=z(2), v_max=z(), start_ok=z())
+        self.scene = dict(centre=z(2), tyaw=z(), half=z(2), top=z(), thick=z(), d=z(), h=z(), m=z(), obj=z(3), edge_n=z(2), region=z(2), v_max=z(), start_ok=z(), rejected=z())
         self.ref, self.v_prev, self.a_est, self.grasp_p = [z(4), z(4), z(4)], z(4), z(4), z(3)
-        self.STATE = ('t', 'hold_p', 'hold_t', 'z_hold', 'pass_p', 'pass_t', 'pot', 'max_contact', 'lifted', 'upd', 'stall_t', 'contact_last')
+        self.STATE = ('t', 'hold_p', 'hold_t', 'z_hold', 'pass_p', 'pass_t', 'pot', 'max_contact', 'lifted', 'upd', 'stall_t', 'contact_last', 'push_t')
         for k in self.STATE:
             setattr(self, k, z())
         self.first_ir, self.first_hold, self.hist = z() - 1, z() - 1, z(5, 4)
@@ -90,6 +90,7 @@ class FarEnv:
         for k in self.FLAGS:
             setattr(self, k, z().bool())
         self.last_plan, self.S = None, {}
+        self.eta, self.commit = z(), z().bool()                              # D3-G: planned time to the candidate, plan runs through it
         self.cand, self.cand_upd = z(7), z(3)                              # D3: last candidate (world), its change: position, yaw, exit direction
         self.num_envs, self.num_actions, self.max_episode_length = N, cfg.act_dim, cfg.max_steps
         self.episode_length_buf, self.log = torch.zeros(N, dtype=torch.long, device=self.device), {}
@@ -141,8 +142,13 @@ class FarEnv:
         m = OracleMap(s['centre'], s['tyaw'], s['half'], s['top'], s['thick'])
         q = torch.full((N * K, 2), G.TRAVEL, device=dev)
         sdf = m.sdf(self.points(p.flatten(0, 1), q)[..., :2].reshape(N, -1, 2)).view(N, K, -1).amin(-1)
-        ok = (sdf > .02) & (peak <= s['v_max'][:, None]) & (peak_w <= c.v_lim[2])
-        s['start_ok'] = ok.any(-1).float()
+        pt = self.points(p.flatten(0, 1), q).view(N, -1, 3)
+        r3 = pt - s['obj'][:, None]                                          # room to the object cylinder and a clear beam: the gripper starts open and empty
+        gap = torch.maximum(r3[..., :2].norm(dim=-1) - s['d'][:, None] / 2, r3[..., 2].abs() - s['h'][:, None] / 2).view(N, K, -1).amin(-1)
+        beam = rot2(-yaw.flatten(), (s['obj'][:, None, :2] - p[..., :2]).flatten(0, 1)).view(N, K, 2)
+        empty = (gap > c.start_gap) & ~((beam[..., 0].abs() < .06) & (beam[..., 1].abs() < .06))
+        ok = (sdf > -c.start_depth) & empty & ~m.hits(pt).view(N, K, -1).any(-1) & (peak <= s['v_max'][:, None]) & (peak_w <= c.v_lim[2])
+        s['start_ok'], s['rejected'] = ok.any(-1).float(), 1 - ok.float().mean(-1)
         i, ar = torch.where(ok.any(-1), ok.float().argmax(-1), sdf.argmax(-1)), torch.arange(N, device=dev)
         return p[ar, i], v[ar, i], a[ar, i]
 
@@ -167,6 +173,7 @@ class FarEnv:
         for k in self.FLAGS:
             setattr(self, k, getattr(self, k) & ~m)
         self.first_ir, self.first_hold, self.hist = torch.where(m, -1., self.first_ir), torch.where(m, -1., self.first_hold), w(torch.zeros_like(self.hist), self.hist)
+        self.eta, self.commit = torch.where(m, 0., self.eta), self.commit & ~m
         self.cand, self.cand_upd = torch.where(m[:, None], 0., self.cand), torch.where(m[:, None], 0., self.cand_upd)
         self.d0 = torch.where(m, (p[:, :3] - self.grasp_p).norm(dim=-1), getattr(self, 'd0', self.t))
         self.pot = torch.where(m, self._approach(p), self.pot)
@@ -206,7 +213,9 @@ class FarEnv:
             q, on = self.cand, one(self.hist_ok)
             ang = lambda x: torch.stack((torch.sin(x - yaw), torch.cos(x - yaw)), -1)
             parts += [('cand_pos', torch.cat((body(q[:, :3] - p[:, :3]) / .5, body(q[:, :3] - self.grasp_p) / .02), -1) * on * known), ('cand_yaw', ang(q[:, 3]) * on), ('cand_upd', self.cand_upd * on)]
-            if c.method == 'D3B':
+            if c.method == 'D3G':
+                parts += [('commit', one(self.commit)), ('eta', one(self.eta) / c.c_time[1])]
+            if c.method in ('D3B', 'D3G'):
                 parts += [('cand_motion', torch.cat((q[:, 4:5], ang(q[:, 5]), q[:, 6:] / c.v_scale), -1) * on)]
         self.layout = [(k, x.shape[1]) for k, x in parts]
         return torch.cat([x for _, x in parts], -1).clamp(-5, 5)
@@ -218,15 +227,50 @@ class FarEnv:
     def make_plan(self, action):
         """D2-A: one quintic from the reference state to the state asked for, zero acceleration at its end. Only the duration is stretched."""
         if self.cfg.method != 'D2A':                                        # the candidate acts through the network only (far_policy), it is no waypoint
-            q = decode_candidate(self.cfg, action[:, 9:], self.ref[0][:, 3], self.scene)
+            q = decode_candidate(self.cfg, action[:, 9:16], self.ref[0][:, 3], self.scene)
             self.cand_upd = torch.where(self.hist_ok[:, None], torch.stack(((q[:, :3] - self.cand[:, :3]).norm(dim=-1) / .02, wrap(q[:, 3] - self.cand[:, 3]).abs(), wrap(q[:, 5] - self.cand[:, 5]).abs()), -1), 0.)
-            self.cand = q
+            self.cand, full = q, action
             action = action[:, :9]
         d, z, off = decode_d2a(self.cfg, action, self.ref, self.scene['v_max']), torch.zeros(self.N, device=self.device), torch.ones(self.N, dtype=torch.bool, device=self.device)
         s0, s1 = tuple(self.ref), (d['p1'], d['v1'], torch.zeros_like(d['p1']))
         T, raw, used = self.planner.stretch(s0, s1, d['T'])
         c2 = quintic(*s0, *s1, T)
-        return dict(c1=torch.zeros_like(c2), c2=c2, T1=z, T2=T, single=off, pm=d['p1'], pe=d['p1'], raw_ratio=raw.amax(-1), ratio=used.amax(-1), raw_orders=raw, orders=used, corrected=T > d['T'] + 1e-4, correction=T - d['T'])
+        pl = dict(c1=torch.zeros_like(c2), c2=c2, T1=z, T2=T, single=off, pm=d['p1'], pe=d['p1'], raw_ratio=raw.amax(-1), ratio=used.amax(-1), raw_orders=raw, orders=used, corrected=T > d['T'] + 1e-4, correction=T - d['T'])
+        return self._through_candidate(pl, full, q) if self.cfg.method == 'D3G' else pl
+
+    def _through_candidate(self, local, a, q):
+        """D3-G. a[16] > 0: the plan runs through the grasp candidate, reference state -> candidate (its position, yaw, entry speed) -> exit motion (its
+        direction and speed); otherwise the local plan of D2-A, free to go anywhere. The switch is an action; it only takes effect if the candidate can be
+        reached within c_time and the limits. While the plan runs through a candidate the grasp time cannot be put off (c_slack), which rules out standing still
+        before the object (ee_trajectory_isaac, stage 3). While the gripper closes the plan goes on as it is; afterwards the local plan takes over."""
+        c, z, st = self.cfg, torch.zeros(self.N, device=self.device), self.grip.state
+        yaw0, zero4 = self.ref[0][:, 3], torch.zeros(self.N, 4, device=self.device)
+        yaw = yaw0 + wrap(q[:, 3] - yaw0)
+        vec = lambda s, h: torch.stack((s * torch.cos(h), s * torch.sin(h), z, z), -1)
+        p1, v1, v2 = torch.cat((q[:, :3], yaw[:, None]), -1), vec(q[:, 4], yaw), vec(q[:, 6], q[:, 5])
+        up = c.c_lift * (a[:, 2].clamp(-1, 1) + 1) / 2
+        T2q = z + c.c_exit_time
+        p2 = p1 + (v1 + v2) / 2 * T2q[:, None] + torch.stack((z, z, up, z), -1)
+        go_on = self.commit & self.hist_ok & (st == OPEN) & (self.eta > 1e-3)
+        cap = torch.where(go_on, self.eta + c.c_slack, c.c_time[1])
+        T1q = torch.minimum(logmap(a[:, 8], c.c_time), cap)
+        T1, r1, u1 = self.planner.stretch(tuple(self.ref), (p1, v1, zero4), T1q, cap)
+        T2, r2, u2 = self.planner.stretch((p1, v1, zero4), (p2, v2, zero4), T2q)
+        raw, used = torch.maximum(r1, r2), torch.maximum(u1, u2)
+        new = dict(c1=quintic(*self.ref, p1, v1, zero4, T1), c2=quintic(p1, v1, zero4, p2, v2, zero4, T2), T1=T1, T2=T2, single=torch.zeros_like(go_on), pm=p1, pe=p2, raw_ratio=raw.amax(-1), ratio=used.amax(-1), raw_orders=raw, orders=used,
+                   corrected=(T1 > T1q + 1e-4) | (T2 > T2q + 1e-4), correction=T1 - T1q + T2 - T2q)
+        use = (st == OPEN) & (a[:, 16] > 0) & (used.amax(-1) <= 1.001)
+        pick = lambda m, x, y: torch.where(m.view(-1, *([1] * (x.dim() - 1))), x, y)
+        out = {k: pick(use, new[k], local[k]) for k in local}
+        run = use
+        if self.last_plan is not None:                                      # closing, or no plan keeps the time: the plan through the candidate goes on
+            stay = self.commit & self.hist_ok & (self.last_plan['ratio'] <= 1.001) & (self.last_plan['T1'] + self.last_plan['T2'] >= 2 * c.dt - 1e-4) & ((st == CLOSING) | (go_on & (a[:, 16] > 0) & ~use))
+            old = Planner.rest_of(self.last_plan, c.dt)
+            for k in ('c1', 'c2', 'T1', 'T2', 'single', 'pe', 'pm', 'ratio'):
+                out[k] = pick(stay, old[k], out[k])
+            run = use | stay
+        self.commit, self.eta = run, torch.where(run, (out['T1'] - c.dt).clamp_min(0), 0.)
+        return out
 
     def plan(self, tg):
         """Two segments through a waypoint (baselines, D0.5), same limits."""
@@ -261,7 +305,22 @@ class FarEnv:
         """Potential of the approach: distance covered, and the object between the fingers (its position in the gripper frame)."""
         c, e = self.cfg, self.grasp_p - p[:, :3]
         l = rot2(-p[:, 3], e)
-        return c.w_progress * (1 - e.norm(dim=-1) / self.d0) + c.w_near * torch.exp(-(l * torch.tensor([1., 2., 2.], device=self.device)).norm(dim=-1) / c.near_len)
+        far = c.w_progress * (1 - e.norm(dim=-1) / self.d0)
+        if c.near_form == 'ball':
+            return far + c.w_near * torch.exp(-(l * torch.tensor([1., 2., 2.], device=self.device)).norm(dim=-1) / c.near_len)
+        return far + c.w_near * torch.exp(-self.capture(l) / c.near_len)
+
+    def capture(self, l):
+        """Length of the way left until the object l (gripper frame: forward, left, up) sits between the fingers. The object can only come in
+        through the front opening: beside a finger, or behind the tips and off the axis, the gripper has to go back out first. Depends on the
+        shape of the gripper only, not on a direction in the world, and is negligible beyond a few near_len (no pointing at the object from afar)."""
+        s = self.scene
+        x, y, z = l[:, 0] - G.IR_X, l[:, 1].abs(), l[:, 2].abs()
+        room = (G.opening(G.TRAVEL) / 2 - s['d'] / 2).clamp_min(.004)          # lateral room of the open gripper
+        tip = G.FINGER_X[1] - G.IR_X + s['d'] / 2
+        blocked = ((y - room) / .01).clamp(0, 1)                              # 0 in line with the opening .. 1 beside it
+        back = (tip - x).clamp_min(0) * blocked + (-x - .05).clamp_min(0)     # way back out; the palm is behind -0.05
+        return (x + back).abs() + back + 2 * y + 2 * z
 
     def step(self, action):
         r, term, trunc, info = self.step_plan(self.make_plan(action))
@@ -353,6 +412,8 @@ class FarEnv:
             l = rot2(-p[:, 3], s['obj'] - p[:, :3])
             gone = (l[:, 0].abs() < .01) & (l[:, 1].abs() < .01) & (l[:, 2].abs() < s['h'] / 2)      # the object should block the beam here
             push = ~self.grip.latched & ~self.ir & (inside | gone)
+            self.push_t = torch.where(push & (self.push_t == 0) & live, self.t, self.push_t)
+            push = (self.push_t > 0) & (self.t - self.push_t >= c.push_wait - 1e-4) & ~self.grip.latched & ~self.ir & c.push_end
             lost = holding & (op < s['d'] - c.open_tol)
             h = p[:, 2] - s['top']
             out = ((p[:, :2] - s['obj'][:, :2]).norm(dim=-1) > c.r_max) | (h < c.z_lo) | (h > c.z_hi)
@@ -378,13 +439,17 @@ class FarEnv:
         new_end = Planner.sample(plan, tot[:, None])[0][:, 0]
         self.upd = torch.where(self.hist_ok, (self.hist[:, -1, :3] - new_end[:, :3]).norm(dim=-1), 0.)
         self.hist, self.hist_ok = Planner.sample(plan, th)[0], torch.ones_like(self.hist_ok)
+        self._unwind()
         if self.record:
             for k, x in parts.items():
                 self._add('r_' + k, x)
             pt = Planner.sample(plan, (torch.arange(12, device=dev) + .5)[None] / 12 * tot[:, None])[0]
             pd = (-m.sdf(self.points(pt.flatten(0, 1), b.q[:, None].expand(-1, 12, -1).flatten(0, 1))[..., :2].reshape(N, -1, 2))).amax(-1).clamp_min(0)
+            self.S['push_t'] = self.push_t.clone()
             for k, x in dict(steps=z + 1, exec_viol=(ex > 1.001).float(), kept=self.kept.float(), braked=self.braked.float(), unsafe=self.unsafe.float(), corrected=plan['corrected'].float(), raw_viol=(plan['raw_ratio'] > 1).float(), plan_change=self.upd, plan_time=tot).items():
                 self._add(k, x)
+            if c.method == 'D3G':
+                self._add('committed', self.commit.float())
             if c.method != 'D2A':
                 op = (self.grip.state == OPEN).float()
                 for k, x in dict(cand_pos=self.cand_upd[:, 0] * .02, cand_yaw=self.cand_upd[:, 1], cand_exit=self.cand_upd[:, 2], cand_steps=z + 1).items():
@@ -396,6 +461,26 @@ class FarEnv:
         n = term.float().sum().clamp_min(1)
         self.log = {'/task/' + r: (reason == i).float().sum() / n for i, r in enumerate(REASONS) if i}
         return reward, term, torch.zeros_like(term), info
+
+    def _unwind(self):
+        """The yaw joint of PhysX wraps at +-2 pi: a gripper that has turned that far is thrown off its reference (found in stage 2: all 23 failures of
+        B3 in L2). Beyond 1.4 pi the yaw is moved by one full turn, in the simulator and in everything that remembers it. The pose stays the same."""
+        yaw = self.ref[0][:, 3]
+        d = torch.where(yaw.abs() > 1.4 * math.pi, -2 * math.pi * yaw.sign(), 0.)
+        m = d != 0
+        if not bool(m.any()):
+            return
+        add = lambda x, *i: torch.cat((x[..., :3], x[..., 3:] + (d if x.dim() == 2 else d[:, None])[..., None]), -1)
+        self.ref[0], self.hist, self.p_prev, self.back.p = add(self.ref[0]), add(self.hist), add(self.p_prev), add(self.back.p)
+        q = dict(self.last_plan)
+        q['pm'], q['pe'] = add(q['pm']), add(q['pe'])
+        for k in ('c1', 'c2'):
+            q[k] = q[k].clone()
+            q[k][:, 3, 0] += d
+        self.last_plan = q
+        if not self.back.can_resize:
+            b, ids = self.back, m.nonzero()[:, 0]
+            b.robot.write_joint_position_to_sim_index(position=torch.cat((b.p, b.q), -1)[ids], joint_ids=b.jid, env_ids=ids)
 
     # ------------------------------------------------------------------ statistics
     def _sum(self, f, now_ir, by_obj, got, now_pass, p, v, j, depth, depth_ref, hold, bottom, pref, st, hit, din):
@@ -416,6 +501,13 @@ class FarEnv:
         a('slip_hold', torch.where(hold, (rel - self.rel0).norm(dim=-1), 0.), 'max')
         if not b.can_resize:
             a('touch', b.touch, 'max')
+            moved = (b.obj_p[:, :2] - s['obj'][:, :2]).norm(dim=-1)
+            open_ = self.first_hold < 0
+            a('moved_before_ir', moved * (self.first_ir < 0), 'max')
+            a('moved_open', moved * open_, 'max')
+            first = (b.touch > .05) & (self.S.get('t_touch', f * 0) == 0)
+            a('t_touch', first * self.t, 'max')
+            a('v_touch', first * hs, 'max')
 
     def start_info(self):
         s, (p, v, a) = self.scene, self.ref
@@ -423,6 +515,6 @@ class FarEnv:
         side = wrap(torch.atan2(d[:, 1], d[:, 0]) - torch.atan2(s['edge_n'][:, 1], s['edge_n'][:, 0]))
         e = s['region'] - s['obj'][:, :2]
         cor = self.map.half.sub(rot2(-s['tyaw'], s['obj'][:, :2] - s['centre']).abs()).amax(-1)
-        out = dict(dist=d.norm(dim=-1), side=side, yaw=wrap(p[:, 3] - torch.atan2(-d[:, 1], -d[:, 0])), v_lim=s['v_max'], speed=v[:, :2].norm(dim=-1), exit_side=wrap(torch.atan2(e[:, 1], e[:, 0]) - torch.atan2(s['edge_n'][:, 1], s['edge_n'][:, 0])), exit_dist=e.norm(dim=-1),
+        out = dict(dist=d.norm(dim=-1), side=side, yaw=wrap(p[:, 3] - torch.atan2(-d[:, 1], -d[:, 0])), v_lim=s['v_max'], speed=v[:, :2].norm(dim=-1), rejected=s['rejected'], exit_side=wrap(torch.atan2(e[:, 1], e[:, 0]) - torch.atan2(s['edge_n'][:, 1], s['edge_n'][:, 0])), exit_dist=e.norm(dim=-1),
                    obj_depth=self.obj_depth, corner=(cor < .2).float(), ok=s['start_ok'], key=p.sum(-1) + 3 * v.sum(-1) + 7 * a.sum(-1) + s['region'].sum(-1) + s['tyaw'])
         return {'i_' + k: x.clone().float() for k, x in out.items()}
