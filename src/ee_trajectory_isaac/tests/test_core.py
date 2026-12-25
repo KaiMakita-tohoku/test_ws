@@ -405,6 +405,109 @@ def test_table_proxy_uses_the_reference_pose():
 
 
 # ---------------------------------------------------------------- physics (one process, one scene)
+def _infeasible_states(c, n=2048):
+    """Moving references with random policy plans; a part of the plans breaks a limit with every duration."""
+    e = GraspEnv(make(**{**TASKS['T5'], 'num_envs': n, 'seed': 3, 'method': 'D05', 'obs_exit': True, **c}), DEV, record=True)
+    return e
+
+
+def test_rest_of_a_plan_is_the_same_curve():
+    e = _infeasible_states({})
+    pl = e.make_plan(2 * torch.rand(e.N, 7, device=DEV) - 1)
+    t = torch.linspace(0, 4, 40, device=DEV)[None].expand(e.N, -1)
+    old, sh = pl, pl
+    for k in range(1, 30):                                                  # repeated shifts cross the waypoint and the end
+        sh = Planner.rest_of(sh, 0.1)
+        a, b = Planner.sample(old, t + 0.1 * k), Planner.sample(sh, t)
+        away = ((t + 0.1 * k - (old['T1'] + old['T2'])[:, None]).abs() > 0.02) & ((t + 0.1 * k - old['T1'][:, None]).abs() > 1e-3)
+        for i, tol in enumerate((2e-3, 5e-3, 3e-2)):
+            assert ((a[i] - b[i]).abs().amax(-1) * away).max() < tol, (k, i, float(((a[i] - b[i]).abs().amax(-1) * away).max()))
+
+
+def test_brake_ends_at_rest_within_limits():
+    e = _infeasible_states({})
+    r, T, pe = e.planner.brake(*e.ref)
+    z = torch.zeros_like(pe)
+    p, v, a, _ = poly(quintic(*e.ref, pe, z, z, T), T[:, None])
+    assert v.abs().max() < 1e-3 and a.abs().max() < 5e-3 and (p[:, 0] - pe).abs().max() < 1e-4
+    assert (r <= 1.001).float().mean() > 0.5
+
+
+def test_keep_executes_no_new_violation_and_stays_continuous():
+    out = {}
+    for mode in ('least', 'keep'):
+        e = _infeasible_states({'on_infeasible': mode})
+        g = torch.Generator(DEV).manual_seed(5)
+        bad, start_ok = 0., 0.
+        for _ in range(25):
+            ref = [x.clone() for x in e.ref]
+            r, te, tu, info = e.step_plan(e.make_plan(2 * torch.rand(e.N, 7, device=DEV, generator=g) - 1))
+            s0 = Planner.sample(info['plan'], torch.zeros(e.N, 1, device=DEV))
+            for x, y, tol in zip(s0, ref, (1e-4, 1e-3, 1e-2)):
+                assert (x[:, 0] - y).abs().max() < tol
+            bad += float((info['parts']['limit'] < 0).float().mean())
+            e.reset(te | tu)
+        out[mode] = bad / 25
+    assert out['keep'] < 0.35 * out['least'], out
+
+
+def test_keep_leaves_feasible_plans_alone():
+    a, b = (_infeasible_states({'on_infeasible': m}) for m in ('least', 'keep'))
+    act = 2 * torch.rand(a.N, 7, device=DEV) - 1
+    p = a.make_plan(act)
+    q = b._fallback(b.make_plan(act))
+    ok = p['ratio'] <= 1.001
+    assert ok.any() and (~ok).any()
+    for k in ('c1', 'c2', 'T1', 'T2', 'pe'):
+        assert torch.equal(p[k][ok], q[k][ok])
+
+
+def test_pred_shares_add_up_and_diagnosis_does_not_change_the_reward():
+    e = _infeasible_states({})
+    f = GraspEnv(e.cfg, DEV, record=False)
+    act = 2 * torch.rand(e.N, 7, device=DEV) - 1
+    r1, r2 = e.step_plan(e.make_plan(act))[0], f.step_plan(f.make_plan(act))[0]
+    assert torch.equal(r1, r2)
+    tot = sum(e.S['p_' + n] for n in ('jerk', 'excess', 'raw', 'correction', 'hit'))
+    assert (tot - e.S['r_pred']).abs().max() < 1e-5
+    n = lambda k: sum(e.S[f'{k}_{x}'] for x in ('start', 'policy', 'state'))
+    assert torch.equal(n('inf'), e.S['viol']) and torch.equal(n('ev'), e.S['exec_viol'])
+
+
+def test_d1_lifted_from_d05_plans_the_same_trajectory():
+    import contextlib
+    import io
+    from train import build, lift_d05
+    geo = {**TASKS['T5'], 'num_envs': 512, 'seed': 3, 'obs_exit': True}
+    e5, e1 = (GraspEnv(make(**{**geo, 'method': m}), DEV) for m in ('D05', 'D1'))
+    with contextlib.redirect_stdout(io.StringIO()):
+        a5, a1 = build(e5, e5.cfg), build(e1, e1.cfg)
+    f = Path(__file__).resolve().parents[1] / 'results/stage3/D05_20M/model_20M.pt'
+    if f.exists():                                                          # a trained policy, else random weights
+        a5.load(torch.load(f, map_location=DEV, weights_only=False)['alg'], None, True)
+    actor, critic = lift_d05(dict(alg=a5.save()), e1.cfg)
+    a1.actor.load_state_dict(actor)
+    a1.critic.load_state_dict(critic)
+    n5, n1 = a5.get_policy(), a1.get_policy()
+    inside = 0
+    with torch.inference_mode():
+        for st in (OPEN, CLOSING, HOLDING):
+            e5.grip.state[:] = e1.grip.state[:] = st
+            assert torch.equal(e5.observe(), e1.observe())
+            x, y = n5(e5.get_observations()), n1(e1.get_observations())
+            assert near(x[:, :6], y[:, :6], 1e-5) and near(y[:, 7:], 0., 1e-6)
+            p, q = e5.make_plan(x), e1.make_plan(y)
+            ok = x[:, 6].abs() <= 1                                         # outside, D0.5 clips the speed
+            inside += int(ok.sum())
+            t = torch.linspace(0, 3, 30, device=DEV)[None].expand(512, -1)
+            for u, v, tol in zip(Planner.sample(p, t), Planner.sample(q, t), (1e-3, 2e-3, 1e-2, 1e-1)):
+                assert (u - v)[ok].abs().max() < tol, float((u - v)[ok].abs().max())
+            assert near(a5.critic(e5.get_observations()), a1.critic(e1.get_observations()), 1e-4)
+    assert inside > 200, inside
+    s = a1.actor.state_dict()['distribution.log_std_param'].exp()
+    assert s[7:].max() < 0.16
+
+
 def physics():
     import sim
     c = make(mode='physics', stage='S2', num_envs=64, seed=3)

@@ -1,7 +1,7 @@
 # EE単体の学習ベースオンライン把持軌道生成（Isaac Sim / Isaac Lab、IR自動閉鎖グリッパ）
 
 Updated: 2026-12-25
-Status: 第2段階（判定・Jerk・制約の検証、T0〜T6、D0/D0.5/D1各5M）まで完了。長時間・複数seedの本学習は承認待ち
+Status: 第3段階（D0.5・D0の累積20M、対応比較、報酬・環境数の検証、D1の診断）まで完了。複数seedの本学習は承認待ち
 
 ユーザー指示（2026-12-25、仕様書「EE単体の学習ベースオンライン把持軌道生成の実装」を貼付）。実装は `src/ee_trajectory_isaac`、環境は `env/isaaclab_venv`（git対象外）。
 仕様・全結果・コマンドは `src/ee_trajectory_isaac/README.md`、作業規則は同 `AGENTS.md`。
@@ -47,6 +47,35 @@ Source: src/ee_trajectory_isaac/results/stage2/speed.jsonl
 Source: src/ee_trajectory_isaac/results/sim_events.jsonl
 
 - 起動時に物体と机の接触が抜ける不具合は54回中3回。一部の環境だけのこともある。同じseedで再起動すると合格。原因は未特定で、起動時の落下試験で検出する。
+
+## 第3段階の所見（2026-12-25、学習seed 0、T5、各2,048話、同じ初期条件）
+
+ユーザー仕様書「第3段階」により、D0.5・D0の累積20Mへの継続学習と、D0.5からのD1初期化（学習済み方策の再利用の例外）を実施。
+
+Source: src/ee_trajectory_isaac/results/stage3/paired.json
+
+- 累積20MのD0.5：真の成功94.9%、制約内90.1%、過剰進入8.1%、∫Jerk² 8.56。停止→直進は99.8%／98.6%／5.3%／11.46。両方が成功した話でJerk −25%、時間 +0.08 s。T5以外では0.3〜0.8 s速い。
+- D0（20M）は89.4%。D0.5の通過速度は20Mでほぼ0（0.013 m/s）なので、差を通過速度の効果とは言えない。
+- D1をD0.5から初期化して5M：96.8%（最初からの5Mは3.6%）。D0.5を同じだけ延長した対照はない。
+- 守れない計画を実行せず前の計画を続ける処理（keep）で制約内は93.4%（D0.5）、95.0%（D1）。行動0では0%のまま。
+- 過剰進入5%以下は停止→直進も満たさない。
+- 8192環境は1.6倍速いが、同じ10分での成績の優位は確認できない。4096・rollout 64を使う。
+
+Source: src/ee_trajectory_isaac/results/stage3/d1_diagnosis.json
+
+- D1の停滞：通過速度vと到達時間Tを再計画のたびに選び直すと、手前0.4vTで最初のJerkが0になり停止する（予測5.6 cm、実測5.8 cm）。並進速度の探索ノイズにも弱い（標準偏差0.6で成功率95%→39%）。
+
+Source: src/ee_trajectory_isaac/results/stage3/stalled.json
+
+- D0.5に残る「届かない」失敗（26話）も同じ仕組み（予測9.0 cm、実測8.8 cm）。
+
+Source: src/ee_trajectory_isaac/results/stage3/reward_T5.json
+
+- Jerk重み16は成功率が約8 pt低い動作を上位にするので不可。4では停止→直進、8では成功率がほぼ同じ滑らかな通過が最上位。静止・低速が有利になる重みはない。
+
+Source: src/ee_trajectory_isaac/README.md
+
+- 起動時の接触の抜けは、別のIsaac SimがGPUで動いているときに頻発（約45回の約3/4、単独では54回中3回）。1プロセスずつ動かす。
 
 ## 限界
 

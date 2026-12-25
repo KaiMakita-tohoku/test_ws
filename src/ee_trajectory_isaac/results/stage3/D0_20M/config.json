@@ -1,0 +1,220 @@
+{
+ "mode": "physics",
+ "method": "D0",
+ "task": "T5",
+ "stage": "S5",
+ "num_envs": 4096,
+ "seed": 0,
+ "tick": 0.01,
+ "substeps": 2,
+ "solver_pos": 16,
+ "solver_vel": 2,
+ "replicate": false,
+ "replan_ticks": 10,
+ "max_time": 15.0,
+ "t_grasp": [
+  0.2,
+  2.5
+ ],
+ "t_exit": [
+  0.3,
+  2.0
+ ],
+ "t_close": [
+  0.1,
+  0.8
+ ],
+ "exit_xy": 0.4,
+ "exit_z": [
+  -0.05,
+  0.25
+ ],
+ "vg_max": 0.2,
+ "vg_xy": 0.4,
+ "vg_z": 0.1,
+ "vg_yaw": 0.7853981633974483,
+ "exit_yaw": 1.5707963267948966,
+ "v_lim": [
+  0.5,
+  0.3,
+  1.5707963267948966
+ ],
+ "a_lim": [
+  1.0,
+  0.6,
+  3.141592653589793
+ ],
+ "j_lim": [
+  5.0,
+  3.0,
+  12.566370614359172
+ ],
+ "stretch": [
+  1.0,
+  1.1345,
+  1.2871,
+  1.4602,
+  1.6566,
+  1.8794,
+  2.1322,
+  2.419,
+  2.7444,
+  3.1135,
+  3.5323,
+  4.0074,
+  4.5464,
+  5.1579,
+  5.8516,
+  6.6387,
+  7.5316,
+  8.5446,
+  9.6939,
+  10.9978,
+  12.477,
+  14.1552,
+  16.0591,
+  18.2191,
+  20.6696,
+  23.4497,
+  26.6037,
+  30.182,
+  34.2416,
+  38.8471,
+  44.0722,
+  50.0
+ ],
+ "on_infeasible": "least",
+ "t_max": 5.0,
+ "plan_samples": 24,
+ "close_speed": 0.1,
+ "grip_force": 15.0,
+ "finger_kp": 3000.0,
+ "finger_kd": 60.0,
+ "ir_delay_ticks": 1,
+ "ir_noise": 0.0,
+ "hold_speed": 0.005,
+ "hold_ticks": 3,
+ "open_tol": 0.006,
+ "open_tol_hi": 0.01,
+ "table_proxy": "reference",
+ "ee_kp": 6000.0,
+ "ee_kd": 200.0,
+ "ee_force": 60.0,
+ "yaw_kp": 200.0,
+ "yaw_kd": 6.0,
+ "yaw_torque": 8.0,
+ "table_w": [
+  0.6,
+  1.5
+ ],
+ "table_d": [
+  0.5,
+  1.2
+ ],
+ "table_h": [
+  0.65,
+  0.9
+ ],
+ "table_t": [
+  0.02,
+  0.05
+ ],
+ "obj_d": [
+  0.03,
+  0.05
+ ],
+ "obj_h": [
+  0.06,
+  0.1
+ ],
+ "obj_m": [
+  0.05,
+  0.2
+ ],
+ "obj_edge": [
+  0.03,
+  0.2
+ ],
+ "friction": 0.8,
+ "random_physics": false,
+ "grasp_h_min": 0.052,
+ "start_r": [
+  0.3,
+  0.65
+ ],
+ "start_fan": 1.0471975511965976,
+ "start_yaw": 1.0471975511965976,
+ "start_z": [
+  0.07,
+  0.25
+ ],
+ "v0_frac": [
+  0.2,
+  0.6
+ ],
+ "a0_frac": 0.5,
+ "v0_range": [
+  0.3,
+  0.5
+ ],
+ "v0_dir": [
+  0.0,
+  180.0
+ ],
+ "v0_z": 0.4,
+ "w0_range": [
+  36.0,
+  80.0
+ ],
+ "a0_range": [
+  0.5,
+  0.9
+ ],
+ "alpha0_range": [
+  90.0,
+  160.0
+ ],
+ "obj_corner": 0.0,
+ "exit_mode": "region",
+ "exit_share": 0.75,
+ "region_r": 0.12,
+ "region_sdf": 0.25,
+ "region_fan": 75.0,
+ "obs_exit": true,
+ "n_dirs": 36,
+ "ray_max": 1.0,
+ "acc_filter": 0.3,
+ "d_allow": 0.05,
+ "d_ref": 0.05,
+ "w_progress": 5.0,
+ "w_grasp": 3.0,
+ "w_lift": 3.0,
+ "w_exit": 5.0,
+ "w_success": 10.0,
+ "w_fail": 10.0,
+ "w_excess": 8.0,
+ "w_jerk": 4.0,
+ "lam_yaw_jerk": 0.3,
+ "w_time": 0.3,
+ "w_limit": 2.0,
+ "w_pred": 0.1,
+ "w_pred_hit": 2.0,
+ "lift": 0.05,
+ "clear": 0.05,
+ "hold_time": 0.5,
+ "rollout": 64,
+ "epochs": 4,
+ "minibatches": 8,
+ "lr": 0.0003,
+ "gamma": 0.99,
+ "lam": 0.95,
+ "clip": 0.2,
+ "entropy": 0.01,
+ "max_grad_norm": 0.5,
+ "init_std": 0.6,
+ "hidden": [
+  256,
+  256,
+  128
+ ]
+}

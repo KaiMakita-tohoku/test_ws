@@ -1,0 +1,114 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798174364.211071 1694246 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798174364.211136 1694246 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+/home/makita/test_ws/src/ee_trajectory_isaac/train.py:128: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  timeout=cnt[5] / tot, sim_fault=int(acc['fault']), std=float(alg.get_policy().output_std.mean()), collect_s=t2 - t1, update_s=t3 - t2,
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=134, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=7, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=134, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+   5505024 S5 rew 0.071 succ 0.79/0.78 tab 0.20 empty 0.01 drop 0.01 to 0.00 std 0.65 8754/s
+   5767168 S5 rew 0.044 succ 0.85/0.84 tab 0.14 empty 0.00 drop 0.01 to 0.00 std 0.65 8449/s
+   6029312 S5 rew -0.006 succ 0.49/0.49 tab 0.10 empty 0.00 drop 0.01 to 0.40 std 0.65 8334/s
+   6291456 S5 rew 0.041 succ 0.64/0.63 tab 0.09 empty 0.00 drop 0.01 to 0.26 std 0.65 8453/s
+   6553600 S5 rew 0.033 succ 0.64/0.64 tab 0.09 empty 0.00 drop 0.01 to 0.25 std 0.66 7959/s
+   6815744 S5 rew 0.036 succ 0.63/0.63 tab 0.10 empty 0.00 drop 0.01 to 0.26 std 0.66 5642/s
+   7077888 S5 rew 0.045 succ 0.66/0.65 tab 0.09 empty 0.00 drop 0.01 to 0.24 std 0.66 6693/s
+   7340032 S5 rew 0.049 succ 0.64/0.63 tab 0.09 empty 0.00 drop 0.01 to 0.27 std 0.66 7819/s
+   7602176 S5 rew 0.059 succ 0.66/0.66 tab 0.09 empty 0.00 drop 0.01 to 0.24 std 0.66 7879/s
+   7864320 S5 rew 0.064 succ 0.67/0.66 tab 0.10 empty 0.00 drop 0.01 to 0.22 std 0.66 8025/s
+   8126464 S5 rew 0.066 succ 0.68/0.67 tab 0.09 empty 0.00 drop 0.00 to 0.23 std 0.66 8035/s
+   8388608 S5 rew 0.074 succ 0.69/0.68 tab 0.08 empty 0.00 drop 0.01 to 0.22 std 0.67 8082/s
+   8650752 S5 rew 0.071 succ 0.68/0.68 tab 0.08 empty 0.00 drop 0.01 to 0.22 std 0.67 8029/s
+   8912896 S5 rew 0.088 succ 0.70/0.70 tab 0.07 empty 0.00 drop 0.01 to 0.22 std 0.67 8126/s
+   9175040 S5 rew 0.093 succ 0.71/0.70 tab 0.08 empty 0.01 drop 0.00 to 0.20 std 0.67 8062/s
+   9437184 S5 rew 0.088 succ 0.70/0.70 tab 0.09 empty 0.00 drop 0.00 to 0.20 std 0.67 8115/s
+   9699328 S5 rew 0.098 succ 0.71/0.71 tab 0.08 empty 0.00 drop 0.00 to 0.20 std 0.67 8001/s
+   9961472 S5 rew 0.095 succ 0.70/0.69 tab 0.07 empty 0.00 drop 0.01 to 0.22 std 0.68 8053/s
+  10223616 S5 rew 0.100 succ 0.73/0.72 tab 0.07 empty 0.00 drop 0.00 to 0.19 std 0.68 8389/s
+  10485760 S5 rew 0.103 succ 0.71/0.71 tab 0.07 empty 0.00 drop 0.01 to 0.21 std 0.68 8503/s
+  10747904 S5 rew 0.105 succ 0.71/0.70 tab 0.07 empty 0.00 drop 0.01 to 0.21 std 0.68 8468/s
+  11010048 S5 rew 0.111 succ 0.73/0.72 tab 0.07 empty 0.00 drop 0.00 to 0.20 std 0.68 8666/s
+  11272192 S5 rew 0.129 succ 0.74/0.74 tab 0.07 empty 0.00 drop 0.00 to 0.19 std 0.68 8501/s
+  11534336 S5 rew 0.129 succ 0.75/0.74 tab 0.06 empty 0.00 drop 0.00 to 0.18 std 0.69 8537/s
+  11796480 S5 rew 0.132 succ 0.75/0.74 tab 0.07 empty 0.00 drop 0.00 to 0.18 std 0.69 8447/s
+  12058624 S5 rew 0.139 succ 0.75/0.74 tab 0.07 empty 0.00 drop 0.01 to 0.17 std 0.69 8647/s
+  12320768 S5 rew 0.143 succ 0.75/0.74 tab 0.07 empty 0.00 drop 0.00 to 0.18 std 0.69 8558/s
+  12582912 S5 rew 0.138 succ 0.75/0.75 tab 0.07 empty 0.00 drop 0.00 to 0.17 std 0.69 8598/s
+  12845056 S5 rew 0.152 succ 0.76/0.76 tab 0.06 empty 0.00 drop 0.00 to 0.17 std 0.70 8643/s
+  13107200 S5 rew 0.158 succ 0.77/0.77 tab 0.05 empty 0.00 drop 0.01 to 0.16 std 0.70 8419/s
+  13369344 S5 rew 0.162 succ 0.78/0.77 tab 0.06 empty 0.00 drop 0.00 to 0.16 std 0.70 8585/s
+  13631488 S5 rew 0.162 succ 0.78/0.77 tab 0.06 empty 0.00 drop 0.00 to 0.16 std 0.70 8461/s
+  13893632 S5 rew 0.166 succ 0.77/0.77 tab 0.06 empty 0.00 drop 0.00 to 0.16 std 0.71 8502/s
+  14155776 S5 rew 0.169 succ 0.78/0.77 tab 0.06 empty 0.00 drop 0.00 to 0.16 std 0.71 8457/s
+  14417920 S5 rew 0.180 succ 0.79/0.79 tab 0.05 empty 0.00 drop 0.00 to 0.15 std 0.71 8417/s
+  14680064 S5 rew 0.180 succ 0.79/0.79 tab 0.05 empty 0.00 drop 0.00 to 0.15 std 0.71 8630/s
+  14942208 S5 rew 0.185 succ 0.80/0.79 tab 0.05 empty 0.00 drop 0.00 to 0.15 std 0.71 8476/s
+  15204352 S5 rew 0.183 succ 0.80/0.80 tab 0.05 empty 0.00 drop 0.00 to 0.15 std 0.72 8548/s
+  15466496 S5 rew 0.189 succ 0.80/0.79 tab 0.05 empty 0.00 drop 0.00 to 0.14 std 0.72 8639/s
+  15728640 S5 rew 0.192 succ 0.80/0.80 tab 0.05 empty 0.00 drop 0.00 to 0.14 std 0.72 8366/s
+  15990784 S5 rew 0.195 succ 0.81/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.13 std 0.72 8644/s
+  16252928 S5 rew 0.202 succ 0.81/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.14 std 0.73 8581/s
+  16515072 S5 rew 0.203 succ 0.82/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.13 std 0.73 8517/s
+  16777216 S5 rew 0.213 succ 0.82/0.81 tab 0.05 empty 0.00 drop 0.00 to 0.13 std 0.73 8691/s
+  17039360 S5 rew 0.216 succ 0.84/0.83 tab 0.04 empty 0.00 drop 0.00 to 0.12 std 0.73 8727/s
+  17301504 S5 rew 0.222 succ 0.83/0.83 tab 0.04 empty 0.00 drop 0.00 to 0.12 std 0.73 8570/s
+  17563648 S5 rew 0.220 succ 0.83/0.83 tab 0.04 empty 0.00 drop 0.00 to 0.12 std 0.74 8521/s
+  17825792 S5 rew 0.222 succ 0.84/0.83 tab 0.04 empty 0.00 drop 0.00 to 0.12 std 0.74 8632/s
+  18087936 S5 rew 0.228 succ 0.84/0.84 tab 0.04 empty 0.00 drop 0.00 to 0.12 std 0.74 8555/s
+  18350080 S5 rew 0.229 succ 0.83/0.83 tab 0.04 empty 0.00 drop 0.00 to 0.12 std 0.75 8600/s
+  18612224 S5 rew 0.226 succ 0.83/0.83 tab 0.04 empty 0.00 drop 0.00 to 0.12 std 0.75 8589/s
+  18874368 S5 rew 0.242 succ 0.85/0.85 tab 0.03 empty 0.00 drop 0.00 to 0.11 std 0.75 8700/s
+  19136512 S5 rew 0.234 succ 0.84/0.83 tab 0.04 empty 0.00 drop 0.00 to 0.11 std 0.75 8633/s
+  19398656 S5 rew 0.238 succ 0.85/0.84 tab 0.04 empty 0.00 drop 0.00 to 0.11 std 0.75 8662/s
+  19660800 S5 rew 0.246 succ 0.85/0.85 tab 0.04 empty 0.00 drop 0.00 to 0.11 std 0.76 8870/s
+  19922944 S5 rew 0.258 succ 0.86/0.86 tab 0.03 empty 0.00 drop 0.00 to 0.10 std 0.76 8774/s
+  20185088 S5 rew 0.252 succ 0.86/0.85 tab 0.04 empty 0.00 drop 0.00 to 0.10 std 0.76 8747/s
+finished 20185088 transitions 1794 s

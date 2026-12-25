@@ -88,6 +88,35 @@ class Planner:
                     raw_orders=raw, orders=used,
                     corrected=(T1 + T2 > req + 1e-4), correction=T1 + T2 - req)
 
+    def brake(self, p0, v0, a0, Ts=(0.2, 0.3, 0.45, 0.65, 0.9, 1.2, 1.6, 2.2, 3.0)):
+        """Shortest stop within the limits, else the least violating one (free end position, quartic). -> target, ratio [N]."""
+        best = None
+        for T in Ts:
+            t = torch.full_like(p0[:, 0], T)
+            pe = p0 + v0 * T / 2 + a0 * T * T / 12
+            r = self.ratio(quintic(p0, v0, a0, pe, 0 * v0, 0 * a0, t), t).amax(-1)
+            if best is None:
+                best = [r, t, pe]
+            else:
+                new = (best[0] > 1.0) & (r < best[0])
+                best = [torch.where(new if x.dim() == 1 else new[:, None], y, x) for x, y in zip(best, (r, t, pe))]
+        return best
+
+    @staticmethod
+    def rest_of(plan, dt):
+        """The same plan seen dt later (identical curve)."""
+        def shift(c, h):                                                    # Taylor shift of the powers
+            out = [sum(math.comb(j, i) * c[..., j] * h[:, None] ** (j - i) for j in range(i, 6)) for i in range(6)]
+            return torch.stack(out, -1)
+        T1, T2 = plan['T1'], plan['T2']
+        in1 = T1 > dt + 1e-6
+        h = (dt - T1).clamp_min(0)
+        done = T2 - h <= 1e-3                                               # rest at the exit
+        c2 = torch.where(in1[:, None, None], plan['c2'], shift(plan['c2'], torch.minimum(h, T2)))
+        c2 = torch.where((done & ~in1)[:, None, None], torch.nn.functional.pad(plan['pe'][..., None], (0, 5)), c2)
+        return {**plan, 'c1': torch.where(in1[:, None, None], shift(plan['c1'], torch.full_like(T1, dt)), plan['c1']), 'c2': c2,
+                'T1': torch.where(in1, T1 - dt, 0.), 'T2': torch.where(in1, T2, (T2 - h).clamp_min(1e-2)), 'single': ~in1}
+
     @staticmethod
     def sample(plan, t):
         """States at times t [N, K] from the start of the plan (rest at the exit pose afterwards)."""

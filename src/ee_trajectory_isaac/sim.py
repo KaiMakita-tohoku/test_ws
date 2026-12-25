@@ -11,13 +11,21 @@ import torch
 
 import gripper as G
 
-_app = None
+_app = _lock = None
 
 
 def launch(cameras=False):
-    global _app
+    global _app, _lock
     if _app is None:
+        import fcntl
         import os
+        # one simulator at a time: started next to another one, most starts lose the object - table contact (README, PhysX)
+        _lock = open('/tmp/ee_trajectory_isaac_%d.lock' % os.getuid(), 'w')
+        try:
+            fcntl.flock(_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('waiting for the other Isaac Sim process to end', flush=True)
+            fcntl.flock(_lock, fcntl.LOCK_EX)
         os.environ.setdefault('OMNI_KIT_ACCEPT_EULA', 'YES')
         from isaaclab.app import AppLauncher
         _app = AppLauncher(headless=True, enable_cameras=cameras).app
@@ -102,6 +110,7 @@ class PhysicsBackend:
         self.F = torch.zeros(N, 3, 2, device=self.device)                                 # body, [object, table] force norms
         self.effort = torch.zeros(N, 6, device=self.device)
         self.touch = self.contact_max = torch.zeros(N, device=self.device)
+        self.touch_body = torch.zeros(N, 3, device=self.device)                           # base, finger 1, finger 2 on the object
         for _ in range(4):                      # poses written before the first steps do not reach the GPU broad phase
             self.scene.write_data_to_sim()
             self.sim.step(render=False)
@@ -123,7 +132,7 @@ class PhysicsBackend:
 
     def _self_check(self):
         """Isaac Sim 6.0.1 sometimes starts without contact between object and table: free fall, no error message, in all or
-        only some environments, and the same command passes when restarted (stage 2: 3 of 54 starts). Drop the objects on
+        only some environments (always 0..k), for the whole process; frequent while another simulator uses the GPU. Drop the objects on
         the tables; on failure restart the process (at most 5 times) instead of training on a broken scene."""
         import os
         import sys
@@ -205,10 +214,12 @@ class PhysicsBackend:
         self.obj_axis = torch.where(m[:, None], torch.tensor([0., 0., 1.], device=self.device), self.obj_axis)
         self.contact = self.contact * ~m
         self.touch, self.contact_max = self.touch * ~m, self.contact_max * ~m
+        self.touch_body = self.touch_body * ~m[:, None]
 
     def advance(self, p, v, a, q_cmd):
         n = self.cfg.substeps
         touch, hit = torch.zeros_like(p[:, 0]), torch.zeros_like(p[:, 0])        # gripper on object / on table: maximum over the tick
+        body = [torch.zeros_like(touch) for _ in self.sensors]
         for k in range(n):
             back = (n - 1 - k) * self.dt
             pos = torch.cat((p - v * back + a * back * back / 2, q_cmd[:, None].expand(-1, 2)), -1)
@@ -220,10 +231,12 @@ class PhysicsBackend:
             self.scene.write_data_to_sim()
             self.sim.step(render=False)
             self.scene.update(self.dt)
-            for s in self.sensors:                                          # every physics step: short impacts are missed otherwise
+            for i, s in enumerate(self.sensors):                            # every physics step: short impacts are missed otherwise
                 f = s.data.force_matrix_w.torch.reshape(self.cfg.num_envs, 2, 3).norm(dim=-1)
                 touch, hit = torch.maximum(touch, f[:, 0]), torch.maximum(hit, f[:, 1])
+                body[i] = torch.maximum(body[i], f[:, 0])
         self._read()
+        self.touch_body = torch.stack(body, -1)
         self.touch, self.contact_max = touch, hit                       # contact (last step of the tick) stays the success criterion
 
     def held(self):

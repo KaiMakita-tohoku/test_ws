@@ -166,13 +166,16 @@ def rollout(env, plan_fn, episodes_done=None):
         if hasattr(env, k):
             delattr(env, k)
     env.reset(torch.ones(N, dtype=torch.bool, device=dev))
+    init = env.start_info()
     done = torch.zeros(N, dtype=torch.bool, device=dev)
     keep, ret, dis = {}, torch.zeros(N, device=dev), torch.zeros(N, device=dev)
-    vel, liv, sta = [], [], []
+    vel, liv, sta, keep_d = [], [], [], {}
     for k in range(env.cfg.max_steps):
         r, te, tu, info = env.step_plan(plan_fn(env))
         ret += r * ~done
         dis += r * ~done * env.cfg.gamma ** k
+        for q, x in info['parts'].items():                                  # discounted reward terms
+            keep_d['d_' + q] = keep_d.get('d_' + q, 0.) + x * ~done * env.cfg.gamma ** k
         new = (te | tu) & ~done
         for f in info['frames']:
             vel.append(f['v'])
@@ -184,7 +187,7 @@ def rollout(env, plan_fn, episodes_done=None):
         env.reset(te | tu)
         if done.all():
             break
-    return {**keep, **actual_jerk(torch.stack(vel, 1), torch.stack(liv, 1), torch.stack(sta, 1), env.cfg.tick), 'return': ret, 'discounted': dis}
+    return {**init, **keep, **keep_d, **actual_limits(torch.stack(vel, 1), torch.stack(liv, 1) & (torch.stack(sta, 1) == OPEN), env.planner.lim, env.cfg.tick), **actual_jerk(torch.stack(vel, 1), torch.stack(liv, 1), torch.stack(sta, 1), env.cfg.tick), 'return': ret, 'discounted': dis}
 
 
 SG = dict(window=25, order=3)                                               # 0.25 s at 100 Hz, cubic (chosen in analyze.py jerk)
@@ -206,6 +209,15 @@ def actual_jerk(v, live, state, dt, window=SG['window'], order=SG['order']):
             i = (x * m).sum(1) * dt
             out.update({g + n + '_int': i, g + n + '_ms': i / T, g + n + '_rms': (i / T).sqrt(), g + n + '_max': (x * m).amax(1).sqrt()})
     return out
+
+
+def actual_limits(v, free, lim, dt, window=SG['window']):
+    """Largest measured velocity and acceleration / limit before the gripper closes [N] (acceleration: Savitzky-Golay)."""
+    from trajectory import group_norms, savgol
+    if v.shape[1] < window:
+        return {}
+    a = savgol(v, dt, window, SG['order'], 1)
+    return dict(act_v=((group_norms(v) / lim[0]).amax(-1) * free).amax(1), act_a=((group_norms(a) / lim[1]).amax(-1) * free.unfold(1, window, 1).all(-1)).amax(1))
 
 
 def summarize(k):
@@ -517,12 +529,16 @@ def draw(rec, i, path, stride=4):
 
 def videos(rec, out, per_kind=1, stride=4):
     """One video per outcome kind (true success, each failure reason, proxy success without true success)."""
+    import numpy as np
     from env import REASONS
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     kinds = {}
     for i, (r, t) in enumerate(zip(rec['reason'], rec['true'])):
         k = 'success' if t and r == 1 else ('proxy_only' if r == 1 else REASONS[r])
+        if k == 'timeout':
+            f0, f1 = rec['frames'][0]['obj'][i], rec['frames'][int(rec['end'][i]) * rec['cfg'].replan_ticks - 1]['obj'][i]
+            k = 'pushed' if np.linalg.norm(f1[:2] - f0[:2]) > 0.01 else 'never_reached'
         kinds.setdefault(k, []).append(i)
     for k, ids in kinds.items():
         for i in ids[:2 if k == 'success' else per_kind]:

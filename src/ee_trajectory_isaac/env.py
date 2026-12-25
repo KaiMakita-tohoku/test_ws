@@ -16,7 +16,7 @@ from tensordict import TensorDict
 
 import gripper as G
 from map_provider import OracleMap
-from trajectory import CLOSING, HOLDING, OPEN, Planner, decode, group_norms, jerk_cost_rate, jerk_integral, rot2, wrap
+from trajectory import CLOSING, HOLDING, OPEN, Planner, decode, group_norms, jerk_cost_rate, jerk_integral, quintic, rot2, wrap
 
 REASONS = ('running', 'success', 'table', 'empty', 'drop', 'timeout')        # outcome as seen by the proxies
 
@@ -298,6 +298,8 @@ class GraspEnv:
         """Execute the first 0.1 s of a plan. -> reward, terminated, truncated, info (no reset)."""
         c, s, m, b = self.cfg, self.scene, self.map, self.back
         N, dt, z = self.N, c.tick, torch.zeros(self.N, device=self.device)
+        if c.on_infeasible == 'keep':
+            plan = self._fallback(plan)
         region, free = c.exit_mode == 'region', s['demand'] == 0
         K = c.replan_ticks
         t = torch.arange(1, K + 1, device=self.device) * dt
@@ -329,6 +331,8 @@ class GraspEnv:
             by_obj = G.segment_cylinder(e1, e2, b.obj_p, b.obj_axis, s['d'] / 2, s['h'])
             by_tab = G.segment_board(e1, e2, m)
             self.ir = by_obj | by_tab
+            if self.record and not b.can_resize:
+                self._first_touch(f, p, v, q, pk, vk, plan)
             now_ir = self.ir & (self.first_ir < 0) & live
             self.first_ir = torch.where(now_ir, self.t, self.first_ir)
             st = self.grip.state
@@ -399,6 +403,8 @@ class GraspEnv:
         # limits broken in the 0.1 s that is executed: never silent (cost, statistics)
         ex = torch.stack([(group_norms(x) / self.planner.lim[i]).amax((1, 2)) for i, x in enumerate((V, A, J))], -1).amax(-1)
         parts['limit'] = -c.w_limit * c.dt * (ex > 1.001).float()
+        if self.record:
+            self._causes(plan, ex)
         if self.record:                                                     # replanning boundary: previous reference end -> start of this plan
             s0 = Planner.sample(plan, torch.zeros(N, 1, device=self.device))
             for n, x, r in zip(('p', 'v', 'a'), s0, self.ref):
@@ -417,6 +423,7 @@ class GraspEnv:
                 self._add('raw_' + n, plan['raw_orders'][:, i], 'max')
                 self._add('used_' + n, plan['orders'][:, i], 'max')
         self.ref = [P[:, -1], V[:, -1], A[:, -1]]
+        self.last_plan = plan
         term = reason > 0
         parts['success'] = c.w_success * (reason == 1).float()
         parts['fail'] = -c.w_fail * (reason > 1).float()
@@ -424,6 +431,11 @@ class GraspEnv:
         parts['pred'] = -c.w_pred * c.dt * (pred['jerk_mean'].clamp_max(5.) + pred['excess_mean'].clamp_max(5.)
                                             + (plan['raw_ratio'] - 1).clamp(0, 3) + plan['correction'].clamp(0, 3)) \
             - c.w_pred_hit * c.dt * pred['hit_share']
+        if self.record:                                                     # shares of 'pred' (sum = r_pred)
+            u = -c.w_pred * c.dt
+            for n, x in dict(jerk=u * pred['jerk_mean'].clamp_max(5.), excess=u * pred['excess_mean'].clamp_max(5.), raw=u * (plan['raw_ratio'] - 1).clamp(0, 3),
+                             correction=u * plan['correction'].clamp(0, 3), hit=-c.w_pred_hit * c.dt * pred['hit_share']).items():
+                self._add('p_' + n, x)
         reward = sum(parts.values())
         self.episode_length_buf = self.episode_length_buf + 1
         trunc = (self.episode_length_buf >= c.max_steps) & ~term
@@ -464,6 +476,73 @@ class GraspEnv:
                         '/task/empty': (reason == 3).float().sum() / n, '/task/timeout': (reason == 5).float().sum() / n}
         return reward, term, trunc, info
 
+    def _fallback(self, plan):
+        """on_infeasible = 'keep': a plan that breaks a limit with every duration is not executed. Instead the rest of the
+        previous plan of the policy (it kept the limits), or a stop when there is none. Neither looks at object, map or exit."""
+        bad = plan['ratio'] > 1.001
+        self.n_keep = self.n_brake = torch.zeros_like(bad)
+        if not bool(bad.any()):
+            return plan
+        r, T, pe = self.planner.brake(*self.ref)
+        z = torch.zeros_like(pe)
+        stop = {'c1': plan['c1'], 'c2': quintic(*self.ref, pe, z, z, T), 'T1': 0 * T, 'T2': T, 'single': torch.ones_like(bad), 'pe': pe, 'pm': plan['pm'], 'ratio': r}
+        brake, out = bad & (r < plan['ratio']), dict(plan)
+        pick = lambda m, x, y: torch.where(m.view(-1, *([1] * (x.dim() - 1))), x, y)
+        for k, x in stop.items():
+            out[k] = pick(brake, x, out[k])
+        if hasattr(self, 'last_plan'):
+            old = Planner.rest_of(self.last_plan, self.cfg.dt)
+            keep = bad & self.hist_ok & (self.last_plan['ratio'] <= 1.001)
+            for k in ('c1', 'c2', 'T1', 'T2', 'single', 'pe', 'pm', 'ratio'):
+                out[k] = pick(keep, old[k], out[k])
+            brake = brake & ~keep
+            self.n_keep = keep
+        self.n_brake = brake
+        out['corrected'] = plan['corrected'] | bad
+        return out
+
+    def _causes(self, plan, ex):
+        """Why a limit is broken: 'start' the reference state itself is over a limit, 'policy' a stop from the same state would
+        keep the limits, 'state' not even a stop does. inf_*: whole plan although stretched, ev_*: the executed 0.1 s."""
+        over = torch.stack([(group_norms(x) / self.planner.lim[i]).amax(-1) for i, x in enumerate(self.ref[1:])], -1).amax(-1) > 1.001
+        can = self.planner.brake(*self.ref)[0] <= 1.001
+        for n, bad in (('inf', plan['ratio'] > 1.001), ('ev', ex > 1.001)):
+            for k, m in (('start', over), ('policy', ~over & can), ('state', ~over & ~can)):
+                self._add(f'{n}_{k}', (bad & m).float())
+        if self.cfg.on_infeasible == 'keep':
+            self._add('kept', self.n_keep.float())
+            self._add('braked', self.n_brake.float())
+        op = self.grip.state == OPEN
+        vw = plan['c2'][:, :2, 1].norm(dim=-1)
+        self.S['v_way'] = torch.where(op & ~plan['single'], vw, self.S.get('v_way', torch.zeros_like(vw)))   # last plan before the closing
+
+    def _first_touch(self, f, p, v, q, pref, vref, plan):
+        """State at the first contact between gripper and object (evaluation only), in the TCP frame."""
+        s, b = self.scene, self.back
+        new = (b.touch > 0.05) & (self.S.get('ft_t', self.t * 0) == 0) & (f > 0)
+        rel = rot2(-p[:, 3], b.obj_p - p[:, :3])
+        w = v[:, 3]
+        d = b.obj_p - p[:, :3]
+        vt = v[:, :3] + torch.stack((-w * d[:, 1], w * d[:, 0], 0 * w), -1)   # gripper velocity at the object
+        vr = rot2(-p[:, 3], vt)
+        g = self.grasp_p[:, :2] - p[:, :2]
+        n = self.map.normal(p[:, None, :2])[:, 0]
+        x = dict(t=self.t, body=b.touch_body.argmax(-1).float(), force=b.touch, before_ir=((self.first_ir < 0) & ~self.ir).float(), state=self.grip.state.float(), x=rel[:, 0], y=rel[:, 1], z=rel[:, 2],
+                 vx=vr[:, 0], vy=vr[:, 1], vz=vr[:, 2], w=w, opening=G.opening(q.mean(-1)), err=(p[:, :3] - pref[:, :3]).norm(dim=-1), err_yaw=wrap(p[:, 3] - pref[:, 3]).abs(),
+                 yaw_to_plan=wrap(plan['pm'][:, 3] - p[:, 3]), yaw_to_edge=wrap(p[:, 3] - torch.atan2(-n[:, 1], -n[:, 0])), dist=g.norm(dim=-1), eta=plan['T1'])
+        for k, y in x.items():
+            self._add('ft_' + k, y * new)
+
+    def start_info(self):
+        """Initial condition of every lane (evaluation: pairing and strata)."""
+        s, (p, v, a) = self.scene, self.ref
+        to = torch.atan2(*(self.grasp_p[:, :2] - p[:, :2]).flip(-1).unbind(-1))
+        ex = torch.atan2(*(s['region'] - s['obj'][:, :2]).flip(-1).unbind(-1))
+        out = dict(speed=v[:, :2].norm(dim=-1), dir=wrap(torch.atan2(v[:, 1], v[:, 0]) - to).abs(), yaw_err=wrap(p[:, 3] - to).abs(), w=v[:, 3].abs(), acc=a[:, :2].norm(dim=-1), alpha=a[:, 3].abs(),
+                   bearing=to, dist=(self.grasp_p[:, :2] - p[:, :2]).norm(dim=-1), exit_turn=wrap(ex - to - math.pi).abs(), demand=s['demand'], depth=self.obj_depth, d=s['d'],
+                   key=p.sum(-1) + 3 * v.sum(-1) + 7 * a.sum(-1) + s['region'].sum(-1) + s['tyaw'])
+        return {'i_' + k: x.clone() for k, x in out.items()}
+
     def _drift(self, plan, th):
         """Mean distance between the previous prediction's last point and the new exit (trajectory update size)."""
         return torch.where(self.hist_ok, (self.hist[:, -1, :3] - plan['pe'][:, :3]).norm(dim=-1), 0.)
@@ -494,6 +573,7 @@ class GraspEnv:
         a('ir_table', by_tab.float(), 'max')
         a('closed', (st > 0).float(), 'max')
         a('v_at_ir', now_ir.float() * sp, 'max')
+        self._add('yaw_at_ir', now_ir * f * p[:, 3])
         a('v_at_hold', got.float() * sp, 'max')
         a('proxy_grasp', self.was_held.float(), 'max')
         a('true_grasp', (self.hold_t > 0.1).float(), 'max')

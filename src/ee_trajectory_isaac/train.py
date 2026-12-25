@@ -9,6 +9,7 @@ episodes with excess depth, <= 1 % plans over the limits, twice in a row); each 
 """
 import argparse
 import json
+import math
 import time
 from pathlib import Path
 
@@ -42,12 +43,32 @@ def load_policy(path, env, c):
     return lambda e: net(e.get_observations())
 
 
+def lift_d05(ck, c, std=0.15):
+    """Checkpoint of a D0.5 policy -> weights for D1 with the same mean trajectory (forward waypoint speed: same linear map in
+    the units of D1; lateral, vertical, yaw rate, exit yaw: 0 with a small exploration std). Equal while the speed action of
+    D0.5 is inside [-1, 1]; outside, D0.5 clips the speed at 0 or vg_max and D1 does not. The optimizer starts anew."""
+    a = {k: v.clone() for k, v in ck['alg']['actor_state_dict'].items()}
+    f = c.vg_max / (2 * c.vg_xy)                                            # v = (x + 1) / 2 vg_max = (f x + f) vg_xy
+    last = max((k for k in a if k.startswith('mlp.') and k.endswith('.weight')), key=lambda k: int(k.split('.')[1]))
+    w, b = a[last], a[last.replace('weight', 'bias')]
+    assert w.shape[0] == 7, 'not a D0.5 policy'
+    a[last] = torch.cat((w[:6], f * w[6:], w.new_zeros(4, w.shape[1])))
+    a[last.replace('weight', 'bias')] = torch.cat((b[:6], f * b[6:] + f, b.new_zeros(4)))
+    k = next(k for k in a if 'log_std' in k)
+    s = a[k].reshape(-1)
+    a[k] = torch.cat((s[:6], (s[6:] + math.log(f)).clamp_min(math.log(std)), torch.full((4,), math.log(std), device=s.device))).reshape(*a[k].shape[:-1], 11)
+    return a, ck['alg']['critic_state_dict']
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--transitions', type=int, default=8_000_000)
     ap.add_argument('--minutes', type=float, default=60, help='hard limit on the wall time')
     ap.add_argument('--init', help='checkpoint to continue from (policy, critic, optimizer)')
+    ap.add_argument('--resume', action='store_true', help='with --init: --transitions and the log count from the start of the first run')
+    ap.add_argument('--lift', help='D0.5 checkpoint to start a D1 policy from (same mean trajectory, new components at 0)')
+    ap.add_argument('--save-at', type=float, nargs='*', default=[], help='keep a checkpoint model_<x>M.pt at these million transitions')
     ap.add_argument('--eval-every', type=int, default=8, help='PPO iterations between evaluations (geometric)')
     ap.add_argument('--last-stage', default='S5')
     ap.add_argument('--task', choices=tuple(TASKS), help='scene condition (config.TASKS)')
@@ -64,12 +85,24 @@ def main():
     c.save(out / 'config.json')
     json.dump(run_info(), open(out / 'run.json', 'w'), indent=1)
     alg = build(env, c)
+    n0 = 0
     if a.init:
-        alg.load(torch.load(a.init, map_location=env.device, weights_only=False)['alg'], None, True)
+        ck = torch.load(a.init, map_location=env.device, weights_only=False)
+        alg.load(ck['alg'], None, True)
+        if a.resume:                                                        # policy, critic, normalisation, optimizer continue; the episodes start anew
+            n0 = ck['transitions']
+            torch.manual_seed(c.seed + n0)                                  # not the same exploration and starts again
+            env.gen.manual_seed(c.seed + n0)
+            env.reset(torch.ones(env.N, dtype=torch.bool, device=env.device))
+    if a.lift:
+        actor, critic = lift_d05(torch.load(a.lift, map_location=env.device, weights_only=False), c)
+        alg.actor.load_state_dict(actor)
+        alg.critic.load_state_dict(critic)
+    marks = sorted(x for x in a.save_at if x * 1e6 > n0)
     geometric = c.mode == 'geometric'
     if geometric:
         from evaluate import evaluate
-    stages, streak, n, it = [dict(stage=c.stage, transitions=0)], 0, 0, 0
+    stages, streak, n, it = [dict(stage=c.stage, transitions=n0)], 0, n0, 0
     obs, t0 = env.get_observations(), time.time()
     log = open(out / 'log.jsonl', 'w')
 
@@ -140,6 +173,8 @@ def main():
               + (f"  eval {e['success_true']:.2f} tab {e['table']:.2f} exc {e['excess_rate']:.2f} viol {e['viol_rate']:.3f}" if e else ''), flush=True)
         if it % 20 == 0:
             save('model.pt')
+        while marks and n >= marks[0] * 1e6:
+            save(f'model_{marks.pop(0):g}M.pt')
     save('model.pt')
     (out / 'stages.json').write_text(json.dumps(stages, indent=1))
     print('finished', n, 'transitions', round(time.time() - t0), 's', flush=True)

@@ -39,6 +39,7 @@ class Config:
     a_lim: tuple = (1.0, 0.6, 180 * DEG)
     j_lim: tuple = (5.0, 3.0, 720 * DEG)
     stretch: tuple = tuple(round(50.0 ** (i / 31), 4) for i in range(32))   # duration factors tried by the constraint handling; 50 x 0.1 s = t_max (stage 1: 11 factors up to 17, too short while closing)
+    on_infeasible: str = 'least'         # no duration keeps the limits: 'least' violating one (stages 1, 2) | 'keep' the rest of the previous plan of the policy, else brake
     t_max: float = 5.0                   # longest segment after stretching
     plan_samples: int = 24               # samples per segment for limits and predicted costs
     # gripper (provisional: speed, force, delay, noise)
@@ -173,6 +174,7 @@ TASKS = {'T0': _t,                                                          # S5
          'T4': {**_t, 'exit_mode': 'region'},
          'T5': {**_t, **_fast, **_spin, 'exit_mode': 'region'},
          'T6': {**_t, 'obj_corner': 1.0}}
+TASKS['T5H'] = {**TASKS['T5'], 'v0_range': (0.4, 0.5), 'v0_dir': (30., 90.)}    # stage 3: part of T5 where the straight motion is weakest
 TASKS = {k: {**v, 'task': k} for k, v in TASKS.items()}
 
 
@@ -182,7 +184,7 @@ def make(**kw):
     kw = {k: tuple(v) if isinstance(v, list) else v for k, v in kw.items()}
     c = Config(**kw)
     assert c.mode in ('geometric', 'physics') and c.method in ('D0', 'D05', 'D1') and c.stage in STAGES
-    assert c.exit_mode in ('free', 'region') and c.table_proxy in ('reference', 'actual')
+    assert c.exit_mode in ('free', 'region') and c.table_proxy in ('reference', 'actual') and c.on_infeasible in ('least', 'keep')
     return c
 
 
