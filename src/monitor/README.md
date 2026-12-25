@@ -59,10 +59,10 @@ nohup .venv/bin/python src/monitor/server.py --host <100.x.x.x> --port 8765 --to
 - **GPU**：使用率、メモリ、温度、電力／上限、ファン、そのGPUを使っているプロセス。
 - **ディスク**：マウントごとの使用量と空き（90%超は赤）、ディスクごとの読み書き速度、ネットワークの送受信速度。
 - **プロセス**：全ユーザーのうちCPU使用率の上位30件と、GPU・ワークスペースのPythonプロセス。コマンドにカーソルを合わせると全文と作業ディレクトリ。下にメモリ使用量の上位10件。
-- **学習run**：直近48時間に更新された `src` 以下のすべての `learning.jsonl`（`reserch_test` と `ee_trajectory_generator` など）。状態、遷移数／目標（`settings.json` の budget、または `config.json` の stages の合計）、遷移/秒、残り時間、学習中の成功率または把持率、最新の評価。行をクリックすると学習曲線。
+- **学習run**：直近48時間に更新された `src` 以下のすべての `learning.jsonl`（`reserch_test`、`ee_trajectory_generator`）と `log.jsonl`（`ee_trajectory_rl`、`ee_trajectory_isaac`。項目名の違いは `server.py` の `ALIASES` で吸収）。状態、遷移数／目標（`settings.json` の budget、`config.json` の stages の合計か total_transitions、`run.json` の `--transitions`）、遷移/秒、残り時間、学習中の成功率または把持率、最新の評価。行をクリックすると学習曲線。
   - 実行中：15分以内にログが更新された。
   - 停止/中断：15分以上更新がない（エラー停止か手動停止）。
-  - 完了：`final.pt`、`evaluation_final_det.json`、`summary.json` のどれかがある。
+  - 完了：`final.pt`、`evaluation_final_det.json`、`summary.json` のどれかがある（`log.jsonl` のrunは `stages.json`）。
 - **Optuna・検証**：`reserch_test/*_runs/optuna/*/study.db` の試行と、`reserch_test/*_validation/*/execution.json` のエラー。
 
 CPU・ディスク・ネットワーク・プロセスの速度は前回の更新との差から求めるため、起動直後の1回目は「…」になる。他ユーザーのプロセスは作業ディレクトリが読めないことがある。

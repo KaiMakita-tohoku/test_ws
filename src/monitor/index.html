@@ -142,7 +142,7 @@ function renderRuns(runs) {
   document.getElementById('runs').innerHTML = runs.map(r => {
     const frac = r.total && r.steps ? Math.min(1, r.steps / r.total) : null;
     const e = r.latest_eval;
-    const ev = e ? `成功 ${fmtPct(e.success_rate)}${e.grasp_rate != null ? '・把持 ' + fmtPct(e.grasp_rate) : ''}${e.collision_rate != null ? '・衝突 ' + fmtPct(e.collision_rate) : ''} <span class="muted">(${e.episodes}話)</span>` : '–';
+    const ev = e ? `成功 ${fmtPct(e.success_rate)}${e.grasp_rate != null ? '・把持 ' + fmtPct(e.grasp_rate) : ''}${e.collision_rate != null ? '・衝突 ' + fmtPct(e.collision_rate) : ''} ${e.episodes != null ? `<span class="muted">(${e.episodes}話)</span>` : ''}` : '–';
     const train = r.success_rate != null ? '成功 ' + fmtPct(r.success_rate) : (r.grasp_rate != null ? '把持 ' + fmtPct(r.grasp_rate) : '–');
     return `<tr class="click" data-id="${esc(r.id)}"><td><span class="badge s-${esc(r.state)}">${esc(r.state)}</span></td>
       <td><code>${esc(r.id)}</code>${r.stage != null ? ` <span class="muted">stage ${r.stage}</span>` : ''}</td>

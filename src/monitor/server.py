@@ -5,7 +5,7 @@
 
 Shows the whole machine: CPU (total and per core), load, memory and swap, temperatures, disks (space and
 I/O), network, GPUs and their processes, the busiest processes of every user, and training runs anywhere
-under the workspace (learning.jsonl), Optuna studies and validation logs. It only reads /proc, /sys,
+under the workspace (learning.jsonl, log.jsonl), Optuna studies and validation logs. It only reads /proc, /sys,
 nvidia-smi and files; it never starts, stops or changes anything. No external service is involved.
 Bind to 127.0.0.1 and use an SSH tunnel, or pass --token when binding to another interface.
 """
@@ -14,6 +14,7 @@ import glob
 import json
 import os
 import pwd
+import re
 import sqlite3
 import subprocess
 import threading
@@ -34,6 +35,11 @@ LIST_HOURS = 48
 TOP_PROCESSES = 30
 SERIES = ('transitions_per_second', 'success_rate', 'collision_rate', 'timeout_rate', 'grasp_rate',
           'grasp_count', 'explained_variance', 'entropy', 'kl', 'value_loss', 'retreat_success_rate')
+LOG_NAMES = ('learning.jsonl', 'log.jsonl')
+# other names of the same quantities (ee_trajectory_rl, ee_trajectory_isaac)
+ALIASES = dict(transitions_per_second=('throughput',), success_rate=('success_true', 'success', 'success_share'),
+               collision_rate=('table', 'table_collision_share'), timeout_rate=('timeout', 'timeout_share'), kl=('approx_kl',),
+               value_loss=('value',))
 REAL_FS = {'ext2', 'ext3', 'ext4', 'xfs', 'btrfs', 'zfs', 'vfat', 'exfat', 'ntfs', 'ntfs3', 'fuseblk', 'nfs', 'nfs4',
            'cifs'}
 
@@ -279,6 +285,13 @@ def last_line(path):
     return None
 
 
+def normalise(d):
+    for key, names in ALIASES.items():
+        if d.get(key) is None:
+            d[key] = next((d[n] for n in names if isinstance(d.get(n), (int, float))), None)
+    return d
+
+
 def _steps(d):
     v = d.get('steps', d.get('transitions'))
     return v if isinstance(v, (int, float)) else None
@@ -289,7 +302,7 @@ def read_series(path, limit=300):
     with open(path, 'rb') as f:
         for line in f:
             try:
-                d = json.loads(line)
+                d = normalise(json.loads(line))
             except ValueError:
                 continue
             p = {k: d.get(k) for k in SERIES if isinstance(d.get(k), (int, float))}
@@ -312,15 +325,21 @@ def run_total(folder):
     if total:
         return total
     config = _read_json(folder / 'config.json')
-    if config.get('stages'):
-        return sum(s[1] for s in config['stages'])
-    return config.get('total_transitions')
+    stages = config.get('stages')
+    if stages and all(isinstance(s, (list, tuple)) and len(s) > 1 for s in stages):
+        return sum(s[1] for s in stages)
+    if config.get('total_transitions'):
+        return config['total_transitions']
+    budget = re.search(r'--transitions[ =](\d+)', _read_json(folder / 'run.json').get('command', ''))
+    return int(budget.group(1)) if budget else None
 
 
 def latest_evaluation(folder):
     evaluations = sorted(folder.glob('evaluation_*.json'), key=lambda p: p.stat().st_mtime)
     if not evaluations:
-        return None
+        path = folder / 'eval.jsonl'                     # ee_trajectory_rl
+        e = last_line(path) if path.exists() else None
+        return e and dict(file=path.name, episodes=e.get('episodes'), success_rate=e.get('success_rate'), collision_rate=e.get('table_collision_rate'))
     e = _read_json(evaluations[-1])
     if 'summary' in e:                                   # EE trajectory generator format
         s = e['summary']
@@ -335,14 +354,15 @@ def latest_evaluation(folder):
 def run_summary(log):
     folder = log.parent
     mtime = log.stat().st_mtime
-    last = last_line(log) or {}
+    last = normalise(last_line(log) or {})
     total = run_total(folder)
     steps = _steps(last)
     tps = last.get('transitions_per_second')
     eta = last.get('eta_seconds')
     if eta is None and total and steps and tps:
         eta = max(0, total - steps) / tps
-    finished = any((folder / n).exists() for n in ('final.pt', 'evaluation_final_det.json', 'summary.json'))
+    finished = any((folder / n).exists() for n in ('final.pt', 'evaluation_final_det.json', 'summary.json')) \
+        or (log.name == 'log.jsonl' and (folder / 'stages.json').exists())      # written at the end of the training
     age = time.time() - mtime
     state = '完了' if finished else ('実行中' if age < ACTIVE_SECONDS else '停止/中断')
     return dict(id=str(folder.relative_to(SRC)), state=state, updated_seconds_ago=age, steps=steps, total=total,
@@ -351,13 +371,14 @@ def run_summary(log):
 
 
 def find_logs():
-    """learning.jsonl files changed within LIST_HOURS anywhere under src (symlinked folders are not followed)."""
+    """LOG_NAMES files changed within LIST_HOURS anywhere under src (symlinked folders are not followed)."""
     horizon = time.time() - LIST_HOURS * 3600
     found = []
     for root, dirs, files in os.walk(SRC):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith('.')]
-        if 'learning.jsonl' in files:
-            path = Path(root) / 'learning.jsonl'
+        name = next((n for n in LOG_NAMES if n in files), None)
+        if name:
+            path = Path(root) / name
             try:
                 if path.stat().st_mtime >= horizon:
                     found.append(path)
@@ -371,7 +392,8 @@ def runs():
     for path in find_logs():
         try:
             rows.append(run_summary(path))
-        except OSError:
+        except (OSError, TypeError, ValueError, LookupError) as exc:            # one odd run must not hide the others
+            print(f'{path}: {exc!r}', flush=True)
             continue
     rows.sort(key=lambda r: -r['mtime'])
     return rows
@@ -454,8 +476,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(status(), ensure_ascii=False, default=str), 'application/json')
         if url.path == '/api/series':
             run_id = query.get('run', [''])[0]
-            path = (SRC / run_id / 'learning.jsonl').resolve()
-            if SRC.resolve() not in path.parents or not path.exists():
+            path = next((p for p in ((SRC / run_id / n).resolve() for n in LOG_NAMES) if p.exists()), None)
+            if path is None or SRC.resolve() not in path.parents:
                 return self.send(404, 'not found', 'text/plain')
             return self.send(200, json.dumps(read_series(path)), 'application/json')
         return self.send(404, 'not found', 'text/plain')
