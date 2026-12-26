@@ -35,6 +35,9 @@ class Far(Config):
     v0: float = 0.0                      # start speed up to this share of the speed limit of the lane, any direction
     a0: float = 0.0                      # start acceleration, share of the limit
     w0: float = 0.0                      # start yaw rate, share of the limit
+    depart: str = 'any'                  # start velocity 'any': any direction (F0) | 'front': along the gripper, also the first movement from rest (F1). Free afterwards
+    depart_v: float = 0.2                # F1: slower starts move forwards along the start yaw until ..
+    depart_d: float = 0.03               # .. this far away from the start
     mix: tuple = (0.0, 0.0)              # training only: share of lanes at 1 m/s from rest (as L2) and from rest (as L3)
     # demanded exit: a disc outside the table, passed with the object, no stop
     exit_r: tuple = (1.0, 2.0)
@@ -99,6 +102,9 @@ class Far(Config):
     entropy: float = 0.003
     max_grad_norm: float = 1.0
     init_std: float = 0.5
+    noise_tau: float = 0.0               # exploration: correlation time [s] of the noise on the horizontal part of the local plan, far from the object (0: independent). far_policy
+    noise_gain: float = 1.0              # spread of that noise far from the object, times the learned deviation (1 near it)
+    noise_near: tuple = (0.5, 1.0)       # correlation fades out between these distances to the object [m]; none once the fingers close
     hidden: tuple = (512, 256, 128)
 
     # D3 candidates

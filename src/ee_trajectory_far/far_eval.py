@@ -23,12 +23,15 @@ from far_env import REASONS, FarEnv
 from trajectory import quintic
 
 OUT, EP, DEV, SEED = HERE / 'results', HERE / 'results/ep', 'cuda:0', 80000
-CODE = [HERE / f for f in ('far_env.py', 'far_policy.py', 'far_config.py', 'far_base.py', 'far_eval.py')] + [HERE.parent / 'ee_trajectory_isaac' / f for f in ('trajectory.py', 'gripper.py', 'sim.py', 'map_provider.py', 'env.py', 'config.py')]
+CODE = [HERE / f for f in ('far_check.py', 'far_env.py', 'far_policy.py', 'far_config.py', 'far_base.py', 'far_eval.py')] + [HERE.parent / 'ee_trajectory_isaac' / f for f in ('trajectory.py', 'gripper.py', 'sim.py', 'map_provider.py', 'env.py', 'config.py')]
 
 
 def backend(c):
     import sim
-    return sim.PhysicsBackend(c)
+    b = sim.PhysicsBackend(c)
+    import far_check
+    far_check.run(b, c)                                                     # known motions; restarts the process if one fails
+    return b
 
 
 def leave(code=0):
@@ -55,16 +58,28 @@ def cfg_of(label, path, over):
     return make(**{**base, **over})
 
 
+TAIL = 10                                                                   # steps (1 s) that go on after a success of the proxies
+VERDICT = ('', 'true at the end', 'true within the tail', 'never held', 'held, never passed', 'lost before the end', 'lost in the tail', 'table contact')
+
+
 def rollout(env, fn, keep_frames=False):
-    """First episode of every lane."""
+    """First episode of every lane. The proxies (no simulator truth) end an episode as in the training. After a success of the proxies the same policy goes on
+    for TAIL steps so that the strict criterion (truly passed, then held for pass_time) can finish: the proxies need the passage slightly deeper inside the
+    disc, or see it slightly earlier. The object has to be past the exit when the proxies end the episode and must not be lost until then. All
+    other statistics (time, jerk, intrusion, reward) end with the episode of the proxies. The policy never sees any of this."""
     N, dev, dt = env.N, env.device, env.cfg.tick
     env.last_plan = None
     if hasattr(env, 'j_last'):
         del env.j_last
     env.reset(torch.ones(N, dtype=torch.bool, device=dev))
     init, done, K, disc, d_r, tr, rec, vs = env.start_info(), torch.zeros(N, dtype=torch.bool, device=dev), {}, torch.zeros(N, device=dev), {}, [], [], []
-    for k in range(env.cfg.max_steps):
+    left, intact, late, peak = torch.zeros(N, dtype=torch.long, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, device=dev)
+    for k in range(env.cfg.max_steps + TAIL):
         r, te, _, info = env.step_plan(fn(env))
+        for f in info['frames'] if bool((left > 0).any()) else []:
+            peak = torch.maximum(peak, f['contact'] * (left > 0))
+            intact &= f['truep'] | (left == 0)
+            late |= (left > 0) & intact & (f['pass_t'] >= env.cfg.pass_time - 1e-4) & (peak <= 2.)
         disc += r * ~done * env.cfg.gamma ** k
         for q, x in info['parts'].items():
             d_r['d_' + q] = d_r.get('d_' + q, 0.) + x * ~done * env.cfg.gamma ** k
@@ -76,10 +91,27 @@ def rollout(env, fn, keep_frames=False):
         vs.append([{q: f[q] for q in ('v', 'p', 'obj', 'state', 'pref', 'vref', 'aref', 'jref')} for f in F])
         if keep_frames:
             rec.append((info['plan'], F, done.clone()))
+        over, left = left == 1, (left - 1).clamp_min(0)
+        won = new & (info['reason'] == 1)
+        if bool(won.any()):                                                 # the rest of this step already belongs to the tail
+            for f in info['frames']:
+                past = won & ~f['live']
+                intact = torch.where(won & f['live'], f['truep'], intact & (f['truep'] | ~past))
+                peak = torch.where(won & f['live'], env.max_contact, torch.maximum(peak, f['contact'] * past))
+                late |= past & intact & (f['pass_t'] >= env.cfg.pass_time - 1e-4) & (peak <= 2.)
+            K['held_at_end'] = torch.where(won, info['episode']['held_now'], K.get('held_at_end', torch.zeros(N, device=dev)))
+            K['passed_at_end'] = torch.where(won, info['episode']['passed_now'], K.get('passed_at_end', torch.zeros(N, device=dev)))
+            left = torch.where(won, TAIL, left)
         done |= new
-        env.reset(te)
-        if done.all():
+        env.reset((te & (left == 0)) | over)
+        if done.all() and not bool((left > 0).any()):
             break
+    K['true_at_end'] = K['true_success']
+    prox, was = K['reason'] == 1, K['true_at_end'] > 0
+    K['true_success'] = (was | (prox & late)).float()
+    g = lambda q: K.get(q, torch.zeros(N, device=dev)) > 0
+    K['verdict'] = torch.where(~prox, 0, torch.where(was, 1, torch.where(late, 2, torch.where(~g('true_grasp'), 3, torch.where(peak > 2., 7, torch.where(~g('held_at_end'), 5, torch.where(~g('passed_at_end'), 4, 6))))))).float()
+    K['kept_in_tail'] = (prox & intact).float()
     j2, live = torch.cat(tr, 2)
     cs = torch.cat((torch.zeros(N, 1, device=dev), (j2.double() * dt).cumsum(1).float()), 1)
     w, L = round(.5 / dt), j2.shape[1]
@@ -236,7 +268,7 @@ def collect(levels, runs, n, over, tag=''):
 
 
 # ------------------------------------------------------------------ statistics
-Q = ('time', 'path', 't_ir', 'v_max', 'v_mean', 'v_at_ir', 'v_at_hold', 'v_at_pass', 'stall', 'stop_time', 'stop_after_grasp', 'plan_change', 'jerk_int', 'jerk_rms', 'jerk_max', 'jerk_yaw_int', 'jerk_grasp', 'jerk_local_max', 'jerk_dimless',
+Q = ('time', 'path', 'path_in', 'overlap', 'overlap_yaw', 't_ir', 'v_max', 'v_mean', 'v_at_ir', 'v_at_hold', 'v_at_pass', 'stall', 'stop_time', 'stop_after_grasp', 'plan_change', 'jerk_int', 'jerk_rms', 'jerk_max', 'jerk_yaw_int', 'jerk_grasp', 'jerk_local_max', 'jerk_dimless',
      'depth_max', 'depth_ref_max', 'depth_pred_max', 'depth_tcp_max', 'depth_base', 'depth_fingers', 'in_time', 'in_time_ref', 'in_int_ref', 'in_sq_ref', 'tcp_in_time', 'in_int', 'in_sq', 'contact_table', 'track_err', 'jump_p', 'jump_v', 'jump_a', 'jump_j')
 
 
@@ -255,11 +287,11 @@ def one(k):
     good = k['i_ok'] > 0
     k = {q: x[good] for q, x in k.items()}
     st = k['steps'].clamp_min(1)
-    k['v_mean'], k['jerk_rms'], k['plan_change'] = k['path'] / k['time'].clamp_min(.01), (k['jerk_int'] / k['time'].clamp_min(.01)).sqrt(), k['plan_change'] / st
+    k['v_mean'], k['jerk_rms'], k['plan_change'], k['overlap'], k['overlap_yaw'] = k['path'] / k['time'].clamp_min(.01), (k['jerk_int'] / k['time'].clamp_min(.01)).sqrt(), k['plan_change'] / st, k['overlap'] / k['overlap_n'].clamp_min(1), k['overlap_yaw'] / k['overlap_n'].clamp_min(1)
     ok, lim = masks(k)
     g = lambda q: round(float((k[q] > 0).float().mean()), 4)
     q3 = lambda x: [float(f'{v:.4g}') for v in (float(x.mean()), *x.quantile(torch.tensor([.5, .95, 1.])).tolist())] if len(x) else None
-    out = dict(n=len(ok), success=wilson(ok), carried=wilson(ok | (k['carried'] > 0)), success_in_limits=wilson(lim), true_grasp=wilson(k['true_grasp'] > 0), true_pass=g('true_pass'), proxy_success=round(float((k['reason'] == 1).float().mean()), 4), proxy_not_true=int(((k['reason'] == 1) & ~ok).sum()), true_not_proxy=int(((k['reason'] != 1) & ok).sum()),
+    out = dict(n=len(ok), success=wilson(ok), success_at_end=wilson(k['true_at_end'] > 0), verdict={v: int((k['verdict'] == i).sum()) for i, v in enumerate(VERDICT) if i}, kept_in_tail=int((k['kept_in_tail'] > 0).sum()), carried=wilson(ok | (k['carried'] > 0)), success_in_limits=wilson(lim), true_grasp=wilson(k['true_grasp'] > 0), true_pass=g('true_pass'), proxy_success=round(float((k['reason'] == 1).float().mean()), 4), proxy_not_true=int(((k['reason'] == 1) & ~ok).sum()), true_not_proxy=int(((k['reason'] != 1) & ok).sum()),
                reasons={r: int((k['reason'] == i).sum()) for i, r in enumerate(REASONS) if i}, ir=g('ir_object'), knocked=g('knocked'), dropped_after_grasp=g('true_drop'), table_contact=round(float((k['contact_table'] > .5).float().mean()), 4), exec_violation_episodes=g('exec_viol'),
                kept=float((k['kept'] / st).mean()), braked=float((k['braked'] / st).mean()), unsafe=float((k['unsafe'] / st).mean()), unsafe_episodes=g('unsafe'), corrected=float((k['corrected'] / st).mean()), sim_fault=int(k['fault'].sum()),
                success_stats={q: q3(k[q][ok].float()) for q in Q}, all_stats={q: q3(k[q].float()) for q in ('depth_max', 'in_time', 'contact_table', 'time')}, returned=float(k['return'].mean()), discounted=float(k['discounted'].mean()), parts={q[2:]: round(float(x.mean()), 3) for q, x in k.items() if q.startswith('r_')})
@@ -272,9 +304,9 @@ def one(k):
     out['jerk_sections'] = {q: q3(fin(x[ok])) for q, x in k.items() if q.startswith(('s_', 'need_', 'far_'))}
     if 'asked' in k:
         o, c = k['open_steps'].clamp_min(1), k['commit_first'] > 0
-        out['candidate'] = dict(episodes_used=g('commit_first'), used_at_ir=g('commit_ir'), share_of_open_steps=float((k['committed'] / st).mean()), asked=float((k['asked'] / o).mean()), refused_of_asked=float(k['refused'].sum() / k['asked'].sum().clamp_min(1)), gave_up=q3(k['gave_up']), first_distance=q3(k['commit_first'][c]))
+        out['candidate'] = dict(episodes_used=g('commit_first'), used_at_ir=g('commit_ir'), share_of_open_steps=float((k['committed'] / st).mean()), asked=float((k['asked'] / o).mean()), refused_of_asked=float(k['refused'].sum() / k['asked'].sum().clamp_min(1)), gave_up=q3(k['gave_up']), switches=q3(k['switches']), first_distance=q3(k['commit_first'][c]))
     if 'cand_steps' in k:
-        out['candidate_update'] = {q: q3(k[q] / k['cand_steps'].clamp_min(1)) for q in ('cand_pos', 'cand_yaw', 'cand_exit')}
+        out['candidate_update'] = {q: q3(k[q] / k['cand_steps'].clamp_min(1)) for q in ('cand_pos', 'cand_yaw', 'cand_exit', 'cand_speed')}
     sd = k['i_side'].abs() * 180 / math.pi
     out['side'] = {n: dict(n=int(m.sum()), success=wilson(ok[m]), carried=wilson((ok | (k['carried'] > 0))[m]), grasp=wilson(k['true_grasp'][m] > 0), depth_max=float(k['depth_max'][m & ok].mean()), intrusion={q: q3(k[q][m & ok]) for q in ('depth_max', 'depth_ref_max', 'in_time', 'in_int', 'in_sq')}, in_time=float(k['in_time'][m & ok].mean()), jerk_int=float(k['jerk_int'][m & ok].mean()), time=float(k['time'][m & ok].mean())) for n, m in
                    (('front <45', sd < 45), ('side 45-135', (sd >= 45) & (sd < 135)), ('back >135', sd >= 135), ('corner', k['i_corner'] > 0)) if m.any()}
@@ -287,17 +319,17 @@ def one(k):
 def line(l, m, r):
     s = r['success_stats']
     v = lambda q, i=0: s[q][i] if s[q] else float('nan')
-    return (f"{l} {m:10s} succ {100 * r['success'][0]:5.1f} [{100 * r['success'][1]:.1f},{100 * r['success'][2]:.1f}] carried {100 * r['carried'][0]:5.1f} lim {100 * r['success_in_limits'][0]:5.1f} grasp {100 * r['true_grasp'][0]:5.1f} side " + '/'.join(f"{100 * x['success'][0]:.0f}" for x in r['side'].values())
+    return (f"{l} {m:10s} succ {100 * r['success'][0]:5.1f} [{100 * r['success'][1]:.1f},{100 * r['success'][2]:.1f}] at end {100 * r['success_at_end'][0]:5.1f} lim {100 * r['success_in_limits'][0]:5.1f} grasp {100 * r['true_grasp'][0]:5.1f} side " + '/'.join(f"{100 * x['success'][0]:.0f}" for x in r['side'].values())
             + f" | time {v('time'):.2f} path {v('path'):.2f} vmax {v('v_max'):.2f} vir {v('v_at_ir'):.2f} vpass {v('v_at_pass'):.2f} jerk {v('jerk_int'):.1f} loc {v('jerk_local_max'):.1f} depth {100 * v('depth_max'):.1f}cm in {v('in_time'):.2f}s | fail " + ' '.join(f'{q}:{n}' for q, n in r['reasons'].items() if n and q != 'success')
-            + f" | kept {100 * r['kept']:.1f} brk {100 * r['braked']:.1f} uns {100 * r['unsafe']:.2f} mism {r['proxy_not_true']}+{r['true_not_proxy']} fault {r['sim_fault']} ret {r['returned']:.1f}")
+            + f" | kept {100 * r['kept']:.1f} brk {100 * r['braked']:.1f} uns {100 * r['unsafe']:.2f} mism {r['proxy_not_true']}+{r['true_not_proxy']} ({'/'.join(str(x) for x in r['verdict'].values())}) fault {r['sim_fault']} ret {r['returned']:.1f}")
 
 
 def report(name):
     D, keys = {}, {}
     for f in sorted(EP.glob('*.pt')):
         l, m = f.stem.split('_', 1)
-        if m.endswith('_v1'):                                               # other speed limits: other episodes
-            l, m = l + '_v1', m[:-3]
+        if m.endswith(('_v1', '_F1')):                                      # other speed limits or start directions: other episodes
+            l, m = l + m[-3:], m[:-3]
         x = torch.load(f, weights_only=False)
         assert torch.equal(keys.setdefault(l, x['k']['i_key']), x['k']['i_key']), f'{f.name}: other initial conditions'
         D.setdefault(l, {})[m] = one(x['k'])

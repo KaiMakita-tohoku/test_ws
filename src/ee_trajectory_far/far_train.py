@@ -26,6 +26,9 @@ def runner_cfg(c):
     d = old(c)
     if c.method != 'D2A':
         d['actor']['class_name'] = 'far_policy:CandidateActor'
+    if c.noise_tau > 0:
+        assert c.method != 'D2A', 'correlated exploration: only with the actor of far_policy'
+        d['actor']['distribution_cfg']['class_name'], d['obs_groups']['critic'] = 'far_policy:Noise', ['policy', 'noise']
     d['algorithm'].update(schedule='adaptive', desired_kl=c.kl)
     return d
 
@@ -70,8 +73,8 @@ def main():
     torch.manual_seed(c.seed)
     back = None
     if c.mode == 'physics':
-        import sim
-        back = sim.PhysicsBackend(c)                                        # may restart the process (self check)
+        import far_eval
+        back = far_eval.backend(c)                                          # may restart the process (self check, far_check)
     env = FarEnv(c, 'cuda:0', back)
     out.mkdir(parents=True, exist_ok=True)
     c.save(out / 'config.json')
@@ -114,7 +117,7 @@ def main():
             r = FE.one(FE.rollout(e, lambda e_: e_.make_plan(net(e_.get_observations()))))
         torch.cuda.set_rng_state(torch_state)
         s = r['success_stats']
-        row = dict(transitions=n, level=level, grasp=r['true_grasp'][0], success=r['success'][0], in_limits=r['success_in_limits'][0], ir=r['ir'], reasons=r['reasons'], jerk=s['jerk_int'] and s['jerk_int'][0], time=s['time'] and s['time'][0], depth=s['depth_max'] and s['depth_max'][0], v_ir=r['reached'].get('speed'), yaw_ir=r['reached'].get('yaw'), candidate=r.get('candidate'), proxy_not_true=r['proxy_not_true'], turn=r['motion']['turn_grasp'])
+        row = dict(transitions=n, level=level, grasp=r['true_grasp'][0], success=r['success'][0], in_limits=r['success_in_limits'][0], ir=r['ir'], reasons=r['reasons'], jerk=s['jerk_int'] and s['jerk_int'][0], time=s['time'] and s['time'][0], depth=s['depth_max'] and s['depth_max'][0], v_ir=r['reached'].get('speed'), yaw_ir=r['reached'].get('yaw'), candidate=r.get('candidate'), proxy_not_true=r['proxy_not_true'], success_at_end=r['success_at_end'][0], verdict=r['verdict'], back_depth=r['side'].get('back >135', {}).get('depth_max'), turn=r['motion']['turn_grasp'])
         ev.write(json.dumps(row) + '\n')
         ev.flush()
         print(f"EVAL {n / 1e6:6.2f}M {level:4s} mean action: true grasp {100 * row['grasp']:.1f} success {100 * row['success']:.1f} IR {100 * row['ir']:.1f}", {q: x for q, x in row['reasons'].items() if x}, row['candidate'] and {q: row['candidate'][q] for q in ('episodes_used', 'used_at_ir', 'asked', 'refused_of_asked')}, flush=True)
@@ -135,6 +138,8 @@ def main():
             for _ in range(c.rollout):
                 act = alg.act(obs)
                 held = env.was_true.clone()
+                if c.noise_tau > 0:
+                    env.keep_noise(alg.actor.drawn)
                 obs, r, done, ex = env.step(act)
                 ex.pop('time_outs')                                         # the time limit is part of the task and observed: a true end
                 alg.process_env_step(obs, r, done, ex)
@@ -153,7 +158,7 @@ def main():
         t3, it, n = time.time(), it + 1, n + per
         cnt = cnt.tolist()
         tot = max(sum(cnt[1:]), 1)
-        row = dict(transitions=n, level=a.levels[lv], seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, true_grasp=float(ended['grasp']) / tot, true_success=float(ended['true']) / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
+        row = dict(transitions=n, level=a.levels[lv], seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, true_grasp=float(ended['grasp']) / tot, true_success=float(ended['true']) / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.actor.distribution.log_std_param.exp().mean()),
                    lr=float(alg.learning_rate), collect_s=t2 - t1, update_s=t3 - t2, throughput=per / (t3 - t1), vram_mb=torch.cuda.memory_reserved() / 2 ** 20, **{k: float(v) for k, v in parts.items()}, **{k: float(v) for k, v in loss.items()})
         log.write(json.dumps(row) + '\n')
         log.flush()

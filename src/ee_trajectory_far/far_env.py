@@ -92,6 +92,7 @@ class FarEnv:
         for k in self.FLAGS:
             setattr(self, k, z().bool())
         self.last_plan, self.S = None, {}
+        self.was_commit, self.cand_v = z().bool(), z()
         self.eta, self.commit = z(), z().bool()                              # D3-G: planned time to the candidate, plan runs through it
         self.cand, self.cand_upd = z(7), z(3)                              # D3: last candidate (world), its change: position, yaw, exit direction
         self.num_envs, self.num_actions, self.max_episode_length = N, cfg.act_dim, cfg.max_steps
@@ -141,6 +142,8 @@ class FarEnv:
         p = torch.cat((xy, (s['top'][:, None] + self._u(*c.start_z, K))[..., None], yaw[..., None]), -1)
         th, ta = self._u(-math.pi, math.pi, K), self._u(-math.pi, math.pi, K)
         mv = s['moving'][:, None]
+        if c.depart == 'front':                                             # same draws: velocity along the gripper, acceleration forwards or backwards on that line
+            th, ta = yaw, torch.where(torch.cos(ta) < 0, yaw + math.pi, yaw)
         sp, am = self._u(0, c.v0, K) * s['v_max'][:, None] * mv, self._u(0, c.a0, K) * c.a_lim[0] * mv
         v = torch.stack((sp * torch.cos(th), sp * torch.sin(th), self._u(-.4, .4, K) * c.v_lim[1] * (c.v0 > 0) * mv, self._u(-c.w0, c.w0, K) * c.v_lim[2] * mv), -1)
         a = torch.stack((am * torch.cos(ta), am * torch.sin(ta), 0 * am, self._u(-c.a0, c.a0, K) * c.a_lim[2] * mv), -1)
@@ -156,6 +159,8 @@ class FarEnv:
         empty = (gap > c.start_gap) & ~((beam[..., 0].abs() < .06) & (beam[..., 1].abs() < .06))
         ok = (sdf > -c.start_depth) & empty & ~m.hits(pt).view(N, K, -1).any(-1) & (peak <= s['v_max'][:, None]) & (peak_w <= c.v_lim[2])
         s['start_ok'], s['rejected'] = ok.any(-1).float(), 1 - ok.float().mean(-1)
+        if c.depart == 'front':                                             # still forwards once the acceleration is removed
+            ok &= sp + am * torch.cos(ta - yaw) * am / (2 * c.j_lim[0]) >= 0
         i, ar = torch.where(ok.any(-1), ok.float().argmax(-1), sdf.argmax(-1)), torch.arange(N, device=dev)
         return p[ar, i], v[ar, i], a[ar, i]
 
@@ -174,6 +179,11 @@ class FarEnv:
         self.grip.reset(m)
         self.ref = [w(x, y) for x, y in zip((p, v, a), self.ref)]
         self.v_prev, self.a_est = w(v, self.v_prev), w(a, self.a_est)
+        front = torch.stack((torch.cos(p[:, 3]), torch.sin(p[:, 3])), -1)
+        self.dep_p, self.dep_f = w(p[:, :2], getattr(self, 'dep_p', p[:, :2])), w(front, getattr(self, 'dep_f', front))
+        self.departing = torch.where(m, (v[:, :2].norm(dim=-1) < self.cfg.depart_v) & (self.cfg.depart == 'front'), getattr(self, 'departing', m))
+        if self.cfg.noise_tau > 0:                                          # stationary from the first step
+            self.eps = w(torch.randn(self.N, 2, 2, device=self.device), getattr(self, 'eps', torch.zeros(self.N, 2, 2, device=self.device)))
         self.p_prev, self.q_prev = w(p, getattr(self, 'p_prev', p)), self.back.q.clone()
         for k in self.STATE:
             setattr(self, k, torch.where(m, 0., getattr(self, k)))
@@ -181,6 +191,7 @@ class FarEnv:
             setattr(self, k, getattr(self, k) & ~m)
         self.first_ir, self.first_hold, self.hist = torch.where(m, -1., self.first_ir), torch.where(m, -1., self.first_hold), w(torch.zeros_like(self.hist), self.hist)
         self.eta, self.commit = torch.where(m, 0., self.eta), self.commit & ~m
+        self.was_commit = self.was_commit & ~m
         self.cand, self.cand_upd = torch.where(m[:, None], 0., self.cand), torch.where(m[:, None], 0., self.cand_upd)
         self.d0 = torch.where(m, (p[:, :3] - self.grasp_p).norm(dim=-1), getattr(self, 'd0', self.t))
         self.pot = torch.where(m, self._approach(p), self.pot)
@@ -228,7 +239,18 @@ class FarEnv:
         return torch.cat([x for _, x in parts], -1).clamp(-5, 5)
 
     def get_observations(self):
-        return TensorDict({'policy': self.observe()}, batch_size=[self.N], device=self.device)
+        o = {'policy': self.observe()}
+        if self.cfg.noise_tau > 0:                                          # state of the exploration noise: read by the sampling and the critic, never by the mean action
+            c, d = self.cfg, (self.back.p[:, :2] - self.grasp_p[:, :2]).norm(dim=-1)
+            g = ((d - c.noise_near[0]) / (c.noise_near[1] - c.noise_near[0])).clamp(0, 1) * (self.grip.state == OPEN)
+            rho, gain = math.exp(-c.dt / c.noise_tau) * g, 1 + (c.noise_gain - 1) * g
+            self.eps_yaw = self.back.p[:, 3].clone()
+            o['noise'] = torch.cat((rot2(-self.eps_yaw, self.eps[:, 0]), rot2(-self.eps_yaw, self.eps[:, 1]), rho[:, None], gain[:, None]), -1)
+        return TensorDict(o, batch_size=[self.N], device=self.device)
+
+    def keep_noise(self, e):
+        """The noise of the action just drawn (4 values, gripper frame of the observation), kept in the world: turning the gripper does not turn it."""
+        self.eps = torch.stack((rot2(self.eps_yaw, e[:, :2]), rot2(self.eps_yaw, e[:, 2:])), 1)
 
     # ------------------------------------------------------------------ plans
     def make_plan(self, action):
@@ -281,6 +303,26 @@ class FarEnv:
         self.refused, self.gave_up = self.asked & ~run, go_on & ~run
         self.commit, self.eta = run, torch.where(run, (out['T1'] - c.dt).clamp_min(0), 0.)
         return out
+
+    def _depart(self, plan):
+        """F1: until the gripper has moved depart_d, the horizontal motion of any plan is reduced to its part along the start yaw, at least depart_v at its
+        end. Height and yaw stay as planned. A quintic from the present reference state: no step in speed or acceleration."""
+        m, c = self.departing, self.cfg
+        if not bool(m.any()):
+            return plan
+        f, (p0, v0, a0), z = self.dep_f, self.ref, torch.zeros(self.N, device=self.device)
+        T = (plan['T1'] + plan['T2']).clamp(.3, .8)
+        p, v, a, _ = (x[:, 0] for x in Planner.sample(plan, T[:, None]))
+        dot = lambda x: (x[:, :2] * f).sum(-1)
+        u = torch.minimum(dot(v).clamp_min(c.depart_v), .95 * self.scene['v_max'])
+        way = (dot(v0) + u) / 2 * T + dot(a0) * T ** 2 / 12
+        s0 = (p0, v0, a0)
+        s1 = (torch.cat((p0[:, :2] + way[:, None] * f, p[:, 2:]), -1), torch.cat((u[:, None] * f, v[:, 2:]), -1), torch.cat((0 * f, a[:, 2:]), -1))
+        T, raw, used = self.planner.stretch(s0, s1, T)
+        c2 = quintic(*s0, *s1, T)
+        new = dict(c1=torch.zeros_like(c2), c2=c2, T1=z, T2=T, single=torch.ones_like(m), pm=s1[0], pe=s1[0], raw_ratio=raw.amax(-1), ratio=used.amax(-1), raw_orders=raw, orders=used)
+        self.commit, self.eta = self.commit & ~m, torch.where(m, 0., self.eta)
+        return {k: torch.where(m.view(-1, *([1] * (x.dim() - 1))), new[k], x) if k in new else x for k, x in plan.items()}
 
     def plan(self, tg):
         """Two segments through a waypoint (baselines, D0.5), same limits."""
@@ -347,7 +389,7 @@ class FarEnv:
         """Executes the first 0.1 s of a plan. -> reward, terminated (time over included), truncated (never), info. No reset."""
         c, s, m, b, N, dt, dev = self.cfg, self.scene, self.map, self.back, self.N, self.cfg.tick, self.device
         z, K = torch.zeros(N, device=dev), c.replan_ticks
-        plan = self._fallback(plan)
+        plan = self._fallback(self._depart(plan))
         P, V, A, J = Planner.sample(plan, (torch.arange(1, K + 1, device=dev) * dt)[None].expand(N, K))
         if self.record:
             s0 = Planner.sample(plan, torch.zeros(N, 1, device=dev))
@@ -359,6 +401,7 @@ class FarEnv:
         live, reason, true_ok, ran, frames = torch.ones(N, dtype=torch.bool, device=dev), torch.zeros(N, dtype=torch.long, device=dev), z.bool(), [], []
         parts = {k: z.clone() for k in ('progress', 'grasp', 'lift', 'exit', 'pass', 'success', 'fail', 'in_time', 'in_depth', 'jerk', 'jerk_yaw', 'time', 'limit', 'request')}
         off = torch.tensor([G.IR_X, 0.], device=dev)
+        held_end = passed_end = z.bool()
         for k in range(K):
             f = live.float()
             ran.append(live)
@@ -433,13 +476,23 @@ class FarEnv:
             reason = torch.where(live & (ev > 0), ev, reason)
             if self.record:
                 self._sum(f, now_ir, by_obj, got, now_pass, p, v, J[:, k], depth, depth_ref, hold, bottom, P[:, k], st, hit, din, sd_p)
-                frames.append(dict(p=p.clone(), v=v.clone(), a=self.a_est.clone(), pref=P[:, k], vref=V[:, k], aref=A[:, k], jref=J[:, k], q=q.clone(), ir=self.ir.clone(), state=st.clone(), obj=b.obj_p.clone(), depth=depth, held=hold.clone(), live=f > 0, passed=self.passed.clone(), cand=self.cand, commit=self.commit))
+                frames.append(dict(p=p.clone(), v=v.clone(), a=self.a_est.clone(), pref=P[:, k], vref=V[:, k], aref=A[:, k], jref=J[:, k], q=q.clone(), ir=self.ir.clone(), state=st.clone(), obj=b.obj_p.clone(), depth=depth, held=hold.clone(), live=f > 0, passed=self.passed.clone(), cand=self.cand, commit=self.commit, truep=self.true_passed.clone(), pass_t=self.pass_t, contact=b.contact_max.clone()))
+            held_end, passed_end = torch.where(live, hold, held_end), torch.where(live, self.true_passed, passed_end)      # evaluation only
             live = live & (ev == 0)
         ran = torch.stack(ran, 1)
         ex = (torch.stack([(group_norms(x) / self.planner.L[:, None, i]).amax(-1) for i, x in enumerate((V, A, J))], -1).amax(-1) * ran).amax(-1)
         parts['limit'] = -c.w_limit * c.dt * (ex > 1.001).float()
         parts['request'] = -c.w_req * c.dt * (plan['raw_ratio'] - 1).clamp(0, 5)
+        if self.record and self.last_plan is not None:                      # new plan against the rest of the previous one, over the time both cover
+            L = self.last_plan
+            T = torch.minimum(L['T1'] + L['T2'] - c.dt, plan['T1'] + plan['T2']).clamp_min(.05)
+            u = T[:, None] * (torch.arange(10, device=dev) + 1.)[None] / 10
+            D = Planner.sample(plan, u)[0] - Planner.sample(L, u + c.dt)[0]
+            on = (self.hist_ok & (L['T1'] + L['T2'] > c.dt + .05)).float()
+            for q, x in dict(overlap=D[..., :3].norm(dim=-1).mean(1), overlap_yaw=wrap(D[..., 3]).abs().mean(1), overlap_n=z + 1).items():
+                self._add(q, x * on)
         self.ref, self.last_plan = [P[:, -1], V[:, -1], A[:, -1]], plan
+        self.departing = self.departing & (((self.ref[0][:, :2] - self.dep_p) * self.dep_f).sum(-1) < c.depart_d)
         self.episode_length_buf = self.episode_length_buf + 1
         reason = torch.where((reason == 0) & (self.episode_length_buf >= c.max_steps), 7, reason)
         term = reason > 0
@@ -457,11 +510,14 @@ class FarEnv:
             pt = Planner.sample(plan, (torch.arange(12, device=dev) + .5)[None] / 12 * tot[:, None])[0]
             pd = (-m.sdf(self.points(pt.flatten(0, 1), b.q[:, None].expand(-1, 12, -1).flatten(0, 1))[..., :2].reshape(N, -1, 2))).amax(-1).clamp_min(0)
             self.S['push_t'] = self.push_t.clone()
+            self.S['held_now'], self.S['passed_now'] = held_end.float(), passed_end.float()
             self.S['carried'] = ((reason == 1) & self.true_passed & (self.max_contact <= 2.)).float()      # passed and still held when the proxies ended the episode, however long after the true passage
             for k, x in dict(steps=z + 1, exec_viol=(ex > 1.001).float(), kept=self.kept.float(), braked=self.braked.float(), unsafe=self.unsafe.float(), corrected=plan['corrected'].float(), raw_viol=(plan['raw_ratio'] > 1).float(), plan_change=self.upd, plan_time=tot).items():
                 self._add(k, x)
             if c.method == 'D3G':
                 self._add('committed', self.commit.float())
+                self._add('switches', ((self.commit != self.was_commit) & self.was_open).float())       # plan through the candidate <-> local plan
+                self.was_commit = self.commit.clone()
                 now, d = self.commit & (self.S.get('commit_first', z) == 0), (self.back.p[:, :2] - s['obj'][:, :2]).norm(dim=-1)
                 for k, x in dict(open_steps=self.was_open, asked=self.asked, refused=self.refused, gave_up=self.gave_up).items():
                     self._add(k, x.float())
@@ -469,8 +525,9 @@ class FarEnv:
                 self._add('commit_ir', (self.commit & (self.first_ir >= 0) & (self.first_hold < 0)).float(), 'max')
             if c.method != 'D2A':
                 op = (self.grip.state == OPEN).float()
-                for k, x in dict(cand_pos=self.cand_upd[:, 0] * .02, cand_yaw=self.cand_upd[:, 1], cand_exit=self.cand_upd[:, 2], cand_steps=z + 1).items():
+                for k, x in dict(cand_speed=(self.cand[:, 4] - self.cand_v).abs() * (self.episode_length_buf > 1), cand_pos=self.cand_upd[:, 0] * .02, cand_yaw=self.cand_upd[:, 1], cand_exit=self.cand_upd[:, 2], cand_steps=z + 1).items():
                     self._add(k, x * op)
+                self.cand_v = self.cand[:, 4].clone()
             for k, x in dict(exec_ratio=ex, depth_pred_max=pd).items():
                 self._add(k, x, 'max')
         fault = (self.S.get('touch', z) < .01) & (b.obj_p[:, 2] < s['top']) if self.record and not b.can_resize else z.bool()
@@ -505,7 +562,7 @@ class FarEnv:
         a = lambda k, x, mode='sum': self._add(k, x.float() * f, mode)
         sp, hs = v[:, :3].norm(dim=-1), v[:, :2].norm(dim=-1)
         tcp = (-self.map.sdf(p[:, None, :2])[:, 0]).clamp_min(0)
-        for k, x in dict(time=f * 0 + dt, path=sp * dt, jerk_int=j[:, :3].square().sum(-1) * dt, jerk_yaw_int=j[:, 3].square() * dt, in_time=(depth > 0) * dt, in_int=depth * dt, in_sq=depth.square() * dt, tcp_in_time=(tcp > 0) * dt,
+        for k, x in dict(time=f * 0 + dt, path=sp * dt, path_in=sp * dt * (self.first_ir < 0), jerk_int=j[:, :3].square().sum(-1) * dt, jerk_yaw_int=j[:, 3].square() * dt, in_time=(depth > 0) * dt, in_int=depth * dt, in_sq=depth.square() * dt, tcp_in_time=(tcp > 0) * dt,
                          stop_time=(hs < .05) * dt, stop_after_grasp=(self.was_held & (hs < .05)) * dt, v_at_ir=now_ir * hs, v_at_hold=got * hs, v_at_pass=now_pass * hs, t_ir=now_ir * self.t, t_hold=got * self.t, t_pass=now_pass * self.t).items():
             a(k, x)
         for k, x in dict(in_time_ref=(depth_ref > 0) * dt, in_int_ref=depth_ref * dt, in_sq_ref=depth_ref.square() * dt).items():

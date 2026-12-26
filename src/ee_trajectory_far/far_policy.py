@@ -8,10 +8,33 @@ mean of l for a candidate that was never used; get_output_log_prob() therefore c
 KL, entropy and the stored parameters are read after that call and belong to the stored candidate as well."""
 import torch
 import torch.nn as nn
+from torch.distributions import Normal
 from rsl_rl.models import MLPModel
 from rsl_rl.modules import MLP
+from rsl_rl.modules.distribution import GaussianDistribution
 
 LOCAL = 9
+HORIZONTAL = [0, 1, 4, 5]                                                   # position and velocity of the local plan in the plane
+
+
+class Noise(GaussianDistribution):
+    """Correlated exploration on HORIZONTAL. The noise e of a step is a first-order process,
+
+        a_t = mu(o_t) + s e_t,   e_t = r_t e_(t-1) + sqrt(1 - r_t^2) x_t,   x_t ~ N(0, I),
+
+    so given the stored observation AND the stored previous noise the action is Gaussian with mean mu + s r e_(t-1) and deviation s sqrt(1 - r^2). Probability,
+    ratio, KL and entropy of PPO are those of this distribution (the noise is a state of the exploring policy). The spread around mu over time stays s, whatever
+    r is. r comes with the observation (far_env): exp(-dt / tau) far from the object, 0 near it, while closing and leaving; so does a gain k on s (1 near the
+    object, noise_gain far away). The mean action never sees e."""
+
+    def update(self, mean, noise=None):
+        s = torch.exp(self.log_std_param).expand_as(mean)
+        if noise is not None:
+            r, g = noise[..., 4:5], noise[..., 5:]
+            shift, k = torch.zeros_like(mean), torch.ones_like(mean)
+            shift[..., HORIZONTAL], k[..., HORIZONTAL] = g * r * noise[..., :4], (g * (1 - r ** 2).sqrt()).expand(*noise.shape[:-1], 4)
+            mean, s = mean + s * shift, s * k
+        self._distribution = Normal(mean, s)
 
 
 class LocalHead(nn.Module):
@@ -68,13 +91,19 @@ class CandidateActor(MLPModel):
         mc = self.head_c(h)
         if not stochastic_output:
             return torch.cat((self._local(h, mc), mc), -1)
-        s = torch.exp(self.distribution.log_std_param)
+        s, self.noise = torch.exp(self.distribution.log_std_param), obs['noise'] if 'noise' in obs.keys() else None
         c = (mc + s[LOCAL:] * torch.randn_like(mc)).detach()
-        self.distribution.update(torch.cat((self._local(h, c), mc), -1))
+        ml = self._local(h, c)
+        self._update(ml, mc)
         a = self.distribution.sample()
+        self.drawn = ((a[:, :LOCAL] - ml) / s[:LOCAL])[:, HORIZONTAL].detach() / (1 if self.noise is None else self.noise[:, 5:])      # e_t, handed back to the environment (FarEnv.keep_noise)
         return torch.cat((a[:, :LOCAL], c), -1)
+
+    def _update(self, ml, mc):
+        x = torch.cat((ml, mc), -1)
+        self.distribution.update(x) if self.noise is None else self.distribution.update(x, self.noise)
 
     def get_output_log_prob(self, outputs):
         c = outputs[:, LOCAL:]                                              # the stored candidate, never a new one
-        self.distribution.update(torch.cat((self._local(self.h, c), self.head_c(self.h)), -1))
+        self._update(self._local(self.h, c), self.head_c(self.h))
         return self.distribution.log_prob(outputs)

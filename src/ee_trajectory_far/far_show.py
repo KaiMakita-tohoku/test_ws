@@ -257,6 +257,58 @@ def stage3(a=None, runs=None):
     fig.savefig(D / 'compare.png', dpi=110)
 
 
+def stage4(a=None, runs=None):
+    """D3-G with the start along the gripper (F1) and correlated exploration: learning next to stage 3, intrusion, detours and jerk on the same L4 F1 episodes (results/stage4)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 9})
+    D, t0 = FE.OUT / 'stage4', 9.961472
+    col, name = {'D3G_corr': '#257de0', 'D3G': '#f47230', 'B3': '#19a06e'}, {'D3G_corr': 'stage 4: F1 + correlated noise', 'D3G': 'stage 3: independent noise', 'B3': 'B3 smooth way round'}
+    new, old = D / 'D3G_F1_corr', FE.OUT / 'stage3/D3G'
+    fig, ax = plt.subplots(1, 4, figsize=(17, 4.2))
+    for p, m in ((new, 'D3G_corr'), (old, 'D3G')):
+        L, V = ([json.loads(x) for x in open(p / f)] for f in ('log.jsonl', 'eval.jsonl'))
+        for lv, ls in (('L3', ':'), ('L4', '-'), ('L2', '--')):
+            v = [r for r in V if r['level'] == lv]
+            x = [r['transitions'] / 1e6 - t0 for r in v]
+            ax[0].plot(x, [100 * r.get('success_at_end', r['success']) for r in v], 'o' + ls, color=col[m], ms=4, lw=1.6, label=f'{name[m]}, {lv}')
+            ax[1].plot(x, [100 * r['depth'] for r in v], 'o' + ls, color=col[m], ms=4, lw=1.6)
+            ax[2].plot(x, [r['jerk'] for r in v], 'o' + ls, color=col[m], ms=4, lw=1.6)
+        ax[3].plot([r['transitions'] / 1e6 - t0 for r in L], [r['std'] for r in L], color=col[m], lw=1.6)
+    for q, ttl in zip(ax, ('true success at the proxy end (old definition) [%]', 'mean largest intrusion of the successes [cm]', 'squared jerk integral, mean of successes', 'learned std of the actions')):
+        q.set(title=ttl, xlabel='additional million transitions')
+        q.grid(color='#e8e7e3')
+    ax[1].set_ylim(0), ax[2].set_ylim(0), ax[3].set_ylim(0)
+    ax[0].legend(frameon=False, fontsize=7)
+    fig.tight_layout()
+    fig.savefig(D / 'learning.png', dpi=110)
+
+    K = {m: torch.load(FE.EP / f'L4_{m}_F1.pt', weights_only=False)['k'] for m in col}
+    fig, ax = plt.subplots(1, 4, figsize=(17, 4.2))
+    for i, (m, k) in enumerate(K.items()):
+        ok, sd = k['true_success'] > 0, k['i_side'].abs() * 180 / math.pi
+        x = np.sort(100 * k['depth_max'][ok & (sd >= 135)].numpy())
+        ax[0].plot(x, np.linspace(0, 100, len(x)), color=col[m], lw=1.8, label=name[m])
+        b = range(0, 180, 30)
+        ax[1].plot([q + 15 for q in b], [100 * float(k['depth_max'][ok & (sd >= q) & (sd < q + 30)].mean()) for q in b], 'o-', color=col[m], lw=1.8)
+        ax[2].plot([q + 15 for q in b], [float(k['path_in'][ok & (sd >= q) & (sd < q + 30)].mean()) for q in b], 'o-', color=col[m], lw=1.8)
+        y = [float(torch.nan_to_num(k[f's_{s}_int'][ok]).mean()) for s in ('far', 'approach', 'closing', 'leaving')]
+        h = ax[3].bar(np.arange(4) + (i - 1) * .27, y, .25, color=col[m])
+        ax[3].bar_label(h, fmt='%.0f', fontsize=7)
+    ax[0].set(title='largest intrusion, starts from behind', xlabel='cm', ylabel='share of successes below [%]')
+    ax[1].set(title='mean largest intrusion [cm]', xlabel='start direction from the edge normal [deg]', ylim=(0, None))
+    ax[2].set(title='path until the beam [m]', xlabel='start direction from the edge normal [deg]', ylim=(0, None))
+    ax[3].set(title='squared jerk integral by phase', xticks=range(4), xticklabels=('far', 'last 0.6 m', 'closing', 'leaving'))
+    ax[0].legend(frameon=False, fontsize=8)
+    for q in ax[:3]:
+        q.grid(color='#e8e7e3')
+    fig.suptitle('L4, departure F1, same 2048 starts, successful episodes', fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, .95))
+    fig.savefig(D / 'compare.png', dpi=110)
+
+
 # ------------------------------------------------------------------ videos
 def pick(k, l):
     """Lanes for the videos asked for: closest start to the condition, a success if there is one."""
@@ -277,8 +329,31 @@ def pick(k, l):
     return out, ok
 
 
+def pick4(k):
+    """Stage 4: the scenes asked for. Seconds and cm are only used to choose the lanes."""
+    ok, d, s, yaw = k['true_success'] > 0, k['i_dist'], k['i_side'].abs() * 180 / math.pi, k['i_yaw'].abs() * 180 / math.pi
+    dep, n = 100 * k['depth_max'], k['cand_steps'].clamp_min(1) if 'cand_steps' in k else None
+    turn, slow = torch.nan_to_num(k['turn_grasp'], nan=180.), torch.nan_to_num(k['v_min_ir'], nan=0.)
+    want = {'faces_away': (180 - yaw) / 20 - k['i_speed'], 'from_behind': (180 - s) / 10 + (d - 3).abs(), 'fast_5m': (d - 5).abs() * 4 - k['v_max'] * 2, 'detour': 50. * (s < 135) + dep, 'over_the_edge': (dep - 6).abs() + 20. * (s < 90), 'keeps_moving': turn / 45 - 5 * slow,
+            'deepest_success': -dep}
+    if n is not None:
+        moved = k['cand_yaw'] / n + 5 * k['cand_pos'] / n
+        want.update(candidate_early=-k['commit_first'] + 3 * moved / moved.median(), candidate_changes=-moved - 5. * k['switches'].clamp_max(4) / 4)
+    out = {}
+    for q, c in want.items():
+        out[q] = int((c + 1000 * ~ok + 1e4 * torch.tensor([j in out.values() for j in range(len(d))])).argmin())
+    bad = (~ok).nonzero()[:, 0].tolist()
+    seen = {}
+    for i in bad:                                                           # up to two of every kind of failure
+        r = REASONS[int(k['reason'][i])]
+        if seen.get(r, 0) < 2:
+            seen[r] = seen.get(r, 0) + 1
+            out[f'fail_{r}_{seen[r]}'] = i
+    return out, ok
+
+
 def video(a, runs):
-    n = min(a.episodes, 256)
+    n = min(a.episodes, 1024)
     back = None
     for l in a.levels:
         for m, p in runs:
@@ -297,8 +372,8 @@ def video(a, runs):
                         scene.update({q: x.cpu() for q, x in e.scene.items()})
                     return fn(e)
                 k, rec = FE.rollout(env, first, keep_frames=True)
-            lanes, ok = pick(k, l)
-            d = FE.OUT / 'videos' / f'{l}_{m}'
+            lanes, ok = pick4(k) if c.depart == 'front' else pick(k, l)
+            d = FE.OUT / 'videos' / (a.name if a.name != 'report' else '') / f'{l}_{m}'                     # --name stage4: own folder
             d.mkdir(parents=True, exist_ok=True)
             for name, i in lanes.items():
                 draw(env, scene, rec, i, d / f"{name}_{'ok' if ok[i] else REASONS[int(k['reason'][i])]}.mp4", f'{m} {l} {name}', k)

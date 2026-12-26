@@ -446,7 +446,7 @@ def jerk(path='results/stage3/D2A_cont/model.pt', name='jerk', n=2048, levels=('
             ok = (k['true_success'] > 0).to(DEV)
             out.setdefault(l, {})[v] = dict(success=r['success'][0], grasp=r['true_grasp'][0], time=r['success_stats']['time'], jerk=r['success_stats']['jerk_int'], jerk_yaw=r['success_stats']['jerk_yaw_int'], sections=r['jerk_sections'], depth=r['success_stats']['depth_max'], replanning={q: float(x[ok].mean()) for q, x in tot.items()})
             print('RES', l, f'{v:28s}', f"succ {100 * r['success'][0]:.1f} grasp {100 * r['true_grasp'][0]:.1f} time {r['success_stats']['time'][0]:.2f} jerk {r['success_stats']['jerk_int'][0]:.1f} (median {r['success_stats']['jerk_int'][1]:.1f}) yaw {r['success_stats']['jerk_yaw_int'][0]:.0f} | jerk of the first 0.1 s: new plan, old plan continued, difference", {q: round(x, 1) for q, x in out[l][v]['replanning'].items()}, flush=True)
-    save(f'../stage3/{name}', dict(policy=str(path.relative_to(HERE)), levels=out))
+    save(f'../{path.parents[1].name}/{name}', dict(policy=str(path.relative_to(HERE)), levels=out))
     FE.leave()
 
 
@@ -509,7 +509,7 @@ def proxy(path='results/stage3/D2A_cont/model.pt', name='proxy', n=2048, level='
     out = {a: x for a, x in out.items() if x not in (None, dict(bad=None, good=None))}
     for a, x in out.items():
         print('RES', a, x)
-    save(f'../stage3/{name}', out)
+    save(f'../{path.parents[1].name}/{name}', out)
     FE.leave()
 
 
@@ -580,7 +580,95 @@ def candidate(path='results/stage3/D3G/model.pt', name='candidate', n=2048, leve
             out['plan_moves_for_20_deg'] = dict(n=len(m), position=qs(m[:, 1]), yaw_deg=qs(m[:, 2] * 180 / math.pi))
             for x in ('by_distance', 'update_while_used', 'plan_moves_for_20_deg'):
                 print('RES', x, out[x], flush=True)
-    save(f'../stage3/{name}', dict(policy=str(path.relative_to(HERE)), level=level, **out))
+    save(f'../{path.parents[1].name}/{name}', dict(policy=str(path.relative_to(HERE)), level=level, **out))
+    FE.leave()
+
+
+# ------------------------------------------------------------------ stage 4: exploration
+def explore(path='results/stage3/init/model.pt', n=4096, level='L4'):
+    """What the noise tries out before any training: the initial D3-G with independent and correlated noise, starts behind the table (geometric backend)."""
+    from far_policy import from_d2a
+    from far_train import build
+    out, base = {}, None
+    for tau, gain, near in ((0., 1., (.8, 1.5)), (2., 1., (.8, 1.5)), (2., 3., (.8, 1.5)), (2., 3., (.5, 1.)), (.01, 3., (.5, 1.)), (.01, 3., (.35, .7)), (2., 1., (.35, .7)), (2., 2., (.35, .7)), (2., 3., (.35, .7)), (3., 3., (.35, .7)), (2., 5., (.35, .7))):         # .01 s: independent
+        e = FarEnv(make(**{**LEVELS[level], 'mode': 'geometric', 'method': 'D3G', 'depart': 'front', 'noise_tau': tau, 'noise_gain': gain, 'noise_near': near, 'num_envs': n, 'seed': 7, 'max_time': 15.}), DEV, record=True)
+        alg = build(e, e.cfg)
+        from_d2a(torch.load(HERE / path, map_location=DEV, weights_only=False), alg)
+        alg.actor.eval()
+        torch.manual_seed(7)
+
+        def act(e_, noisy=True):
+            a = alg.actor(e_.get_observations(), stochastic_output=noisy)
+            if noisy and tau > 0:
+                e_.keep_noise(alg.actor.drawn)
+            return e_.make_plan(a)
+        for name, f in (('mean action', lambda e_: act(e_, False)), ('noise', act)):
+            if name == 'mean action' and tau > 0:
+                continue
+            e.gen.manual_seed(7)
+            with torch.inference_mode():
+                k = FE.rollout(e, f)
+            b = k['i_side'].abs() * 180 / math.pi > 135
+            ir, g = k['t_ir'] > 0, lambda x: round(float(x.float().mean()), 4)
+            d = k['depth_max'][b & ir]
+            base = base or k
+            m = b & ir & (base['t_ir'] > 0)
+            dd, sq = (k['depth_max'] - base['depth_max'])[m], k['in_sq'][m] / base['in_sq'][m].clamp_min(1e-4)
+            r = dict(n=int(b.sum()), reached=g(ir[b]), shallower_5cm=g(dd < -.05), shallower_10cm=g(dd < -.10), half_cost=g(sq < .5), in_sq=round(float(k['in_sq'][m].mean()), 4), success=g(k['true_success'][b]), depth_median=round(float(d.median()), 4), depth_5=round(float(d.quantile(.05)), 4), round_the_table=g((k['depth_max'] < .17)[b & ir]), round_of_all=g((ir & (k['depth_max'] < .17))[b]), path=g(k['path'][b & ir]), discounted=round(float(k['discounted'][b].mean()), 2), discounted_std=round(float(k['discounted'][b].std()), 2),
+                     reasons={q: int((k['reason'][b] == i).sum()) for i, q in enumerate(REASONS) if i})
+            out[f'{name} {tau} s x{gain:g} {near[0]}-{near[1]} m' if name == 'noise' else name] = r
+            print('RES', name, tau, gain, near, r, flush=True)
+    d = HERE / 'results/stage4'
+    d.mkdir(parents=True, exist_ok=True)
+    json.dump(dict(run=run_info(), level=level, policy=path, runs=out), open(d / 'explore.json', 'w'), indent=1)
+
+
+def pays(path='results/stage4/D3G_F1_corr/model.pt', n=2048, level='L4'):
+    """Does a way round pay for this policy itself? (physics, same starts) B3 for the first tau seconds, then the policy; and the shallower tries of the exploration noise."""
+    from far_train import build
+    path = HERE / path
+    c = make(**{**json.load(open(path.parent / 'config.json')), **LEVELS[level], 'num_envs': n, 'seed': FE.SEED})
+    back, out, K = FE.backend(c), {}, {}
+
+    def run(name, tau=0., noisy=0):
+        e = FarEnv(c, DEV, back, record=True)
+        alg = build(e, c)
+        alg.load(torch.load(path, map_location=DEV, weights_only=False)['alg'], None, True)
+        alg.actor.eval()
+        b3 = Script(e, 'B3') if tau else None
+
+        def fn(e_):
+            on = e_.t < tau - 1e-4
+            p_b = b3(e_) if tau and bool(on.any()) else None
+            a = e_.make_plan(alg.actor(e_.get_observations(), stochastic_output=noisy > 0))
+            if noisy:
+                e_.keep_noise(alg.actor.drawn)
+            return a if p_b is None else {q: torch.where(on.view(-1, *([1] * (x.dim() - 1))), p_b[q], x) if q in p_b else x for q, x in a.items()}
+        e.gen.manual_seed(FE.SEED)
+        torch.manual_seed(noisy)
+        with torch.inference_mode():
+            k = K[name] = FE.rollout(e, fn)
+        assert torch.equal(k['i_key'], K['policy']['i_key'])
+        sd = k['i_side'].abs() * 180 / math.pi
+        for w, m in (('behind', sd >= 135), ('other', sd < 135)):
+            ok = m & (k['true_success'] > 0)
+            r = out.setdefault(name, {})[w] = dict(n=int(m.sum()), success=float((k['true_success'] > 0)[m].float().mean()), discounted=round(float(k['discounted'][m].mean()), 2), better_than_policy=round(float((k['discounted'] > K['policy']['discounted'])[m].float().mean()), 3), depth=round(float(k['depth_max'][ok].median()), 3), time=round(float(k['time'][ok].mean()), 2), t_ir=round(float(k['t_ir'][ok].mean()), 2), path_in=round(float(k['path_in'][ok].mean()), 2), jerk=round(float(k['jerk_int'][ok].mean()), 1),
+                                                       parts={q[2:]: round(float(x[m].mean()), 2) for q, x in k.items() if q.startswith('d_')})
+            print('RES', f'{name:24s}', w, r, flush=True)
+    run('policy')
+    for tau in (1, 2, 3, 4, 6, 8, 60):
+        run(f'B3 for {tau} s' if tau < 60 else 'B3', tau)
+    D = []
+    for i in (1, 2, 3):
+        run(f'noise {i}', noisy=i)
+        k, o = K[f'noise {i}'], K['policy']
+        m = (k['i_side'].abs() * 180 / math.pi >= 135) & (k['t_ir'] > 0) & (o['t_ir'] > 0)
+        D.append(torch.stack([k['depth_max'] - o['depth_max'], k['discounted'] - o['discounted'], k['d_in_depth'] + k['d_in_time'] - o['d_in_depth'] - o['d_in_time'], k['d_jerk'] - o['d_jerk'], (k['true_success'] > 0).float()], 1)[m])
+    D = torch.cat(D)
+    out['noise_from_behind'] = [dict(change_of_depth_cm=[lo, hi], n=int(m.sum()), share=round(float(m.float().mean()), 4), discounted=round(float(D[m, 1].mean()), 2), discounted_se=round(float(D[m, 1].std() / m.sum() ** .5), 2), intrusion_part=round(float(D[m, 2].mean()), 2), jerk_part=round(float(D[m, 3].mean()), 2), success=round(float(D[m, 4].mean()), 3))
+                                for lo, hi in ((-99, -10), (-10, -5), (-5, 5), (5, 99)) if (m := (D[:, 0] * 100 >= lo) & (D[:, 0] * 100 < hi)).sum() > 2]
+    print('RES', *out['noise_from_behind'], sep='\n  ', flush=True)
+    save(f'../{path.parents[1].name}/pays', dict(model=str(path.relative_to(HERE)), level=level, runs=out))
     FE.leave()
 
 

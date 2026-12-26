@@ -479,6 +479,131 @@ def test_jerk_by_phase():
     assert abs(float(m['need_in'] + m['need_out']) - float((J[0, :300, :3] ** 2).sum() + (J[0, 320:, :3] ** 2).sum()) * dt) < .03 * want      # the curve is already the smoothest one
 
 
+# ---------------------------------------------------------------- stage 4
+def test_departure_along_the_gripper():
+    """F1: start velocity and acceleration on the axis of the gripper, first movement from rest too, no step, free afterwards; F0 unchanged."""
+    f0, f1 = env_of('L4', 4096), env_of('L4', 4096, depart='front')
+    side = lambda x, y: x[:, 0] * -torch.sin(y) + x[:, 1] * torch.cos(y)
+    fwd = lambda x, y: x[:, 0] * torch.cos(y) + x[:, 1] * torch.sin(y)
+    p, v, a = f1.ref
+    assert side(v, p[:, 3]).abs().max() < 1e-5 and side(a, p[:, 3]).abs().max() < 1e-5 and fwd(v, p[:, 3]).min() >= 0 and (side(f0.ref[1], f0.ref[0][:, 3]).abs() > .1).float().mean() > .5
+    assert ((f0.ref[0] - p).abs().amax(-1) < 1e-6).float().mean() > .9 and not f0.departing.any()              # the same places
+    o = f1.start_info()
+    assert (o['i_yaw'].abs() > 2.6).float().mean() > .1                                                           # facing away is included
+    e = env_of('L3', 1024, depart='front')
+    y0, p0 = e.ref[0][:, 3].clone(), e.ref[0].clone()
+    act = torch.zeros(1024, 9, device=DEV)
+    act[:, 0], act[:, 1], act[:, 4], act[:, 5] = -.7, .7, -.7, .7                                                 # asks for backwards and left
+    left, last = torch.zeros(1024, dtype=torch.bool, device=DEV), [x.clone() for x in e.ref]
+    assert e.departing.all()
+    for _ in range(14):
+        pl = e._depart(e.make_plan(act))
+        s = Planner.sample(pl, torch.zeros(1024, 1, device=DEV))
+        assert all((x[:, 0] - y).abs().max() < 1e-3 for x, y in zip(s, e.ref))                                    # position, speed, acceleration go on
+        was = e.departing.clone()
+        e.step_plan(e.make_plan(act))
+        d = e.ref[0] - p0
+        assert side(d, y0)[was].abs().max() < 1e-4 and fwd(e.ref[1], y0)[was].min() > 0 if was.any() else True
+        left |= ~e.departing
+    assert left.all() and (side(e.ref[1], y0).abs() > .1).float().mean() > .95                                    # sideways speed afterwards
+
+
+def _noisy(n=4096, tau=2., **k):
+    k = {'noise_gain': 3., **k}
+    from far_train import build
+    e = env_of('L4', n, method='D3G', noise_tau=tau, depart='front', rollout=8, minibatches=2, **k)
+    return e, build(e, e.cfg)
+
+
+def test_correlated_noise():
+    """Autocorrelation and spread of the noise, kept in the world, none near the object; the mean action does not see it."""
+    e, _ = _noisy()
+    m, s, seen = 0, 0, []
+    for _ in range(30):                                                    # the process itself: rho from the observation, fixed gripper
+        o = e.get_observations()
+        r = o['noise'][:, 4:5]
+        x = r * o['noise'][:, :4] + (1 - r ** 2).sqrt() * torch.randn(e.N, 4, device=DEV)
+        seen.append((e.eps.flatten(1).clone(), r[:, 0].clone()))
+        e.keep_noise(x)
+    A, r = torch.stack([x for x, _ in seen]), seen[0][1]
+    far, near = r > .95, r == 0
+    want = math.exp(-.1 / 2.)
+    c = lambda k, m: float((A[0, m] * A[k, m]).mean())
+    assert far.sum() > 1000 and abs(c(1, far) - want) < .03 and abs(c(10, far) - want ** 10) < .03 and abs(float(A[-1][far].std()) - 1) < .03
+    e.back.p = torch.cat((e.grasp_p + torch.tensor([.45, 0., 0.], device=DEV), e.back.p[:, 3:]), -1)
+    assert (e.get_observations()['noise'][:, 4] == 0).all()
+    e2, alg = _noisy(256)
+    alg.eval_mode()
+    o = e2.get_observations()
+    q = o.clone()
+    q['noise'] = torch.randn_like(q['noise'])
+    with torch.inference_mode():
+        assert torch.equal(alg.actor(o), alg.actor(q))
+
+
+def test_correlated_noise_probability():
+    """PPO: the stored probability is that of the conditional Gaussian (by hand), the ratio starts at 1, KL at 0; the product over a sequence equals the joint
+    density of the correlated noise; tau = 0 gives the old numbers; an update runs."""
+    from torch.distributions import MultivariateNormal, Normal
+    e, alg = _noisy(512)
+    alg.train_mode()
+    with torch.no_grad():
+        alg.actor.distribution.log_std_param.copy_(torch.linspace(-1.5, -.3, 17, device=DEV))
+    obs, S, P, seq = e.get_observations(), alg.actor.distribution.log_std_param.exp().detach(), [], []
+    with torch.inference_mode():
+        for k in range(8):
+            a = alg.act(obs)
+            l, n = alg.transition.actions_log_prob.clone(), obs['noise']
+            mu = alg.actor._local(alg.actor.h, a[:, 9:])
+            sd, mean = S[:9].expand(512, 9).clone(), mu.clone()
+            i, r, g = [0, 1, 4, 5], n[:, 4:5], n[:, 5:]
+            assert ((g - 1) * (r == 0)).abs().max() == 0 and g.max() == 3
+            mean[:, i] += S[i] * g * r * n[:, :4]
+            sd[:, i] = S[i] * g * (1 - r ** 2).sqrt()
+            hand = Normal(mean, sd).log_prob(a[:, :9]).sum(-1) + Normal(alg.actor.head_c(alg.actor.h), S[9:]).log_prob(a[:, 9:]).sum(-1)
+            assert (hand - l.view(-1)).abs().max() < 1e-2, float((hand - l.view(-1)).abs().max())
+            assert (alg.actor.drawn - ((a[:, :9] - mu) / S[:9])[:, i] / g).abs().max() < 1e-4
+            e.keep_noise(alg.actor.drawn)
+            old = [x.clone() for x in alg.transition.distribution_params]
+            alg.actor(obs, stochastic_output=True)                          # another draw, then the stored action again
+            assert (alg.actor.get_output_log_prob(a).view(-1) - l.view(-1)).abs().max() < 1e-2 and alg.actor.get_kl_divergence(old, alg.actor.output_distribution_params).abs().max() < 1e-4
+            obs, r_, d, x = e.step(a)
+            x.pop('time_outs')
+            alg.process_env_step(obs, r_, d, x)
+        alg.compute_returns(obs)
+    w = [x.detach().clone() for x in alg.actor.parameters()]
+    loss = alg.update()
+    assert all(math.isfinite(v) for v in loss.values()) and any((x - y).abs().max() > 0 for x, y in zip(w, alg.actor.parameters()))
+    # joint density of the sequence: first value N(0, 1), then the conditionals
+    T, r = 12, math.exp(-.1 / 2.)
+    x = [torch.randn(200, device=DEV)]
+    for _ in range(T - 1):
+        x.append(r * x[-1] + math.sqrt(1 - r * r) * torch.randn(200, device=DEV))
+    x = torch.stack(x, 1).double()
+    t = torch.arange(T, device=DEV).double()
+    joint = MultivariateNormal(0 * t, r ** (t[:, None] - t).abs()).log_prob(x)
+    assert (joint - Normal(0., 1.).log_prob(x[:, 0]) - Normal(r * x[:, :-1], math.sqrt(1 - r * r)).log_prob(x[:, 1:]).sum(-1)).abs().max() < 1e-6
+
+
+def test_tail_after_a_success_of_the_proxies():
+    """The statistics of the episode do not change; the strict result can only be confirmed later, never without the object."""
+    c, keep = env_of('L2', 512), FE.TAIL
+    R = []
+    try:
+        for t in (0, keep):
+            FE.TAIL = t
+            c.gen.manual_seed(4)
+            with torch.inference_mode():
+                R.append(FE.rollout(c, Script(c, 'B0')))
+    finally:
+        FE.TAIL = keep
+    a, b = R
+    for q in ('time', 'jerk_int', 'depth_max', 'reason', 'return', 'true_at_end', 'turn_grasp', 's_leaving_int'):
+        x, y = torch.nan_to_num(a[q]), torch.nan_to_num(b[q])
+        assert (x - y).abs().max() <= 1e-4 * y.abs().max().clamp_min(1), q
+    assert ((b['true_success'] >= b['true_at_end']).all() and (b['true_success'] > 0).float().mean() > .95 and (b['verdict'][b['reason'] == 1] > 0).all())
+
+
 # ---------------------------------------------------------------- physics (one process)
 def physics():
     from sim import PhysicsBackend

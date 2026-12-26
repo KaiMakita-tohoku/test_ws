@@ -57,7 +57,7 @@
 | tasks/ee_trajectory_generator.md | EEのオンライン軌道生成（Receding Horizon、PPO） | ee trajectory generation | 2026-12-24 | Stage 1-3 compared (3 seeds x 50M) |
 | tasks/ee_trajectory_rl.md | EEのオンライン軌道生成（3次元TCP＋Yaw、PPO、机の過剰進入） | ee trajectory rl 3d | 2026-12-24 | v2: S0-S4, curriculum split, short 50M done; 200M pending |
 | tasks/ee_trajectory_isaac.md | EE単体のオンライン把持軌道生成（Isaac Lab、物理把持、PPO） | ee trajectory isaac lab grasp | 2026-12-25 | Stage 4 paused: evaluation fixes, limited grasp time; remaining training on hold |
-| tasks/ee_trajectory_far.md | 長距離・全周・高速のEE軌道生成（D2-A、D3-G） | ee trajectory long range fast | 2026-12-26 | Stage 3 (1 seed): L4 true success D2-A 94.8 % (normaliser fix only), 89.4 % trained further, D3-G 92.7 % leaving in the same direction; no detour yet; further training pending |
+| tasks/ee_trajectory_far.md | 長距離・全周・高速のEE軌道生成（D2-A、D3-G） | ee trajectory long range fast | 2026-12-27 | Stage 4 (1 seed): corrected verdict, L4 F1 true success D3-G 98.2 % (stage 3), 96.8 % (stage 4, correlated exploration); no detour, its discounted gain is small; further training pending |
 | tasks/performance_v25.md | v25独立性能調査 | runtime performance | — | C2 prototype and CPU equivalence validated |
 | tasks/v24.md | v24作業仕様 | v24 | 2026-12-13 | current |
 | tasks/v25.md | v25 作業仕様 | observation, geometric diagnostics, CPU validation | — | CPU validation complete |
