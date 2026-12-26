@@ -1,0 +1,134 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798271958.739580 2000187 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798271958.739650 2000187 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+SELF CHECK FAILED: 386/4096 objects fell through the table (start 1)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798271999.225631 2000187 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798271999.225679 2000187 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 2)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=317, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+EVAL   9.96M L-2  mean action: true grasp 94.9 success 88.6 IR 100.0 {'success': 3811, 'empty': 203, 'drop': 9, 'timeout': 73} {'episodes_used': 1.0, 'used_at_ir': 1.0, 'asked': 1.130954623222351, 'refused_of_asked': 0.0}
+EVAL   9.96M L0   mean action: true grasp 96.4 success 91.9 IR 100.0 {'success': 3882, 'empty': 147, 'drop': 12, 'timeout': 55} {'episodes_used': 0.8369, 'used_at_ir': 0.8369, 'asked': 1.0395011901855469, 'refused_of_asked': 0.7066210508346558}
+EVAL   9.96M L2   mean action: true grasp 92.6 success 84.5 IR 96.3 {'success': 3791, 'table': 19, 'pushed': 132, 'empty': 145, 'drop': 7, 'timeout': 2} {'episodes_used': 0.7593, 'used_at_ir': 0.7349, 'asked': 1.0234278440475464, 'refused_of_asked': 0.8321893215179443}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_train.py:156: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  row = dict(transitions=n, level=a.levels[lv], seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, true_grasp=float(ended['grasp']) / tot, true_success=float(ended['true']) / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
+  10289152 L3 rew 0.197 true grasp 0.95 true success 0.83 table:0.00 pushed:0.02 empty:0.03 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.14 v 0.86 6928/s
+  10616832 L3 rew 0.195 true grasp 0.89 true success 0.77 table:0.01 pushed:0.04 empty:0.05 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.13 v 0.88 4954/s
+  10944512 L3 rew 0.202 true grasp 0.88 true success 0.77 table:0.02 pushed:0.04 empty:0.06 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 2.6e-04 T 1.12 v 0.87 5220/s
+  11272192 L3 rew 0.203 true grasp 0.85 true success 0.72 table:0.01 pushed:0.06 empty:0.08 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.11 v 0.87 5578/s
+EVAL  11.27M L3   mean action: true grasp 95.5 success 80.4 IR 97.9 {'success': 3905, 'table': 2, 'pushed': 84, 'empty': 92, 'drop': 13} {'episodes_used': 0.7693, 'used_at_ir': 0.7566, 'asked': 1.0290501117706299, 'refused_of_asked': 0.786012589931488}
+  11599872 L3 rew 0.221 true grasp 0.96 true success 0.81 table:0.00 pushed:0.02 empty:0.02 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.13 v 0.86 6933/s
+  11927552 L3 rew 0.202 true grasp 0.91 true success 0.79 table:0.01 pushed:0.03 empty:0.05 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 7.6e-05 T 1.12 v 0.87 6973/s
+  12255232 L3 rew 0.217 true grasp 0.88 true success 0.79 table:0.01 pushed:0.04 empty:0.06 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.12 v 0.89 7039/s
+EVAL  12.45M L3   mean action: true grasp 96.8 success 81.9 IR 97.9 {'success': 3958, 'table': 1, 'pushed': 85, 'empty': 43, 'drop': 9} {'episodes_used': 0.8235, 'used_at_ir': 0.8103, 'asked': 1.0293188095092773, 'refused_of_asked': 0.7640193104743958}
+EVAL  12.45M L-2  mean action: true grasp 99.7 success 92.4 IR 100.0 {'success': 4057, 'empty': 9, 'drop': 3, 'timeout': 27} {'episodes_used': 1.0, 'used_at_ir': 1.0, 'asked': 1.1240400075912476, 'refused_of_asked': 0.0}
+EVAL  12.45M L0   mean action: true grasp 100.0 success 95.8 IR 100.0 {'success': 4076, 'drop': 2, 'timeout': 18} {'episodes_used': 0.9224, 'used_at_ir': 0.9224, 'asked': 1.038116455078125, 'refused_of_asked': 0.6671149730682373}
+EVAL  12.45M L2   mean action: true grasp 95.3 success 81.0 IR 96.2 {'success': 3900, 'table': 15, 'pushed': 142, 'empty': 29, 'drop': 10} {'episodes_used': 0.7939, 'used_at_ir': 0.7725, 'asked': 1.0236111879348755, 'refused_of_asked': 0.8197782039642334}
+LEVEL L4 from 12451840
+  12582912 L4 rew 0.085 true grasp 0.01 true success 0.01 table:0.07 pushed:0.64 empty:0.27 drop:0.02 outside:0.00 timeout:0.00 std 0.41 lr 1.1e-04 T 1.12 v 0.91 7358/s
+  12910592 L4 rew 0.208 true grasp 0.80 true success 0.70 table:0.02 pushed:0.08 empty:0.10 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.13 v 0.87 7077/s
+  13238272 L4 rew 0.227 true grasp 0.86 true success 0.78 table:0.01 pushed:0.06 empty:0.07 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.15 v 0.86 7121/s
+  13565952 L4 rew 0.239 true grasp 0.89 true success 0.81 table:0.01 pushed:0.05 empty:0.05 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.1e-04 T 1.15 v 0.87 7399/s
+EVAL  13.76M L4   mean action: true grasp 96.6 success 87.3 IR 97.2 {'success': 3960, 'pushed': 114, 'empty': 21, 'drop': 1} {'episodes_used': 0.8887, 'used_at_ir': 0.8762, 'asked': 1.0284521579742432, 'refused_of_asked': 0.7522275447845459}
+  13893632 L4 rew 0.094 true grasp 0.01 true success 0.00 table:0.10 pushed:0.57 empty:0.32 drop:0.01 outside:0.00 timeout:0.00 std 0.41 lr 7.6e-05 T 1.12 v 0.92 7267/s
+  14221312 L4 rew 0.221 true grasp 0.80 true success 0.73 table:0.02 pushed:0.09 empty:0.08 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.1e-04 T 1.15 v 0.86 7045/s
+  14548992 L4 rew 0.244 true grasp 0.87 true success 0.80 table:0.01 pushed:0.05 empty:0.06 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.16 v 0.87 7108/s
+  14876672 L4 rew 0.244 true grasp 0.90 true success 0.83 table:0.00 pushed:0.05 empty:0.04 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.15 v 0.87 7012/s
+EVAL  14.94M L4   mean action: true grasp 98.0 success 89.8 IR 98.3 {'success': 4021, 'pushed': 68, 'empty': 6, 'drop': 1} {'episodes_used': 0.927, 'used_at_ir': 0.9189, 'asked': 1.0290303230285645, 'refused_of_asked': 0.7386068105697632}
+EVAL  14.94M L-2  mean action: true grasp 99.8 success 93.0 IR 100.0 {'success': 4085, 'timeout': 11} {'episodes_used': 1.0, 'used_at_ir': 1.0, 'asked': 1.1273062229156494, 'refused_of_asked': 0.0}
+EVAL  14.94M L0   mean action: true grasp 99.8 success 94.8 IR 100.0 {'success': 4095, 'timeout': 1} {'episodes_used': 0.9827, 'used_at_ir': 0.9827, 'asked': 1.0378122329711914, 'refused_of_asked': 0.6439476609230042}
+EVAL  14.94M L2   mean action: true grasp 96.4 success 86.4 IR 96.7 {'success': 3951, 'table': 20, 'pushed': 116, 'empty': 5, 'drop': 4} {'episodes_used': 0.8833, 'used_at_ir': 0.864, 'asked': 1.0234445333480835, 'refused_of_asked': 0.805241584777832}
+EVAL  14.94M L3   mean action: true grasp 97.9 success 90.2 IR 98.3 {'success': 4012, 'table': 2, 'pushed': 68, 'empty': 10, 'drop': 3, 'timeout': 1} {'episodes_used': 0.9292, 'used_at_ir': 0.9175, 'asked': 1.0296642780303955, 'refused_of_asked': 0.7337212562561035}
+  15204352 L4 rew 0.298 true grasp 0.94 true success 0.87 table:0.00 pushed:0.01 empty:0.04 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 7.6e-05 T 1.16 v 0.95 6965/s
+  15532032 L4 rew 0.254 true grasp 0.92 true success 0.83 table:0.00 pushed:0.03 empty:0.04 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.17 v 0.88 7257/s
+  15859712 L4 rew 0.256 true grasp 0.92 true success 0.85 table:0.01 pushed:0.04 empty:0.02 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.17 v 0.89 7283/s
+  16187392 L4 rew 0.265 true grasp 0.92 true success 0.85 table:0.01 pushed:0.03 empty:0.03 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.1e-04 T 1.17 v 0.89 7451/s
+EVAL  16.25M L4   mean action: true grasp 98.3 success 92.1 IR 98.5 {'success': 4024, 'pushed': 61, 'empty': 5, 'drop': 1, 'timeout': 5} {'episodes_used': 0.9519, 'used_at_ir': 0.9441, 'asked': 1.027814507484436, 'refused_of_asked': 0.7305733561515808}
+  16515072 L4 rew 0.293 true grasp 0.96 true success 0.88 table:0.00 pushed:0.02 empty:0.02 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.17 v 0.95 6965/s
+  16842752 L4 rew 0.271 true grasp 0.96 true success 0.88 table:0.00 pushed:0.02 empty:0.02 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.19 v 0.89 7370/s
+  17170432 L4 rew 0.262 true grasp 0.94 true success 0.86 table:0.00 pushed:0.04 empty:0.02 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.1e-04 T 1.18 v 0.89 7221/s
+EVAL  17.37M L4   mean action: true grasp 98.7 success 91.8 IR 98.8 {'success': 4034, 'pushed': 48, 'empty': 1, 'timeout': 13} {'episodes_used': 0.9653, 'used_at_ir': 0.957, 'asked': 1.0287281274795532, 'refused_of_asked': 0.7296957969665527}
+EVAL  17.37M L-2  mean action: true grasp 100.0 success 93.1 IR 100.0 {'success': 4057, 'timeout': 39} {'episodes_used': 1.0, 'used_at_ir': 1.0, 'asked': 1.133162260055542, 'refused_of_asked': 0.0}
+EVAL  17.37M L0   mean action: true grasp 100.0 success 96.7 IR 100.0 {'success': 4093, 'timeout': 3} {'episodes_used': 0.9976, 'used_at_ir': 0.9976, 'asked': 1.0388667583465576, 'refused_of_asked': 0.6537824273109436}
+EVAL  17.37M L2   mean action: true grasp 98.0 success 88.8 IR 98.2 {'success': 4018, 'table': 7, 'pushed': 67, 'empty': 1, 'timeout': 3} {'episodes_used': 0.9426, 'used_at_ir': 0.9307, 'asked': 1.023611068725586, 'refused_of_asked': 0.804147481918335}
+EVAL  17.37M L3   mean action: true grasp 98.5 success 92.4 IR 98.7 {'success': 4032, 'table': 1, 'pushed': 53, 'empty': 2, 'timeout': 8} {'episodes_used': 0.9614, 'used_at_ir': 0.9536, 'asked': 1.0304760932922363, 'refused_of_asked': 0.7270834445953369}
+EVAL  17.37M L4   mean action: true grasp 98.7 success 91.9 IR 98.8 {'success': 4034, 'pushed': 48, 'empty': 1, 'timeout': 13} {'episodes_used': 0.9653, 'used_at_ir': 0.957, 'asked': 1.0287281274795532, 'refused_of_asked': 0.7296957969665527}
+finished 17367040 transitions 2932 s, stopped by: budget level L4

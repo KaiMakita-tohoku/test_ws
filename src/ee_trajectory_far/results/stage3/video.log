@@ -1,0 +1,96 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798282480.879881 2022104 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798282480.879934 2022104 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=317, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D3G {'front_5m': (2, True), 'side_3m': (189, True), 'back_3m': (90, True), 'back_5m': (206, True), 'yaw_180': (147, True), 'keeps_moving': (157, True), 'deep_intrusion': (100, True), 'fast_start': (58, True), 'starts_away': (200, True), 'candidate_changes': (114, True), 'fail_pushed': (17, False), 'fail_empty': (13, False)}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D2A_cont {'front_5m': (216, True), 'side_3m': (189, True), 'back_3m': (4, True), 'back_5m': (206, True), 'yaw_180': (147, True), 'keeps_moving': (118, True), 'deep_intrusion': (104, True), 'fast_start': (58, True), 'starts_away': (180, True), 'fail_table': (13, False), 'fail_pushed': (11, False), 'fail_empty': (33, False)}
+RES L4 B3 {'front_5m': (2, True), 'side_3m': (189, True), 'back_3m': (4, True), 'back_5m': (206, True), 'yaw_180': (147, True), 'keeps_moving': (214, True), 'deep_intrusion': (15, True), 'fast_start': (58, True), 'starts_away': (200, True), 'fail_table': (13, False), 'fail_outside': (55, False)}

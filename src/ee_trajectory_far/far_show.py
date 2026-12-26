@@ -199,16 +199,78 @@ def stage2(a, runs):
     print('figures in', D)
 
 
+def stage3(a=None, runs=None):
+    """Learning of D2-A (continued) and D3-G; grasps in motion, intrusion and jerk by phase on the same L4 episodes (results/stage3)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 9})
+    D, col = FE.OUT / 'stage3', {'D2A_cont': '#257de0', 'D3G': '#f47230', 'D2A_vfix': '#7a7a7a', 'B3': '#19a06e'}
+    name = {'D2A_cont': 'D2-A, trained further', 'D3G': 'D3-G', 'D2A_vfix': 'D2-A before', 'B3': 'B3 smooth way round'}
+    fig, ax = plt.subplots(1, 4, figsize=(17, 4.2))
+    for m in ('D2A_cont', 'D3G'):
+        L, V = ([json.loads(x) for x in open(D / m / f)] for f in ('log.jsonl', 'eval.jsonl'))
+        t0 = 9.961472
+        for lv, ls, q in (('L3', ':', 0), ('L4', '-', 0), ('L2', '-', 1)):
+            v = [r for r in V if r['level'] == lv]
+            x = [r['transitions'] / 1e6 - t0 for r in v]
+            ax[q].plot(x, [100 * r['grasp'] for r in v], 'o' + ls, color=col[m], ms=4, lw=1.2, alpha=.45, label=f'{name[m]}, {lv}, grasp')
+            ax[q].plot(x, [100 * r['success'] for r in v], 'o' + ls, color=col[m], ms=5, lw=2, label=f'{name[m]}, {lv}, success')
+            if lv != 'L3':
+                ax[2].plot(x, [r['jerk'] for r in v], 'o' + ('-' if lv == 'L4' else '--'), color=col[m], ms=4, lw=1.8, label=f'{name[m]}, {lv}')
+    G = [json.loads(x) for x in open(D / 'D3G' / 'log.jsonl')]
+    try1 = [json.loads(x) for x in open(D / 'D3G_try1' / 'log.jsonl')]
+    for R, c, n in ((G, col['D3G'], 'D3-G, switch on at the start'), (try1, '#a04fc4', 'first try, switch off at the start')):
+        y = np.convolve(np.pad([100 * r['committed'] / max(1 - r['held'], .01) for r in R], 3, 'edge'), np.ones(7) / 7, 'valid')
+        ax[3].plot([r['transitions'] / 1e6 - t0 for r in R], y, color=c, lw=1.8, label=n)
+    for q, ttl in zip(ax, ('L3 (dotted), L4: true grasp (pale), true success [%]', 'L2: true grasp (pale), true success [%]', 'squared jerk integral, mean of successes', 'open-gripper steps using the candidate [%]')):
+        q.set(title=ttl, xlabel='additional million transitions')
+        q.grid(color='#e8e7e3')
+        q.legend(frameon=False, fontsize=7)
+    ax[0].set_ylim(70, 101), ax[1].set_ylim(70, 101), ax[2].set_ylim(0), ax[3].set_ylim(0)
+    fig.tight_layout()
+    fig.savefig(D / 'learning.png', dpi=110)
+
+    K = {m: torch.load(FE.EP / f'L4_{m}.pt', weights_only=False)['k'] for m in col}
+    fig, ax = plt.subplots(1, 4, figsize=(17, 4.2))
+    for m, k in K.items():
+        ok = k['true_success'] > 0
+        back = ok & (k['i_side'].abs() * 180 / math.pi >= 135)
+        for q, x in ((0, k['v_at_hold'][ok]), (1, k['turn_grasp'][ok]), (2, 100 * k['depth_max'][back])):
+            x = np.sort(x[x == x].numpy())
+            ax[q].plot(x, np.linspace(0, 100, len(x)), color=col[m], lw=1.8, label=name[m])
+    for q, ttl in zip(ax, ('speed when the hold is confirmed [m/s]', 'change of direction over the grasp [deg]', 'largest intrusion, starts from behind [cm]')):
+        q.set(title=ttl, ylabel='share of successful episodes below [%]', ylim=(0, 100))
+        q.grid(color='#e8e7e3')
+        q.legend(frameon=False, fontsize=8)
+    w = .2
+    for i, (m, k) in enumerate(K.items()):
+        ok = k['true_success'] > 0
+        y = [float(torch.nan_to_num(k[f's_{s}_int'][ok]).mean()) for s in ('far', 'approach', 'closing', 'leaving')]
+        b = ax[3].bar(np.arange(4) + (i - 1.5) * w, y, w * .9, color=col[m], label=name[m])
+        ax[3].bar_label(b, fmt='%.0f', fontsize=7)
+    ax[3].set(title='squared jerk integral by phase', xticks=range(4), xticklabels=('far', 'last 0.6 m', 'closing', 'leaving'))
+    ax[3].legend(frameon=False, fontsize=8)
+    fig.suptitle('L4, same 2048 starts, successful episodes', fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, .95))
+    fig.savefig(D / 'compare.png', dpi=110)
+
+
 # ------------------------------------------------------------------ videos
 def pick(k, l):
     """Lanes for the videos asked for: closest start to the condition, a success if there is one."""
-    ok, d, s = k['true_success'] > 0, k['i_dist'], k['i_side'].abs() * 180 / math.pi
-    want = {'front_1m': (d - 1).abs() + (s / 60), 'side_3m': (d - 3).abs() + (s - 90).abs() / 45, 'back_3m': (d - 3).abs() + (180 - s) / 45, 'back_5m': (d - 5).abs() + (180 - s) / 45, 'corner': 1 - k['i_corner'], 'fast': -k['v_max']}
+    ok, d, s, yaw = k['true_success'] > 0, k['i_dist'], k['i_side'].abs() * 180 / math.pi, k['i_yaw'].abs() * 180 / math.pi
+    on = lambda x: torch.nan_to_num(x, nan=999.)
+    want = {'front_5m': (d - 5).abs() + s / 45, 'side_3m': (d - 3).abs() + (s - 90).abs() / 45, 'back_3m': (d - 3).abs() + (180 - s) / 45, 'back_5m': (d - 5).abs() + (180 - s) / 45, 'yaw_180': (180 - yaw) / 45,
+            'keeps_moving': on(k['turn_grasp']) / 45 - 5 * on(k['v_min_ir']).clamp_max(2.) * (k['v_min_ir'] == k['v_min_ir']), 'deep_intrusion': -k['depth_max']}
+    if float(k['i_speed'].max()) > .1:
+        want.update(fast_start=-k['i_speed'], starts_away=(180 - k['i_away'].abs() * 180 / math.pi) / 45 - k['i_speed'])
+    if 'commit_first' in k:                                                 # D3-G: longest use, largest changes of the candidate
+        want['candidate_changes'] = -(k['cand_yaw'] / k['cand_steps'].clamp_min(1)) - 100 * (k['committed'] > 8).float()
     out = {}
     for n, c in want.items():
-        i = int((c + 100 * ~ok + 1000 * torch.tensor([j in out.values() for j in range(len(d))])).argmin())
-        if n not in ('front_1m', 'side_3m', 'back_3m', 'back_5m') or c[i] < .8 or l != 'L0':
-            out[n] = i
+        out[n] = int((c + 1000 * ~ok + 1e4 * torch.tensor([j in out.values() for j in range(len(d))])).argmin())
     for r in (2, 3, 4, 5, 6, 7):
         if ((k['reason'] == r) & ~ok).any():
             out['fail_' + REASONS[r]] = int(((k['reason'] == r) & ~ok).float().argmax())
@@ -277,6 +339,8 @@ def draw(env, scene, rec, i, path, title, k, stride=5):
     txt = fig.text(.52, .235, '', va='top', family='monospace', fontsize=9.5)
     fig.text(.04, .96, title, fontsize=12)
     col = ('#7a7a7a', '#f47230', '#19a06e')
+    i_ir, i_hold = (int(np.argmax(m)) if m.any() else len(F) for m in (A('ir') & (S < 2), S == 2))
+    i_deep, g3 = int(np.argmax(D)), env.cfg.method == 'D3G'
     vh, jn = np.linalg.norm(V[:, :2], axis=1), np.linalg.norm(J[:, :3], axis=1)
     for q, y, n in zip(ser, (vh, np.linalg.norm(Aref[:, :2], axis=1), jn, 100 * D), ('speed [m/s]', 'acceleration [m/s2]', 'jerk [m/s3]', 'intrusion depth [cm]')):
         q.plot(t, y, color='#257de0', lw=1)
@@ -300,12 +364,23 @@ def draw(env, scene, rec, i, path, title, k, stride=5):
             ax.plot(*plans[j][0][-1, :2], 'D', color='#c026a8', ms=5)
             ax.plot(g[:, 0], g[:, 1], '.', color=col[int(f['state'])], ms=2 if lim is None else 5)
             ax.fill(f['obj'][0] + s['d'] / 2 * np.cos(ang), f['obj'][1] + s['d'] / 2 * np.sin(ang), color='#257de0')
+            k_ = .35 if lim is None else .12                                # velocity over 0.35 / 0.12 s; line: yaw of the gripper
+            ax.annotate('', f['p'][:2] + k_ * f['v'][:2], f['p'][:2], arrowprops=dict(arrowstyle='->', color='#d62f2f', lw=1.8))
+            ax.plot(*np.stack((f['p'][:2], f['p'][:2] + (.25 if lim is None else .1) * np.array([math.cos(f['p'][3]), math.sin(f['p'][3])])), 1), color=col[int(f['state'])], lw=1.5)
+            for i_, mk, c_m in ((i_ir, 'X', '#c9a100'), (i_hold, '*', '#19a06e')):
+                if i_ <= n:
+                    ax.plot(*P[i_, :2], mk, color=c_m, mec='#191919', mew=.6, ms=9, zorder=5)
+            if g3 and int(f['state']) == 0:                                 # grasp candidate: place, yaw, entry velocity; filled while the plan runs through it
+                q_ = f['cand']
+                e_ = q_[:2] - (.22 if lim is None else .1) * np.array([math.cos(q_[3]), math.sin(q_[3])])
+                ax.plot(*np.stack((e_, q_[:2]), 1), color='#0b8f9c', lw=2.5 if f['commit'] else 1, ls='-' if f['commit'] else ':')
+                ax.plot(*q_[:2], 'o', mfc='#0b8f9c' if f['commit'] else 'none', color='#0b8f9c', ms=6)
             ax.set_aspect('equal')
             ax.tick_params(labelsize=7)
         big.plot(*P[0, :2], 'o', mfc='none', color='#191919', ms=8)
         big.set(xlim=(mid[0] - half, mid[0] + half), ylim=(mid[1] - half, mid[1] + half))
         zoom.set(xlim=(f['p'][0] - .32, f['p'][0] + .32), ylim=(f['p'][1] - .32, f['p'][1] + .32))
-        big.set_title('top view [m]: black path so far, magenta current plan, green circle exit', fontsize=9)
+        big.set_title('top view [m]: black path so far, magenta current plan, green circle exit, red velocity,\nX beam, star hold' + (', teal grasp candidate (filled: in use)' if g3 else ''), fontsize=8.5)
         zoom.set_title('around the gripper', fontsize=9)
         side.clear()
         side.plot(t[:n + 1], P[:n + 1, 2] - s['top'], color='#191919', lw=1)
@@ -318,9 +393,13 @@ def draw(env, scene, rec, i, path, title, k, stride=5):
             x.set_xdata([t[n]] * 2)
         end = n == len(F) - 1
         txt.set_text('\n'.join((f't {t[n]:5.2f} s     speed {vh[n]:4.2f} m/s  (limit {float(s["v_max"]):.2f})', f"gripper {('OPEN', 'CLOSING', 'HOLDING')[int(f['state'])]:8s} IR {'blocked' if f['ir'] else 'clear'}", f"held {'yes' if f['held'] else 'no '}     exit {'passed' if f['passed'] else 'not yet'}",
-                                f'intrusion {100 * D[n]:4.1f} cm', f'plan duration {plans[j][1]:.2f} s', (f"RESULT: {'true success' if k['true_success'][i] > 0 else 'failed'} ({REASONS[int(k['reason'][i])]})" if end else ''))))
+                                f'intrusion {100 * D[n]:4.1f} cm   largest so far {100 * D[:n + 1].max():4.1f} cm', f'plan duration {plans[j][1]:.2f} s', (f"RESULT: {'true success' if k['true_success'][i] > 0 else 'failed'} ({REASONS[int(k['reason'][i])]})" if end else ''))))
         fig.canvas.draw()
         w.append_data(np.asarray(fig.canvas.buffer_rgba())[..., :3])
     w.close()
     fig.savefig(str(path)[:-4] + '.png', dpi=80)                             # last frame with the time series
     plt.close(fig)
+
+
+if __name__ == '__main__':
+    stage3()

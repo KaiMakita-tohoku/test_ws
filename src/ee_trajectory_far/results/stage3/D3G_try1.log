@@ -1,0 +1,106 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798269526.273028 1984795 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798269526.273089 1984795 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+SELF CHECK FAILED: 14/4096 objects fell through the table (start 1)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798269567.386031 1984795 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798269567.386080 1984795 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 2)
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=317, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+EVAL   9.96M L-2  mean action: true grasp 100.0 success 92.4 IR 100.0 {'success': 3667, 'pushed': 1, 'empty': 1, 'timeout': 427} {'episodes_used': 0.0, 'used_at_ir': 0.0, 'asked': 0.0, 'refused_of_asked': 0.0}
+EVAL   9.96M L0   mean action: true grasp 100.0 success 96.0 IR 100.0 {'success': 3916, 'timeout': 180} {'episodes_used': 0.0, 'used_at_ir': 0.0, 'asked': 0.0, 'refused_of_asked': 0.0}
+EVAL   9.96M L2   mean action: true grasp 96.1 success 94.4 IR 96.2 {'success': 3937, 'table': 19, 'pushed': 134, 'empty': 3, 'timeout': 3} {'episodes_used': 0.0, 'used_at_ir': 0.0, 'asked': 0.0, 'refused_of_asked': 0.0}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_train.py:156: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  row = dict(transitions=n, level=a.levels[lv], seconds=round(t3 - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(REASONS) if j}, true_grasp=float(ended['grasp']) / tot, true_success=float(ended['true']) / tot, **{k: float(v) for k, v in acc.items()}, std=float(alg.get_policy().output_std.mean()),
+  10289152 L3 rew 0.192 true grasp 0.94 true success 0.90 table:0.01 pushed:0.04 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 1.7e-04 T 1.14 v 0.87 7163/s
+  10616832 L3 rew 0.210 true grasp 0.91 true success 0.87 table:0.02 pushed:0.06 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.41 lr 5.1e-05 T 1.12 v 0.87 7107/s
+  10944512 L3 rew 0.220 true grasp 0.91 true success 0.86 table:0.03 pushed:0.06 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 1.1e-04 T 1.11 v 0.86 7347/s
+  11272192 L3 rew 0.215 true grasp 0.86 true success 0.79 table:0.05 pushed:0.08 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 2.6e-04 T 1.10 v 0.86 6991/s
+EVAL  11.27M L3   mean action: true grasp 95.6 success 92.3 IR 96.1 {'success': 3916, 'table': 2, 'pushed': 157, 'empty': 14, 'drop': 6, 'timeout': 1} {'episodes_used': 0.0, 'used_at_ir': 0.0, 'asked': 0.0, 'refused_of_asked': 0.0}
+  11599872 L3 rew 0.231 true grasp 0.96 true success 0.89 table:0.01 pushed:0.03 empty:0.00 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 7.6e-05 T 1.13 v 0.84 6995/s
+  11927552 L3 rew 0.213 true grasp 0.92 true success 0.85 table:0.02 pushed:0.05 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 5.1e-05 T 1.10 v 0.88 4689/s
+  12255232 L3 rew 0.218 true grasp 0.91 true success 0.86 table:0.03 pushed:0.05 empty:0.01 drop:0.00 outside:0.00 timeout:0.00 std 0.40 lr 1.1e-04 T 1.09 v 0.88 4694/s
+EVAL  12.45M L3   mean action: true grasp 97.7 success 93.3 IR 98.0 {'success': 4007, 'table': 1, 'pushed': 81, 'empty': 6, 'drop': 1} {'episodes_used': 0.0, 'used_at_ir': 0.0, 'asked': 0.0, 'refused_of_asked': 0.0}
+EVAL  12.45M L-2  mean action: true grasp 99.9 success 95.8 IR 100.0 {'success': 4072, 'pushed': 2, 'timeout': 22} {'episodes_used': 0.0, 'used_at_ir': 0.0, 'asked': 0.0, 'refused_of_asked': 0.0}
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-26T07:19:27Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+2026-12-26T07:19:27Z [467ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-26T07:20:00Z [33,507ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?

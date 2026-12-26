@@ -56,6 +56,9 @@ def main():
     ap.add_argument('--init')
     ap.add_argument('--eval-every', type=float, default=.5, help='million transitions')
     ap.add_argument('--marks', type=float, nargs='*', default=[1, 2, 5, 10], help='checkpoints and evaluation of all levels passed so far')
+    ap.add_argument('--check', nargs='*', default=[], choices=tuple(LEVELS), help='levels evaluated at the start and at the marks (forgetting)')
+    ap.add_argument('--hold', type=float, default=0, help='million transitions at least in every level')
+    ap.add_argument('--mix', type=float, nargs=2, default=[0., 0.], help='L4 only: share of lanes as in L2, as in L3')
     ap.add_argument('--gate', type=float, default=0, help='million transitions')
     ap.add_argument('--set', nargs='*')
     a = ap.parse_args()
@@ -72,21 +75,29 @@ def main():
     env = FarEnv(c, 'cuda:0', back)
     out.mkdir(parents=True, exist_ok=True)
     c.save(out / 'config.json')
-    json.dump(dict(**run_info(), levels=a.levels), open(out / 'run.json', 'w'), indent=1)
+    json.dump(dict(**run_info(), levels=a.levels, args=vars(a)), open(out / 'run.json', 'w'), indent=1)
+    import far_eval as FE                                                   # now: the files may change during the run
     alg, n = build(env, c), 0
     if a.init:
         ck = torch.load(a.init, map_location=env.device, weights_only=False)
-        alg.load(ck['alg'], None, True)
+        if c.method == 'D3G' and not any(k.startswith('head_c') for k in ck['alg']['actor_state_dict']):
+            from far_policy import from_d2a
+            from_d2a(ck, alg)                                               # new optimizer
+        else:
+            alg.load(ck['alg'], None, True)
+        alg.learning_rate = ck['alg']['optimizer_state_dict']['param_groups'][0]['lr']
+        for g in alg.optimizer.param_groups:
+            g['lr'] = alg.learning_rate
         n = ck['transitions']
         torch.manual_seed(c.seed + n)
         env.gen.manual_seed(c.seed + n)
 
     def start(level):
         """New level or back from an evaluation (the simulator is shared): all lanes begin again, not together."""
-        nonlocal c, env
-        c = at_level(c, level, over)
+        nonlocal c, env, level_n
+        c, level_n = at_level(c, level, over), n if level != c.task else level_n
         gen = env.gen
-        env = FarEnv(c, 'cuda:0', back)
+        env = FarEnv(replace(c, mix=tuple(a.mix)) if level == 'L4' else c, 'cuda:0', back)
         env.gen = gen
         env.reset(torch.ones(env.N, dtype=torch.bool, device=env.device))
         env.episode_length_buf = torch.randint(0, c.max_steps // 2, (env.N,), device=env.device)
@@ -94,7 +105,6 @@ def main():
         return env.get_observations()
 
     def evaluate(level):
-        import far_eval as FE
         torch_state = torch.cuda.get_rng_state()
         e = FarEnv(at_level(c, level, over), 'cuda:0', back, record=True)
         e.gen.manual_seed(FE.SEED)
@@ -104,14 +114,17 @@ def main():
             r = FE.one(FE.rollout(e, lambda e_: e_.make_plan(net(e_.get_observations()))))
         torch.cuda.set_rng_state(torch_state)
         s = r['success_stats']
-        row = dict(transitions=n, level=level, grasp=r['true_grasp'][0], success=r['success'][0], in_limits=r['success_in_limits'][0], ir=r['ir'], reasons=r['reasons'], jerk=s['jerk_int'] and s['jerk_int'][0], time=s['time'] and s['time'][0], depth=s['depth_max'] and s['depth_max'][0], v_ir=r['reached'].get('speed'), yaw_ir=r['reached'].get('yaw'))
+        row = dict(transitions=n, level=level, grasp=r['true_grasp'][0], success=r['success'][0], in_limits=r['success_in_limits'][0], ir=r['ir'], reasons=r['reasons'], jerk=s['jerk_int'] and s['jerk_int'][0], time=s['time'] and s['time'][0], depth=s['depth_max'] and s['depth_max'][0], v_ir=r['reached'].get('speed'), yaw_ir=r['reached'].get('yaw'), candidate=r.get('candidate'), proxy_not_true=r['proxy_not_true'], turn=r['motion']['turn_grasp'])
         ev.write(json.dumps(row) + '\n')
         ev.flush()
-        print(f"EVAL {n / 1e6:6.2f}M {level:4s} mean action: true grasp {100 * row['grasp']:.1f} success {100 * row['success']:.1f} IR {100 * row['ir']:.1f}", {q: x for q, x in row['reasons'].items() if x}, flush=True)
+        print(f"EVAL {n / 1e6:6.2f}M {level:4s} mean action: true grasp {100 * row['grasp']:.1f} success {100 * row['success']:.1f} IR {100 * row['ir']:.1f}", {q: x for q, x in row['reasons'].items() if x}, row['candidate'] and {q: row['candidate'][q] for q in ('episodes_used', 'used_at_ir', 'asked', 'refused_of_asked')}, flush=True)
         return row
 
     ev, log = open(out / 'eval.jsonl', 'w'), open(out / 'log.jsonl', 'w')
     save = lambda name: torch.save(dict(alg=alg.save(), transitions=n, level=a.levels[lv]), out / name)
+    level_n = n
+    for l in a.check if a.init else []:
+        evaluate(l)
     obs, t0, it, good, next_ev = start(a.levels[0]), time.time(), 0, 0, n + a.eval_every * 1e6
     marks, per, stop, recent = sorted(x for x in a.marks if x * 1e6 > n), c.rollout * c.num_envs, 'budget', []
     while n + per <= a.transitions and time.time() - t0 < a.minutes * 60:
@@ -129,7 +142,7 @@ def main():
                 ended['grasp'] += ((held | i['true']) & done.bool()).float().sum()
                 ended['true'] += (i['true'] & done.bool()).float().sum()
                 cnt = cnt + torch.bincount(i['reason'], minlength=len(REASONS))
-                for k, x in dict(reward=r, kept=env.kept, braked=env.braked, unsafe=env.unsafe, corrected=i['plan']['corrected'], plan_time=i['plan']['T2'], clipped=(act.abs() > 1).float().mean(-1), speed=env.back.v[:, :2].norm(dim=-1), held=env.was_held).items():
+                for k, x in dict(reward=r, kept=env.kept, braked=env.braked, unsafe=env.unsafe, corrected=i['plan']['corrected'], plan_time=i['plan']['T2'], clipped=(act.abs() > 1).float().mean(-1), speed=env.back.v[:, :2].norm(dim=-1), held=env.was_held, **(dict(committed=env.commit, asked=env.asked, refused=env.refused, switch=act[:, 16]) if c.method == 'D3G' else {})).items():
                     acc[k] = acc.get(k, 0) + x.float().mean() / c.rollout
                 for k, x in i['parts'].items():
                     parts['r_' + k] = parts.get('r_' + k, 0) + x.mean() / c.rollout
@@ -153,14 +166,14 @@ def main():
             recent.append(e)
             if mark:
                 save(f'model_{marks[0]:g}M.pt')
-                for l in a.levels[:lv]:                                     # forgotten?
+                for l in dict.fromkeys(a.check + a.levels[:lv]):                                  # forgotten?
                     evaluate(l)
                 m = marks.pop(0)
                 if a.gate and m == a.gate and lv == 0 and max(x['grasp'] for x in recent[-3:]) < .1:
                     stop = f'gate at {m} M: true grasp below 10 %'
                     break
             good = good + 1 if e['grasp'] >= .8 and e['success'] >= .7 else 0
-            if good >= 2 and lv + 1 < len(a.levels):
+            if good >= 2 and lv + 1 < len(a.levels) and n + per - level_n >= a.hold * 1e6:
                 save(f'model_{a.levels[lv]}.pt')
                 lv, good = lv + 1, 0
                 print('LEVEL', a.levels[lv], 'from', n, flush=True)

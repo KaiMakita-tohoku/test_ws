@@ -77,6 +77,8 @@ class FarEnv:
         self.planner = FarPlanner(cfg, self.device)
         self.planner.L = torch.tensor([cfg.v_lim, cfg.a_lim, cfg.j_lim], device=self.device).expand(N, 3, 3).clone()
         self.points, self.grip = G.GripperPoints(self.device), G.GripperControl(cfg, N, self.device)
+        nb, n2 = int(((self.points.s1 == 0) & (self.points.s2 == 0)).sum()), int((self.points.s2 != 0).sum())
+        self.points.parts = dict(base=slice(0, nb), fingers=slice(nb, None)) if n2 else {}
         self.back = backend or GeometricBackend(cfg, self.device)
         self.dims = None if self.back.can_resize else self.back.dims
         z = lambda *s: torch.zeros(N, *s, device=self.device)
@@ -117,6 +119,10 @@ class FarEnv:
         s['edge_n'] = rot2(s['tyaw'], n)
         s['obj'] = torch.cat((s['centre'] + rot2(s['tyaw'], l), (s['top'] + s['h'] / 2)[:, None]), -1)
         s['v_max'] = self._u(*c.v_max)
+        s['moving'] = torch.ones(N, device=dev)
+        if sum(c.mix) > 0:                                                  # no draw otherwise: the evaluation episodes stay the same
+            u = self._u(0, 1)
+            s['v_max'], s['moving'] = torch.where(u < c.mix[0], 1., s['v_max']), (u >= sum(c.mix)).float()
         # exit disc: distance and direction from the object, the first candidate region_sdf outside the table
         m, K = OracleMap(s['centre'], s['tyaw'], s['half'], s['top'], s['thick']), 24
         r, f = self._u(*c.exit_r, K), self._u(-c.exit_fan, c.exit_fan, K) * math.pi / 180
@@ -134,9 +140,10 @@ class FarEnv:
         yaw = wrap(ang + math.pi + self._u(-c.yaw0, c.yaw0, K) * rad)
         p = torch.cat((xy, (s['top'][:, None] + self._u(*c.start_z, K))[..., None], yaw[..., None]), -1)
         th, ta = self._u(-math.pi, math.pi, K), self._u(-math.pi, math.pi, K)
-        sp, am = self._u(0, c.v0, K) * s['v_max'][:, None], self._u(0, c.a0, K) * c.a_lim[0]
-        v = torch.stack((sp * torch.cos(th), sp * torch.sin(th), self._u(-.4, .4, K) * c.v_lim[1] * (c.v0 > 0), self._u(-c.w0, c.w0, K) * c.v_lim[2]), -1)
-        a = torch.stack((am * torch.cos(ta), am * torch.sin(ta), 0 * am, self._u(-c.a0, c.a0, K) * c.a_lim[2]), -1)
+        mv = s['moving'][:, None]
+        sp, am = self._u(0, c.v0, K) * s['v_max'][:, None] * mv, self._u(0, c.a0, K) * c.a_lim[0] * mv
+        v = torch.stack((sp * torch.cos(th), sp * torch.sin(th), self._u(-.4, .4, K) * c.v_lim[1] * (c.v0 > 0) * mv, self._u(-c.w0, c.w0, K) * c.v_lim[2] * mv), -1)
+        a = torch.stack((am * torch.cos(ta), am * torch.sin(ta), 0 * am, self._u(-c.a0, c.a0, K) * c.a_lim[2] * mv), -1)
         peak = (v[..., :2] + a[..., :2] * (am / (2 * c.j_lim[0]))[..., None]).norm(dim=-1)            # speed reached while the acceleration is removed
         peak_w = (v[..., 3] + a[..., 3] * a[..., 3].abs() / (2 * c.j_lim[2])).abs()
         m = OracleMap(s['centre'], s['tyaw'], s['half'], s['top'], s['thick'])
@@ -269,6 +276,9 @@ class FarEnv:
             for k in ('c1', 'c2', 'T1', 'T2', 'single', 'pe', 'pm', 'ratio'):
                 out[k] = pick(stay, old[k], out[k])
             run = use | stay
+        self.was_open = st == OPEN
+        self.asked = self.was_open & (a[:, 16] > 0)
+        self.refused, self.gave_up = self.asked & ~run, go_on & ~run
         self.commit, self.eta = run, torch.where(run, (out['T1'] - c.dt).clamp_min(0), 0.)
         return out
 
@@ -365,7 +375,8 @@ class FarEnv:
             now_ir = self.ir & (self.first_ir < 0) & live
             self.first_ir = torch.where(now_ir, self.t, self.first_ir)
             pts, pts_ref = self.points(p, q), self.points(P[:, k], q)
-            depth, depth_ref = ((-m.sdf(x[..., :2])).amax(-1).clamp_min(0) for x in (pts, pts_ref))
+            sd_p = -m.sdf(pts[..., :2])
+            depth, depth_ref = sd_p.amax(-1).clamp_min(0), (-m.sdf(pts_ref[..., :2])).amax(-1).clamp_min(0)
             hit = m.hits(pts_ref).any(-1)
             # proxy hold: closing finished, opening = known diameter
             op, holding = G.opening(q.mean(-1)), st == HOLDING
@@ -421,8 +432,8 @@ class FarEnv:
             ev = torch.where(hit, 2, torch.where(push, 3, torch.where(lost & ~self.was_held, 4, torch.where(lost, 5, torch.where(out, 6, torch.where(ok, 1, 0))))))
             reason = torch.where(live & (ev > 0), ev, reason)
             if self.record:
-                self._sum(f, now_ir, by_obj, got, now_pass, p, v, J[:, k], depth, depth_ref, hold, bottom, P[:, k], st, hit, din)
-                frames.append(dict(p=p.clone(), v=v.clone(), a=self.a_est.clone(), pref=P[:, k], vref=V[:, k], aref=A[:, k], jref=J[:, k], q=q.clone(), ir=self.ir.clone(), state=st.clone(), obj=b.obj_p.clone(), depth=depth, held=hold.clone(), live=f > 0, passed=self.passed.clone()))
+                self._sum(f, now_ir, by_obj, got, now_pass, p, v, J[:, k], depth, depth_ref, hold, bottom, P[:, k], st, hit, din, sd_p)
+                frames.append(dict(p=p.clone(), v=v.clone(), a=self.a_est.clone(), pref=P[:, k], vref=V[:, k], aref=A[:, k], jref=J[:, k], q=q.clone(), ir=self.ir.clone(), state=st.clone(), obj=b.obj_p.clone(), depth=depth, held=hold.clone(), live=f > 0, passed=self.passed.clone(), cand=self.cand, commit=self.commit))
             live = live & (ev == 0)
         ran = torch.stack(ran, 1)
         ex = (torch.stack([(group_norms(x) / self.planner.L[:, None, i]).amax(-1) for i, x in enumerate((V, A, J))], -1).amax(-1) * ran).amax(-1)
@@ -446,10 +457,16 @@ class FarEnv:
             pt = Planner.sample(plan, (torch.arange(12, device=dev) + .5)[None] / 12 * tot[:, None])[0]
             pd = (-m.sdf(self.points(pt.flatten(0, 1), b.q[:, None].expand(-1, 12, -1).flatten(0, 1))[..., :2].reshape(N, -1, 2))).amax(-1).clamp_min(0)
             self.S['push_t'] = self.push_t.clone()
+            self.S['carried'] = ((reason == 1) & self.true_passed & (self.max_contact <= 2.)).float()      # passed and still held when the proxies ended the episode, however long after the true passage
             for k, x in dict(steps=z + 1, exec_viol=(ex > 1.001).float(), kept=self.kept.float(), braked=self.braked.float(), unsafe=self.unsafe.float(), corrected=plan['corrected'].float(), raw_viol=(plan['raw_ratio'] > 1).float(), plan_change=self.upd, plan_time=tot).items():
                 self._add(k, x)
             if c.method == 'D3G':
                 self._add('committed', self.commit.float())
+                now, d = self.commit & (self.S.get('commit_first', z) == 0), (self.back.p[:, :2] - s['obj'][:, :2]).norm(dim=-1)
+                for k, x in dict(open_steps=self.was_open, asked=self.asked, refused=self.refused, gave_up=self.gave_up).items():
+                    self._add(k, x.float())
+                self._add('commit_first', now * d)                          # distance to the object, first plan through a candidate
+                self._add('commit_ir', (self.commit & (self.first_ir >= 0) & (self.first_hold < 0)).float(), 'max')
             if c.method != 'D2A':
                 op = (self.grip.state == OPEN).float()
                 for k, x in dict(cand_pos=self.cand_upd[:, 0] * .02, cand_yaw=self.cand_upd[:, 1], cand_exit=self.cand_upd[:, 2], cand_steps=z + 1).items():
@@ -483,7 +500,7 @@ class FarEnv:
             b.robot.write_joint_position_to_sim_index(position=torch.cat((b.p, b.q), -1)[ids], joint_ids=b.jid, env_ids=ids)
 
     # ------------------------------------------------------------------ statistics
-    def _sum(self, f, now_ir, by_obj, got, now_pass, p, v, j, depth, depth_ref, hold, bottom, pref, st, hit, din):
+    def _sum(self, f, now_ir, by_obj, got, now_pass, p, v, j, depth, depth_ref, hold, bottom, pref, st, hit, din, sd_p):
         c, s, b, dt = self.cfg, self.scene, self.back, self.cfg.tick
         a = lambda k, x, mode='sum': self._add(k, x.float() * f, mode)
         sp, hs = v[:, :3].norm(dim=-1), v[:, :2].norm(dim=-1)
@@ -491,6 +508,10 @@ class FarEnv:
         for k, x in dict(time=f * 0 + dt, path=sp * dt, jerk_int=j[:, :3].square().sum(-1) * dt, jerk_yaw_int=j[:, 3].square() * dt, in_time=(depth > 0) * dt, in_int=depth * dt, in_sq=depth.square() * dt, tcp_in_time=(tcp > 0) * dt,
                          stop_time=(hs < .05) * dt, stop_after_grasp=(self.was_held & (hs < .05)) * dt, v_at_ir=now_ir * hs, v_at_hold=got * hs, v_at_pass=now_pass * hs, t_ir=now_ir * self.t, t_hold=got * self.t, t_pass=now_pass * self.t).items():
             a(k, x)
+        for k, x in dict(in_time_ref=(depth_ref > 0) * dt, in_int_ref=depth_ref * dt, in_sq_ref=depth_ref.square() * dt).items():
+            a(k, x)
+        for k, i in self.points.parts.items():
+            a('depth_' + k, sd_p[:, i].amax(-1).clamp_min(0), 'max')
         self.stall_t = torch.where((st == OPEN) & (sp < .02), self.stall_t + dt, 0.)
         for k, x in dict(jerk_max=j[:, :3].norm(dim=-1), acc_max=self.a_est[:, :2].norm(dim=-1), v_max=hs, depth_max=depth, depth_ref_max=depth_ref, depth_tcp_max=tcp, ir_object=now_ir & by_obj, proxy_grasp=self.was_held, proxy_pass=self.passed,
                          true_grasp=self.hold_t > .1, true_lift=hold & (bottom >= c.lift), true_pass=self.true_passed, contact_table=b.contact_max, track_err=(p[:, :3] - pref[:, :3]).norm(dim=-1), stall=self.stall_t, hit_ref=hit,
@@ -517,4 +538,6 @@ class FarEnv:
         cor = self.map.half.sub(rot2(-s['tyaw'], s['obj'][:, :2] - s['centre']).abs()).amax(-1)
         out = dict(dist=d.norm(dim=-1), side=side, yaw=wrap(p[:, 3] - torch.atan2(-d[:, 1], -d[:, 0])), v_lim=s['v_max'], speed=v[:, :2].norm(dim=-1), rejected=s['rejected'], exit_side=wrap(torch.atan2(e[:, 1], e[:, 0]) - torch.atan2(s['edge_n'][:, 1], s['edge_n'][:, 0])), exit_dist=e.norm(dim=-1),
                    obj_depth=self.obj_depth, corner=(cor < .2).float(), ok=s['start_ok'], key=p.sum(-1) + 3 * v.sum(-1) + 7 * a.sum(-1) + s['region'].sum(-1) + s['tyaw'])
-        return {'i_' + k: x.clone().float() for k, x in out.items()}
+        o = s['obj'][:, :2] - p[:, :2]
+        out['away'] = wrap(torch.atan2(v[:, 1], v[:, 0]) - torch.atan2(o[:, 1], o[:, 0]))      # start velocity against the direction to the object
+        return {**{'i_' + k: x.clone().float() for k, x in out.items()}, 'i_obj': s['obj'][:, :2].clone()}

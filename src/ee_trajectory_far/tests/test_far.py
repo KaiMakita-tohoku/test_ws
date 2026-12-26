@@ -323,7 +323,7 @@ def _commit(e, on=1., **k):
 
 
 def test_d3g_runs_through_its_candidate():
-    e = env_of('L-1', 1024, method='D3G')
+    e = env_of('L-1', 1024, method='D3G', c_time=(.3, 2.))
     a = _commit(e, a8=.5, a13=-.6, a14=.3, a15=-.2)
     loc = e.make_plan(_commit(e, -1., a8=.5))
     assert not e.commit.any() and loc['single'].all()                       # switch off: the free local plan of D2-A
@@ -430,6 +430,53 @@ def test_motion_statistics():
     m = FE.motion(v, x, st, torch.ones(3, T, dtype=torch.bool, device=DEV), dict(t_ir=torch.full((3,), 2., device=DEV)), dt)
     assert m['turn_grasp'][0] < 1 and m['turn_grasp'][1] > 179 and m['turn_grasp'][2].isnan() and m['reversals'].tolist() == [0, 1, 0]
     assert abs(float(m['prep_dist'][0]) - .5) < .02 and abs(float(m['close_time'][0]) - .3) < .02 and m['v_min_grasp'][2] == 0 and m['v_fwd_ir'][0] > .49 and m['v_side_ir'][0] < 1e-6
+
+
+def test_mixed_lanes():
+    """Part of the L4 training lanes start as in L2 and L3; without mix no random number is drawn (evaluation episodes unchanged)."""
+    e, f = env_of('L4', 8192, mix=(.2, .3)), env_of('L4', 8192)
+    v, w = e.ref[1].norm(dim=-1) > 0, e.scene['v_max']
+    assert abs(float((~v & (w == 1)).float().mean()) - .2) < .02 and abs(float((~v & (w > 1)).float().mean()) - .3) < .02 and (e.ref[2].norm(dim=-1)[~v] == 0).all()
+    assert (f.ref[1].norm(dim=-1) > 0).float().mean() > .99 and (f.scene['v_max'] == 1).sum() == 0
+
+
+def test_d3g_starts_as_the_d2a_policy():
+    from far_policy import from_d2a
+    from far_train import build
+    p = Path(__file__).resolve().parents[1] / 'results/stage3/init/model.pt'
+    ck = torch.load(p, map_location=DEV, weights_only=False)
+    d, g = env_of('L4', 512), env_of('L4', 512, method='D3G')
+    old, new = build(d, d.cfg), build(g, g.cfg)
+    old.load(ck['alg'], None, True)
+    from_d2a(ck, new)
+    off = torch.full((512, 1), -1., device=DEV)
+    old.eval_mode(), new.eval_mode()
+    with torch.inference_mode():
+        for _ in range(40):
+            o, q = d.get_observations(), g.get_observations()
+            a, b = old.actor(o), new.actor(q)
+            assert (a - b[:, :9]).abs().max() < 2e-3 * a.abs().max().clamp_min(1) and (old.critic(o) - new.critic(q)).abs().max() < 1e-2 and (b[:, 16] > 0).all()
+            r1, r2 = d.step(a)[1], g.step(torch.cat((a, b[:, 9:16], off), -1))[1]
+            assert (r1 - r2).abs().max() < 1e-4
+    new.train_mode()
+    new.actor(q, stochastic_output=True)
+    new.actor.get_output_log_prob(b).sum().backward()
+    assert all(x.requires_grad and x.grad is not None for x in new.actor.parameters())
+
+
+def test_jerk_by_phase():
+    from trajectory import poly, quintic
+    dt, T = .01, 400
+    z = torch.zeros(1, 4, device=DEV)
+    p1 = torch.tensor([[2., 0, 0, 1.]], device=DEV)
+    P, V, A, J = poly(quintic(z, z, z, p1, z, z, torch.tensor([4.], device=DEV)), (torch.arange(T, device=DEV)[None] + 1) * dt)
+    st = torch.where(torch.arange(T, device=DEV) < 320, 0, 2)[None]
+    m = FE.sections(P, V, A, J, st, torch.ones(1, T, dtype=torch.bool, device=DEV), torch.tensor([[1.5, 0.]], device=DEV), torch.tensor([3.], device=DEV), dt)
+    parts = sum(float(m[f's_{q}_int']) for q in ('far', 'approach', 'closing', 'leaving'))
+    want = 720 * 4 / 4 ** 5
+    assert abs(parts - want) < .03 * want and abs(float(m['s_all_int']) - want) < .03 * want and abs(float(m['s_all_dimless']) - 720) < 25 and abs(float(m['s_all_yaw_dimless']) - 720) < 25
+    assert float(m['s_leaving_time']) > .79 and m['far_flips'] == 0 and m['far_bend'] < 1
+    assert abs(float(m['need_in'] + m['need_out']) - float((J[0, :300, :3] ** 2).sum() + (J[0, 320:, :3] ** 2).sum()) * dt) < .03 * want      # the curve is already the smoothest one
 
 
 # ---------------------------------------------------------------- physics (one process)

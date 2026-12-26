@@ -10,7 +10,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'ee_trajectory_isaac'))
 os.environ.setdefault('EE_SIM_EVENTS', str(HERE / 'results/sim_events.jsonl'))
-from config import Config, parse_set, run_info  # noqa: E402
+import config as _near  # noqa: E402
+from config import Config, parse_set  # noqa: E402
 
 DEG = math.pi / 180
 
@@ -34,6 +35,7 @@ class Far(Config):
     v0: float = 0.0                      # start speed up to this share of the speed limit of the lane, any direction
     a0: float = 0.0                      # start acceleration, share of the limit
     w0: float = 0.0                      # start yaw rate, share of the limit
+    mix: tuple = (0.0, 0.0)              # training only: share of lanes at 1 m/s from rest (as L2) and from rest (as L3)
     # demanded exit: a disc outside the table, passed with the object, no stop
     exit_r: tuple = (1.0, 2.0)
     exit_fan: float = 75.0
@@ -103,7 +105,7 @@ class Far(Config):
     c_speed_in: float = 1.0              # largest entry speed along the gripper axis (0 allowed); passes above 1 m/s hardly hold (tests: physics)
     c_forward: float = 0.02              # TCP along the gripper axis relative to the object axis; beam at +0.012, fingers -0.038 .. 0.038
     c_lift: float = 0.20                 # D3-G: largest height gained in the second segment
-    c_time: tuple = (0.3, 2.0)           # D3-G: time to the grasp candidate; a candidate that needs longer is not used as a waypoint
+    c_time: tuple = (0.3, 1.0)           # D3-G: time to the grasp candidate; a candidate that needs longer is not used as a waypoint, i.e. only the last 0.5 m or so (first try: 2.0)
     c_exit_time: float = 1.0             # D3-G: duration of the second segment
     c_slack: float = 0.05                # D3-G: the planned grasp time may slip by this much per replanning
     c_side_gap: float = 0.003            # room left between object and open finger at the largest lateral offset
@@ -124,6 +126,14 @@ LEVELS['L4'] = {**LEVELS['L3'], 'v0': .8, 'a0': .5, 'w0': .5}
 LEVELS['L5'] = {**LEVELS['L4'], 'table_w': (0.4, 2.0), 'table_d': (0.4, 1.6), 'obj_d': (0.025, 0.055), 'obj_corner': 0.5}      # sizes outside the training range (evaluation only)
 LEVELS = {k: {**v, 'task': k} for k, v in LEVELS.items()}
 assert all(set(v) - {'table_w', 'table_d', 'obj_d'} == set(LEVELS['L-2']) for v in LEVELS.values())
+
+
+def run_info():
+    """As in ee_trajectory_isaac, but uncommitted changes in this folder count too (results/stage3 was recorded before this: its 'uncommitted_code: false' is wrong)."""
+    import subprocess
+    r = _near.run_info()
+    own = subprocess.run(['git', 'status', '--porcelain', '--', '*.py'], capture_output=True, text=True, cwd=HERE).stdout.strip()
+    return {**r, 'uncommitted_code': r['uncommitted_code'] or bool(own)}
 
 
 def make(**kw):
