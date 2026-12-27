@@ -157,7 +157,7 @@ def run(sim, seed, make, record=True):
     with torch.inference_mode():
         X = FE.rollout(e, acting(actor, spy))
     n = e.N // e.tiles
-    B = [{k: x[i * n:(i + 1) * n].clone() for k, x in {**X, 'first_kind': keep['kind'].cpu()}.items() if x.dim() <= 2 or k in ('track', 'table')} for i in range(e.tiles)]
+    B = [{k: x[i * n:(i + 1) * n].clone() for k, x in {**X, 'taken_kind': keep['kind'].cpu()}.items() if x.dim() <= 2 or k in ('track', 'table')} for i in range(e.tiles)]
     assert all(torch.equal(b['i_key'], B[0]['i_key']) for b in B)
     keep['steps'] = int(X['steps'].sum())
     del e
@@ -207,6 +207,7 @@ def may_learn(o):
 
 
 def oracle(a):
+    """Six simulations -> results/ep/stage10/oracle.pt; what follows from them: study()."""
     t0, sim = time.time(), Sim(SCENES, K, SIZES)
     z, u = draws(SCENES, KINDS, 7)
     z2, u2 = draws(SCENES, MORE, 8)
@@ -221,6 +222,15 @@ def oracle(a):
     s = max(best, key=lambda q: float(best[q].mean()))
     f = dict(S05=.5, S10=1., S20=2.)[s]
     go('again', scale=f), go('more', z=z2, u=u2, kinds=MORE, mean=0, scale=f)
+    EP.mkdir(parents=True, exist_ok=True)
+    torch.save(dict(P=P, keep=keep, s=s, f=f, seconds=round(time.time() - t0)), EP / 'oracle.pt')
+    study(a)
+
+
+def study(a):
+    x = torch.load(EP / 'oracle.pt', map_location='cpu', weights_only=False)
+    P, keep, s, f = (x[q] for q in ('P', 'keep', 's', 'f'))
+    best = {q: G(P[q]).amax(1) for q in ('S05', 'S10', 'S20')}
     A, R, M = P[s], P['again'], P['more']
     d4c, qc = by_d4(keep[s]['seen'])
     b8, b16 = G(A).argmax(1), torch.cat((G(A), G(M)), 1).argmax(1)
@@ -237,12 +247,9 @@ def oracle(a):
                chosen={q: brief(k) for q, k in ch.items()},
                gain_over_Q_of_kind={**{q: gain(k, ch['D4_Q_repeated' if 'repeated' in q else 'D4_Q']) for q, k in ch.items() if 'Q' not in q}},
                best_is={q: round(float((b8 == i).float().mean()), 3) for i, q in enumerate(('none', 'one', 'two', 'one a', 'two a', 'one b', 'two b', 'one c'))},
-               transitions=dict(until_the_end_of_the_episodes=sum(k['steps'] for k in keep.values()), runs=len(keep)), seconds=round(time.time() - t0))
+               transitions=dict(until_the_end_of_the_episodes=sum(k['steps'] for k in keep.values()), runs=len(keep)), seconds=x['seconds'])
     out['rule'] = may_learn(out) or 'go on'
-    OUT.mkdir(parents=True, exist_ok=True), EP.mkdir(parents=True, exist_ok=True)
-    slim = lambda B: [{k: x for k, x in b.items() if k not in ('track',)} for b in B]
-    torch.save({q: slim(B) for q, B in P.items()}, EP / 'oracle.pt')
-    torch.save({q: k['seen'] for q, k in keep.items()}, EP / 'oracle_seen.pt')
+    OUT.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(OUT / 'oracle.json', 'w'), indent=1)
     for q in ('best_of_8_by_factor', 'same_candidate', 'best_is', 'transitions', 'rule'):
         print('ORACLE', q, json.dumps(out[q]), flush=True)
@@ -317,7 +324,7 @@ def gather(e, actor, critic, seed, last_start, stop, scale=1., budget=None):
             o0 = k - len(W)
             ir, ho = ((rec[q] / e.cfg.dt).ceil().long() - 1 + rec['first_step'].long() - o0 for q in ('t_ir', 't_hold'))
             ar, at = torch.arange(N, device=dev), lambda i: W[i.clamp(0, len(W) - 1), ar]
-            b0, a0 = sum(at(ir - j)[:, :2] for j in (1, 2, 3)) / 3, sum(at(ho + j)[:, :2] for j in (1, 2, 3)) / 3
+            b0, a0 = sum(at(ir - j)[:, :2] for j in (1, 2, 3)) / 3, sum(at(ho + j)[:, :2] for j in (0, 1, 2)) / 3
             held = (rec['t_ir'] > 0) & (rec['t_hold'] > 0)
             turn = torch.where(held, torch.arccos((nn.functional.normalize(b0, dim=-1) * nn.functional.normalize(a0, dim=-1)).sum(-1).clamp(-1, 1)) * 180 / math.pi, math.nan)
             i = torch.arange(len(W), device=dev)[:, None]
@@ -340,11 +347,11 @@ def collect(a):
     t0, sim, f = time.time(), Sim(SCENES, K, SIZES), json.load(open(OUT / 'oracle.json'))['factor']
     e = sim.env()
     actor, critic = d4(e)
-    before = {k: v.clone() for m in (actor, critic) for k, v in m.state_dict().items()}
+    before = [{k: v.clone() for k, v in m.state_dict().items()} for m in (actor, critic)]
     steps, t1 = CAP // e.N, time.time()
     with torch.inference_mode():
         D, info = gather(e, actor, critic, SEED_DATA, steps - 130, steps, f, CAP)
-    assert all(torch.equal(v, before[k]) for m in (actor, critic) for k, v in m.state_dict().items()), 'D4 has changed'
+    assert all(torch.equal(v, b[k]) for m, b in zip((actor, critic), before) for k, v in m.state_dict().items()), 'D4 has changed'
     D['layout'] = e.layout
     info.update(factor=f, seconds=round(time.time() - t1), seconds_with_start=round(time.time() - t0), per_second=round(info['simulated'] / (time.time() - t1)), mean_return_by_candidate=[round(float(x), 2) for x in D['G'].mean(0)], success_by_candidate=[round(float(x), 3) for x in D['true_success'].mean(0)], run=run_info())
     EP.mkdir(parents=True, exist_ok=True)
@@ -538,15 +545,22 @@ def final(a):
         x, k = run(sim, FE.SEED, lambda A, C: Half(A, C, z, u))
         B, seen, differ = B + x, seen + [k['seen']], differ + [k['differ']]
         print('FINAL candidates', h, round(time.time() - t0), 's', flush=True)
-    same = {k: float((seen[0][k] - seen[1][k]).abs().max()) for k in seen[0]}
     nets, box = ['D4', 'D4_Q', evaluator('E1'), evaluator('E2')], {}
 
     def make(A, C):
         box['on'] = Online(A, C, z, u, nets, f)
         return box['on']
     O, _ = run(sim, FE.SEED, make)
-    idx = box['on'].index.view(4, -1).cpu()
+    torch.save(dict(B=B, seen=seen, differ=differ, O=O, idx=box['on'].index.view(4, -1).cpu(), f=f, seconds=round(time.time() - t0)), EP / 'common.pt')
     print('FINAL online', round(time.time() - t0), 's', flush=True)
+    compare(a)
+
+
+def compare(a):
+    x = torch.load(EP / 'common.pt', map_location=DEV, weights_only=False)
+    cpu = lambda B: [{k: v.cpu() for k, v in b.items()} for b in B]
+    B, O, seen, differ, idx, f = cpu(x['B']), cpu(x['O']), x['seen'], x['differ'], x['idx'].cpu(), x['f']
+    same = {k: float((seen[0][k] - seen[1][k]).abs().max()) for k in seen[0]}
     s0 = torch.cat((seen[0]['policy'], seen[0]['via']), -1)
     with torch.no_grad():
         q = {n: evaluator(n)(s0, seen[0]['decoded']).cpu() for n in VARIANTS}
@@ -564,7 +578,7 @@ def final(a):
                online_picks_the_same=[round(float((idx[i] == off[n]).float().mean()), 4) for i, n in enumerate(('D4', 'D4_Q', 'D5_E1', 'D5_E2'))], online_against_collected={n: dict(return_typical_difference=round(float((O[i]['discounted'] - X[n]['discounted']).abs().median()), 4), mean=round(float((O[i]['discounted'] - X[n]['discounted']).mean()), 3), other_success=round(float((O[i]['true_success'] != X[n]['true_success']).float().mean()), 4)) for i, n in enumerate(('D4', 'D4_Q', 'D5_E1', 'D5_E2'))},
                chosen={n: {w: [round(float((i[m] == j).float().mean()), 3) for j in range(K)] for w, m in W.items()} for n, i in off.items()}, common_success=common(X, ('D3G', 'D4_online', 'D4_Q_online', 'D5_E1_online', 'D5_E2_online')))
     out['inference_ms'] = timing(seen[0])
-    out['seconds'] = round(time.time() - t0)
+    out['seconds'] = x['seconds']
     json.dump(out, open(OUT / 'final.json', 'w'), indent=1)
     torch.save(dict(X=X, index=off, q=q, G=g, seen=seen[0]), EP / 'final.pt')
     for n, r in out['table'].items():
@@ -597,16 +611,67 @@ def timing(seen):
     return out
 
 
+def film_policy(env, which):
+    """D5 ('E1', 'E2'), 'D4_Q' or 'D4' for far_film: 2,048 lanes, the candidates of final()."""
+    A, C = d4(env)
+    z, u = common_draws()
+    return acting(A, Online(A, C, z, u, [which if which.startswith('D4') else evaluator(which)], json.load(open(OUT / 'oracle.json'))['factor']))
+
+
+def report(a):
+    """learning.png, ways.png from the saved results (no simulator)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    O, L, R = (json.load(open(OUT / f'{q}.json')) for q in ('oracle', 'learn', 'final'))
+    S = torch.load(EP / 'final.pt', weights_only=False, map_location='cpu')
+    X, C = S['X'], dict(D3G='#8a8a8a', D4_online='#257de0', D4_Q_online='#8a4fd0', D5_E1_online='#f47230', D5_E2_online='#c23a6b', oracle_3='#7fc8ae', oracle_8='#19a06e')
+    name = dict(D3G='D3-G', D4_online='D4', D4_Q_online='D4, kind by Q', D5_E1_online='D5 E1', D5_E2_online='D5 E2', oracle_3='best of 3\nafterwards', oracle_8='best of 8\nafterwards')
+    fig, ax = plt.subplots(2, 3, figsize=(19, 9))
+    f = ('S05', 'S10', 'S20')
+    for w, c in (('all', '#257de0'), ('behind', '#19a06e')):
+        ax[0, 0].plot([.5, 1, 2], [O['best_of_8_by_factor'][q]['best'][w] for q in f], color=c, lw=2, marker='o', label=f'best of 8, {w}'), ax[0, 0].plot([.5, 1, 2], [O['best_of_8_by_factor'][q]['mean_of_drawn'][w] for q in f], color=c, lw=2, ls=':', marker='o', label=f'mean of the drawn ones, {w}')
+    ax[0, 0].set(title='discounted return against the factor on the deviations', xlabel='factor')
+    for n, c in (('E1', C['D5_E1_online']), ('E2', C['D5_E2_online'])):
+        h = L['variants'][n]['used']['history']
+        ax[0, 1].plot(range(len(h)), [x[1] for x in h], color=c, lw=2, label=f'{n}, validation')
+    ax[0, 1].set(title='regret while learning', xlabel='epochs (thinned)', ylim=(0, None))
+    k = [float(q) for q in L['learning_curve']]
+    ax[0, 2].plot([q * L['starts'][0] for q in k], [L['learning_curve'][q]['gain_over_Q_of_kind'] for q in L['learning_curve']], color=C['D5_E2_online'], lw=2, marker='o', label='E2 on the test starts')
+    ax[0, 2].axhline(0, color='#333', lw=1), ax[0, 2].set(title='gain over the kind by Q against the number of starts learned from', xlabel='starts')
+    for q, key, sc, tt in ((ax[1, 0], 'depth', 100, 'from behind: mean largest intrusion [cm]'), (ax[1, 1], 'discounted', 1, 'from behind: discounted return'), (ax[1, 2], 'fluent', 100, 'all: success without stopping or turning back [%]')):
+        v = [sc * R['table'][n]['all' if key == 'fluent' else 'behind'][key] for n in C]
+        q.bar_label(q.bar(range(len(C)), v, .6, color=list(C.values())), fmt='%.1f', fontsize=9), q.set_xticks(range(len(C)), [name[n] for n in C], fontsize=8), q.set_title(tt), q.set_ylim(min(v) * .8, max(v) * 1.05)
+    for q in ax.flat:
+        q.spines[['top', 'right']].set_visible(False)
+    for q in ax[0]:
+        q.legend(frameon=False, fontsize=8)
+    fig.tight_layout(), fig.savefig(OUT / 'learning.png', dpi=90)
+    look = dict(D3G='#8a8a8a', D4_online='#257de0', D4_Q_online='#8a4fd0', D5_E2_online='#c23a6b')
+    sd = X['D3G']['i_side'].abs() * 180 / math.pi
+    ok = torch.stack([X[n]['true_success'] > 0 for n in look]).all(0) & (X['D3G']['i_dist'] > 2)
+    lanes = [int(i) for m, z in ((sd > 150, 4), ((sd > 60) & (sd < 120), 2), (sd < 30, 2)) for i in (ok & m).nonzero()[:z, 0]]      # the first ones, not chosen by their outcome
+    fig, ax = plt.subplots(2, 4, figsize=(20, 10))
+    for q, i in zip(ax.flat, lanes):
+        q.fill(*X['D3G']['table'][i].numpy().T, color='#8a6d3b', alpha=.2, lw=0)
+        for n, c in look.items():
+            q.plot(*X[n]['track'][i].numpy().T, color=c, lw=1.7, ls='--' if n == 'D4_online' else '-', label=f"{name[n]}: {100 * float(X[n]['depth_max'][i]):.0f} cm, return {float(X[n]['discounted'][i]):.1f}")
+        q.set_aspect('equal'), q.set_title(f'episode {i}, start {float(sd[i]):.0f} deg from the open side', fontsize=9), q.legend(frameon=False, fontsize=7)
+    fig.tight_layout(), fig.savefig(OUT / 'ways.png', dpi=90)
+
+
 def pipeline(a):
     t00, times, log = time.time(), [], open(OUT / 'pipeline.log', 'a')
     for x in ('oracle', 'collect', 'learn', 'final'):
+        if x == 'oracle' and (OUT / 'oracle.json').exists():
+            continue
         t = time.time()
         code = subprocess.run([sys.executable, 'far_d5.py', x], stdout=log, stderr=subprocess.STDOUT, cwd=HERE).returncode
         times.append(dict(part=x, seconds=round(time.time() - t)))
         print('PIPELINE', times[-1], 'exit', code, flush=True)
         json.dump(dict(parts=times, seconds=round(time.time() - t00)), open(OUT / 'pipeline.json', 'w'), indent=1)
-        if code:
-            raise SystemExit('failed')
+        if code or not (OUT / {'oracle': 'oracle.json', 'collect': 'data.json', 'learn': 'learn.json', 'final': 'final.json'}[x]).exists():      # Kit ends with 0 after an exception
+            raise SystemExit(f'{x} failed')
         if x == 'oracle' and json.load(open(OUT / 'oracle.json'))['rule'] != 'go on':
             return print('END', json.load(open(OUT / 'oracle.json'))['rule'], flush=True)
     print('END', round(time.time() - t00), 's', flush=True)
@@ -614,7 +679,7 @@ def pipeline(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('what', choices=('oracle', 'collect', 'learn', 'final', 'pipeline', 'report'))
+    p.add_argument('what', choices=('oracle', 'study', 'collect', 'learn', 'final', 'compare', 'pipeline', 'report'))
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     globals()[a.what](a)

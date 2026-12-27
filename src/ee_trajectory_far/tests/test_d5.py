@@ -117,7 +117,7 @@ def test_only_the_first_decision_is_taken_over():
         assert (R[0][q] - R[1][q]).abs().max() <= 1e-3 * R[1][q].abs().max().clamp_min(1), q
 
 
-def check_return(e, seed=11):
+def check_return(e, seed=11, exact=0.):
     A, C = D.d4(e)
     n = e.N // e.tiles
     g = torch.Generator(device=DEV).manual_seed(seed + 1)
@@ -137,7 +137,7 @@ def check_return(e, seed=11):
         X, info = D.gather(e, A, C, seed, -1, 400)
     by = lambda x: x.view(D.K, n).transpose(0, 1)
     o = X['place'].argsort()
-    assert len(o) == n and info['unfinished_starts_left_out'] == 0 and info['transitions_of_episodes'] == int(R['steps'].sum()), info
+    assert len(o) == n and info['unfinished_starts_left_out'] == 0 and abs(info['transitions_of_episodes'] / int(R['steps'].sum()) - 1) <= exact, (info, int(R['steps'].sum()))
     for q in ('policy', 'via', 'raw', 'decoded', 'q'):
         assert (X[q][o] - first[q].cpu()).abs().max() < 1e-4, q
     return R, X, o, by
@@ -151,6 +151,7 @@ def test_return():
     for q in ('depth_max', 'jerk_int', 'time', 'reason', 'v_at_hold'):
         assert (X[q][o] - by(R[q])).abs().max() <= 2e-3 * R[q].abs().max().clamp_min(1), q
     assert torch.equal(X['true_success'][o], by(R['true_success']))
+    assert ((X['turn'][o] > 90) == (by(R['turn_grasp']) > 90)).float().mean() > .95      # directions from means of 0.1 s: diagnosis only
     G = sum(R[q] for q in R if q.startswith('d_'))
     assert (G - R['discounted']).abs().max() < 2e-2
 
@@ -247,7 +248,7 @@ def test_the_evaluator_learns_to_choose():
 def physics():
     sim = D.Sim(256, D.K, D.SIZES)
     e = sim.env()
-    R, X, o, by = check_return(e, 13)
+    R, X, o, by = check_return(e, 13, .01)
     d = (X['G'][o] - by(R['discounted'])).abs()
     print('light collection against rollout (PhysX does not repeat exactly): median', float(d.median()), '95 %', float(d.quantile(.95)), 'means', float(X['G'].mean()), float(R['discounted'].mean()), 'success', float(X['true_success'].mean()), float(R['true_success'].mean()), 'turn', float((X['turn'][o] - by(R['turn_grasp'])).abs().nanmedian()), 'lowest speed', float((X['v_min'][o] - by(R['v_min_grasp'])).abs().nanmedian()), flush=True)
     assert d.median() < .1 and abs(float(X['G'].mean() - R['discounted'].mean())) < .25 and abs(float(X['true_success'].mean() - R['true_success'].mean())) < .01
