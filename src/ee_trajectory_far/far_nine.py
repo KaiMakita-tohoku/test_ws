@@ -236,6 +236,69 @@ def pipeline(a):
     end('budget')
 
 
+def report(run='D4'):
+    """results/stage9/final.json, learning.png, ways.png from the saved episodes (no simulator)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    E, R = ([json.loads(l) for l in open(OUT / run / f)] for f in ('eval.jsonl', 'log.jsonl'))
+    L = lambda f: torch.load(f, weights_only=False, map_location='cpu')['k']
+    at = [f"{e['transitions'] / 1e6:.2f}M" for e in E]
+    end = {q: L(EP / f'{run}_{at[-1]}_{q}.pt') for q in ALL}
+    ref = {'D3-G 4.92M (stage 7)': L(F.EP / 'D3G_4.92M.pt'), 'D4 4.92M (stage 8)': L(F.EP8 / 'D4_4.92M_policy.pt')}
+    assert all(torch.equal(k['i_key'], end['policy']['i_key']) for k in ref.values())
+    sd = end['policy']['i_side'].abs() * 180 / math.pi
+    k = end['policy']
+    chosen = k['first_kind'] >= ONE
+    n = end['none']
+    out = dict(run=run_info(), table={**{q: F.summary(x) for q, x in ref.items()}, **{f'stage 9 {at[-1]} {q}': F.summary(x) for q, x in end.items()}}, gains={**{q: gain(end[q], end[b]) for q, b in GAINS.items()}, **{f'policy - {q}': gain(k, x) for q, x in ref.items()}},
+               course=[dict(transitions=e['transitions'], gains=e['gains'], q=e['q'], first_by_side=e['first_by_side']) for e in E],
+               where_chosen={w: dict(n=int(m.sum()), share_from_behind=round(float((sd[m] >= 135).float().mean()), 3), gain=[round(float(x), 3) for x in ((k['discounted'] - n['discounted'])[m].mean(), (k['discounted'] - n['discounted'])[m].std() / m.sum() ** .5)], gain_of_one_there=round(float((end['one_free']['discounted'] - n['discounted'])[m].mean()), 3)) for w, m in (('a way', chosen), ('no way', ~chosen)) if m.sum() > 1})
+    json.dump(out, open(OUT / 'final.json', 'w'), indent=1)
+    for q, s in out['table'].items():
+        for w in ('all', 'behind'):
+            print('TABLE', q, w, {i: s[w].get(i) for i in (*SHOW, 'below_20cm', 'depth_in', 'depth_close', 'depth_held', 'depth_leave', 'jerk_yaw', 'v_min_grasp', 'first_none')})
+    print(json.dumps(out['gains'])), print(json.dumps(out['where_chosen']))
+    C = dict(policy='#257de0', none='#8a8a8a', one_free='#19a06e', two_free='#f47230', value_free='#8a4fd0')
+    name = dict(policy='as learned', none='no way', one_free='one way at first', two_free='two ways at first', value_free='kind by Q')
+    fig, ax = plt.subplots(2, 4, figsize=(21, 9))
+    x, X, a = [r['transitions'] / 1e6 for r in R], [e['transitions'] / 1e6 for e in E], ax[0]
+    a[0].plot(x, [100 * r['pi_none'] for r in R], color=C['policy'], lw=2, label='learned (without the floor)'), a[0].plot(x, [100 * r['first_none'] for r in R], color=C['none'], lw=2, label='drawn (with the floor)')
+    a[0].set(title="first decision: 'no way' [%]", ylim=(0, 100))
+    for q, i in dict(none='none', one_free='one', two_free='two').items():
+        a[1].plot(x, [r[f'return_{i}'] for r in R], color=C[q], lw=2, label=i)
+    a[1].set_title('return by drawn kind (exploring)')
+    a[2].plot(x, [r['std_global'][0] for r in R], color=C['policy'], lw=2, label='distance'), a[2].plot(x, [r['std_global'][8] for r in R], color=C['one_free'], lw=2, label='pace'), a[2].plot(x, [r['std_global'][3] for r in R], color=C['two_free'], lw=2, label='passing direction')
+    a[2].set(title='deviations of the numbers of a way', ylim=(0, .3))
+    a[3].plot(x, [r['kl'] for r in R], color=C['two_free'], lw=2, label='10 Hz head'), a[3].plot(x, [r['kl_global'] for r in R], color=C['policy'], lw=2, label='global, joint'), a[3].plot(x, [r['kl_param_given_way'] for r in R], color=C['one_free'], lw=2, label='numbers of a way')
+    a[3].set(title='KL per step of the update (target .01)', yscale='log')
+    a, see = ax[1], lambda e, q, i: (e if q == 'policy' else e['conditions'][q])['behind'][i]
+    for j, (i, s, tt) in enumerate((('depth', 100, 'from behind: mean largest intrusion [cm]'), ('discounted', 1, 'from behind: discounted return'))):
+        for q in C:
+            a[j].plot(X, [s * see(e, q, i) for e in E], color=C[q], lw=2, marker='o', label=name[q])
+        a[j].set_title(tt)
+    a[0].axhline(27, color='#555', ls=':', lw=1)
+    for q, c, lb in (('one_free', C['one_free'], 'mean numbers'), ('one_drawn', '#c23a6b', 'drawn numbers, as in the training')):
+        a[2].errorbar(X, [e['gains'][q]['behind']['gain'] for e in E], [2 * e['gains'][q]['behind']['error'] for e in E], color=c, lw=2, marker='o', capsize=3, label=lb)
+    a[2].axhline(0, color='#333', lw=1), a[2].set_title('from behind: gain of one way over no way (+- 2 errors)')
+    for w, c in (('front', '#8a8a8a'), ('side', '#19a06e'), ('behind', '#257de0')):
+        a[3].plot(X, [100 * (1 - e['first_by_side'][w]['none']) for e in E], color=c, lw=2, marker='o', label=w)
+    a[3].set(title='a way chosen by the policy itself, by start [%]', ylim=(0, 100))
+    for q in ax.flat:
+        q.legend(frameon=False, fontsize=8), q.spines[['top', 'right']].set_visible(False), q.set_xlabel('million transitions')
+    fig.tight_layout(), fig.savefig(OUT / 'learning.png', dpi=90)
+    show = {'D3-G 4.92M (stage 7)': (ref['D3-G 4.92M (stage 7)'], '#8a8a8a'), 'as learned': (k, C['policy']), 'one way at first': (end['one_free'], C['one_free'])}
+    ok = torch.stack([z['true_success'] > 0 for z, _ in show.values()]).all(0) & (k['i_dist'] > 2)
+    lanes = [int(i) for m, z in ((sd > 150, 4), ((sd > 60) & (sd < 120), 2), (sd < 30, 2)) for i in (ok & m).nonzero()[:z, 0]]      # the first ones, not chosen by their outcome
+    fig, ax = plt.subplots(2, 4, figsize=(20, 10))
+    for q, i in zip(ax.flat, lanes):
+        q.fill(*k['table'][i].numpy().T, color='#8a6d3b', alpha=.2, lw=0)
+        for lb, (z, c) in show.items():
+            q.plot(*z['track'][i].numpy().T, color=c, lw=1.7, ls='--' if lb == 'as learned' else '-', label=f"{lb}: {100 * float(z['depth_max'][i]):.0f} cm")
+        q.set_aspect('equal'), q.set_title(f"episode {i}, start {float(sd[i]):.0f} deg from the open side, policy: {('', 'no way', 'one', 'two')[int(k['first_kind'][i])]}", fontsize=9), q.legend(frameon=False, fontsize=7)
+    fig.tight_layout(), fig.savefig(OUT / 'ways.png', dpi=90)
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('what', choices=('prepare', 'part', 'pipeline', 'report'))

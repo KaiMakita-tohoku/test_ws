@@ -202,7 +202,7 @@ def main():
     out = FE.OUT / 'videos_isaac' / a.name
     if a.stage7:
         import far_train4
-        c = far_train4.config(num_envs=a.episodes, **(far_train4.STAGE8 if 'stage8' in str(path) else {}))
+        c = far_train4.config(num_envs=a.episodes, **{k: v for k, v in far_train4.STAGE[next((s for s in (8, 9) if f'stage{s}' in str(path)), 7)].items() if k != 'num_envs'})
     else:
         c = FE.cfg_of(label, path, {**LEVELS[a.level], 'num_envs': a.episodes, 'seed': FE.SEED, **parse_set(a.set)})
     if a.hand:
