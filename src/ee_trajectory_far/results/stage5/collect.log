@@ -1,0 +1,922 @@
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-27T04:19:28Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798345168.389466 2129803 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798345168.389511 2129803 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-27T04:19:28Z [418ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+2026-12-27T04:19:47Z [18,687ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (22 s) {'free_error_mm': 0.1748, 'free_speed_error': 0.0019829, 'rest_moved_mm': 0.011426, 'rest_speed_mm_s': 2.1424, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22059, 'opening_error_mm': 1.7951, 'held_after_close': 1.0, 'held_after_lift': 1.0, 'held_after_carry': 1.0, 'carry_error_mm': 0.34845, 'carry_error_mean_mm': 0.25811, 'carry_speed_error': 0.0846, 'carry_speed_error_mean': 0.011628, 'slip_mm': 0.77286, 'slip_mean_mm': 0.042179}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D3G_g998_F1 succ  96.6 [95.7,97.3] at end  86.8 lim  96.6 grasp  98.9 side 96/96/97/96 | time 6.97 path 6.60 vmax 1.61 vir 0.38 vpass 0.92 jerk 197.4 loc 39.7 depth 27.0cm in 1.63s | fail pushed:19 empty:2 drop:1 | kept 0.0 brk 0.0 uns 0.00 mism 48+0 (1777/201/2/42/4/0/0) fault 0 ret 23.0
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D3G_corr_F1 succ  96.9 [96.0,97.5] at end  90.6 lim  96.9 grasp  98.6 side 97/97/98/97 | time 6.85 path 6.48 vmax 1.61 vir 0.31 vpass 1.01 jerk 193.9 loc 40.1 depth 26.2cm in 1.70s | fail pushed:22 | kept 0.0 brk 0.0 uns 0.00 mism 42+0 (1856/128/7/33/2/0/0) fault 0 ret 23.4
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=317, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D3G_F1     succ  98.1 [97.4,98.6] at end  93.1 lim  98.1 grasp  99.3 side 98/98/98/98 | time 7.34 path 7.02 vmax 1.65 vir 0.30 vpass 1.09 jerk 200.8 loc 37.3 depth 26.3cm in 1.72s | fail pushed:12 empty:1 timeout:5 | kept 0.0 brk 0.0 uns 0.00 mism 26+5 (1902/102/1/24/1/0/0) fault 0 ret 23.1
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D2A_c7_F1  succ  96.6 [95.8,97.3] at end  92.6 lim  96.6 grasp  98.5 side 98/97/94/96 | time 6.84 path 6.71 vmax 1.61 vir 0.47 vpass 1.08 jerk 172.7 loc 36.0 depth 23.3cm in 1.45s | fail pushed:19 empty:3 drop:6 timeout:1 | kept 0.0 brk 0.0 uns 0.00 mism 41+1 (1896/82/8/32/1/0/0) fault 0 ret 25.1
+RES L4 B0_F1      succ  71.0 [69.0,72.9] at end  71.0 lim  71.0 grasp  71.5 side 77/72/63/73 | time 6.84 path 5.65 vmax 1.61 vir 0.21 vpass 0.59 jerk 31.4 loc 8.6 depth 24.8cm in 1.94s | fail table:142 pushed:422 empty:1 outside:17 timeout:2 | kept 0.0 brk 0.0 uns 0.00 mism 10+0 (1454/0/0/1/0/0/9) fault 0 ret 17.9
+RES L4 B1_F1      succ  97.6 [96.8,98.1] at end  97.6 lim  97.6 grasp  97.7 side 98/97/97/97 | time 8.47 path 5.50 vmax 1.52 vir 0.21 vpass 0.59 jerk 43.8 loc 12.7 depth 25.5cm in 2.01s | fail table:4 pushed:43 | kept 0.0 brk 0.0 uns 0.00 mism 3+0 (1998/0/1/1/0/0/1) fault 0 ret 26.7
+RES L4 B3_F1      succ  99.5 [99.1,99.7] at end  99.5 lim  99.5 grasp  99.5 side 99/100/100/99 | time 12.09 path 7.60 vmax 1.40 vir 0.19 vpass 0.74 jerk 39.0 loc 9.2 depth 14.3cm in 1.48s | fail table:1 outside:9 | kept 0.7 brk 0.0 uns 0.00 mism 0+0 (2038/0/0/0/0/0/0) fault 0 ret 31.9
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L2 D3G_g998_F1 succ  97.7 [97.0,98.3] at end  89.6 lim  97.7 grasp  99.3 side 98/98/97/97 | time 8.76 path 5.95 vmax 0.96 vir 0.39 vpass 0.83 jerk 89.2 loc 24.7 depth 26.5cm in 1.78s | fail pushed:8 empty:2 | kept 0.0 brk 0.0 uns 0.00 mism 37+0 (1836/165/5/27/5/0/0) fault 0 ret 25.4
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L2 D3G_corr_F1 succ  98.1 [97.4,98.6] at end  90.7 lim  98.1 grasp  99.1 side 98/98/99/98 | time 8.64 path 5.85 vmax 0.96 vir 0.32 vpass 0.86 jerk 94.9 loc 26.7 depth 26.0cm in 1.84s | fail table:1 pushed:15 empty:2 timeout:2 | kept 0.0 brk 0.0 uns 0.00 mism 20+1 (1857/151/1/16/2/0/1) fault 0 ret 25.3
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=317, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L2 D3G_F1     succ  98.1 [97.4,98.6] at end  89.6 lim  98.1 grasp  99.6 side 98/98/98/98 | time 8.66 path 5.90 vmax 0.97 vir 0.30 vpass 0.90 jerk 94.0 loc 25.9 depth 25.9cm in 1.89s | fail table:1 pushed:5 drop:1 timeout:1 | kept 0.0 brk 0.0 uns 0.00 mism 32+1 (1834/174/3/20/6/0/3) fault 0 ret 25.4
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy']
+--------------------------------------------------------------------------------
+Actor Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): GaussianDistribution()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=300, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L2 D2A_c7_F1  succ  98.0 [97.3,98.5] at end  91.8 lim  98.0 grasp  98.8 side 99/98/97/98 | time 8.52 path 5.88 vmax 0.95 vir 0.47 vpass 0.86 jerk 76.5 loc 18.6 depth 23.3cm in 1.60s | fail pushed:7 empty:1 | kept 0.0 brk 0.0 uns 0.00 mism 33+0 (1879/128/17/13/3/0/0) fault 0 ret 27.2
+RES L2 B0_F1      succ 100.0 [99.7,100.0] at end  99.9 lim 100.0 grasp 100.0 side 100/100/100/100 | time 10.22 path 5.25 vmax 0.95 vir 0.14 vpass 0.42 jerk 5.8 loc 1.7 depth 25.4cm in 2.75s | fail  | kept 0.0 brk 0.0 uns 0.00 mism 1+0 (2046/1/0/1/0/0/0) fault 0 ret 25.7
+RES L2 B1_F1      succ 100.0 [99.7,100.0] at end 100.0 lim 100.0 grasp 100.0 side 100/100/100/100 | time 13.43 path 5.26 vmax 0.94 vir 0.13 vpass 0.42 jerk 7.7 loc 2.7 depth 25.4cm in 2.86s | fail  | kept 0.0 brk 0.0 uns 0.00 mism 1+0 (2047/0/0/1/0/0/0) fault 0 ret 24.8
+RES L2 B3_F1      succ 100.0 [99.7,100.0] at end 100.0 lim 100.0 grasp 100.0 side 100/100/100/100 | time 14.99 path 6.99 vmax 0.82 vir 0.19 vpass 0.51 jerk 17.9 loc 4.3 depth 14.2cm in 1.40s | fail  | kept 0.5 brk 0.0 uns 0.00 mism 1+0 (2047/0/0/0/1/0/0) fault 0 ret 32.5
+== F1 other
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-27T04:44:24Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798346665.031042 2133160 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798346665.031088 2133160 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-27T04:44:25Z [442ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+2026-12-27T04:44:42Z [17,658ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (21 s) {'free_error_mm': 0.1748, 'free_speed_error': 0.0019829, 'rest_moved_mm': 0.011426, 'rest_speed_mm_s': 2.1424, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22059, 'opening_error_mm': 1.7951, 'held_after_close': 1.0, 'held_after_lift': 1.0, 'held_after_carry': 1.0, 'carry_error_mm': 0.34845, 'carry_error_mean_mm': 0.25811, 'carry_speed_error': 0.0846, 'carry_speed_error_mean': 0.011628, 'slip_mm': 0.77286, 'slip_mean_mm': 0.042179}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L3 D3G_g998_F1 succ  97.9 [97.2,98.4] at end  87.4 lim  97.9 grasp  99.5 side 98/98/98/98 | time 7.29 path 6.33 vmax 1.60 vir 0.38 vpass 0.91 jerk 183.7 loc 38.1 depth 26.8cm in 1.59s | fail pushed:4 empty:1 | kept 0.0 brk 0.0 uns 0.00 mism 38+0 (1790/215/5/31/2/0/0) fault 0 ret 23.8
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L3 D3G_corr_F1 succ  97.6 [96.9,98.2] at end  90.6 lim  97.6 grasp  99.3 side 97/97/99/98 | time 7.13 path 6.20 vmax 1.60 vir 0.31 vpass 1.00 jerk 186.5 loc 39.7 depth 26.1cm in 1.66s | fail pushed:12 empty:1 drop:1 | kept 0.0 brk 0.0 uns 0.00 mism 35+0 (1856/143/2/27/6/0/0) fault 0 ret 23.8
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L0 D3G_g998_F1 succ  97.9 [97.2,98.4] at end  94.9 lim  97.9 grasp  99.7 side 98/97 | time 5.91 path 3.73 vmax 0.95 vir 0.36 vpass 0.87 jerk 88.6 loc 29.9 depth 24.7cm in 1.45s | fail  | kept 0.0 brk 0.0 uns 0.00 mism 43+0 (1944/61/6/33/4/0/0) fault 0 ret 27.7
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L0 D3G_corr_F1 succ  98.9 [98.4,99.3] at end  97.3 lim  98.9 grasp 100.0 side 99/99 | time 5.94 path 3.68 vmax 0.95 vir 0.28 vpass 0.88 jerk 98.0 loc 31.6 depth 22.8cm in 1.47s | fail timeout:6 | kept 0.0 brk 0.0 uns 0.00 mism 22+6 (1986/34/1/20/1/0/0) fault 0 ret 28.2
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L-2 D3G_g998_F1 succ  97.8 [97.1,98.4] at end  93.7 lim  97.8 grasp  99.6 side 99/96/98 | time 4.29 path 2.38 vmax 0.93 vir 0.31 vpass 0.86 jerk 68.0 loc 28.3 depth 22.4cm in 1.84s | fail pushed:7 empty:2 timeout:2 | kept 0.0 brk 0.0 uns 0.00 mism 36+2 (1917/84/1/30/5/0/0) fault 0 ret 26.7
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L-2 D3G_corr_F1 succ  99.0 [98.4,99.3] at end  96.3 lim  99.0 grasp 100.0 side 99/99/100 | time 4.22 path 2.31 vmax 0.93 vir 0.28 vpass 0.89 jerk 69.1 loc 28.6 depth 22.0cm in 1.86s | fail timeout:8 | kept 0.0 brk 0.0 uns 0.00 mism 18+5 (1967/55/1/15/2/0/0) fault 0 ret 27.0
+== L5
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-27T04:51:13Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798347073.446880 2133824 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798347073.446926 2133824 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-27T04:51:13Z [444ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+2026-12-27T04:51:30Z [17,626ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (22 s) {'free_error_mm': 0.17463, 'free_speed_error': 0.0019922, 'rest_moved_mm': 0.014365, 'rest_speed_mm_s': 3.5053, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.15, 'close_time_high': 0.3, 'close_time_mean': 0.22001, 'opening_error_mm': 1.9718, 'held_after_close': 1.0, 'held_after_lift': 1.0, 'held_after_carry': 0.99951, 'carry_error_mm': 0.34744, 'carry_error_mean_mm': 0.25805, 'carry_speed_error': 0.085955, 'carry_speed_error_mean': 0.011873, 'slip_mm': 0.8348, 'slip_mean_mm': 0.047398}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L5 D3G_g998_F1 succ  96.0 [95.1,96.8] at end  86.3 lim  96.0 grasp  97.8 side 95/96/97/96 | time 7.07 path 6.68 vmax 1.61 vir 0.39 vpass 0.91 jerk 199.3 loc 39.9 depth 25.9cm in 1.60s | fail pushed:17 empty:26 drop:2 timeout:1 | kept 0.0 brk 0.0 uns 0.00 mism 36+0 (1768/198/3/32/1/0/0) fault 0 ret 22.7
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L5 D3G_corr_F1 succ  96.5 [95.7,97.2] at end  89.6 lim  96.5 grasp  98.4 side 98/96/96/97 | time 6.92 path 6.54 vmax 1.61 vir 0.31 vpass 1.01 jerk 196.6 loc 40.3 depth 25.1cm in 1.68s | fail pushed:28 empty:2 drop:2 timeout:1 | kept 0.0 brk 0.0 uns 0.00 mism 39+1 (1835/141/2/35/2/0/0) fault 0 ret 23.2
+== F0
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-27T04:56:06Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798347366.742037 2134306 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798347366.742081 2134306 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-27T04:56:07Z [458ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+2026-12-27T04:56:24Z [17,810ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (22 s) {'free_error_mm': 0.1748, 'free_speed_error': 0.0019829, 'rest_moved_mm': 0.011426, 'rest_speed_mm_s': 2.1424, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22059, 'opening_error_mm': 1.7951, 'held_after_close': 1.0, 'held_after_lift': 1.0, 'held_after_carry': 1.0, 'carry_error_mm': 0.34845, 'carry_error_mean_mm': 0.25811, 'carry_speed_error': 0.0846, 'carry_speed_error_mean': 0.011628, 'slip_mm': 0.77286, 'slip_mean_mm': 0.042179}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D3G_g998   succ  96.8 [96.0,97.5] at end  87.1 lim  96.8 grasp  98.7 side 96/97/97/97 | time 6.93 path 6.61 vmax 1.61 vir 0.39 vpass 0.92 jerk 193.8 loc 38.8 depth 26.9cm in 1.62s | fail pushed:21 drop:1 | kept 0.0 brk 0.0 uns 0.00 mism 43+0 (1784/199/6/34/3/0/0) fault 0 ret 23.2
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L4 D3G_corr   succ  96.7 [95.8,97.4] at end  90.6 lim  96.7 grasp  98.6 side 97/96/97/97 | time 6.87 path 6.53 vmax 1.62 vir 0.31 vpass 1.00 jerk 194.3 loc 39.2 depth 26.2cm in 1.70s | fail pushed:27 | kept 0.0 brk 0.0 uns 0.00 mism 41+0 (1856/124/2/33/6/0/0) fault 0 ret 23.3
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L2 D3G_g998   succ  96.0 [95.1,96.8] at end  88.4 lim  96.0 grasp  97.6 side 95/97/96/96 | time 8.26 path 5.89 vmax 0.96 vir 0.39 vpass 0.82 jerk 91.9 loc 25.4 depth 26.2cm in 1.81s | fail pushed:39 empty:6 drop:3 | kept 0.0 brk 0.0 uns 0.00 mism 33+0 (1811/156/5/26/1/0/1) fault 0 ret 24.7
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+RES L2 D3G_corr   succ  96.5 [95.7,97.2] at end  90.1 lim  96.5 grasp  98.0 side 96/96/98/96 | time 8.24 path 5.78 vmax 0.96 vir 0.32 vpass 0.87 jerk 94.8 loc 26.9 depth 25.9cm in 1.90s | fail table:1 pushed:35 empty:1 drop:2 | kept 0.0 brk 0.0 uns 0.00 mism 32+0 (1846/131/5/20/7/0/0) fault 0 ret 24.9
+alldone

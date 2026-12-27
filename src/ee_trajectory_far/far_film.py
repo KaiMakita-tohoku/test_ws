@@ -104,7 +104,8 @@ class Stage:
         d.CreateHeightAttr(.004), d.CreateDisplayColorAttr([(.10, .62, .43)])
         self.disc_at = d.AddTranslateOp()
         sun = UsdLux.DistantLight.Define(self.st, '/World/film_sun')
-        sun.CreateIntensityAttr(1800.), sun.CreateAngleAttr(1.)
+        sun.CreateIntensityAttr(700.), sun.CreateAngleAttr(1.)
+        self.st.GetPrimAtPath('/World/light').GetAttribute('inputs:intensity').Set(450.)      # the light of the simulation is too bright for pictures
         sun.AddRotateXYZOp().Set(Gf.Vec3f(35., -25., 0.))
 
     def show(self, i, s, r):
@@ -245,7 +246,7 @@ def main():
             S['view'] = {'oblique': fit(pts, [*(nrm * .8), .75]), 'top': fit(pts, [0, 0, 1.], up=(*nrm, 0.))}
             S['side'] = np.array([*(np.array([-appr[1], appr[0]]) * .62 - appr * .38), .52])
             S.update(scene=s, trail=[], speed=[], mark={}, end=None, info=None, n=0, start=True)
-            S['w'] = {v: imageio.get_writer(out / f'{name}_{v}.mp4', fps=log['fps'], codec='libx264', macro_block_size=8, ffmpeg_params=['-crf', '19', '-pix_fmt', 'yuv420p', '-preset', 'veryfast']) for v in VIEWS}
+            S['w'] = {v: imageio.get_writer(out / f'{name}_{v}.mp4', fps=log['fps'], codec='libx264', macro_block_size=8, ffmpeg_params=['-crf', '19', '-preset', 'veryfast']) for v in VIEWS}
 
         def pose(v, eye, R):
             from isaaclab.utils.math import quat_from_matrix
@@ -303,13 +304,14 @@ def main():
             if dd.min() > .1:
                 dr.line([*a_, *b_], fill=(225, 40, 40, 255), width=6)
                 dr.ellipse([b_[0] - 7, b_[1] - 7, b_[0] + 7, b_[1] + 7], fill=(225, 40, 40, 255))
-            lines = [f"{label}  {a.level}  episode {i}  seed {FE.SEED}   {name}", f"t {S['n'] * c.tick:5.2f} s   speed {sp:4.2f} m/s   {('OPEN', 'CLOSING', 'HOLDING')[st]:8s}  IR {'blocked' if bool(env.ir[i]) else 'clear'}", f"intrusion {100 * depth:4.1f} cm  (largest {100 * S['deep']:4.1f})"]
+            lines = [f"{label}  {a.level}  episode {i}  seed {FE.SEED}   {name}", f"t {S['n'] * c.tick:5.2f} s   speed {sp:4.2f} m/s   {('OPEN', 'CLOSING', 'HOLDING')[st]:8s}  {'' if st == HOLDING else 'IR blocked' if bool(env.ir[i]) else 'IR clear'}", f"intrusion {100 * depth:4.1f} cm  (largest {100 * S['deep']:4.1f})"]
             if S['info'] is not None:
                 lines.append(S['info'])
             dr.rectangle([0, 0, 1010, 26 + 38 * len(lines)], fill=(0, 0, 0, 130))
             for j, x in enumerate(lines):
                 dr.text((18, 12 + 38 * j), x, font=font[30 if j else 22], fill=(255, 255, 255))
-            dr.text((18, H - 40), 'Isaac Sim, live physics, real time. Line: path so far (blue slow, orange fast), red: velocity', font=font[22], fill=(255, 255, 255))
+            dr.rectangle([0, H - 48, 1270, H], fill=(0, 0, 0, 130))
+            dr.text((18, H - 38), 'Isaac Sim, live physics, real time. Line: path so far (blue slow, orange fast), red: velocity', font=font[22], fill=(255, 255, 255))
 
         def ended(info, lane):
             r = int(info['reason'][lane])

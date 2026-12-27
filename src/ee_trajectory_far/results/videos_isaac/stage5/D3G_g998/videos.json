@@ -1,0 +1,736 @@
+{
+ "run": {
+  "commit": "8fb1a841a892693fc8caace2780db1d4ca5fef23",
+  "uncommitted_code": true,
+  "command": "far_film.py --run D3G_g998=results/stage5/D3G_g998/model.pt --level L4 --name stage5/D3G_g998",
+  "time": "2026-12-27 14:53:55"
+ },
+ "policy": "results/stage5/D3G_g998/model.pt",
+ "level": "L4",
+ "seed": 80000,
+ "episodes": 2048,
+ "conditions": {
+  "mode": "physics",
+  "method": "D3G",
+  "task": "L4",
+  "stage": "S5",
+  "num_envs": 2048,
+  "seed": 80000,
+  "tick": 0.01,
+  "substeps": 2,
+  "solver_pos": 16,
+  "solver_vel": 2,
+  "replicate": false,
+  "replan_ticks": 10,
+  "max_time": 25.0,
+  "t_grasp": [
+   0.2,
+   2.5
+  ],
+  "t_exit": [
+   0.3,
+   2.0
+  ],
+  "t_close": [
+   0.1,
+   0.8
+  ],
+  "exit_xy": 0.4,
+  "exit_z": [
+   -0.05,
+   0.25
+  ],
+  "vg_max": 0.2,
+  "vg_xy": 0.4,
+  "vg_z": 0.1,
+  "vg_yaw": 0.7853981633974483,
+  "exit_yaw": 1.5707963267948966,
+  "v_lim": [
+   3.0,
+   0.5,
+   1.5707963267948966
+  ],
+  "a_lim": [
+   3.0,
+   1.5,
+   3.141592653589793
+  ],
+  "j_lim": [
+   20.0,
+   10.0,
+   12.566370614359172
+  ],
+  "stretch": [
+   1.0,
+   1.1345,
+   1.2871,
+   1.4602,
+   1.6566,
+   1.8794,
+   2.1322,
+   2.419,
+   2.7444,
+   3.1135,
+   3.5323,
+   4.0074,
+   4.5464,
+   5.1579,
+   5.8516,
+   6.6387,
+   7.5316,
+   8.5446,
+   9.6939,
+   10.9978,
+   12.477,
+   14.1552,
+   16.0591,
+   18.2191,
+   20.6696,
+   23.4497,
+   26.6037,
+   30.182,
+   34.2416,
+   38.8471,
+   44.0722,
+   50.0
+  ],
+  "on_infeasible": "keep",
+  "eta_slack": null,
+  "t_max": 20.0,
+  "plan_samples": 40,
+  "close_speed": 0.1,
+  "grip_force": 15.0,
+  "finger_kp": 3000.0,
+  "finger_kd": 60.0,
+  "ir_delay_ticks": 1,
+  "ir_noise": 0.0,
+  "hold_speed": 0.005,
+  "hold_ticks": 3,
+  "open_tol": 0.006,
+  "open_tol_hi": 0.01,
+  "table_proxy": "reference",
+  "ee_kp": 6000.0,
+  "ee_kd": 200.0,
+  "ee_force": 60.0,
+  "yaw_kp": 200.0,
+  "yaw_kd": 6.0,
+  "yaw_torque": 8.0,
+  "table_w": [
+   0.6,
+   1.5
+  ],
+  "table_d": [
+   0.5,
+   1.2
+  ],
+  "table_h": [
+   0.65,
+   0.9
+  ],
+  "table_t": [
+   0.02,
+   0.05
+  ],
+  "obj_d": [
+   0.03,
+   0.05
+  ],
+  "obj_h": [
+   0.06,
+   0.1
+  ],
+  "obj_m": [
+   0.05,
+   0.2
+  ],
+  "obj_edge": [
+   0.03,
+   0.2
+  ],
+  "friction": 0.8,
+  "random_physics": false,
+  "grasp_h_min": 0.052,
+  "start_r": [
+   0.3,
+   0.65
+  ],
+  "start_fan": 1.0471975511965976,
+  "start_yaw": 1.0471975511965976,
+  "start_z": [
+   0.07,
+   0.35
+  ],
+  "v0_frac": [
+   0.2,
+   0.6
+  ],
+  "a0_frac": 0.5,
+  "v0_range": null,
+  "v0_dir": [
+   0.0,
+   180.0
+  ],
+  "v0_z": 0.4,
+  "w0_range": [
+   0.0,
+   0.0
+  ],
+  "a0_range": [
+   0.0,
+   0.0
+  ],
+  "alpha0_range": [
+   0.0,
+   0.0
+  ],
+  "obj_corner": 0.3,
+  "exit_mode": "free",
+  "exit_share": 1.0,
+  "region_r": 0.15,
+  "region_sdf": 0.25,
+  "region_fan": 75.0,
+  "obs_exit": false,
+  "n_dirs": 36,
+  "ray_max": 1.0,
+  "acc_filter": 0.3,
+  "d_allow": 0.05,
+  "d_ref": 0.05,
+  "w_progress": 5.0,
+  "w_grasp": 10.0,
+  "w_lift": 2.0,
+  "w_exit": 5.0,
+  "w_success": 7.0,
+  "w_fail": 5.0,
+  "w_excess": 8.0,
+  "w_excess_lin": 0.0,
+  "w_excess_peak": 0.0,
+  "w_jerk": 10.0,
+  "lam_yaw_jerk": 0.3,
+  "w_time": 0.1,
+  "w_limit": 2.0,
+  "w_pred": 0.1,
+  "w_pred_hit": 2.0,
+  "lift": 0.05,
+  "clear": 0.05,
+  "hold_time": 0.5,
+  "rollout": 16,
+  "epochs": 5,
+  "minibatches": 4,
+  "lr": 0.001,
+  "gamma": 0.998,
+  "lam": 0.95,
+  "clip": 0.2,
+  "entropy": 0.003,
+  "max_grad_norm": 1.0,
+  "init_std": 0.5,
+  "hidden": [
+   512,
+   256,
+   128
+  ],
+  "env_spacing": 4.0,
+  "r0": [
+   1.0,
+   5.0
+  ],
+  "fan0": 180.0,
+  "yaw0": 180.0,
+  "start_depth": -0.02,
+  "start_gap": 0.01,
+  "v0": 0.8,
+  "a0": 0.5,
+  "w0": 0.5,
+  "depart": "front",
+  "depart_v": 0.2,
+  "depart_d": 0.03,
+  "mix": [
+   0.0,
+   0.0
+  ],
+  "exit_r": [
+   1.0,
+   3.0
+  ],
+  "exit_fan": 180.0,
+  "pass_time": 0.5,
+  "v_max": [
+   1.0,
+   3.0
+  ],
+  "v_scale": 3.0,
+  "t_pred": [
+   0.5,
+   1.2
+  ],
+  "act_share": 0.5,
+  "r_max": 8.0,
+  "z_lo": -0.1,
+  "z_hi": 0.8,
+  "far_dirs": 72,
+  "far_range": 7.0,
+  "near_dirs": 36,
+  "near_range": 1.0,
+  "w_near": 3.0,
+  "near_len": 0.2,
+  "near_form": "mouth",
+  "push_wait": 0.3,
+  "push_end": true,
+  "w_pass": 3.0,
+  "w_contact": 5.0,
+  "w_ir": 2.0,
+  "w_in_t": 0.5,
+  "d_s": 0.02,
+  "w_in_d": 0.75,
+  "d_in": 0.1,
+  "w_jerk_yaw": 1.0,
+  "j_ref": 20.0,
+  "w_req": 0.1,
+  "bump_tol": 0.004,
+  "kl": 0.01,
+  "noise_tau": 2,
+  "noise_gain": 3,
+  "noise_near": [
+   0.5,
+   1.0
+  ],
+  "c_speed_in": 1.0,
+  "c_forward": 0.02,
+  "c_lift": 0.2,
+  "c_time": [
+   0.3,
+   1.0
+  ],
+  "c_exit_time": 1.0,
+  "c_slack": 0.05,
+  "c_side_gap": 0.003
+ },
+ "fps": 50,
+ "size": [
+  1920,
+  1080
+ ],
+ "speed": "real time",
+ "filmed": "live PhysX state, one rollout of all environments per scene; drawn afterwards: text, path, markers",
+ "scenes": {
+  "momentum": {
+   "episode": 664,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 6.48
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 6.48
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 1.7841,
+    "direction_deg": -113.9,
+    "yaw_error_deg": -108.3,
+    "speed_limit": 1.9741
+   },
+   "v_max": 1.6264,
+   "v_at_ir": 1.0515,
+   "v_at_hold": 0.6617,
+   "v_min_around_ir": 0.652,
+   "turn_over_grasp_deg": 17.1068,
+   "depth_max": 0.5578,
+   "jerk_int": 238.8692,
+   "slip_mm": 0.07
+  },
+  "momentum_2": {
+   "episode": 173,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 5.61
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 5.61
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 4.4919,
+    "direction_deg": 122.8,
+    "yaw_error_deg": -8.6,
+    "speed_limit": 2.8937
+   },
+   "v_max": 2.5218,
+   "v_at_ir": 0.4302,
+   "v_at_hold": 0.5494,
+   "v_min_around_ir": 0.396,
+   "turn_over_grasp_deg": 0.2056,
+   "depth_max": 0.3903,
+   "jerk_int": 206.5182,
+   "slip_mm": 0.05
+  },
+  "front": {
+   "episode": 1686,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 5.72
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 5.72
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 2.4847,
+    "direction_deg": 3.6,
+    "yaw_error_deg": 89.1,
+    "speed_limit": 1.4188
+   },
+   "v_max": 1.2946,
+   "v_at_ir": 0.4673,
+   "v_at_hold": 0.4186,
+   "v_min_around_ir": 0.371,
+   "turn_over_grasp_deg": 32.1483,
+   "depth_max": 0.2593,
+   "jerk_int": 165.5371,
+   "slip_mm": 0.06
+  },
+  "side": {
+   "episode": 314,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 6.21
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 6.21
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 2.6816,
+    "direction_deg": -90.3,
+    "yaw_error_deg": -167.6,
+    "speed_limit": 1.9467
+   },
+   "v_max": 1.8516,
+   "v_at_ir": 0.4773,
+   "v_at_hold": 0.4924,
+   "v_min_around_ir": 0.4154,
+   "turn_over_grasp_deg": 23.6312,
+   "depth_max": 0.2517,
+   "jerk_int": 306.3421,
+   "slip_mm": 0.06
+  },
+  "behind": {
+   "episode": 940,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 7.25
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 7.25
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 3.0543,
+    "direction_deg": 178.1,
+    "yaw_error_deg": -143.1,
+    "speed_limit": 1.8836
+   },
+   "v_max": 1.7392,
+   "v_at_ir": 0.3583,
+   "v_at_hold": 0.4118,
+   "v_min_around_ir": 0.2795,
+   "turn_over_grasp_deg": 8.2394,
+   "depth_max": 0.1693,
+   "jerk_int": 222.4566,
+   "slip_mm": 0.03
+  },
+  "from_1m": {
+   "episode": 836,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 4.78
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 4.78
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 1.0002,
+    "direction_deg": 95.1,
+    "yaw_error_deg": -35.8,
+    "speed_limit": 2.9142
+   },
+   "v_max": 1.4645,
+   "v_at_ir": 0.33,
+   "v_at_hold": 0.5209,
+   "v_min_around_ir": 0.2997,
+   "turn_over_grasp_deg": 7.5485,
+   "depth_max": 0.2761,
+   "jerk_int": 141.1832,
+   "slip_mm": 0.03
+  },
+  "from_5m": {
+   "episode": 2,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 7.51
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 7.51
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 4.9998,
+    "direction_deg": 27.9,
+    "yaw_error_deg": 113.0,
+    "speed_limit": 2.2025
+   },
+   "v_max": 1.9136,
+   "v_at_ir": 0.3649,
+   "v_at_hold": 0.3333,
+   "v_min_around_ir": 0.048,
+   "turn_over_grasp_deg": 13.5216,
+   "depth_max": 0.2671,
+   "jerk_int": 320.9223,
+   "slip_mm": 0.04
+  },
+  "fast": {
+   "episode": 1668,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 6.9
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 6.9
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 4.581,
+    "direction_deg": 38.8,
+    "yaw_error_deg": -151.1,
+    "speed_limit": 2.8865
+   },
+   "v_max": 2.6378,
+   "v_at_ir": 0.3755,
+   "v_at_hold": 0.4362,
+   "v_min_around_ir": 0.2908,
+   "turn_over_grasp_deg": 14.536,
+   "depth_max": 0.4366,
+   "jerk_int": 294.4347,
+   "slip_mm": 0.03
+  },
+  "faces_away": {
+   "episode": 1512,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 7.67
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 7.67
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 2.539,
+    "direction_deg": 71.7,
+    "yaw_error_deg": 180.0,
+    "speed_limit": 1.3927
+   },
+   "v_max": 1.2929,
+   "v_at_ir": 0.3861,
+   "v_at_hold": 0.35,
+   "v_min_around_ir": 0.2936,
+   "turn_over_grasp_deg": 13.4799,
+   "depth_max": 0.3664,
+   "jerk_int": 149.7952,
+   "slip_mm": 0.07
+  },
+  "deep_intrusion": {
+   "episode": 145,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 8.7
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 8.7
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 4.7995,
+    "direction_deg": -162.8,
+    "yaw_error_deg": -179.7,
+    "speed_limit": 1.0855
+   },
+   "v_max": 1.0745,
+   "v_at_ir": 0.4668,
+   "v_at_hold": 0.4544,
+   "v_min_around_ir": 0.4321,
+   "turn_over_grasp_deg": 19.6753,
+   "depth_max": 0.5986,
+   "jerk_int": 126.904,
+   "slip_mm": 0.08
+  },
+  "shallow_from_behind": {
+   "episode": 423,
+   "true_success": true,
+   "filmed": {
+    "reason": "success",
+    "time": 7.03
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 7.03
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 3.7752,
+    "direction_deg": 167.6,
+    "yaw_error_deg": -87.5,
+    "speed_limit": 2.5537
+   },
+   "v_max": 1.8626,
+   "v_at_ir": 0.1367,
+   "v_at_hold": 0.1427,
+   "v_min_around_ir": 0.0498,
+   "turn_over_grasp_deg": 138.2258,
+   "depth_max": 0.0911,
+   "jerk_int": 176.6344,
+   "slip_mm": 0.06
+  },
+  "fail_proxy_only": {
+   "episode": 1670,
+   "true_success": false,
+   "filmed": {
+    "reason": "success",
+    "time": 6.66
+   },
+   "evaluated": {
+    "reason": "success",
+    "time": 6.66
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 4.8691,
+    "direction_deg": 17.3,
+    "yaw_error_deg": 25.6,
+    "speed_limit": 2.3074
+   },
+   "v_max": 2.064,
+   "v_at_ir": 0.4116,
+   "v_at_hold": 0.5055,
+   "v_min_around_ir": 0.2879,
+   "turn_over_grasp_deg": 17.0046,
+   "depth_max": 0.189,
+   "jerk_int": 174.541,
+   "slip_mm": 0.04
+  },
+  "fail_pushed": {
+   "episode": 526,
+   "true_success": false,
+   "filmed": {
+    "reason": "pushed",
+    "time": 3.03
+   },
+   "evaluated": {
+    "reason": "pushed",
+    "time": 3.03
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 1.947,
+    "direction_deg": -2.6,
+    "yaw_error_deg": 38.6,
+    "speed_limit": 2.2213
+   },
+   "v_max": 1.0648,
+   "v_at_ir": 0.0,
+   "v_at_hold": 0.0,
+   "v_min_around_ir": null,
+   "turn_over_grasp_deg": null,
+   "depth_max": 0.0973,
+   "jerk_int": 73.4819,
+   "slip_mm": 0.0
+  },
+  "fail_empty": {
+   "episode": 260,
+   "true_success": false,
+   "filmed": {
+    "reason": "empty",
+    "time": 2.89
+   },
+   "evaluated": {
+    "reason": "empty",
+    "time": 2.89
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 1.4063,
+    "direction_deg": 79.8,
+    "yaw_error_deg": 53.3,
+    "speed_limit": 1.0597
+   },
+   "v_max": 0.8447,
+   "v_at_ir": 0.3995,
+   "v_at_hold": 0.0,
+   "v_min_around_ir": 0.0967,
+   "turn_over_grasp_deg": 128.2223,
+   "depth_max": 0.1584,
+   "jerk_int": 68.4541,
+   "slip_mm": 0.0
+  },
+  "fail_drop": {
+   "episode": 1416,
+   "true_success": false,
+   "filmed": {
+    "reason": "drop",
+    "time": 3.04
+   },
+   "evaluated": {
+    "reason": "drop",
+    "time": 3.04
+   },
+   "same_outcome": true,
+   "same_as_common_evaluation": true,
+   "start": {
+    "distance": 1.4357,
+    "direction_deg": 131.4,
+    "yaw_error_deg": 130.7,
+    "speed_limit": 1.0066
+   },
+   "v_max": 0.9049,
+   "v_at_ir": 0.6097,
+   "v_at_hold": 0.4972,
+   "v_min_around_ir": 0.4458,
+   "turn_over_grasp_deg": 30.9045,
+   "depth_max": 0.2561,
+   "jerk_int": 69.5289,
+   "slip_mm": 4.39
+  }
+ }
+}

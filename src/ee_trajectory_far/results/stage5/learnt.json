@@ -1,0 +1,201 @@
+{
+ "run": {
+  "commit": "8fb1a841a892693fc8caace2780db1d4ca5fef23",
+  "uncommitted_code": false,
+  "command": "far_diag.py learnt learnt results/stage4/D3G_F1_corr/model.pt results/stage5/D3G_g998/model.pt",
+  "time": "2026-12-27 14:12:55"
+ },
+ "level": "L4",
+ "runs": {
+  "results/stage4/D3G_F1_corr/model.pt": {
+   "gamma": 0.995,
+   "critic": {
+    "all": {
+     "bias": -0.28,
+     "rmse": 6.418,
+     "explained": 0.335,
+     "advantage_5_50_95": [
+      -4.76,
+      0.39,
+      3.52
+     ]
+    },
+    "first 2 s": {
+     "bias": -0.343,
+     "rmse": 8.468,
+     "explained": 0.151,
+     "advantage_5_50_95": [
+      -6.64,
+      0.58,
+      3.72
+     ]
+    },
+    "later, before the beam": {
+     "bias": -0.449,
+     "rmse": 8.32,
+     "explained": 0.206,
+     "advantage_5_50_95": [
+      -13.47,
+      0.87,
+      4.54
+     ]
+    },
+    "after the beam": {
+     "bias": -0.151,
+     "rmse": 2.671,
+     "explained": 0.585,
+     "advantage_5_50_95": [
+      -2.81,
+      0.19,
+      1.83
+     ]
+    }
+   },
+   "from_behind": [
+    {
+     "change_of_depth_cm": [
+      -99,
+      -10
+     ],
+     "n": 54,
+     "share": 0.055,
+     "early_advantage_in_std": 0.159,
+     "se": 0.093,
+     "realised_discounted": 13.37,
+     "path_change": 0.237
+    },
+    {
+     "change_of_depth_cm": [
+      -10,
+      -5
+     ],
+     "n": 75,
+     "share": 0.0765,
+     "early_advantage_in_std": 0.205,
+     "se": 0.078,
+     "realised_discounted": 14.02,
+     "path_change": 0.113
+    },
+    {
+     "change_of_depth_cm": [
+      -5,
+      5
+     ],
+     "n": 752,
+     "share": 0.7666,
+     "early_advantage_in_std": 0.008,
+     "se": 0.029,
+     "realised_discounted": 12.65,
+     "path_change": 0.047
+    },
+    {
+     "change_of_depth_cm": [
+      5,
+      99
+     ],
+     "n": 100,
+     "share": 0.1019,
+     "early_advantage_in_std": -0.12,
+     "se": 0.085,
+     "realised_discounted": 10.4,
+     "path_change": 0.075
+    }
+   ]
+  },
+  "results/stage5/D3G_g998/model.pt": {
+   "gamma": 0.998,
+   "critic": {
+    "all": {
+     "bias": -0.514,
+     "rmse": 7.192,
+     "explained": 0.316,
+     "advantage_5_50_95": [
+      -5.71,
+      0.23,
+      3.9
+     ]
+    },
+    "first 2 s": {
+     "bias": -0.997,
+     "rmse": 9.931,
+     "explained": 0.116,
+     "advantage_5_50_95": [
+      -7.94,
+      0.29,
+      3.8
+     ]
+    },
+    "later, before the beam": {
+     "bias": -0.528,
+     "rmse": 9.141,
+     "explained": 0.202,
+     "advantage_5_50_95": [
+      -15.39,
+      0.97,
+      5.11
+     ]
+    },
+    "after the beam": {
+     "bias": -0.215,
+     "rmse": 2.44,
+     "explained": 0.63,
+     "advantage_5_50_95": [
+      -2.52,
+      0.07,
+      1.71
+     ]
+    }
+   },
+   "from_behind": [
+    {
+     "change_of_depth_cm": [
+      -99,
+      -10
+     ],
+     "n": 62,
+     "share": 0.0653,
+     "early_advantage_in_std": 0.04,
+     "se": 0.073,
+     "realised_discounted": 16.34,
+     "path_change": 0.313
+    },
+    {
+     "change_of_depth_cm": [
+      -10,
+      -5
+     ],
+     "n": 65,
+     "share": 0.0685,
+     "early_advantage_in_std": 0.094,
+     "se": 0.088,
+     "realised_discounted": 16.62,
+     "path_change": 0.064
+    },
+    {
+     "change_of_depth_cm": [
+      -5,
+      5
+     ],
+     "n": 722,
+     "share": 0.7608,
+     "early_advantage_in_std": -0.004,
+     "se": 0.03,
+     "realised_discounted": 15.2,
+     "path_change": 0.051
+    },
+    {
+     "change_of_depth_cm": [
+      5,
+      99
+     ],
+     "n": 100,
+     "share": 0.1054,
+     "early_advantage_in_std": -0.073,
+     "se": 0.074,
+     "realised_discounted": 14.07,
+     "path_change": 0.084
+    }
+   ]
+  }
+ }
+}

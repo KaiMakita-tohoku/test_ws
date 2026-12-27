@@ -814,6 +814,28 @@ def learnt(paths=('results/stage4/D3G_F1_corr/model.pt',), name='learnt', n=2048
     FE.leave()
 
 
+def paired(new='D3G_g998', others=('D3G_corr', 'D3G', 'B3'), name='stage5/paired', level='L4', tag='_F1'):
+    """Same starts, both successful: mean difference new - other with a 95 % bootstrap interval over the episodes (one training seed: not about the methods)."""
+    g = lambda n: torch.load(FE.EP / f'{level}_{n}{tag}.pt', weights_only=False, map_location='cpu')['k']
+    a, out = g(new), {}
+    torch.manual_seed(0)
+    for other in others:
+        b = g(other)
+        assert torch.allclose(a['i_dist'], b['i_dist'])
+        A, B, s = a['true_success'] > 0, b['true_success'] > 0, a['i_side'].abs() * 180 / math.pi
+        out[f'{other} only one succeeds'] = dict(new=int((A & ~B).sum()), other=int((B & ~A).sum()))
+        for w, m in (('all', A & B), ('front<45', A & B & (s < 45)), ('side', A & B & (s >= 45) & (s < 135)), ('behind', A & B & (s >= 135))):
+            r = {}
+            for q, key in dict(time='time', jerk='jerk_int', depth='depth_max', hold='v_at_hold', vmin='v_min_ir', turn='turn_grasp', dint='in_int', path='path', way='path_in').items():
+                d = (a[key] - b[key])[m]
+                d = d[d.isfinite()]
+                z = d[torch.randint(len(d), (2000, len(d)))].mean(1).sort().values
+                r[q] = [round(float(x), 4) for x in (d.mean(), z[50], z[1950])]
+            out[f'{other} {w}'] = dict(n=int(m.sum()), **r)
+            print('RES', other, w, out[f'{other} {w}'], flush=True)
+    json.dump(out, open(FE.OUT / f'{name}.json', 'w'), indent=1)
+
+
 if __name__ == '__main__':
     w = sys.argv[1]
     if w == 'learnt':

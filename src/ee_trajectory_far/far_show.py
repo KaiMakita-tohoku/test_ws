@@ -331,17 +331,20 @@ def stage5(a=None, runs=None, new='D3G_g998'):
     ax[0, 3].plot(x, [100 * r['path_choice']['behind']['shallow_20cm'] for r in v], 'o-', color=col[new], label='intrusion below 20 cm')
     ax[0, 3].plot(x, [100 * r['path_choice']['behind']['enters_from_the_side'] for r in v], 'o--', color=col[new], label='comes in from the side')
     x = [r['transitions'] / 1e6 - t0 for r in L]
+    for r in L:                                                             # right after an evaluation only early failures have ended
+        if r['episode_return'] <= 5:
+            r['episode_return'] = r['episode_discounted'] = float('nan')
     for q, y, c_, lb in ((ax[1, 0], 'episode_return', '#19191f', 'without discount'), (ax[1, 0], 'episode_discounted', '#257de0', 'gamma 0.998'), (ax[1, 1], 'value_explained', '#257de0', None), (ax[1, 2], 'adv_q05', '#8fb8ea', '5 %'), (ax[1, 2], 'adv_median', '#257de0', 'median'), (ax[1, 2], 'adv_q95', '#8fb8ea', '95 %'), (ax[1, 3], 'value_rmse', '#257de0', None)):
         q.plot(x, [r[y] for r in L], color=c_, lw=1.5, label=lb)
-    for q, t in zip(ax.flat, ('true success L4 [%]', 'mean largest intrusion, starts from behind [cm]', 'squared jerk integral, L4', 'starts from behind, L4 [% of successes]', 'reward per episode with exploration', 'critic: variance of the return explained', 'advantage (16 steps), quantiles', 'critic: rms difference to the 16-step return')):
+    for q, t in zip(ax.flat, ('true success L4 [%]', 'mean largest intrusion, starts from behind [cm]', 'squared jerk integral, L4', 'starts from behind, L4 [% of successes]', 'reward per episode with exploration (gaps: restarts)', 'critic: variance of the return explained', 'advantage (16 steps), quantiles', 'critic: rms difference to the 16-step return')):
         q.set(title=t, xlabel='additional million transitions'), q.grid(color='#e8e7e3')
-    ax[0, 0].set_ylim(80, 101), ax[0, 1].set_ylim(0), ax[0, 2].set_ylim(0), ax[0, 3].set_ylim(0, 100), ax[1, 0].set_ylim(0)
+    ax[0, 0].set_ylim(80, 101), ax[0, 1].set_ylim(0, 40), ax[0, 2].set_ylim(0), ax[0, 3].set_ylim(0, 100), ax[1, 0].set_ylim(0)
     for q in (ax[0, 0], ax[0, 3], ax[1, 0], ax[1, 2]):
         q.legend(frameon=False, fontsize=8)
     fig.tight_layout(), fig.savefig(D / 'learning.png', dpi=110)
 
     K = {m: torch.load(FE.EP / f'L4_{m}_F1.pt', weights_only=False)['k'] for m in col}
-    fig, ax = plt.subplots(3, 6, figsize=(21, 10.5), sharex=True, sharey=True)
+    fig, ax = plt.subplots(3, 6, figsize=(21, 12.5), sharex=True, sharey=True)
     for i, (m, k) in enumerate(K.items()):
         sd, ok = k['i_side'].abs() * 180 / math.pi, k['true_success'] > 0
         for j in range(6):
@@ -367,7 +370,7 @@ def stage5(a=None, runs=None, new='D3G_g998'):
             q.plot([z + 15 for z in b], [float(k[y][ok & (sd >= z) & (sd < z + 30)].mean()) * (100 if y == 'depth_max' else 1) for z in b], 'o-', color=col[m], lw=1.8)
         y = [float(torch.nan_to_num(k[f's_{s}_int'][ok]).mean()) for s in ('far', 'approach', 'closing', 'leaving')]
         ax[3].bar_label(ax[3].bar(np.arange(4) + (i - 1) * .27, y, .25, color=col[m]), fmt='%.0f', fontsize=7)
-    for q, t in zip(ax, ('largest intrusion from behind [cm], share of successes below [%]', 'mean largest intrusion [cm] by start direction', 'path until the beam [m] by start direction', 'squared jerk integral by phase')):
+    for q, t in zip(ax, ('from behind: share [%] below this intrusion [cm]', 'mean largest intrusion [cm] by start direction', 'path until the beam [m] by start direction', 'squared jerk integral by phase')):
         q.set(title=t), q.grid(color='#e8e7e3')
     ax[1].set_ylim(0), ax[2].set_ylim(0), ax[3].set(xticks=range(4), xticklabels=('far', 'last 0.6 m', 'closing', 'leaving'))
     ax[0].legend(frameon=False, fontsize=8)
