@@ -49,6 +49,9 @@ class Far4(Far):
     g_std: tuple = (.5, .5, .5, .15, .5, .5, .5, .15, .4, .08, .25)
     g_first: tuple = (.34, .33, .33)     # first decision before any training: none, one, two; later ones: mostly none, or keep
     g_out: tuple = (.8, .1, .1)          # the same when the object has just been taken
+    g_floor: float = 0.0                 # stage 8: share of the exploring distribution q = (one .5, two .5) in the first decision of the way in: (1 - f) pi + f q
+    g_split: bool = False                # stage 8: kind and numbers learn from different advantages, G - V(s) and G - Q(s, kind)
+    g_q_lr: float = 1e-3                 # learning rate of Q(s, kind) (a head of its own, shares nothing with the policy)
 
 
 def make4(**kw):
@@ -277,7 +280,7 @@ class GlobalEnv(FarEnv):
         due = (self.since >= self.cfg.g_check - 1e-4) & (~self.via_on | (self.via_t >= self.cfg.g_hold - 1e-4))
         self.decide = ready & ~self.commit & (due | lost | self.first)
         self.via_prev = used & ~self.braked & ~dep             # the plan just executed runs through a via state
-        self.via_lost, self.via_used = lost & False, now & False
+        self.via_lost, self.via_used, self.via_now = lost & False, now & False, now
         return out
 
 
@@ -286,8 +289,13 @@ class GlobalDist:
     """Categorical kind (keep only where via states are held), side, Gaussian numbers. Only what takes effect counts: no numbers for keep and none, those of the second
     via state only with two, no side with the 'free' prior."""
 
-    def __init__(self, logits, side, mean, std, keep_ok, turn=True, held=None):
-        self.lk = torch.log_softmax(torch.cat((logits[:, :1].masked_fill(~keep_ok[:, None], -30.), logits[:, 1:]), -1), -1)
+    def __init__(self, logits, side, mean, std, keep_ok, turn=True, held=None, floor=None):
+        self.pi = torch.log_softmax(torch.cat((logits[:, :1].masked_fill(~keep_ok[:, None], -30.), logits[:, 1:]), -1), -1)      # what is learned
+        self.lk = self.pi                                                   # what is drawn from; probabilities, entropy and KL all belong to this one
+        if floor is not None:                                               # [N] share of q
+            q = torch.tensor([0., 0., .5, .5], device=mean.device)
+            self.lk = ((1 - floor)[:, None] * self.pi.exp() + floor[:, None] * q).clamp_min(1e-30).log()
+            self.lk = torch.where(floor[:, None] > 0, self.lk, self.pi)
         self.side, self.mean, self.std, self.turn = side, mean, std.expand_as(mean), turn
         self.held = torch.zeros_like(keep_ok) if held is None else held      # on the way out there is no grasp direction to choose
         self.use = self.USE.to(mean.device)[None].repeat(len(mean), 1, 1)       # [N, kind, number]
@@ -296,18 +304,22 @@ class GlobalDist:
     USE = torch.tensor([[0.] * CONT, [0.] * CONT, [1.] * 4 + [0.] * 4 + [1.] * 3, [1.] * CONT])
 
     def sample(self, mode=False):
-        k = self.lk.argmax(-1) if mode else torch.distributions.Categorical(logits=self.lk).sample()
+        k = self.pi.argmax(-1) if mode else torch.distributions.Categorical(logits=self.lk).sample()
         p = torch.sigmoid(self.side)
         s = torch.where((p >= .5) if mode else (torch.rand_like(p) < p), 1., -1.)
         x = self.mean if mode else self.mean + self.std * torch.randn_like(self.mean)
         return torch.cat((k[:, None].float(), s[:, None], x), -1)
 
     def log_prob(self, g):
+        return sum(self.log_probs(g))
+
+    def log_probs(self, g):
+        """-> log P(kind), log p(side, numbers | kind) (0 without a way)."""
         k = g[:, 0].round().long()
         use = self.use[torch.arange(len(g), device=g.device), k]
         l = -((g[:, 2:] - self.mean) / self.std).square() / 2 - self.std.log() - .5 * math.log(2 * math.pi)
         side = nn.functional.logsigmoid(g[:, 1] * self.side) * (k >= ONE) * self.turn
-        return self.lk.gather(1, k[:, None])[:, 0] + side + (l * use).sum(-1)
+        return self.lk.gather(1, k[:, None])[:, 0], side + (l * use).sum(-1)
 
     def entropy(self):
         p, use = self.lk.exp(), self.use
@@ -320,17 +332,21 @@ class GlobalDist:
         return torch.cat((self.lk, self.side[:, None], self.mean, self.std), -1).detach()
 
     def kl_from(self, old):
-        """KL(old || self)."""
+        """KL(old || self) of the joint distribution."""
+        return sum(self.kl_parts(old))
+
+    def kl_parts(self, old):
+        """-> of the kind, of side and numbers (weighted with the probability of the kinds that use them)."""
         lk, side, m, s = old[:, :4], old[:, 4], old[:, 5:5 + CONT], old[:, 5 + CONT:]
         p, q, ls = lk.exp(), torch.sigmoid(side), nn.functional.logsigmoid
         ks = q * (ls(side) - ls(self.side)) + (1 - q) * (ls(-side) - ls(-self.side))
         kn = (self.std / s).log() + (s ** 2 + (m - self.mean) ** 2) / (2 * self.std ** 2) - .5
-        return (p * (lk - self.lk)).sum(-1) + p[:, ONE:].sum(-1) * ks * self.turn + (p[..., None] * kn[:, None] * self.use).sum((1, 2))
+        return (p * (lk - self.lk)).sum(-1), p[:, ONE:].sum(-1) * ks * self.turn + (p[..., None] * kn[:, None] * self.use).sum((1, 2))
 
 
 class D4Actor(CandidateActor):
     """D3-G plus the global head. Weights of D3-G load unchanged; the new parts start at 0: without via states the policy is D3-G."""
-    TURN, FIRST, OUT, STD = True, Far4.g_first, Far4.g_out, Far4.g_std                         # set by build4
+    TURN, FIRST, OUT, STD, FLOOR = True, Far4.g_first, Far4.g_out, Far4.g_std, 0.                         # set by build4
 
     def __init__(self, obs, *a, **k):
         super().__init__(obs, *a, **k)
@@ -352,7 +368,7 @@ class D4Actor(CandidateActor):
         first, held = v[:, 14:15], v[:, -6:-5]
         one0 = torch.zeros_like(first)
         start = self.start * (1 - held) + self.out * held
-        return GlobalDist(x[:, :4] + start.clamp_min(-5.) * torch.tensor([0., 1., 1., 1.], device=v.device) + (1 - first) * self.later * torch.cat((v[:, 15:16], 1 - v[:, 15:16], one0, one0), -1), x[:, 4], x[:, 5:], self.g_log_std.exp(), v[:, 15] > .5, self.TURN, held[:, 0] > .5)
+        return GlobalDist(x[:, :4] + start.clamp_min(-5.) * torch.tensor([0., 1., 1., 1.], device=v.device) + (1 - first) * self.later * torch.cat((v[:, 15:16], 1 - v[:, 15:16], one0, one0), -1), x[:, 4], x[:, 5:], self.g_log_std.exp(), v[:, 15] > .5, self.TURN, held[:, 0] > .5, self.FLOOR * ((first > .5) & (held < .5))[:, 0].float() if self.FLOOR else None)
 
     def forward(self, obs, masks=None, hidden_state=None, stochastic_output=False):
         self.via = obs['via']
@@ -366,7 +382,8 @@ class D4Actor(CandidateActor):
 
 
 class D4Critic(MLPModel):
-    """Critic of D3-G plus a correction that sees the via states (0 at the start)."""
+    """Critic of D3-G plus a correction that sees the via states (0 at the start). SPLIT: also Q(s, kind) - V(s), which knows the kind but not the numbers."""
+    SPLIT = False
 
     def __init__(self, obs, *a, **k):
         super().__init__(obs, *a, **k)
@@ -374,6 +391,15 @@ class D4Critic(MLPModel):
         l = [m for m in self.extra if isinstance(m, nn.Linear)][-1]
         with torch.no_grad():
             l.weight.zero_(), l.bias.zero_()
+        if self.SPLIT:
+            self.kinds = MLP(self.obs_dim + obs['via'].shape[1], 4, [256, 128], 'elu')
+            l = [m for m in self.kinds if isinstance(m, nn.Linear)][-1]
+            with torch.no_grad():
+                l.weight.zero_(), l.bias.zero_()
+
+    def over_v(self, obs, k):
+        """Q(s, k) - V(s)."""
+        return self.kinds(torch.cat((self.get_latent(obs), obs['via']), -1)).gather(1, k[:, None])[:, 0]
 
     def forward(self, obs, masks=None, hidden_state=None, stochastic_output=False):
         x = self.get_latent(obs)
@@ -407,13 +433,23 @@ class Learner:
     10 Hz steps in between; its advantage covers the whole section. One critic, asked before and after a decision. With the networks of D3-G (no global head) it is
     the PPO of RSL-RL (test_d3g_is_the_ppo_of_rsl_rl), so that both methods are trained by the same code.
     The normalisers stand still from the first step of a rollout to the last step of its update, then see its observations: stored and recomputed probabilities belong to
-    the same function. The observation before a decision is stored whole: the noise state in it depends on the via states as well."""
+    the same function.
+    split (stage 8): the joint action (k, x) has pi(k, x | s) = P(k | s) p(x | s, k). Instead of one clipped surrogate of the joint ratio there are two, each with the
+    ratio of its own factor: P with A_type = G - V(s) over all decisions, p with A_param = G - Q(s, k) over the decisions that chose a way (mean over these, so that the
+    numbers learn at the same pace when ways are rare). In exact policy gradients any baseline without x leaves the direction for p unchanged; what differs from the
+    joint PPO is the clipping per factor, the weight of the second term and the normalisation. The KL that sets the learning rate is that of the joint distribution.
+    The observation before a decision is stored whole: the noise state in it depends on the via states as well."""
 
     def __init__(self, alg, cfg, lr=None):
         self.actor, self.critic, self.c = alg.actor, alg.critic, cfg
         self.two = hasattr(self.actor, 'global_dist')
         self.lr = lr or cfg.lr
-        self.opt = torch.optim.Adam([*self.actor.parameters(), *self.critic.parameters()], lr=self.lr)
+        self.split = self.two and cfg.g_split
+        own = [*self.critic.kinds.parameters()] if self.split else []
+        self.vpar = [p for p in self.critic.parameters() if not any(p is q for q in own)]
+        self.opt = torch.optim.Adam([*self.actor.parameters(), *self.vpar], lr=self.lr)
+        self.opt_q = torch.optim.Adam(own, lr=cfg.g_q_lr) if self.split else None
+        self.trace = None                                                   # a list: every step of the update is written into it (diagnosis)
         self.buf = []
 
     def act(self, env, learn=True):
@@ -422,7 +458,9 @@ class Learner:
         if self.two:
             D = self.actor.global_dist(o)
             g = D.sample()
-            row.update(g=g, g_logp=D.log_prob(g), g_par=D.params(), pre=self.critic(o)[:, 0], obs_pre=o, first=env.first & ~env.was_held, out=env.first & env.was_held)
+            row.update(g=g, g_logp=D.log_prob(g), g_two=torch.stack(D.log_probs(g), -1), pi=D.pi, g_par=D.params(), pre=self.critic(o)[:, 0], obs_pre=o, first=env.first & ~env.was_held, out=env.first & env.was_held)
+            if self.split:
+                row.update(dq=self.critic.over_v(o, g[:, 0].round().long()))
             env.set_global(g)
             o = env.after_decision(o)
         a = self.actor(o, stochastic_output=True)
@@ -458,8 +496,16 @@ class Learner:
         if self.two:
             K, U = B['g'][:, 0].round().long(), self.cut.flatten()
             fr = lambda m, k: float((K[m] == k).float().mean()) if m.any() else 0.
-            info.update(value_explained_global=ex(B['pre'][on], rg[on]), adv_global_std=float(ag[on].std()), adv_global_mean=float(ag[on].mean()), global_samples=int(on.sum()), global_unfinished=float(U[on].float().mean()), section_steps=float(self.n.flatten()[on].mean()),
+            info.update(value_explained_global=ex(B['pre'][on], rg[on]), adv_global_std=float(ag[on].std()), adv_global_mean=float(ag[on].mean()), global_samples=int(on.sum()), pi_none=float(B['pi'][B['first'] & on][:, NONE].exp().mean()) if (B['first'] & on).any() else 0., global_unfinished=float(U[on].float().mean()), section_steps=float(self.n.flatten()[on].mean()),
                         **{f'{w}_{q}': fr(on & m, k) for w, m in dict(first=B['first'], out=B['out'], later=~B['first'] & ~B['out']).items() for q, k in dict(keep=KEEP, none=NONE, one=ONE, two=TWO).items() if w == 'later' or k})
+            if self.split:
+                way, ap = on & (K >= ONE), ag - B['dq']
+                info.update(by_kind(B, K, on, ag, rg, ap))
+                for k in (ONE, TWO):                                        # what Q misses of the mean of a kind is no property of the numbers
+                    m = way & (K == k)
+                    ap = torch.where(m, ap - (ap[m].mean() if m.any() else 0.), ap)
+                ap = ap / (ap[way].std() + 1e-8) if way.sum() > 1 else 0 * ap
+                rq = ag                                                     # target of Q - V
         al = (al - al.mean()) / (al.std() + 1e-8)
         ag = (ag - ag[on].mean()) / (ag[on].std() + 1e-8) if on.sum() > 1 else 0 * ag
         M, stat, cnt = len(al), {}, 0
@@ -480,28 +526,50 @@ class Learner:
                 clip = lambda q, a: torch.maximum(-a * q, -a * q.clamp(1 - c.clip, 1 + c.clip))
                 v = self.critic(o)[:, 0]
                 vc = B['post'][i] + (v - B['post'][i]).clamp(-c.clip, c.clip)
+                moved = lambda q: ((q - 1).abs() > c.clip).float().mean()
                 sl, vl = clip((lp - B['logp'][i]).exp(), al[i]).mean(), torch.maximum((v - rl[i]) ** 2, (vc - rl[i]) ** 2).mean()
                 loss = sl + vl - c.entropy * ent
-                kg, more = torch.zeros_like(kl), {}
+                kg, more, glob = torch.zeros_like(kl), dict(clip_local=moved((lp - B['logp'][i]).exp())), None
                 if u.any():
                     j = i[u]
                     q = B['obs_pre'][j]
                     D = self.actor.global_dist(q)
-                    kg = D.kl_from(B['g_par'][j]).mean()
-                    sg = clip((D.log_prob(B['g'][j]) - B['g_logp'][j]).exp(), ag[j]).mean()
+                    kk, kn = D.kl_parts(B['g_par'][j])
+                    kg = (kk + kn).mean()
+                    if self.split:
+                        (tn, xn), (to, xo) = D.log_probs(B['g'][j]), B['g_two'][j].unbind(-1)
+                        w, rt, rx = way[j].float(), (tn - to).exp(), (xn - xo).exp()
+                        st, sx = clip(rt, ag[j]).mean(), (clip(rx, ap[j]) * w).sum() / w.sum().clamp_min(1)
+                        sg = st + sx
+                        more.update(surrogate_type=st, surrogate_param=sx, clip_type=moved(rt), clip_param=(((rx - 1).abs() > c.clip).float() * w).sum() / w.sum().clamp_min(1), kl_param_given_way=(kn * 1.).sum() / B['g_par'][j][:, ONE:TWO + 1].exp().sum().clamp_min(1e-6))
+                        ql = (self.critic.over_v(q, K[j]) - rq[j]).square().mean()
+                        self.opt_q.zero_grad()
+                        ql.backward()
+                        self.opt_q.step()
+                        more.update(value_kind=ql)
+                    else:
+                        sg = clip((D.log_prob(B['g'][j]) - B['g_logp'][j]).exp(), ag[j]).mean()
+                    glob = sg - c.entropy * D.entropy().mean()
                     vg, eg = (self.critic(q)[:, 0] - rg[j]).square().mean(), D.entropy().mean()
                     loss = loss + sg + vg * len(j) / len(i) - c.entropy * eg
-                    more = dict(kl_global=kg, surrogate_global=sg, value_global=vg, entropy_global=eg)
+                    more.update(kl_global=kg, kl_type=kk.mean(), surrogate_global=sg, value_global=vg, entropy_global=eg)
                 k = float(torch.maximum(kl, kg))
                 assert math.isfinite(k) and math.isfinite(float(loss)), 'not finite'
                 self.lr = max(1e-5, self.lr / 1.5) if k > 2 * c.kl else min(1e-2, self.lr * 1.5) if 0 < k < c.kl / 2 else self.lr
                 for p in self.opt.param_groups:
                     p['lr'] = self.lr
+                if self.trace is not None or cnt == 0:                      # norms of the two parts of the gradient of the policy
+                    nrm = lambda x: float(torch.stack([g.norm() for g in torch.autograd.grad(x, list(self.actor.parameters()), retain_graph=True, allow_unused=True) if g is not None]).norm())
+                    G = dict(grad_local=nrm(sl - c.entropy * ent), grad_global=nrm(glob) if glob is not None else 0.)
+                    info.update(G) if cnt == 0 else None
                 self.opt.zero_grad()
                 loss.backward()
-                for net in (self.actor, self.critic):
-                    nn.utils.clip_grad_norm_(net.parameters(), c.max_grad_norm)
+                norms = [float(nn.utils.clip_grad_norm_(P, c.max_grad_norm)) for P in (list(self.actor.parameters()), self.vpar)]
+                if self.trace is not None:
+                    one = ((sd / s0).log() + (s0 ** 2 + (m0 - mu) ** 2) / (2 * sd ** 2) - .5).detach()
+                    self.trace.append(dict(step=cnt, kl=float(kl), kl_median=float(one.sum(-1).median()), kl_largest=float(one.sum(-1).max()), kl_share_over_1=float((one.sum(-1) > 1).float().mean()), kl_by_output=[round(float(x), 5) for x in one.mean(0)], std=[round(float(x), 4) for x in sd.mean(0)], ratio_max=float((lp - B['logp'][i]).exp().max()), lr_next=self.lr, grad_actor=norms[0], grad_critic=norms[1], **G, **{q: float(x) for q, x in more.items()}))
                 self.opt.step()
+                info['kl_max'] = max(info.get('kl_max', 0.), float(kl))
                 cnt += 1
                 for n, x in dict(loss=loss, kl=kl, surrogate=sl, value=vl, entropy=ent, **more).items():
                     stat[n] = stat.get(n, 0.) + float(x.detach())
@@ -510,6 +578,19 @@ class Learner:
                 m.update_normalization(b['obs'])
         self.buf = []
         return {**info, **{k: x / cnt for k, x in stat.items()}}
+
+
+def by_kind(B, K, on, ag, rg, ap):
+    """Per kind of the first decision of the way in, and over all: number, return, both advantages, what V and Q explain of the return."""
+    ex = lambda v, r: float(1 - (r - v).square().mean() / r.var().clamp_min(1e-6)) if len(r) > 1 else 0.
+    out = dict(q_explained=ex((B['pre'] + B['dq'])[on], rg[on]))
+    f = on & B['first']
+    for q, k in dict(none=NONE, one=ONE, two=TWO).items():
+        m = f & (K == k)
+        n = int(m.sum())
+        x = lambda v: float(v[m].mean()) if n else 0.
+        out.update({f'n_{q}': n, f'return_{q}': x(rg), f'adv_type_{q}': x(ag), f'adv_param_{q}': x(ap), f'adv_param_std_{q}': float(ap[m].std()) if n > 1 else 0., f'q_explained_{q}': ex((B['pre'] + B['dq'])[m], rg[m]), f'v_explained_{q}': ex(B['pre'][m], rg[m])})
+    return out
 
 
 def unfinished(done, on):
@@ -531,10 +612,11 @@ def build4(env, c, d3g=None):
     d['actor']['class_name'], d['critic']['class_name'] = 'far_d4:D4Actor', 'far_d4:D4Critic'
     import far_d4 as own                                                     # the class the runner resolves by name
     own.D4Actor.TURN, own.D4Actor.FIRST, own.D4Actor.OUT, own.D4Actor.STD = c.g_prior == 'turn', c.g_first, c.g_out, c.g_std if c.g_prior == 'turn' else (.5, .6, .5, .15, .5, .6, *c.g_std[6:])
+    own.D4Actor.FLOOR, own.D4Critic.SPLIT = c.g_floor, c.g_split
     alg = OnPolicyRunner(env, d, log_dir=None, device=str(env.device)).alg
     if d3g:
         ck = torch.load(d3g, map_location=env.device, weights_only=False)['alg']
-        for net, k, new in ((alg.actor, 'actor_state_dict', ('head_g', 'head_v', 'g_log_std', 'later', 'start', 'out')), (alg.critic, 'critic_state_dict', ('extra',))):
+        for net, k, new in ((alg.actor, 'actor_state_dict', ('head_g', 'head_v', 'g_log_std', 'later', 'start', 'out')), (alg.critic, 'critic_state_dict', ('extra', 'kinds'))):
             miss, more = net.load_state_dict(ck[k], strict=False)
             assert not more and all(m.startswith(new) for m in miss), (miss, more)
     return alg

@@ -250,6 +250,96 @@ def test_learning_step():
     assert seen > 0                                                         # the case that restoring 'via' alone would have missed
 
 
+def test_floor_for_ways():
+    """First decision of the way in: P(way) >= .3 whatever is learned; probability, entropy and KL are those of what is drawn; the mean action asks the learned part; other decisions untouched."""
+    n = 4096
+    torch.manual_seed(0)
+    z = lambda *s: torch.zeros(*s, device=DEV)
+    logits = torch.tensor([0., 12., -3., 0.], device=DEV).repeat(n, 1)
+    floor = .3 * (torch.arange(n, device=DEV) % 2 == 0).float()
+    G = D.GlobalDist(logits, z(n), z(n, 11), z(11) + .4, z(n).bool(), floor=floor)
+    p, on = G.lk.exp(), floor > 0
+    want = .7 * torch.softmax(torch.tensor([-30., 12., -3., 0.], device=DEV), 0) + .3 * torch.tensor([0., 0., .5, .5], device=DEV)
+    assert (p[on] - want).abs().max() < 1e-6 and (p[on][:, D.ONE:].sum(-1) >= .3).all() and torch.equal(G.lk[~on], G.pi[~on]) and (p.sum(-1) - 1).abs().max() < 1e-5
+    g = G.sample()
+    assert abs(float((g[on, 0] >= D.ONE).float().mean()) - .3) < .04 and (g[~on, 0] == D.NONE).all() and (G.sample(mode=True)[:, 0] == D.NONE).all()
+    k = g[:, 0].long()
+    x = Normal(z(n, 11), .4).log_prob(g[:, 2:]) * G.USE.to(DEV)[k]
+    assert (G.log_prob(g) - (torch.where(on, want[k].log(), torch.log_softmax(G.pi, -1).gather(1, k[:, None])[:, 0]) + (k >= D.ONE) * math.log(.5) + x.sum(-1))).abs().max() < 1e-4
+    H = D.GlobalDist(logits * .1, z(n) + .3, z(n, 11) + .1, z(11) + .5, z(n).bool(), floor=floor)
+    s = [D.GlobalDist(logits[:1].repeat(400000, 1) * a, z(400000) + b, z(400000, 11) + m, z(11) + sd, z(400000).bool(), floor=z(400000) + .3) for a, b, m, sd in ((1., 0., 0., .4), (.1, .3, .1, .5))]
+    y = s[0].sample()
+    kl, en = float((s[0].log_prob(y) - s[1].log_prob(y)).mean()), float(-s[0].log_prob(y).mean())
+    assert abs(kl - float(H.kl_from(G.params())[0])) < .02 and abs(en - float(G.entropy()[0])) < .02, (kl, float(H.kl_from(G.params())[0]), en, float(G.entropy()[0]))
+
+
+def _made_up(L, gain_way, slope):
+    """Real rollout, made-up returns of the decisions: with a way gain_way + slope * (first number, in deviations), without 0."""
+    L.ag = L.ag.clone()
+    for t, b in enumerate(L.buf):
+        way = b['g'][:, 0] >= D.ONE
+        e = (b['g'][:, 2] - b['g_par'][:, 5]) / b['g_par'][:, 5 + D.CONT]
+        L.ag[t] = torch.where(b['on'] & way, gain_way + slope * e, 0.)
+
+
+def test_good_ways_are_learned_although_ways_are_worse():
+    """Ways lose 10 on average, those with a large first number less. The numbers move to the better ways while the kind moves away from ways.
+    One advantage for both points the same way on average (the loss of 10 is a baseline too), but it drags the ten numbers without effect along: noise. Q - V comes to know
+    the loss of 10; without ways there is no loss for the numbers."""
+    from copy import deepcopy
+    moved = {}
+    for split in (True, False):
+        torch.manual_seed(2)
+        e = env4(512, 'L4', rollout=24, minibatches=2, epochs=4, noise_tau=2., noise_gain=1., g_first=(.1, .45, .45), g_floor=.3, g_split=split)
+        L = D.Learner(D.build4(e, e.cfg, D3G), e.cfg, 1e-4)
+        L.actor.train(), L.critic.train()
+        for turn in range(4):
+            collect(e, L, 24)
+            b0 = L.buf[0]                                                   # every lane: first decision
+            with torch.no_grad():
+                G0 = L.actor.global_dist(b0['obs_pre'])
+                way = b0['g'][:, 0] >= D.ONE
+            _made_up(L, -10., 2.)
+            s = L.update()
+            with torch.no_grad():
+                G1 = L.actor.global_dist(b0['obs_pre'])
+            m = ((G1.mean - G0.mean) / G0.std).mean(0)
+            d = m[0], m[1:].square().mean().sqrt(), (G1.pi[:, D.ONE:].exp().sum(-1) - G0.pi[:, D.ONE:].exp().sum(-1)).mean()
+            moved.setdefault(split, []).append([float(x) for x in d])
+            assert s['ratio0_global'] < 1e-2
+            if split:
+                assert s['surrogate_param'] != 0 and abs(s['adv_type_one'] + 10) < 1.5 and s['n_one'] + s['n_two'] > .25 * 512
+        if split:
+            with torch.no_grad():
+                q = L.critic.over_v(b0['obs_pre'], b0['g'][:, 0].long())
+            print('     Q - V with, without a way', float(q[way].mean()), float(q[~way].mean()))
+            assert q[way].mean() < -5 and q[~way].mean().abs() < 3
+            collect(e, L, 24)                                               # no way chosen: nothing for the numbers
+            for b in L.buf:
+                b['g'], b['g_two'] = torch.cat((0 * b['g'][:, :1] + D.NONE, b['g'][:, 1:]), -1), torch.stack((b['g_two'][:, 0], 0 * b['g_two'][:, 1]), -1)
+            assert L.update()['surrogate_param'] == 0
+    print('     change of the first number, of the ten others (rms) [deviations], of P(way), per update; split', moved[True], 'joint', moved[False])
+    assert all(x[0] > 0 for x in moved[True]) and sum(x[2] for x in moved[True]) < 0
+    clean = {q: sum(x[0] for x in v) / sum(x[1] for x in v) for q, v in moved.items()}
+    print('     right number / others', clean)
+    assert clean[True] > clean[False]
+
+
+def test_evaluations_are_due():
+    """Every mark is evaluated once, within the budget, none left out (they were in stage 7)."""
+    from far_train4 import due, review8
+    per, marks, n, at = 48 * 2048, [1.25, 2.5, 3.75, 5.], 0, []
+    while n + per <= 5_000_000:
+        n += per
+        if due(n, per, marks):
+            at.append((marks.pop(0), n))
+    assert not marks and len(at) == 4 and all(0 <= m * 1e6 - x < per for m, x in at), at
+    row = lambda g, d, **k: dict(all={**dict(success=.95, violations=0, table_contact=0), **k}, forced={q: dict(gain=g, error=.2, depth=d) for q in ('one', 'two')})
+    log = [dict(ratio0_local=1e-4, ratio0_global=0., kl=.01)]
+    assert not review8(row(1., -.05), row(-1., 0.), log) and review8(row(-1., -.05), row(-1., 0.), log) and review8(row(1., 0.), row(-1., 0.), log)
+    assert review8(row(1., -.05, success=.8), row(-1., 0.), log) and review8(row(1., -.05), row(-1., 0.), [dict(log[0], kl=.2)])
+
+
 def test_d3g_is_the_ppo_of_rsl_rl():
     """Without the global head, the learner does what the PPO of RSL-RL does (one full batch: same returns, same step, same learning rate)."""
     from far_train import build
