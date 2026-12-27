@@ -130,6 +130,13 @@ def test_when_decisions_are_made():
             live &= ~te
             assert not (e.via_on & e.commit).any()
     assert seen > 200
+    e = env4(1024, 'L4')                                                    # while via states are held the untrained head mostly keeps them
+    P, V, n, pace = _vias(e)
+    e.set_via(e.t > -1, P, V, n, pace)
+    e.first[:], e.decide[:] = False, True
+    with torch.inference_mode():
+        p = act.global_dist(e.get_observations()).lk.exp()
+    assert p[e.via_on, 0].min() > .9 and p[~e.via_on, 1].min() > .75 if (~e.via_on).any() else p[:, 0].min() > .9
 
 
 def test_probability_of_global_actions():

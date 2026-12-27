@@ -271,7 +271,7 @@ class GlobalEnv(FarEnv):
         self.via_on = self.via_on & ~(now & ~more) & ~lost & ready
         due = (self.since >= self.cfg.g_check - 1e-4) & (~self.via_on | (self.via_t >= self.cfg.g_hold - 1e-4))
         self.decide = ready & ~self.commit & (due | lost | self.first)
-        self.via_prev = used & ~self.kept & ~self.braked & ~dep             # the plan just executed runs through a via state
+        self.via_prev = used & ~self.braked & ~dep             # the plan just executed runs through a via state
         self.via_lost, self.via_used = lost & False, now & False
         return out
 
@@ -336,7 +336,7 @@ class D4Actor(CandidateActor):
             for net, s in ((self.head_g, .01), (self.head_v, 0.)):
                 last(net).weight.mul_(s), last(net).bias.zero_()
         self.g_log_std = nn.Parameter(torch.tensor(self.STD).log())
-        self.later = nn.Parameter(torch.tensor([3., 3., 0., 0.]))              # added to the kinds after the first decision: keep, none
+        self.later = nn.Parameter(torch.tensor([3., 3., 0., 0.]))              # after the first decision: keep while via states are held, else none (first setting: both at once, so that a quarter of the ways was given up after g_hold)
         self.start = nn.Parameter(torch.tensor((0., *self.FIRST)).clamp_min(1e-6).log())
         self.out = nn.Parameter(torch.tensor((0., *self.OUT)).clamp_min(1e-6).log())
         self.via = None
@@ -345,8 +345,9 @@ class D4Actor(CandidateActor):
         h, v = self.mlp(self.get_latent(obs)), obs['via']
         x = self.head_g(torch.cat((h, v), -1))
         first, held = v[:, 14:15], v[:, -6:-5]
+        one0 = torch.zeros_like(first)
         start = self.start * (1 - held) + self.out * held
-        return GlobalDist(x[:, :4] + start.clamp_min(-5.) * torch.tensor([0., 1., 1., 1.], device=v.device) + (1 - first) * self.later, x[:, 4], x[:, 5:], self.g_log_std.exp(), v[:, 15] > .5, self.TURN, held[:, 0] > .5)
+        return GlobalDist(x[:, :4] + start.clamp_min(-5.) * torch.tensor([0., 1., 1., 1.], device=v.device) + (1 - first) * self.later * torch.cat((v[:, 15:16], 1 - v[:, 15:16], one0, one0), -1), x[:, 4], x[:, 5:], self.g_log_std.exp(), v[:, 15] > .5, self.TURN, held[:, 0] > .5)
 
     def forward(self, obs, masks=None, hidden_state=None, stochastic_output=False):
         self.via = obs['via']
