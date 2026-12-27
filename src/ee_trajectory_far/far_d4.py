@@ -31,6 +31,7 @@ from trajectory import HOLDING, OPEN, Planner, logmap, poly, quintic, rot2, wrap
 KEEP, NONE, ONE, TWO = range(4)
 CONT = 11                                                                   # (distance, angle, speed, deviation) x 2, pace, grasp direction, turn of the exit
 G_DIM = 2 + CONT
+HELD = .5                                                                   # [s] evaluation: 'just after the grasp'
 FAC = (1., 1.03, 1.06, 1.1, 1.15, 1.22, 1.3, 1.4, 1.55, 1.75, 2., 2.4, 3., 4., 6., 9.)
 
 
@@ -116,11 +117,12 @@ class GlobalEnv(FarEnv):
     def get_observations(self):
         o = super().get_observations()
         o['via'] = self.via_obs()
+        self._gain = o['noise'][:, 5:].clone() if 'noise' in o.keys() else None
         return self._quiet(o)
 
     def _quiet(self, o):
         if 'noise' in o.keys():                                             # the global head explores the way: no extra gain on the small shift of a via state
-            o['noise'] = torch.cat((o['noise'][:, :5], torch.where(self.via_on[:, None], 1., o['noise'][:, 5:])), -1)
+            o['noise'] = torch.cat((o['noise'][:, :5], torch.where(self.via_on[:, None], self._gain.clamp_max(1.), self._gain)), -1)
         return o
 
     def after_decision(self, o):
@@ -179,7 +181,7 @@ class GlobalEnv(FarEnv):
             ok &= (r <= .97) | (n <= i)
             T.append(t)
         new = m & ok & (n > 0)
-        self._add('g_new', new.float()), self._add('g_out_of_reach', (m & ~ok).float())
+        self._add('g_new', new.float()), self._add('g_new_out', (new & self.was_held).float()), self._add('g_changed', (new & self.via_on).float()), self._add('g_out_of_reach', (m & ~ok).float())
         if self.record:
             self._add('g_moved', torch.where(new & self.via_on, (P[:, 0] - self.via_p[torch.arange(self.N, device=self.device), self.via_i.clamp_max(1)]).norm(dim=-1), z))
         w = lambda a, b: torch.where(new.view(-1, *([1] * (a.dim() - 1))), a, b)
@@ -259,6 +261,9 @@ class GlobalEnv(FarEnv):
             for f in out[3]['frames']:                                      # evaluation only: largest intrusion on the way in, while closing, on the way out
                 for q, x in dict(depth_in=self._ir0, depth_close=~self._ir0 & (f['state'] != 2), depth_out=f['state'] == 2).items():
                     self._add(q, f['depth'] * f['live'] * x, 'max')
+                self._held_t = torch.where(f['state'] == 2, self._held_t + self.cfg.tick, 0.) if hasattr(self, '_held_t') else 0. * self.t      # the way out in two parts: just after the grasp, later
+                for q, x in dict(depth_held=self._held_t <= HELD, depth_leave=self._held_t > HELD).items():
+                    self._add(q, f['depth'] * f['live'] * (f['state'] == 2) * x, 'max')
                 self._ir0 = self._ir0 & ~(f['ir'] & f['live'])
             self._add('via_slow', torch.where(used & (self.t > .5), (2. - sp).clamp_min(0), 0.), 'max')      # 2 - lowest speed under way
         self.via_i = self.via_i + now.long()
@@ -399,72 +404,96 @@ def advantages(r, done, on, pre, post, last, gamma, lam, lam_g):
 
 class Learner:
     """PPO with a separate ratio, advantage, entropy and KL for the two kinds of action. The probability of a global action enters once, at its decision, never at the
-    10 Hz steps in between; its advantage covers the whole section. One critic, asked before and after a decision."""
+    10 Hz steps in between; its advantage covers the whole section. One critic, asked before and after a decision. With the networks of D3-G (no global head) it is
+    the PPO of RSL-RL (test_d3g_is_the_ppo_of_rsl_rl), so that both methods are trained by the same code.
+    The normalisers stand still from the first step of a rollout to the last step of its update, then see its observations: stored and recomputed probabilities belong to
+    the same function. The observation before a decision is stored whole: the noise state in it depends on the via states as well."""
 
-    def __init__(self, alg, cfg):
+    def __init__(self, alg, cfg, lr=None):
         self.actor, self.critic, self.c = alg.actor, alg.critic, cfg
-        self.lr = cfg.lr
+        self.two = hasattr(self.actor, 'global_dist')
+        self.lr = lr or cfg.lr
         self.opt = torch.optim.Adam([*self.actor.parameters(), *self.critic.parameters()], lr=self.lr)
         self.buf = []
 
     def act(self, env, learn=True):
         o = env.get_observations()
-        on, D = env.decide.clone(), self.actor.global_dist(o)
-        g = D.sample()
-        row = dict(on=on, g=g, g_logp=D.log_prob(g), g_par=D.params(), pre=self.critic(o)[:, 0], via_pre=o['via'])
-        env.set_global(g)
-        o = env.after_decision(o)
+        row = dict(on=env.decide & self.two)
+        if self.two:
+            D = self.actor.global_dist(o)
+            g = D.sample()
+            row.update(g=g, g_logp=D.log_prob(g), g_par=D.params(), pre=self.critic(o)[:, 0], obs_pre=o, first=env.first & ~env.was_held, out=env.first & env.was_held)
+            env.set_global(g)
+            o = env.after_decision(o)
         a = self.actor(o, stochastic_output=True)
         row.update(obs=o, a=a, logp=self.actor.get_output_log_prob(a).view(-1), par=torch.cat(self.actor.output_distribution_params, -1), post=self.critic(o)[:, 0])
+        row.setdefault('pre', row['post'])
         if 'noise' in o.keys():
             env.keep_noise(self.actor.drawn)
         if learn:
             self.buf.append({k: x.detach().clone() for k, x in row.items()})
         return a
 
-    def result(self, r, done, obs_policy=None):
+    def result(self, r, done):
         self.buf[-1].update(r=r.clone(), done=done.bool().clone())
-        for m in (self.actor, self.critic):
-            m.update_normalization(self.buf[-1]['obs'])
 
     def finish(self, env):
         """Advantages of the rollout; env stands after its last step."""
         c, st = self.c, lambda k: torch.stack([b[k] for b in self.buf])
         last = self.critic(env.get_observations())[:, 0].detach()
         self.al, self.ag, self.n = advantages(st('r'), st('done'), st('on'), st('pre'), st('post'), last, c.gamma, c.lam, c.g_lam)
+        self.cut = unfinished(st('done'), st('on'))
+
+    def local(self, o, a):
+        self.actor(o, stochastic_output=True)
+        lp = self.actor.get_output_log_prob(a).view(-1)
+        return lp, *self.actor.output_distribution_params, self.actor.output_entropy
 
     def update(self):
         c, B = self.c, {k: torch.cat([b[k] for b in self.buf]) for k in self.buf[0]}
-        al, ag, on = self.al.flatten(), self.ag.flatten(), B['on']
+        al, ag, on = self.al.flatten(), self.ag.flatten(), B['on'].clone()
         rl, rg = al + B['post'], ag + B['pre']
+        ex = lambda v, r: float(1 - (r - v).var() / r.var().clamp_min(1e-6)) if len(r) > 1 else 0.
+        info = dict(value_explained=ex(B['post'], rl), adv_std=float(al.std()), adv_mean=float(al.mean()), value_rmse=float(al.square().mean().sqrt()), value_mean=float(B['post'].mean()))
+        if self.two:
+            K, U = B['g'][:, 0].round().long(), self.cut.flatten()
+            fr = lambda m, k: float((K[m] == k).float().mean()) if m.any() else 0.
+            info.update(value_explained_global=ex(B['pre'][on], rg[on]), adv_global_std=float(ag[on].std()), adv_global_mean=float(ag[on].mean()), global_samples=int(on.sum()), global_unfinished=float(U[on].float().mean()), section_steps=float(self.n.flatten()[on].mean()),
+                        **{f'{w}_{q}': fr(on & m, k) for w, m in dict(first=B['first'], out=B['out'], later=~B['first'] & ~B['out']).items() for q, k in dict(keep=KEEP, none=NONE, one=ONE, two=TWO).items() if w == 'later' or k})
         al = (al - al.mean()) / (al.std() + 1e-8)
-        m = ag[on].mean() if on.any() else 0.
-        ag = (ag - m) / (ag[on].std() + 1e-8) if on.sum() > 1 else 0 * ag
+        ag = (ag - ag[on].mean()) / (ag[on].std() + 1e-8) if on.sum() > 1 else 0 * ag
         M, stat, cnt = len(al), {}, 0
+        with torch.no_grad():                                               # before the first step both ratios have to be 1
+            i = torch.arange(0, M, max(1, M // 20000), device=al.device)
+            info['ratio0_local'] = float((self.local(B['obs'][i], B['a'][i])[0] - B['logp'][i]).abs().max())
+            if self.two:
+                j = on.nonzero()[:, 0]
+                info['ratio0_global'] = float((self.actor.global_dist(B['obs_pre'][j]).log_prob(B['g'][j]) - B['g_logp'][j]).abs().max())
+                info['value0_global'] = float((self.critic(B['obs_pre'][j])[:, 0] - B['pre'][j]).abs().max())
         for _ in range(c.epochs):
             for i in torch.randperm(M, device=al.device).chunk(c.minibatches):
                 o, u = B['obs'][i], on[i]
-                self.actor(o, stochastic_output=True)
-                lp = self.actor.get_output_log_prob(B['a'][i]).view(-1)
-                mu, sd = self.actor.output_distribution_params
+                lp, mu, sd, en = self.local(o, B['a'][i])
                 m0, s0 = B['par'][i].chunk(2, -1)
                 kl = ((sd / s0).log() + (s0 ** 2 + (m0 - mu) ** 2) / (2 * sd ** 2) - .5).sum(-1).mean()
-                ent = self.actor.output_entropy.mean()
+                ent = en.mean()
                 clip = lambda q, a: torch.maximum(-a * q, -a * q.clamp(1 - c.clip, 1 + c.clip))
                 v = self.critic(o)[:, 0]
                 vc = B['post'][i] + (v - B['post'][i]).clamp(-c.clip, c.clip)
-                loss = clip((lp - B['logp'][i]).exp(), al[i]).mean() + torch.maximum((v - rl[i]) ** 2, (vc - rl[i]) ** 2).mean() - c.entropy * ent
-                kg = torch.zeros_like(kl)
+                sl, vl = clip((lp - B['logp'][i]).exp(), al[i]).mean(), torch.maximum((v - rl[i]) ** 2, (vc - rl[i]) ** 2).mean()
+                loss = sl + vl - c.entropy * ent
+                kg, more = torch.zeros_like(kl), {}
                 if u.any():
                     j = i[u]
-                    q = B['obs'][j].clone()
-                    q['via'] = B['via_pre'][j]
+                    q = B['obs_pre'][j]
                     D = self.actor.global_dist(q)
                     kg = D.kl_from(B['g_par'][j]).mean()
                     sg = clip((D.log_prob(B['g'][j]) - B['g_logp'][j]).exp(), ag[j]).mean()
-                    vg = (self.critic(q)[:, 0] - rg[j]).square().mean()
-                    loss = loss + sg + vg * len(j) / len(i) - c.entropy * D.entropy().mean()
+                    vg, eg = (self.critic(q)[:, 0] - rg[j]).square().mean(), D.entropy().mean()
+                    loss = loss + sg + vg * len(j) / len(i) - c.entropy * eg
+                    more = dict(kl_global=kg, surrogate_global=sg, value_global=vg, entropy_global=eg)
                 k = float(torch.maximum(kl, kg))
+                assert math.isfinite(k) and math.isfinite(float(loss)), 'not finite'
                 self.lr = max(1e-5, self.lr / 1.5) if k > 2 * c.kl else min(1e-2, self.lr * 1.5) if 0 < k < c.kl / 2 else self.lr
                 for p in self.opt.param_groups:
                     p['lr'] = self.lr
@@ -474,10 +503,23 @@ class Learner:
                     nn.utils.clip_grad_norm_(net.parameters(), c.max_grad_norm)
                 self.opt.step()
                 cnt += 1
-                for n, x in dict(loss=loss, kl=kl, kl_global=kg).items():
-                    stat[n] = stat.get(n, 0.) + float(x)
+                for n, x in dict(loss=loss, kl=kl, surrogate=sl, value=vl, entropy=ent, **more).items():
+                    stat[n] = stat.get(n, 0.) + float(x.detach())
+        for b in self.buf:                                                  # now the normalisers see the rollout
+            for m in (self.actor, self.critic):
+                m.update_normalization(b['obs'])
         self.buf = []
-        return {k: x / cnt for k, x in stat.items()}
+        return {**info, **{k: x / cnt for k, x in stat.items()}}
+
+
+def unfinished(done, on):
+    """[T, N] decisions whose section is cut by the end of the rollout (neither a next decision nor the end of the episode inside it)."""
+    cut, live = torch.zeros_like(on), torch.ones_like(on[0])
+    for t in reversed(range(len(on))):
+        live = live & ~done[t]
+        cut[t] = on[t] & live
+        live = live & ~on[t]
+    return cut
 
 
 # ------------------------------------------------------------------ building, loading

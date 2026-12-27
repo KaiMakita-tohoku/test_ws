@@ -211,37 +211,99 @@ def test_advantages_over_sections_of_different_length():
     assert (ag[~on] == 0).all() and (n[on] > 0).all()
 
 
-def test_learning_step():
-    """One global probability per decision, ratios start at 1 for both kinds of action, one update runs and reaches all heads."""
-    c = dict(rollout=24, minibatches=2, epochs=2, noise_tau=2., noise_gain=1.)
-    e = env4(512, 'L4', **c)
-    alg = D.build4(e, e.cfg, D3G)
-    L = D.Learner(alg, e.cfg)
-    e.reset(torch.ones(e.N, dtype=torch.bool, device=DEV))
+def collect(e, L, n):
     with torch.inference_mode():
-        for k in range(e.cfg.rollout):
+        e.reset(torch.ones(e.N, dtype=torch.bool, device=DEV))
+        for k in range(n):
             _, r, d, _ = e.step(L.act(e))
-            L.buf[-1].update(r=r.clone(), done=d.bool().clone())            # normalisers stay: the ratio has to be exactly 1
+            L.result(r, d)
         L.finish(e)
+
+
+def test_learning_step():
+    """The real sequence of the training, with a noise gain other than 1: one global probability per decision, both ratios and both values start as stored (normalisers
+    stand still until the update is over, whole observation before the decision stored), one update reaches all heads."""
+    e = env4(512, 'L4', rollout=24, minibatches=2, epochs=2, noise_tau=2., noise_gain=3., g_first=(.1, .45, .45))
+    L = D.Learner(D.build4(e, e.cfg, D3G), e.cfg)
+    L.actor.train(), L.critic.train()
+    seen = 0
+    for turn in range(2):                                                   # the second rollout begins in the middle of episodes, with moved normalisers
+        collect(e, L, e.cfg.rollout)
         on = torch.stack([b['on'] for b in L.buf])
-        assert on[0].all() and .02 < on[1:].float().mean() < .2 and (L.n[on] >= 1).all() and L.n.max() > 9
+        assert turn or on[0].all()
+        assert .02 < on[1:].float().mean() < .2 and (L.n[on] >= 1).all() and L.n.max() > 9
         for b in L.buf[::5]:
-            L.actor(b['obs'], stochastic_output=True)
-            assert (L.actor.get_output_log_prob(b['a']).view(-1) - b['logp']).abs().max() < 2e-2
-            q = b['obs'].clone()
-            q['via'] = b['via_pre']
-            G = L.actor.global_dist(q)
-            assert (G.log_prob(b['g']) - b['g_logp'])[b['on']].abs().max() < 1e-2 if b['on'].any() else True
-            assert (G.kl_from(b['g_par'])).abs().max() < 1e-3
-            assert (L.critic(b['obs'])[:, 0] - b['post']).abs().max() < 1e-2
-    for b in L.buf:
-        for q in b:
-            b[q] = b[q].clone()
-    w = {k: v.clone() for k, v in L.actor.state_dict().items()}
-    s = L.update()
-    assert all(math.isfinite(x) for x in s.values()), s
-    ch = {k.split('.')[0] for k, v in L.actor.state_dict().items() if (v - w[k]).abs().max() > 0}
-    assert {'head_g', 'head_v', 'head_l', 'head_c', 'mlp', 'g_log_std'} <= ch, ch
+            with torch.no_grad():
+                assert (L.local(b['obs'], b['a'])[0] - b['logp']).abs().max() < 2e-2
+                G = L.actor.global_dist(b['obs_pre'])
+                assert (G.log_prob(b['g']) - b['g_logp'])[b['on']].abs().max() < 1e-2 if b['on'].any() else True
+                assert (G.kl_from(b['g_par'])).abs().max() < 1e-3
+                assert (L.critic(b['obs'])[:, 0] - b['post']).abs().max() < 1e-2 and (L.critic(b['obs_pre'])[:, 0] - b['pre']).abs().max() < 1e-2
+            seen += int((b['obs_pre']['noise'] != b['obs']['noise']).any(-1).sum())
+        w, c0 = {k: v.clone() for k, v in L.actor.state_dict().items()}, int(L.actor.obs_normalizer.count)
+        s = L.update()
+        assert all(math.isfinite(x) for x in s.values()), s
+        assert s['ratio0_local'] < 2e-2 and s['ratio0_global'] < 1e-2 and s['value0_global'] < 1e-2, s
+        assert s['global_samples'] == int(on.sum()) and int(L.actor.obs_normalizer.count) - c0 == 512 * 24
+        ch = {k.split('.')[0] for k, v in L.actor.state_dict().items() if (v - w[k]).abs().max() > 0}
+        assert {'head_g', 'head_v', 'head_l', 'head_c', 'mlp', 'g_log_std'} <= ch, ch
+    assert seen > 0                                                         # the case that restoring 'via' alone would have missed
+
+
+def test_d3g_is_the_ppo_of_rsl_rl():
+    """Without the global head, the learner does what the PPO of RSL-RL does (one full batch: same returns, same step, same learning rate)."""
+    from far_train import build
+    e = env4(256, 'L4', rollout=16, minibatches=1, epochs=2, noise_tau=2., noise_gain=1.)
+    A, B = build(e, e.cfg), build(e, e.cfg)
+    ck = torch.load(D3G, map_location=DEV, weights_only=False)['alg']
+    for x in (A, B):
+        x.load(ck, None, True)
+        x.optimizer = torch.optim.Adam([*x.actor.parameters(), *x.critic.parameters()], lr=1e-4)
+        x.learning_rate = 1e-4
+    L = D.Learner(A, e.cfg, 1e-4)
+    collect(e, L, 16)
+    assert not any(b['on'].any() for b in L.buf)
+    with torch.inference_mode():
+        last = e.get_observations()
+        for b in L.buf:
+            B.transition.hidden_states = (None, None)
+            B.transition.actions, B.transition.values, B.transition.actions_log_prob = b['a'], b['post'][:, None], b['logp']
+            B.transition.distribution_params, B.transition.observations = tuple(b['par'].chunk(2, -1)), b['obs']
+            B.transition.rewards, B.transition.dones = b['r'], b['done'].long()
+            B.storage.add_transition(B.transition)
+            B.transition.clear()
+        B.compute_returns(last)
+        assert (B.storage.returns[..., 0] - torch.stack([b['post'] for b in L.buf]) - L.al).abs().max() < 1e-3
+    L.update(), B.update()
+    assert abs(L.lr - B.learning_rate) < 1e-12
+    flat_ = lambda P: torch.cat([p.detach().flatten() for p in P])
+    for n in ('actor', 'critic'):                                           # relative to the step: Adam blows up rounding errors of single tiny gradients
+        x, y, z = flat_(getattr(A, n).parameters()), flat_(getattr(B, n).parameters()), flat_(ck[n + '_state_dict'][k] for k, _ in getattr(A, n).named_parameters())
+        q = float((x - y).norm() / (x - z).norm())
+        print('     difference / step', n, q)
+        assert q < 1e-2 and (x - z).abs().max() > 1e-5, (n, q)
+
+
+def test_rollout_boundary():
+    """A section cut by the end of a rollout ends with the value of the state reached; the rest of it is credited to nobody in the next rollout; nothing passes the
+    end of an episode; a probability is counted once."""
+    T, N, ga, lg = 12, 3, .9, .8
+    r, done, on = torch.ones(T, N, dtype=torch.double), torch.zeros(T, N).bool(), torch.zeros(T, N).bool()
+    on[0, 0], on[9, 0] = True, True                                         # lane 0: second section cut after 3 steps
+    on[2, 1], done[5, 1], on[6, 1] = True, True, True                        # lane 1: rollout begins inside a section (steps 0, 1); an episode ends at 5
+    v, last = torch.zeros(T, N, dtype=torch.double), torch.tensor([7., 7., 7.], dtype=torch.double)
+    _, ag, n = D.advantages(r, done, on, v, v, last, ga, .95, lg)
+    s = lambda k: sum(ga ** i for i in range(k))
+    A9 = s(3) + ga ** 3 * 7
+    assert abs(ag[9, 0] - A9) < 1e-9 and abs(ag[0, 0] - (s(9) + ga ** 9 * lg * A9)) < 1e-9
+    assert abs(ag[2, 1] - s(4)) < 1e-9 and n[2, 1] == 4                      # nothing of the next episode
+    assert (ag[~on] == 0).all() and (n[~on] == 0).all()
+    r2 = r.clone()
+    r2[6:, 1] += 5
+    r2[:2, 1] += 5
+    assert D.advantages(r2, done, on, v, v, last, ga, .95, lg)[1][2, 1] == ag[2, 1]
+    cut = D.unfinished(done, on)
+    assert cut[9, 0] and cut[6, 1] and cut.sum() == 2
 
 
 def test_the_way_sets_the_direction_of_the_grasp():
