@@ -587,6 +587,29 @@ def compare(a):
         print('FINAL', n, json.dumps(out[n]), flush=True)
 
 
+def repeat(a):
+    """The best of 3 and of 8 on the common starts, run again in other lanes: the same lane gives the same episode again (oracle(): 'again' is therefore no independent repetition), another lane does not. What is
+    left of the lead was a property of the candidate. -> results/stage10/repeat.json"""
+    x = torch.load(EP / 'final.pt', map_location='cpu', weights_only=False)
+    f, X, g, a_ = json.load(open(OUT / 'final.json'))['factor'], x['X'], x['G'], torch.arange(2048)
+    sim, (z, u) = Sim(2048, 4), common_draws()
+    i8, i3 = x['index']['oracle_8'], x['index']['oracle_3']                 # candidate j ran in block j % 4
+    ix = torch.cat((i8, i8, i3, i3)).to(DEV)
+
+    def make(A, C):
+        return lambda e, o, d, start: propose(d, KINDS, MEAN, z.repeat(4, 1, 1), u.repeat(4, 1), f)[torch.arange(e.N, device=DEV), ix]
+    O, _ = run(sim, FE.SEED, make)
+    torch.save(O, EP / 'repeat.pt')
+    two = lambda p, q, same: {k: torch.stack((p[k], q[k]))[same.long(), a_] for k in p}
+    N = dict(oracle_8=two(O[0], O[1], i8 % 4 == 0), oracle_3=two(O[2], O[3], i3 % 4 == 2))
+    Q = X['D4_Q']
+    out = dict(run=run_info(), first={n: dict(brief(X[n]), gain_over_Q_of_kind=gain(X[n], Q)) for n in N}, other_lanes={n: dict(brief(k), gain_over_Q_of_kind=gain(k, Q)) for n, k in N.items()}, lead_lost={n: gain(k, X[n]) for n, k in N.items()})
+    json.dump(out, open(OUT / 'repeat.json', 'w'), indent=1)
+    for n in N:
+        for w in ('first', 'other_lanes'):
+            print('REPEAT', n, w, out[w][n]['gain_over_Q_of_kind'], {s: {i: out[w][n][s][i] for i in ('success', 'depth', 'jerk', 'turns_back', 'stops', 'fluent', 'discounted')} for s in ('all', 'behind')}, flush=True)
+
+
 def common(X, names):
     """Depth and jerk over the starts where all of them succeed."""
     m, b = torch.stack([X[n]['true_success'] > 0 for n in names]).all(0), BEHIND(X[names[0]])
@@ -679,9 +702,9 @@ def pipeline(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('what', choices=('oracle', 'study', 'collect', 'learn', 'final', 'compare', 'pipeline', 'report'))
+    p.add_argument('what', choices=('oracle', 'study', 'collect', 'learn', 'final', 'compare', 'repeat', 'pipeline', 'report'))
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     globals()[a.what](a)
-    if a.what in ('oracle', 'collect', 'final'):
+    if a.what in ('oracle', 'collect', 'final', 'repeat'):
         FE.leave()

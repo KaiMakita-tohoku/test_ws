@@ -1,0 +1,846 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798403050.767898 2286617 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798403050.767954 2286617 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (23 s) {'free_error_mm': 0.17548, 'free_speed_error': 0.0020035, 'rest_moved_mm': 0.028719, 'rest_speed_mm_s': 3.3916, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22117, 'opening_error_mm': 1.7939, 'held_after_close': 1.0, 'held_after_lift': 1.0, 'held_after_carry': 1.0, 'carry_error_mm': 0.34691, 'carry_error_mean_mm': 0.25956, 'carry_speed_error': 0.079776, 'carry_speed_error_mean': 0.011493, 'slip_mm': 0.70546, 'slip_mean_mm': 0.039921}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+ORACLE same differences between blocks 0.0 transitions 594498 186 s
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+ORACLE S05 differences between blocks 0.0 transitions 591792 299 s
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+ORACLE S10 differences between blocks 0.0 transitions 593165 403 s
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+ORACLE S20 differences between blocks 0.0 transitions 595746 513 s
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+ORACLE again differences between blocks 0.0 transitions 595681 622 s
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+ORACLE more differences between blocks 0.0 transitions 600188 729 s
+ORACLE best_of_8_by_factor {"S05": {"best": {"all": 24.002, "behind": 22.971}, "mean_of_drawn": {"all": 22.118, "behind": 20.593}}, "S10": {"best": {"all": 24.072, "behind": 23.096}, "mean_of_drawn": {"all": 22.103, "behind": 20.571}}, "S20": {"best": {"all": 24.145, "behind": 23.099}, "mean_of_drawn": {"all": 21.827, "behind": 20.076}}}
+ORACLE same_candidate {"note": "one way (mean action) in all 8 blocks", "best_minus_mean": {"all": 0.497, "behind": 0.533}, "median_spread": {"all": 1.103, "behind": 1.25}, "share_of_starts_with_another_success": 0.072, "typical_difference": 0.0791}
+ORACLE best_is {"none": 0.143, "one": 0.123, "two": 0.093, "one a": 0.158, "two a": 0.112, "one b": 0.137, "two b": 0.111, "one c": 0.123}
+ORACLE transitions {"until_the_end_of_the_episodes": 3571070, "runs": 6}
+ORACLE rule "go on"
+ORACLE D4                        {'all': {'success': 0.9697, 'depth': 0.2475, 'jerk': 163.6189, 'turns_back': 0.0232, 'stops': 0.0866, 'fluent': 0.8721, 'discounted': 22.44}, 'behind': {'success': 0.9563, 'depth': 0.2784, 'jerk': 163.3643, 'turns_back': 0.0166, 'stops': 0.0871, 'fluent': 0.8611, 'discounted': 20.78}}
+ORACLE D4_Q                      {'all': {'success': 0.9775, 'depth': 0.2422, 'jerk': 164.8904, 'turns_back': 0.025, 'stops': 0.0889, 'fluent': 0.875, 'discounted': 22.56}, 'behind': {'success': 0.9683, 'depth': 0.2625, 'jerk': 165.2454, 'turns_back': 0.0246, 'stops': 0.0943, 'fluent': 0.8611, 'discounted': 21.23}}
+ORACLE none                      {'all': {'success': 0.9609, 'depth': 0.2607, 'jerk': 185.7532, 'turns_back': 0.0122, 'stops': 0.0813, 'fluent': 0.876, 'discounted': 21.29}, 'behind': {'success': 0.9405, 'depth': 0.3104, 'jerk': 184.8816, 'turns_back': 0.0127, 'stops': 0.0717, 'fluent': 0.8651, 'discounted': 18.86}}
+ORACLE one                       {'all': {'success': 0.9717, 'depth': 0.2376, 'jerk': 168.6901, 'turns_back': 0.0573, 'stops': 0.1176, 'fluent': 0.8301, 'discounted': 22.46}, 'behind': {'success': 0.9603, 'depth': 0.2572, 'jerk': 169.207, 'turns_back': 0.0248, 'stops': 0.1198, 'fluent': 0.8333, 'discounted': 21.23}}
+ORACLE two                       {'all': {'success': 0.9697, 'depth': 0.2403, 'jerk': 172.4934, 'turns_back': 0.0312, 'stops': 0.0765, 'fluent': 0.8828, 'discounted': 22.21}, 'behind': {'success': 0.9563, 'depth': 0.2569, 'jerk': 171.667, 'turns_back': 0.0373, 'stops': 0.0705, 'fluent': 0.869, 'discounted': 21.15}}
+ORACLE oracle_3                  {'all': {'success': 0.9736, 'depth': 0.2326, 'jerk': 156.9077, 'turns_back': 0.0672, 'stops': 0.0983, 'fluent': 0.8467, 'discounted': 23.43}, 'behind': {'success': 0.9524, 'depth': 0.252, 'jerk': 157.5908, 'turns_back': 0.0583, 'stops': 0.075, 'fluent': 0.8492, 'discounted': 22.19}}
+ORACLE oracle_8                  {'all': {'success': 0.9717, 'depth': 0.2224, 'jerk': 143.8834, 'turns_back': 0.1146, 'stops': 0.1166, 'fluent': 0.8135, 'discounted': 24.15}, 'behind': {'success': 0.9683, 'depth': 0.2379, 'jerk': 146.1509, 'turns_back': 0.082, 'stops': 0.0861, 'fluent': 0.8452, 'discounted': 23.1}}
+ORACLE oracle_16                 {'all': {'success': 0.9727, 'depth': 0.2182, 'jerk': 136.2269, 'turns_back': 0.1516, 'stops': 0.1386, 'fluent': 0.79, 'discounted': 24.56}, 'behind': {'success': 0.9841, 'depth': 0.2347, 'jerk': 137.9397, 'turns_back': 0.1169, 'stops': 0.1008, 'fluent': 0.8413, 'discounted': 23.58}}
+ORACLE oracle_8_fluent           {'all': {'success': 1.0, 'depth': 0.2315, 'jerk': 146.2186, 'turns_back': 0.0, 'stops': 0.0059, 'fluent': 0.9941, 'discounted': 23.82}, 'behind': {'success': 1.0, 'depth': 0.2439, 'jerk': 148.8713, 'turns_back': 0.0, 'stops': 0.0079, 'fluent': 0.9921, 'discounted': 22.85}}
+ORACLE D4_repeated               {'all': {'success': 0.9688, 'depth': 0.2473, 'jerk': 163.5755, 'turns_back': 0.0232, 'stops': 0.0867, 'fluent': 0.8711, 'discounted': 22.44}, 'behind': {'success': 0.9524, 'depth': 0.2778, 'jerk': 163.1399, 'turns_back': 0.0167, 'stops': 0.0875, 'fluent': 0.8571, 'discounted': 20.78}}
+ORACLE D4_Q_repeated             {'all': {'success': 0.9775, 'depth': 0.2422, 'jerk': 164.8906, 'turns_back': 0.025, 'stops': 0.0889, 'fluent': 0.875, 'discounted': 22.56}, 'behind': {'success': 0.9683, 'depth': 0.2624, 'jerk': 165.1964, 'turns_back': 0.0246, 'stops': 0.0943, 'fluent': 0.8611, 'discounted': 21.23}}
+ORACLE oracle_3_repeated         {'all': {'success': 0.9736, 'depth': 0.2326, 'jerk': 156.92, 'turns_back': 0.0672, 'stops': 0.0983, 'fluent': 0.8467, 'discounted': 23.43}, 'behind': {'success': 0.9524, 'depth': 0.252, 'jerk': 157.5781, 'turns_back': 0.0583, 'stops': 0.075, 'fluent': 0.8492, 'discounted': 22.19}}
+ORACLE oracle_8_repeated         {'all': {'success': 0.9727, 'depth': 0.2225, 'jerk': 143.9066, 'turns_back': 0.1145, 'stops': 0.1165, 'fluent': 0.8145, 'discounted': 24.15}, 'behind': {'success': 0.9683, 'depth': 0.2378, 'jerk': 146.1306, 'turns_back': 0.082, 'stops': 0.0861, 'fluent': 0.8452, 'discounted': 23.1}}
+ORACLE oracle_8_fluent_repeated  {'all': {'success': 1.0, 'depth': 0.2315, 'jerk': 146.2175, 'turns_back': 0.0, 'stops': 0.0059, 'fluent': 0.9941, 'discounted': 23.82}, 'behind': {'success': 1.0, 'depth': 0.2439, 'jerk': 148.851, 'turns_back': 0.0, 'stops': 0.0079, 'fluent': 0.9921, 'discounted': 22.85}}
+ORACLE gains {"D4": {"all": {"gain": -0.113, "error": 0.092, "better": 0.194, "depth": 0.006}, "behind": {"gain": -0.45, "error": 0.256, "better": 0.155, "depth": 0.016}}, "none": {"all": {"gain": -1.269, "error": 0.151, "better": 0.197, "depth": 0.0188}, "behind": {"gain": -2.369, "error": 0.345, "better": 0.179, "depth": 0.0469}}, "one": {"all": {"gain": -0.102, "error": 0.098, "better": 0.192, "depth": -0.0043}, "behind": {"gain": 0.0, "error": 0.223, "better": 0.151, "depth": -0.0059}}, "two": {"all": {"gain": -0.347, "error": 0.114, "better": 0.37, "depth": -0.0019}, "behind": {"gain": -0.08, "error": 0.18, "better": 0.421, "depth": -0.0045}}, "oracle_3": {"all": {"gain": 0.869, "error": 0.092, "better": 0.562, "depth": -0.009}, "behind": {"gain": 0.966, "error": 0.164, "better": 0.548, "depth": -0.0094}}, "oracle_8": {"all": {"gain": 1.588, "error": 0.105, "better": 0.851, "depth": -0.0192}, "behind": {"gain": 1.872, "error": 0.201, "better": 0.833, "depth": -0.0251}}, "oracle_16": {"all": {"gain": 1.998, "error": 0.108, "better": 0.929, "depth": -0.0234}, "behind": {"gain": 2.352, "error": 0.213, "better": 0.937, "depth": -0.0278}}, "oracle_8_fluent": {"all": {"gain": 1.262, "error": 0.105, "better": 0.777, "depth": -0.011}, "behind": {"gain": 1.62, "error": 0.207, "better": 0.79, "depth": -0.0194}}, "D4_repeated": {"all": {"gain": -0.114, "error": 0.092, "better": 0.194, "depth": 0.0058}, "behind": {"gain": -0.451, "error": 0.256, "better": 0.155, "depth": 0.0153}}, "oracle_3_repeated": {"all": {"gain": 0.869, "error": 0.092, "better": 0.562, "depth": -0.009}, "behind": {"gain": 0.964, "error": 0.164, "better": 0.544, "depth": -0.0093}}, "oracle_8_repeated": {"all": {"gain": 1.588, "error": 0.105, "better": 0.85, "depth": -0.0192}, "behind": {"gain": 1.869, "error": 0.201, "better": 0.833, "depth": -0.0251}}, "oracle_8_fluent_repeated": {"all": {"gain": 1.262, "error": 0.105, "better": 0.777, "depth": -0.011}, "behind": {"gain": 1.617, "error": 0.207, "better": 0.79, "depth": -0.0194}}}
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798403783.646853 2287635 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798403783.646898 2287635 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (23 s) {'free_error_mm': 0.17548, 'free_speed_error': 0.0020035, 'rest_moved_mm': 0.028719, 'rest_speed_mm_s': 3.3916, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22117, 'opening_error_mm': 1.7939, 'held_after_close': 1.0, 'held_after_lift': 1.0, 'held_after_carry': 1.0, 'carry_error_mm': 0.34691, 'carry_error_mean_mm': 0.25956, 'carry_speed_error': 0.079776, 'carry_speed_error_mean': 0.011493, 'slip_mm': 0.70546, 'slip_mean_mm': 0.039921}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+DATA {"starts": 4592, "episodes": 36736, "transitions_of_episodes": 2635217, "simulated": 3997696, "steps": 488, "unfinished_starts_left_out": 2, "largest_difference_between_blocks": 0.0, "factor": 2.0, "seconds": 349, "seconds_with_start": 440, "per_second": 11452, "mean_return_by_candidate": [21.55, 22.54, 22.29, 22.04, 21.85, 22.07, 21.81, 21.95], "success_by_candidate": [0.968, 0.966, 0.967, 0.964, 0.976, 0.968, 0.967, 0.962], "run": {"commit": "8210b8303b9cb7a8f20b9dd273be0847a50367de", "uncommitted_code": false, "command": "far_d5.py collect", "time": "2026-12-28 05:43:43"}}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d5.py:438: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  hist.append((round(float(l), 4), r['regret'], r['rmse']))
+LEARN E1 epoch 42 test {'all': {'rmse': 4.5722, 'regret': 1.8594, 'spearman': 0.1897, 'top1': 0.1866, 'better_than_none': 0.5011, 'chosen_return': 22.6247, 'gain_over_none': 1.0502, 'corr_of_differences': 0.2752, 'gain_over_Q_of_kind': -0.2189, 'error': 0.1733, 'room': 1.6404, 'share_of_room': -0.1334}, 'behind': {'rmse': 5.4885, 'regret': 1.7038, 'spearman': 0.3062, 'top1': 0.1652, 'better_than_none': 0.6522, 'chosen_return': 21.7334, 'gain_over_none': 2.3477, 'corr_of_differences': 0.3849, 'gain_over_Q_of_kind': -0.0227, 'error': 0.177, 'room': 1.681, 'share_of_room': -0.0135}} mean, sd of five {'regret': [1.84, 0.053], 'gain_over_Q_of_kind': [-0.2, 0.053], 'spearman': [0.182, 0.011], 'top1': [0.18, 0.013], 'rmse': [4.584, 0.063]} {'regret': [1.736, 0.203], 'gain_over_Q_of_kind': [-0.055, 0.203], 'spearman': [0.287, 0.017], 'top1': [0.176, 0.023], 'rmse': [5.463, 0.064]}
+LEARN E2 epoch 23 test {'all': {'rmse': 4.5851, 'regret': 1.8423, 'spearman': 0.183, 'top1': 0.167, 'better_than_none': 0.4967, 'chosen_return': 22.6417, 'gain_over_none': 1.0672, 'corr_of_differences': 0.2715, 'gain_over_Q_of_kind': -0.2019, 'error': 0.1918, 'room': 1.6404, 'share_of_room': -0.1231}, 'behind': {'rmse': 5.615, 'regret': 1.7243, 'spearman': 0.2733, 'top1': 0.1565, 'better_than_none': 0.6348, 'chosen_return': 21.7128, 'gain_over_none': 2.3272, 'corr_of_differences': 0.3769, 'gain_over_Q_of_kind': -0.0433, 'error': 0.4829, 'room': 1.681, 'share_of_room': -0.0257}} mean, sd of five {'regret': [1.821, 0.025], 'gain_over_Q_of_kind': [-0.18, 0.025], 'spearman': [0.188, 0.005], 'top1': [0.174, 0.012], 'rmse': [4.648, 0.068]} {'regret': [1.831, 0.125], 'gain_over_Q_of_kind': [-0.15, 0.125], 'spearman': [0.279, 0.013], 'top1': [0.169, 0.015], 'rmse': [5.511, 0.074]}
+LEARN E1_no_map epoch 115 test {'all': {'rmse': 5.2285, 'regret': 2.1114, 'spearman': 0.1295, 'top1': 0.1649, 'better_than_none': 0.5857, 'chosen_return': 22.3726, 'gain_over_none': 0.7981, 'corr_of_differences': 0.0949, 'gain_over_Q_of_kind': -0.471, 'error': 0.177, 'room': 1.6404, 'share_of_room': -0.2871}, 'behind': {'rmse': 6.0992, 'regret': 2.5049, 'spearman': 0.1673, 'top1': 0.1826, 'better_than_none': 0.5913, 'chosen_return': 20.9322, 'gain_over_none': 1.5465, 'corr_of_differences': 0.0906, 'gain_over_Q_of_kind': -0.8239, 'error': 0.3141, 'room': 1.681, 'share_of_room': -0.4901}} mean, sd of five {'regret': [2.008, 0.072], 'gain_over_Q_of_kind': [-0.367, 0.072], 'spearman': [0.14, 0.01], 'top1': [0.158, 0.01], 'rmse': [5.213, 0.118]} {'regret': [2.399, 0.262], 'gain_over_Q_of_kind': [-0.718, 0.262], 'spearman': [0.16, 0.026], 'top1': [0.157, 0.025], 'rmse': [6.109, 0.106]}
+LEARN E2_no_map epoch 150 test {'all': {'rmse': 5.8712, 'regret': 1.9916, 'spearman': 0.0922, 'top1': 0.1627, 'better_than_none': 0.5249, 'chosen_return': 22.4924, 'gain_over_none': 0.9179, 'corr_of_differences': 0.1101, 'gain_over_Q_of_kind': -0.3512, 'error': 0.1956, 'room': 1.6404, 'share_of_room': -0.2141}, 'behind': {'rmse': 6.589, 'regret': 2.6286, 'spearman': 0.0787, 'top1': 0.113, 'better_than_none': 0.5826, 'chosen_return': 20.8086, 'gain_over_none': 1.4229, 'corr_of_differences': 0.0899, 'gain_over_Q_of_kind': -0.9475, 'error': 0.4894, 'room': 1.681, 'share_of_room': -0.5636}} mean, sd of five {'regret': [1.992, 0.083], 'gain_over_Q_of_kind': [-0.351, 0.083], 'spearman': [0.147, 0.035], 'top1': [0.167, 0.009], 'rmse': [5.429, 0.324]} {'regret': [2.379, 0.256], 'gain_over_Q_of_kind': [-0.698, 0.256], 'spearman': [0.169, 0.058], 'top1': [0.151, 0.023], 'rmse': [6.288, 0.22]}
+LEARN reference: Q(s, kind) {'regret': 1.6404, 'spearman': 0.2, 'top1': 0.1497, 'better_than_none': 0.538, 'chosen_return': 22.8436, 'gain_over_none': 1.2691, 'corr_of_differences': 0.1511, 'gain_over_Q_of_kind': 0.0, 'error': 0.0, 'room': 1.6404, 'share_of_room': 0.0} {'regret': 1.681, 'spearman': 0.2313, 'top1': 0.1913, 'better_than_none': 0.5913, 'chosen_return': 21.7561, 'gain_over_none': 2.3704, 'corr_of_differences': 0.1838, 'gain_over_Q_of_kind': 0.0, 'error': 0.0, 'room': 1.681, 'share_of_room': 0.0} D4 {'regret': 1.7471, 'spearman': 0.0237, 'top1': 0.1649, 'better_than_none': 0.4187, 'chosen_return': 22.7369, 'gain_over_none': 1.1624, 'corr_of_differences': 0.0516, 'gain_over_Q_of_kind': -0.1066, 'error': 0.1608, 'room': 1.6404, 'share_of_room': -0.065} curve {'0.125': {'regret': 1.883, 'spearman': 0.179, 'gain_over_Q_of_kind': -0.242}, '0.25': {'regret': 1.895, 'spearman': 0.169, 'gain_over_Q_of_kind': -0.255}, '0.5': {'regret': 1.8, 'spearman': 0.17, 'gain_over_Q_of_kind': -0.16}, '1.0': {'regret': 1.825, 'spearman': 0.185, 'gain_over_Q_of_kind': -0.184}} 181 s
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798404409.201443 2288406 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798404409.201485 2288406 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (23 s) {'free_error_mm': 0.17548, 'free_speed_error': 0.0020012, 'rest_moved_mm': 0.01702, 'rest_speed_mm_s': 3.3442, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22186, 'opening_error_mm': 1.7935, 'held_after_close': 1.0, 'held_after_lift': 0.99951, 'held_after_carry': 0.99927, 'carry_error_mm': 0.34826, 'carry_error_mean_mm': 0.25954, 'carry_speed_error': 0.083049, 'carry_speed_error_mean': 0.012103, 'slip_mm': 0.66161, 'slip_mean_mm': 0.044787}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+FINAL candidates slice(0, 4, None) 192 s
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+FINAL candidates slice(4, 8, None) 309 s
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+FINAL online 428 s
+FINAL D3G            {'all': {'success': 0.9727, 'depth': 0.2598, 'jerk': 181.968, 'hold_speed': 0.3567, 'turns_back': 0.0146, 'stops': 0.0703, 'fluent': 0.8965, 'discounted': 21.74}, 'behind': {'success': 0.975, 'depth': 0.3073, 'jerk': 185.747, 'hold_speed': 0.4013, 'turns_back': 0.0119, 'stops': 0.0632, 'fluent': 0.9017, 'discounted': 19.55}}
+FINAL D4_stage9      {'all': {'success': 0.9717, 'depth': 0.2495, 'jerk': 164.0386, 'hold_speed': 0.359, 'turns_back': 0.0206, 'stops': 0.0849, 'fluent': 0.8818, 'discounted': 22.39}, 'behind': {'success': 0.9692, 'depth': 0.2826, 'jerk': 170.8292, 'hold_speed': 0.3906, 'turns_back': 0.0219, 'stops': 0.0736, 'fluent': 0.8863, 'discounted': 20.59}}
+FINAL none           {'all': {'success': 0.9707, 'depth': 0.2624, 'jerk': 186.2539, 'hold_speed': 0.3689, 'turns_back': 0.0101, 'stops': 0.0719, 'fluent': 0.896, 'discounted': 21.52}, 'behind': {'success': 0.975, 'depth': 0.3083, 'jerk': 188.5556, 'hold_speed': 0.4043, 'turns_back': 0.0138, 'stops': 0.0692, 'fluent': 0.8998, 'discounted': 19.34}}
+FINAL one            {'all': {'success': 0.9673, 'depth': 0.2386, 'jerk': 168.0525, 'hold_speed': 0.3498, 'turns_back': 0.054, 'stops': 0.1176, 'fluent': 0.8379, 'discounted': 22.37}, 'behind': {'success': 0.9653, 'depth': 0.2584, 'jerk': 174.8942, 'hold_speed': 0.3846, 'turns_back': 0.014, 'stops': 0.0758, 'fluent': 0.8882, 'discounted': 21.03}}
+FINAL two            {'all': {'success': 0.9746, 'depth': 0.2414, 'jerk': 171.928, 'hold_speed': 0.3583, 'turns_back': 0.0235, 'stops': 0.0731, 'fluent': 0.8911, 'discounted': 22.27}, 'behind': {'success': 0.9769, 'depth': 0.2597, 'jerk': 175.2451, 'hold_speed': 0.387, 'turns_back': 0.0217, 'stops': 0.0789, 'fluent': 0.8863, 'discounted': 21.03}}
+FINAL D4             {'all': {'success': 0.9712, 'depth': 0.2496, 'jerk': 163.6861, 'hold_speed': 0.3589, 'turns_back': 0.0191, 'stops': 0.0825, 'fluent': 0.8843, 'discounted': 22.4}, 'behind': {'success': 0.9672, 'depth': 0.2819, 'jerk': 170.1106, 'hold_speed': 0.391, 'turns_back': 0.0159, 'stops': 0.0637, 'fluent': 0.8979, 'discounted': 20.62}}
+FINAL D4_Q           {'all': {'success': 0.9746, 'depth': 0.242, 'jerk': 163.5342, 'hold_speed': 0.3568, 'turns_back': 0.0245, 'stops': 0.0837, 'fluent': 0.8848, 'discounted': 22.67}, 'behind': {'success': 0.975, 'depth': 0.2638, 'jerk': 170.5988, 'hold_speed': 0.3875, 'turns_back': 0.0099, 'stops': 0.0593, 'fluent': 0.9114, 'discounted': 21.3}}
+FINAL D5_E1          {'all': {'success': 0.9688, 'depth': 0.2408, 'jerk': 166.3438, 'hold_speed': 0.3528, 'turns_back': 0.0161, 'stops': 0.0736, 'fluent': 0.8906, 'discounted': 22.55}, 'behind': {'success': 0.9653, 'depth': 0.2529, 'jerk': 171.9132, 'hold_speed': 0.3741, 'turns_back': 0.018, 'stops': 0.0758, 'fluent': 0.8844, 'discounted': 21.45}}
+FINAL D5_E2          {'all': {'success': 0.9771, 'depth': 0.2408, 'jerk': 165.9609, 'hold_speed': 0.3526, 'turns_back': 0.0125, 'stops': 0.0725, 'fluent': 0.9023, 'discounted': 22.63}, 'behind': {'success': 0.975, 'depth': 0.2538, 'jerk': 173.874, 'hold_speed': 0.373, 'turns_back': 0.0099, 'stops': 0.0731, 'fluent': 0.9017, 'discounted': 21.41}}
+FINAL D5_E1_no_map   {'all': {'success': 0.9761, 'depth': 0.2527, 'jerk': 167.6676, 'hold_speed': 0.3564, 'turns_back': 0.0315, 'stops': 0.084, 'fluent': 0.8799, 'discounted': 22.01}, 'behind': {'success': 0.975, 'depth': 0.2869, 'jerk': 175.4539, 'hold_speed': 0.3864, 'turns_back': 0.0336, 'stops': 0.0791, 'fluent': 0.8786, 'discounted': 19.98}}
+FINAL D5_E2_no_map   {'all': {'success': 0.9717, 'depth': 0.2515, 'jerk': 169.1387, 'hold_speed': 0.358, 'turns_back': 0.0261, 'stops': 0.0859, 'fluent': 0.874, 'discounted': 21.96}, 'behind': {'success': 0.973, 'depth': 0.2779, 'jerk': 175.8166, 'hold_speed': 0.3859, 'turns_back': 0.0257, 'stops': 0.0792, 'fluent': 0.8805, 'discounted': 20.29}}
+FINAL oracle_3       {'all': {'success': 0.978, 'depth': 0.2332, 'jerk': 157.0094, 'hold_speed': 0.3478, 'turns_back': 0.0579, 'stops': 0.0969, 'fluent': 0.8647, 'discounted': 23.48}, 'behind': {'success': 0.9788, 'depth': 0.2543, 'jerk': 164.4153, 'hold_speed': 0.3768, 'turns_back': 0.0295, 'stops': 0.0669, 'fluent': 0.9017, 'discounted': 22.17}}
+FINAL oracle_8       {'all': {'success': 0.978, 'depth': 0.2236, 'jerk': 144.6112, 'hold_speed': 0.336, 'turns_back': 0.0934, 'stops': 0.1048, 'fluent': 0.8384, 'discounted': 24.19}, 'behind': {'success': 0.9827, 'depth': 0.2394, 'jerk': 150.8739, 'hold_speed': 0.3651, 'turns_back': 0.0549, 'stops': 0.0784, 'fluent': 0.8844, 'discounted': 23.2}}
+FINAL D4_online      {'all': {'success': 0.9653, 'depth': 0.2489, 'jerk': 164.1401, 'hold_speed': 0.3583, 'turns_back': 0.0207, 'stops': 0.0824, 'fluent': 0.8779, 'discounted': 22.38}, 'behind': {'success': 0.9595, 'depth': 0.2814, 'jerk': 170.6513, 'hold_speed': 0.3914, 'turns_back': 0.0181, 'stops': 0.0743, 'fluent': 0.8805, 'discounted': 20.56}}
+FINAL D4_Q_online    {'all': {'success': 0.9795, 'depth': 0.2428, 'jerk': 164.2551, 'hold_speed': 0.357, 'turns_back': 0.0244, 'stops': 0.0818, 'fluent': 0.8911, 'discounted': 22.66}, 'behind': {'success': 0.9807, 'depth': 0.2645, 'jerk': 171.5932, 'hold_speed': 0.3871, 'turns_back': 0.0098, 'stops': 0.0589, 'fluent': 0.9171, 'discounted': 21.28}}
+FINAL D5_E1_online   {'all': {'success': 0.9717, 'depth': 0.2402, 'jerk': 166.2838, 'hold_speed': 0.3523, 'turns_back': 0.0171, 'stops': 0.0704, 'fluent': 0.895, 'discounted': 22.58}, 'behind': {'success': 0.9557, 'depth': 0.2528, 'jerk': 173.5063, 'hold_speed': 0.3751, 'turns_back': 0.0181, 'stops': 0.0645, 'fluent': 0.8844, 'discounted': 21.42}}
+FINAL D5_E2_online   {'all': {'success': 0.9751, 'depth': 0.2409, 'jerk': 166.5932, 'hold_speed': 0.351, 'turns_back': 0.0125, 'stops': 0.0721, 'fluent': 0.9019, 'discounted': 22.63}, 'behind': {'success': 0.975, 'depth': 0.2553, 'jerk': 175.5239, 'hold_speed': 0.3728, 'turns_back': 0.0119, 'stops': 0.0672, 'fluent': 0.9075, 'discounted': 21.33}}
+FINAL gain_over_Q_of_kind {"D3G": {"all": {"gain": -0.931, "error": 0.1, "better": 0.386, "depth": 0.0181}, "behind": {"gain": -1.754, "error": 0.195, "better": 0.322, "depth": 0.0447}}, "D4_stage9": {"all": {"gain": -0.279, "error": 0.069, "better": 0.471, "depth": 0.0078}, "behind": {"gain": -0.711, "error": 0.172, "better": 0.408, "depth": 0.0189}}, "none": {"all": {"gain": -1.143, "error": 0.089, "better": 0.201, "depth": 0.0202}, "behind": {"gain": -1.959, "error": 0.205, "better": 0.164, "depth": 0.0452}}, "one": {"all": {"gain": -0.294, "error": 0.079, "better": 0.174, "depth": -0.0036}, "behind": {"gain": -0.275, "error": 0.162, "better": 0.156, "depth": -0.0053}}, "two": {"all": {"gain": -0.393, "error": 0.084, "better": 0.347, "depth": -0.0009}, "behind": {"gain": -0.272, "error": 0.149, "better": 0.38, "depth": -0.0038}}, "D4": {"all": {"gain": -0.265, "error": 0.072, "better": 0.192, "depth": 0.0075}, "behind": {"gain": -0.685, "error": 0.171, "better": 0.139, "depth": 0.0185}}, "D5_E1": {"all": {"gain": -0.12, "error": 0.089, "better": 0.357, "depth": -0.001}, "behind": {"gain": 0.143, "error": 0.18, "better": 0.397, "depth": -0.0098}}, "D5_E2": {"all": {"gain": -0.033, "error": 0.079, "better": 0.362, "depth": -0.0011}, "behind": {"gain": 0.112, "error": 0.177, "better": 0.385, "depth": -0.0092}}, "D5_E1_no_map": {"all": {"gain": -0.659, "error": 0.105, "better": 0.363, "depth": 0.0105}, "behind": {"gain": -1.326, "error": 0.259, "better": 0.299, "depth": 0.0227}}, "D5_E2_no_map": {"all": {"gain": -0.705, "error": 0.103, "better": 0.367, "depth": 0.0087}, "behind": {"gain": -1.008, "error": 0.254, "better": 0.356, "depth": 0.0131}}, "oracle_3": {"all": {"gain": 0.818, "error": 0.063, "better": 0.541, "depth": -0.0088}, "behind": {"gain": 0.87, "error": 0.107, "better": 0.513, "depth": -0.0094}}, "oracle_8": {"all": {"gain": 1.523, "error": 0.075, "better": 0.832, "depth": -0.0182}, "behind": {"gain": 1.894, "error": 0.157, "better": 0.811, "depth": -0.0241}}, "D4_online": {"all": {"gain": -0.279, "error": 0.073, "better": 0.477, "depth": 0.0074}, "behind": {"gain": -0.72, "error": 0.181, "better": 0.422, "depth": 0.0188}}, "D5_E1_online": {"all": {"gain": -0.084, "error": 0.091, "better": 0.48, "depth": -0.0021}, "behind": {"gain": 0.146, "error": 0.181, "better": 0.516, "depth": -0.0107}}, "D5_E2_online": {"all": {"gain": -0.032, "error": 0.084, "better": 0.442, "depth": -0.0017}, "behind": {"gain": 0.052, "error": 0.189, "better": 0.484, "depth": -0.0098}}}
+FINAL gain_over_D3G {"D4_stage9": {"all": {"gain": 0.651, "error": 0.094, "better": 0.568, "depth": -0.0106}, "behind": {"gain": 1.042, "error": 0.182, "better": 0.586, "depth": -0.0258}}, "D4": {"all": {"gain": 0.665, "error": 0.094, "better": 0.568, "depth": -0.0106}, "behind": {"gain": 1.068, "error": 0.182, "better": 0.588, "depth": -0.026}}, "D4_Q": {"all": {"gain": 0.931, "error": 0.1, "better": 0.614, "depth": -0.0181}, "behind": {"gain": 1.754, "error": 0.195, "better": 0.678, "depth": -0.0447}}, "D5_E1": {"all": {"gain": 0.811, "error": 0.113, "better": 0.603, "depth": -0.0192}, "behind": {"gain": 1.896, "error": 0.221, "better": 0.707, "depth": -0.0546}}, "D5_E2": {"all": {"gain": 0.898, "error": 0.105, "better": 0.604, "depth": -0.0192}, "behind": {"gain": 1.865, "error": 0.216, "better": 0.696, "depth": -0.0538}}, "D5_E1_no_map": {"all": {"gain": 0.271, "error": 0.113, "better": 0.544, "depth": -0.0075}, "behind": {"gain": 0.428, "error": 0.263, "better": 0.559, "depth": -0.0211}}, "D5_E2_no_map": {"all": {"gain": 0.226, "error": 0.122, "better": 0.544, "depth": -0.0092}, "behind": {"gain": 0.746, "error": 0.254, "better": 0.586, "depth": -0.0307}}, "D4_online": {"all": {"gain": 0.646, "error": 0.095, "better": 0.569, "depth": -0.0102}, "behind": {"gain": 1.007, "error": 0.191, "better": 0.58, "depth": -0.0256}}, "D4_Q_online": {"all": {"gain": 0.925, "error": 0.099, "better": 0.609, "depth": -0.0176}, "behind": {"gain": 1.726, "error": 0.194, "better": 0.667, "depth": -0.0439}}, "D5_E1_online": {"all": {"gain": 0.841, "error": 0.112, "better": 0.61, "depth": -0.0196}, "behind": {"gain": 1.873, "error": 0.221, "better": 0.705, "depth": -0.0547}}, "D5_E2_online": {"all": {"gain": 0.893, "error": 0.106, "better": 0.615, "depth": -0.0192}, "behind": {"gain": 1.778, "error": 0.226, "better": 0.717, "depth": -0.0534}}}
+FINAL judge {"E1": {"all": {"rmse": 4.6864, "regret": 1.6431, "spearman": 0.2199, "top1": 0.2036, "better_than_none": 0.5415, "chosen_return": 22.5467, "gain_over_none": 1.0232, "corr_of_differences": 0.2649, "gain_over_Q_of_kind": -0.1197, "error": 0.0887, "room": 1.5234, "share_of_room": -0.0786}, "front": {"rmse": 3.4216, "regret": 1.5306, "spearman": 0.1326, "top1": 0.1561, "better_than_none": 0.4566, "chosen_return": 23.3112, "gain_over_none": 0.3091, "corr_of_differences": 0.0929, "gain_over_Q_of_kind": -0.2656, "error": 0.1265, "room": 1.265, "share_of_room": -0.21}, "side": {"rmse": 4.9438, "regret": 1.6455, "spearman": 0.2181, "top1": 0.2089, "better_than_none": 0.5168, "chosen_return": 22.7199, "gain_over_none": 0.8359, "corr_of_differences": 0.2438, "gain_over_Q_of_kind": -0.1797, "error": 0.1397, "room": 1.4659, "share_of_room": -0.1226}, "behind": {"rmse": 5.2337, "regret": 1.7511, "spearman": 0.3107, "top1": 0.2408, "better_than_none": 0.6744, "chosen_return": 21.4454, "gain_over_none": 2.102, "corr_of_differences": 0.3406, "gain_over_Q_of_kind": 0.1429, "error": 0.1805, "room": 1.8939, "share_of_room": 0.0754}}, "E2": {"all": {"rmse": 4.6487, "regret": 1.5559, "spearman": 0.2193, "top1": 0.2051, "better_than_none": 0.5488, "chosen_return": 22.6339, "gain_over_none": 1.1104, "corr_of_differences": 0.2773, "gain_over_Q_of_kind": -0.0325, "error": 0.0794, "room": 1.5234, "share_of_room": -0.0213}, "front": {"rmse": 3.4867, "regret": 1.4478, "spearman": 0.1383, "top1": 0.1734, "better_than_none": 0.4644, "chosen_return": 23.3941, "gain_over_none": 0.3919, "corr_of_differences": 0.1027, "gain_over_Q_of_kind": -0.1828, "error": 0.103, "room": 1.265, "share_of_room": -0.1445}, "side": {"rmse": 4.883, "regret": 1.4954, "spearman": 0.2168, "top1": 0.2119, "better_than_none": 0.5347, "chosen_return": 22.87, "gain_over_none": 0.986, "corr_of_differences": 0.2536, "gain_over_Q_of_kind": -0.0295, "error": 0.1218, "room": 1.4659, "share_of_room": -0.0201}, "behind": {"rmse": 5.1689, "regret": 1.782, "spearman": 0.305, "top1": 0.2235, "better_than_none": 0.6609, "chosen_return": 21.4144, "gain_over_none": 2.071, "corr_of_differences": 0.3589, "gain_over_Q_of_kind": 0.1119, "error": 0.1769, "room": 1.8939, "share_of_room": 0.0591}}, "E1_no_map": {"all": {"rmse": 5.371, "regret": 2.1828, "spearman": 0.1019, "top1": 0.1504, "better_than_none": 0.5386, "chosen_return": 22.0071, "gain_over_none": 0.4836, "corr_of_differences": 0.0464, "gain_over_Q_of_kind": -0.6593, "error": 0.1047, "room": 1.5234, "share_of_room": -0.4328}, "front": {"rmse": 4.2558, "regret": 1.6076, "spearman": 0.1265, "top1": 0.1464, "better_than_none": 0.5549, "chosen_return": 23.2342, "gain_over_none": 0.232, "corr_of_differences": 0.0631, "gain_over_Q_of_kind": -0.3426, "error": 0.1411, "room": 1.265, "share_of_room": -0.2709}, "side": {"rmse": 5.5267, "regret": 1.9455, "spearman": 0.1241, "top1": 0.1584, "better_than_none": 0.5396, "chosen_return": 22.4199, "gain_over_none": 0.536, "corr_of_differences": 0.0626, "gain_over_Q_of_kind": -0.4796, "error": 0.1475, "room": 1.4659, "share_of_room": -0.3272}, "behind": {"rmse": 6.0234, "regret": 3.2197, "spearman": 0.034, "top1": 0.1387, "better_than_none": 0.5202, "chosen_return": 19.9767, "gain_over_none": 0.6333, "corr_of_differences": 0.0154, "gain_over_Q_of_kind": -1.3258, "error": 0.2594, "room": 1.8939, "share_of_room": -0.7}}, "E2_no_map": {"all": {"rmse": 6.2546, "regret": 2.2279, "spearman": 0.0843, "top1": 0.1587, "better_than_none": 0.5024, "chosen_return": 21.962, "gain_over_none": 0.4384, "corr_of_differences": 0.0553, "gain_over_Q_of_kind": -0.7045, "error": 0.1035, "room": 1.5234, "share_of_room": -0.4625}, "front": {"rmse": 5.3372, "regret": 1.801, "spearman": 0.1142, "top1": 0.1387, "better_than_none": 0.4971, "chosen_return": 23.0409, "gain_over_none": 0.0387, "corr_of_differences": 0.0361, "gain_over_Q_of_kind": -0.536, "error": 0.1636, "room": 1.265, "share_of_room": -0.4237}, "side": {"rmse": 6.4125, "regret": 2.1012, "spearman": 0.0697, "top1": 0.1663, "better_than_none": 0.4871, "chosen_return": 22.2642, "gain_over_none": 0.3803, "corr_of_differences": 0.0618, "gain_over_Q_of_kind": -0.6353, "error": 0.1413, "room": 1.4659, "share_of_room": -0.4334}, "behind": {"rmse": 6.7721, "regret": 2.9017, "spearman": 0.0829, "top1": 0.1638, "better_than_none": 0.5376, "chosen_return": 20.2948, "gain_over_none": 0.9514, "corr_of_differences": 0.0535, "gain_over_Q_of_kind": -1.0077, "error": 0.2537, "room": 1.8939, "share_of_room": -0.5321}}}
+FINAL online_picks_the_same [1.0, 1.0, 1.0, 1.0]
+FINAL online_against_collected {"D4": {"return_typical_difference": 0.0587, "mean": -0.019, "other_success": 0.0244}, "D4_Q": {"return_typical_difference": 0.046, "mean": -0.006, "other_success": 0.0215}, "D5_E1": {"return_typical_difference": 0.0751, "mean": 0.03, "other_success": 0.0254}, "D5_E2": {"return_typical_difference": 0.0737, "mean": -0.006, "other_success": 0.0205}}
+FINAL common_success {"starts": 1855, "D3G": {"all": {"depth": 0.2584, "jerk": 182.0}, "behind": {"depth": 0.3068, "jerk": 185.7}}, "D4_online": {"all": {"depth": 0.2483, "jerk": 163.5}, "behind": {"depth": 0.2816, "jerk": 170.2}}, "D4_Q_online": {"all": {"depth": 0.2411, "jerk": 163.5}, "behind": {"depth": 0.2618, "jerk": 171.2}}, "D5_E1_online": {"all": {"depth": 0.2388, "jerk": 165.5}, "behind": {"depth": 0.2509, "jerk": 172.4}}, "D5_E2_online": {"all": {"depth": 0.2393, "jerk": 165.7}, "behind": {"depth": 0.2527, "jerk": 174.1}}}
+FINAL inference_ms {"cuda:0": {"median": 0.277, "p99": 0.458}, "cpu": {"median": 0.211, "p99": 0.277}}
+FINAL same_candidates_in_both_halves {"policy": 0.0, "via": 0.0, "decoded": 0.0, "pi": 0.0, "q": 0.0, "raw": 0.0}
+FINAL chosen {"D4": {"all": [0.46, 0.54, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "front": [0.472, 0.528, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "side": [0.453, 0.547, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "behind": [0.461, 0.539, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "D4_Q": {"all": [0.268, 0.592, 0.14, 0.0, 0.0, 0.0, 0.0, 0.0], "front": [0.216, 0.622, 0.162, 0.0, 0.0, 0.0, 0.0, 0.0], "side": [0.297, 0.551, 0.151, 0.0, 0.0, 0.0, 0.0, 0.0], "behind": [0.264, 0.64, 0.096, 0.0, 0.0, 0.0, 0.0, 0.0]}, "D5_E1": {"all": [0.231, 0.069, 0.076, 0.127, 0.106, 0.144, 0.103, 0.145], "front": [0.316, 0.054, 0.062, 0.112, 0.098, 0.129, 0.087, 0.143], "side": [0.247, 0.06, 0.073, 0.112, 0.111, 0.139, 0.104, 0.154], "behind": [0.116, 0.1, 0.094, 0.171, 0.104, 0.168, 0.118, 0.129]}, "D5_E2": {"all": [0.228, 0.063, 0.106, 0.121, 0.131, 0.113, 0.117, 0.12], "front": [0.304, 0.081, 0.092, 0.102, 0.121, 0.108, 0.108, 0.083], "side": [0.249, 0.051, 0.096, 0.12, 0.138, 0.101, 0.115, 0.131], "behind": [0.11, 0.069, 0.141, 0.143, 0.127, 0.143, 0.131, 0.137]}, "D5_E1_no_map": {"all": [0.119, 0.071, 0.107, 0.133, 0.147, 0.131, 0.15, 0.142], "front": [0.089, 0.069, 0.148, 0.123, 0.15, 0.131, 0.156, 0.133], "side": [0.112, 0.083, 0.107, 0.135, 0.151, 0.124, 0.16, 0.128], "behind": [0.164, 0.048, 0.066, 0.139, 0.137, 0.145, 0.125, 0.177]}, "D5_E2_no_map": {"all": [0.175, 0.047, 0.089, 0.134, 0.146, 0.132, 0.151, 0.125], "front": [0.181, 0.058, 0.083, 0.139, 0.156, 0.118, 0.15, 0.116], "side": [0.186, 0.039, 0.089, 0.128, 0.144, 0.136, 0.152, 0.127], "behind": [0.146, 0.052, 0.096, 0.143, 0.143, 0.139, 0.15, 0.131]}, "oracle_3": {"all": [0.301, 0.393, 0.306, 0.0, 0.0, 0.0, 0.0, 0.0], "front": [0.331, 0.389, 0.279, 0.0, 0.0, 0.0, 0.0, 0.0], "side": [0.303, 0.38, 0.317, 0.0, 0.0, 0.0, 0.0, 0.0], "behind": [0.268, 0.422, 0.31, 0.0, 0.0, 0.0, 0.0, 0.0]}, "oracle_8": {"all": [0.131, 0.132, 0.098, 0.141, 0.11, 0.138, 0.113, 0.138], "front": [0.141, 0.116, 0.073, 0.148, 0.121, 0.154, 0.119, 0.127], "side": [0.14, 0.128, 0.108, 0.131, 0.104, 0.144, 0.11, 0.137], "behind": [0.104, 0.156, 0.102, 0.154, 0.11, 0.11, 0.112, 0.152]}}
