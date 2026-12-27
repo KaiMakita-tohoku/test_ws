@@ -189,6 +189,8 @@ def main():
     ap.add_argument('--tag', default='_F1', help='of the file in results/ep to compare with')
     ap.add_argument('--episodes', type=int, default=2048)
     ap.add_argument('--scenes', nargs='*')
+    ap.add_argument('--hand', help='D4 before its training (far_pre4.WAYS): via states set by hand, shown as crosses')
+    ap.add_argument('--lanes', nargs='*', default=[], help='name=episode: these instead of the automatic choice')
     ap.add_argument('--set', nargs='*', default=['depart="front"'])
     a = ap.parse_args()
     import imageio.v2 as imageio
@@ -198,12 +200,17 @@ def main():
     label, path = a.run.split('=', 1) if '=' in a.run else (a.run, None)
     out = FE.OUT / 'videos_isaac' / a.name
     c = FE.cfg_of(label, path, {**LEVELS[a.level], 'num_envs': a.episodes, 'seed': FE.SEED, **parse_set(a.set)})
+    if a.hand:
+        import far_pre4
+        c = far_pre4.settings(num_envs=a.episodes)
     import sim
     back = sim.PhysicsBackend(c, camera=hook)
     far_check.run(back, c)
     assert not out.exists(), f'{out} exists: videos are not overwritten'
 
     def fresh():
+        if a.hand:
+            return far_pre4.ready(c, back, a.hand)
         e = FarEnv(c, FE.DEV, back, record=True)
         e.gen.manual_seed(FE.SEED)
         return e, FE.method(e, label, path)
@@ -217,11 +224,11 @@ def main():
     P = torch.stack(P, 1)
     ref = FE.EP / f'{a.level}_{label}{a.tag}.pt'
     ref = torch.load(ref, weights_only=False)['k'] if ref.exists() else None
-    lanes = {q: i for q, i in scenes(k).items() if not a.scenes or q in a.scenes}
+    lanes = {q: i for q, i in scenes(k).items() if not a.scenes or q in a.scenes} if not a.lanes else {x.split('=')[0]: int(x.split('=')[1]) for x in a.lanes}
     print('RES', lanes, flush=True)
     out.mkdir(parents=True)
     stage, font = Stage(back), {n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', n) for n in (22, 30)}
-    log = dict(run=run_info(), policy=path or label, level=a.level, seed=FE.SEED, episodes=a.episodes, conditions=asdict(c), fps=round(1 / (EVERY * c.tick)), size=[W, H], speed='real time', filmed='live PhysX state, one rollout of all environments per scene; drawn afterwards: text, path, markers', scenes={})
+    log = dict(run=run_info(), policy=path or label, via_states=a.hand and f'{a.hand}: set by hand (diagnosis), D4 is not trained', level=a.level, seed=FE.SEED, episodes=a.episodes, conditions=asdict(c), fps=round(1 / (EVERY * c.tick)), size=[W, H], speed='real time', filmed='live PhysX state, one rollout of all environments per scene; drawn afterwards: text, path, markers', scenes={})
     for name, i in lanes.items():
         t0 = time.time()
         env, fn = fresh()
@@ -299,6 +306,13 @@ def main():
                     (x, y), = project(S['mark'][m][None], eye, R)[0]
                     dr.ellipse([x - 8, y - 8, x + 8, y + 8], outline=col, width=4)
                     dr.text((x + 12, y - 28 if m == 'IR' else y + 6), m, font=font[22], fill=col)
+            if getattr(env, 'via_on', None) is not None and bool(env.via_on[i]):
+                for n_ in range(int(env.via_i[i]), int(env.via_n[i])):
+                    w_ = np.array([*env.via_p[i, n_].cpu().numpy(), p[2]])
+                    (a_, b_), dd = project(np.stack((w_, w_ + .4 * np.array([*env.via_v[i, n_].cpu().numpy(), 0.]))), eye, R)
+                    if dd.min() > .1:
+                        dr.line([a_[0] - 14, a_[1], a_[0] + 14, a_[1]], fill=(160, 60, 220, 255), width=5), dr.line([a_[0], a_[1] - 14, a_[0], a_[1] + 14], fill=(160, 60, 220, 255), width=5)
+                        dr.line([*a_, *b_], fill=(160, 60, 220, 160), width=3)
             t2 = p[:3] + np.array([v[0], v[1], v[2]]) * (.4 if q != 'follow' else .15)
             (a_, b_), dd = project(np.stack((p[:3], t2)), eye, R)
             if dd.min() > .1:
@@ -310,8 +324,8 @@ def main():
             dr.rectangle([0, 0, 1010, 26 + 38 * len(lines)], fill=(0, 0, 0, 130))
             for j, x in enumerate(lines):
                 dr.text((18, 12 + 38 * j), x, font=font[30 if j else 22], fill=(255, 255, 255))
-            dr.rectangle([0, H - 48, 1270, H], fill=(0, 0, 0, 130))
-            dr.text((18, H - 38), 'Isaac Sim, live physics, real time. Line: path so far (blue slow, orange fast), red: velocity', font=font[22], fill=(255, 255, 255))
+            dr.rectangle([0, H - 48, 1270 + 620 * bool(a.hand), H], fill=(0, 0, 0, 130))
+            dr.text((18, H - 38), 'Isaac Sim, live physics, real time. Line: path so far (blue slow, orange fast), red: velocity' + (', purple: via states held (set by hand)' if a.hand else ''), font=font[22], fill=(255, 255, 255))
 
         def ended(info, lane):
             r = int(info['reason'][lane])
