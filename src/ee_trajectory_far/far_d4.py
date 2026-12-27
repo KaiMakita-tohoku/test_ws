@@ -452,8 +452,9 @@ class Learner:
         self.trace = None                                                   # a list: every step of the update is written into it (diagnosis)
         self.buf = []
 
-    def act(self, env, learn=True):
-        o = env.get_observations()
+    def act(self, env, learn=True, o=None):
+        """o: the observation env.step() returned (the same as env.get_observations(), not computed twice)."""
+        o = env.get_observations() if o is None else o
         row = dict(on=env.decide & self.two)
         if self.two:
             D = self.actor.global_dist(o)

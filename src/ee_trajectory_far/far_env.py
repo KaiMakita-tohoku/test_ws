@@ -102,7 +102,12 @@ class FarEnv:
 
     # ------------------------------------------------------------------ scenes
     def _u(self, lo, hi, *s):
-        return lo + (hi - lo) * torch.rand(self.N, *s, generator=self.gen, device=self.device)
+        return lo + (hi - lo) * self._same(torch.rand(self.N // self.tiles, *s, generator=self.gen, device=self.device))
+
+    tiles = 1                                                               # > 1: the lanes are this many copies of the same starts (far_fast.evaluate_together)
+
+    def _same(self, x):
+        return x if self.tiles == 1 else x.repeat(self.tiles, *([1] * (x.dim() - 1)))
 
     def _new_scene(self):
         c, N, dev = self.cfg, self.N, self.device
@@ -110,7 +115,7 @@ class FarEnv:
         s['top'], s['tyaw'], s['centre'] = self._u(*c.table_h), self._u(-math.pi, math.pi), self._u(-.2, .2, 2)
         ar = torch.arange(N, device=dev)
         depth = torch.maximum(self._u(*c.obj_edge), s['d'] / 2 + .005)
-        side = torch.randint(4, (N,), generator=self.gen, device=dev)
+        side = self._same(torch.randint(4, (N // self.tiles,), generator=self.gen, device=dev))
         ax, sg = side % 2, torch.where(side < 2, -1., 1.)
         along = (s['half'][ar, 1 - ax] - depth).clamp_min(0) * self._u(-1, 1)
         near = (s['half'][ar, 1 - ax] - torch.maximum(self._u(*c.obj_edge), s['d'] / 2 + .005)) * torch.where(self._u(0, 1) < .5, -1., 1.)

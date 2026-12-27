@@ -49,7 +49,7 @@ class PhysicsBackend:
         c, N = cfg, cfg.num_envs
         rand = c.flags()['rand_scene']
         gen = torch.Generator().manual_seed(c.seed + 77)
-        f = lambda r, on=rand: r[0] + (r[1] - r[0]) * torch.rand(N, generator=gen) if on else torch.full((N,), sum(r) / 2)
+        f = lambda r, on=rand: r[0] + (r[1] - r[0]) * self._draw(N, gen) if on else torch.full((N,), sum(r) / 2)
         dims = dict(half=torch.stack((f(c.table_w), f(c.table_d)), -1) / 2, thick=f(c.table_t), d=f(c.obj_d), h=f(c.obj_h),
                     m=f(c.obj_m) if (rand or c.random_physics) else torch.full((N,), 0.1))
         self.dims = {k: v.to(self.device) for k, v in dims.items()}
@@ -117,6 +117,10 @@ class PhysicsBackend:
             self.scene.update(self.dt)
         self._read()
         self._self_check()
+
+    def _draw(self, N, gen):
+        """Uniform numbers for the sizes of tables and objects (hook of ee_trajectory_far/far_fast.py)."""
+        return torch.rand(N, generator=gen)
 
     def _log(self, event, **kw):
         """Every start and every abnormal episode is kept in results/sim_events.jsonl."""

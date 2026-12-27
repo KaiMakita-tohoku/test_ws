@@ -26,9 +26,10 @@ OUT, EP, DEV, SEED = HERE / 'results', HERE / 'results/ep', 'cuda:0', 80000
 CODE = [HERE / f for f in ('far_check.py', 'far_env.py', 'far_policy.py', 'far_config.py', 'far_base.py', 'far_eval.py')] + [HERE.parent / 'ee_trajectory_isaac' / f for f in ('trajectory.py', 'gripper.py', 'sim.py', 'map_provider.py', 'env.py', 'config.py')]
 
 
-def backend(c):
+def backend(c, tiles=1):
     import sim
-    b = sim.PhysicsBackend(c)
+    import far_fast
+    b = far_fast.backend(c, tiles)                                                 # FAR_SLOW=1: every command through the wrappers of Isaac Lab, as up to stage 7
     import far_check
     far_check.run(b, c)                                                     # known motions; restarts the process if one fails
     return b

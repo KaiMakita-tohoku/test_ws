@@ -140,6 +140,73 @@ def review8(now, start, recent):
     return bad
 
 
+def evalset(a):
+    """Checkpoints of one run (--init, in the order of their transitions) under the five conditions, in one simulation. -> results/ep/stage8, rows of <out>/eval.jsonl.
+    A checkpoint that has a row is not evaluated again."""
+    import far_fast
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    c = config(**(STAGE8 if a.stage == 8 else {}))
+    f = out / 'eval.jsonl'
+    have = [json.loads(l)['transitions'] for l in open(f)] if f.exists() else []
+    load = lambda p: torch.load(p, map_location='cpu', weights_only=False)
+    todo = [(p, load(p).get('transitions', 0) if 'learner' in load(p) else 0) for p in a.models]
+    todo = [(p, n) for p, n in todo if n not in have]
+    if not todo:
+        return print('EVALSET nothing to do', flush=True)
+    t0, T = time.time(), len(far_fast.CONDITIONS)
+    big = replace(c, num_envs=T * c.num_envs)
+    back = FE.backend(big, tiles=T)
+    t1 = time.time()
+    Tiled = type('Tiled', (GlobalEnv,), dict(tiles=T))
+    for p, n in todo:
+        t2 = time.time()
+        env = Tiled(big, DEV, back, record=True)
+        actor = networks(env, big, 'D4', p)[0].actor.eval()
+        X = far_fast.evaluate_together(env, actor, FE.SEED)
+        EP8.mkdir(parents=True, exist_ok=True)
+        for q, k in X.items():
+            torch.save(dict(k=k, name=f'{out.name}_{n / 1e6:.2f}M_{q}', run=run_info()), EP8 / f'{out.name}_{n / 1e6:.2f}M_{q}.pt')
+        row = dict(transitions=n, level='L4', model=str(p), **summary(X['policy']), conditions={q: summary(k) for q, k in X.items() if q != 'policy'}, forced=forced_gain(X), seconds=round(time.time() - t2, 1))
+        s = row['all']
+        open(f, 'a').write(json.dumps(dict(row, success=s['success'], grasp=s['grasp'])) + '\n')
+        for q in X:
+            show = summary(X[q])
+            for w in ('all', 'behind'):
+                print(f'EVAL {n / 1e6:.2f}M {q:6s} {w:6s}', {z: show[w].get(z) for z in ('success', 'depth', 'jerk', 'hold_speed', 'turn', 'turn_p95', 'turns_back', 'stops', 'fluent', 'executed', 'out_of_reach', 'time', 'discounted', 'violations', 'table_contact') + (('first_none', 'first_one', 'first_two', 'first_p_none') if q == 'policy' else ())}, flush=True)
+        print('FORCED', row['forced'], flush=True)
+        del env, X
+        torch.cuda.empty_cache()
+    print('EVALSET', len(todo), 'checkpoints x', T, 'conditions:', round(t1 - t0), 's start,', round(time.time() - t1), 's evaluation', flush=True)
+
+
+def pipeline(a):
+    """Stage 8 without a hand in between: training to 2.5 M - evaluation of 0, 1.25, 2.5 M - rules (review8) - training to 5 M - evaluation of 3.75, 5 M. One simulator at a time, each part a
+    process of its own (the lanes begin anew after an evaluation in any case)."""
+    import subprocess
+    import sys
+    out = Path(a.out)
+    log = open(str(out) + '.log', 'a')
+
+    def do(*x):
+        t = time.time()
+        code = subprocess.run([sys.executable, 'far_train4.py', *map(str, x), '--stage', '8', '--out', str(out)], stdout=log, stderr=subprocess.STDOUT, cwd=HERE).returncode
+        print('PIPELINE', x[0], 'exit', code, round(time.time() - t), 's', flush=True)
+        if code:
+            raise SystemExit(f'{x} failed, see {out}.log')
+    M = lambda m: out / f'model_{m:g}M.pt'
+    do('train', '--method', 'D4', '--apart', '--total', 5_000_000, '--transitions', 2_500_000, '--marks', 1.25, 2.5)
+    do('evalset', '--models', D3G, M(1.25), M(2.5))
+    E, R = ([json.loads(l) for l in open(out / f)] for f in ('eval.jsonl', 'log.jsonl'))
+    bad = review8(E[2], E[0], R[-10:])
+    print('REVIEW at 2.5M', bad or 'go on', flush=True)
+    json.dump(dict(review_at_2_5M=bad or 'go on', forced=[(e['transitions'], e['forced']) for e in E]), open(out / 'review.json', 'w'), indent=1)
+    if bad:
+        return
+    do('train', '--method', 'D4', '--apart', '--go-on', '--init', M(2.5), '--total', 5_000_000, '--transitions', 5_000_000, '--marks', 3.75, 5)
+    do('evalset', '--models', M(3.75), M(5))
+
+
 def due(n, per, marks):
     """Is an evaluation due after n transitions: the next rollout would step over the next mark."""
     return bool(marks) and n + per > marks[0] * 1e6
@@ -148,7 +215,8 @@ def due(n, per, marks):
 def train(a):
     s8 = a.stage == 8
     c, out = config(**(STAGE8 if s8 else {})), Path(a.out)
-    assert not (out.exists() and any(out.iterdir())), f'{out} is not empty'
+    more = a.go_on and (out / 'log.jsonl').exists()
+    assert more or not (out.exists() and any(out.iterdir())), f'{out} is not empty'
     torch.manual_seed(c.seed)
     back = FE.backend(c)                                                    # may restart the process (self check)
     env = GlobalEnv(c, DEV, back)
@@ -159,14 +227,18 @@ def train(a):
     if 'learner' in ck:
         n = ck['transitions']
         L.opt.load_state_dict(ck['learner']['opt'])
+        if L.opt_q:
+            L.opt_q.load_state_dict(ck['learner']['opt_q'])
     c.save(out / 'config.json')
-    json.dump(dict(**run_info(), method=a.method, init=str(a.init), local_std_factor=STD, start_lr=L.lr, optimizer='Adam, new', mix=[.2, .2], args=vars(a)), open(out / 'run.json', 'w'), indent=1)
+    json.dump(dict(**run_info(), method=a.method, init=str(a.init), local_std_factor=STD, start_lr=L.lr, optimizer='Adam, new', mix=[.2, .2], args=vars(a)), open(out / (f'run_{n / 1e6:.2f}M.json' if more else 'run.json'), 'w'), indent=1)
+    json.dump(dict(budget=a.total or a.transitions), open(out / 'settings.json', 'w'))      # the dashboard: progress and time left
     torch.manual_seed(c.seed + n)
     tag, per = out.name, c.rollout * c.num_envs
-    log, ev, hist = open(out / 'log.jsonl', 'w'), open(out / 'eval.jsonl', 'w'), []
+    log, hist = open(out / 'log.jsonl', 'a' if more else 'w'), []
+    ev = None if a.apart else open(out / 'eval.jsonl', 'w')
 
     def save(name):
-        torch.save(dict(alg=dict(actor_state_dict=L.actor.state_dict(), critic_state_dict=L.critic.state_dict()), learner=dict(opt=L.opt.state_dict(), lr=L.lr), method=a.method, transitions=n), out / name)
+        torch.save(dict(alg=dict(actor_state_dict=L.actor.state_dict(), critic_state_dict=L.critic.state_dict()), learner=dict(opt=L.opt.state_dict(), opt_q=L.opt_q and L.opt_q.state_dict(), lr=L.lr), method=a.method, transitions=n), out / name)
 
     def test():
         rng = torch.cuda.get_rng_state()
@@ -200,7 +272,8 @@ def train(a):
             env.episode_length_buf = torch.randint(0, c.max_steps // 2, (env.N,), device=DEV)
             env.t = env.episode_length_buf * c.dt
 
-    test()
+    if not a.apart:
+        test()
     env.gen.manual_seed(c.seed + n), torch.manual_seed(c.seed + n)
     start()
     marks, t0, it, stop, next_ev = [m for m in a.marks if m * 1e6 > n], time.time(), 0, 'budget', n + a.eval_every * 1e6
@@ -209,9 +282,10 @@ def train(a):
     while n + per <= a.transitions:
         t1, acc, parts, cnt = time.time(), {}, {}, 0
         ended, ways = torch.zeros(4, device=DEV), torch.zeros(4, device=DEV)      # ways of the first decision: chosen, taken (within the limits), passed at least once; first decisions
+        obs = None                                                          # the normalisers have moved, the lanes may have begun again
         with torch.inference_mode():
             for _ in range(c.rollout):
-                act = L.act(env)
+                act = L.act(env, o=obs)
                 held = env.was_true.clone()
                 if a.method == 'D4':
                     b = L.buf[-1]
@@ -220,7 +294,7 @@ def train(a):
                     open_way = (open_way & ~f) | (w & env.via_on)
                     ways += torch.stack([w.sum(), (w & env.via_on).sum(), w.sum() * 0, f.sum()])
                 on = env.via_on.clone()
-                _, r, done, _ = env.step(act)
+                obs, r, done, _ = env.step(act)
                 L.result(r, done)
                 if a.method == 'D4':
                     ways[2] += (open_way & env.via_now).sum()
@@ -254,7 +328,10 @@ def train(a):
         if it % 5 == 0:
             print(n, 'true success %.2f' % row['true_success'], {q: round(row[q], 5) for q in ('episode_discounted', 'std', 'lr', 'kl', 'kl_global', 'value_explained', 'value_explained_global', 'global_samples', 'first_none', 'pi_none', 'kl_max', 'q_explained', 'adv_param_std_two', 'ways_chosen', 'ways_taken', 'ways_passed', 'first_two', 'ratio0_local', 'ratio0_global', 'throughput') if q in row}, flush=True)
         mark = due(n, per, marks)
-        if mark or (not s8 and n >= next_ev):
+        if a.apart:
+            if mark:
+                save(f'model_{marks.pop(0):g}M.pt')
+        elif mark or (not s8 and n >= next_ev):
             next_ev = n + a.eval_every * 1e6
             row = test()
             bad = [] if not mark else (review8(row, hist[0], last_rows) if marks[0] == 2.5 else []) if s8 else review(row, hist[:-1], marks[0], a.method)
@@ -270,7 +347,7 @@ def train(a):
             save('model.pt')
     save('model.pt')
     done_ev = [h['transitions'] for h in hist]
-    assert not s8 or (len(open(out / 'eval.jsonl').readlines()) == len(done_ev) and all((out / f'model_{m:g}M.pt').exists() for m in a.marks if m not in marks)), 'an evaluation or a checkpoint is missing'
+    assert a.apart or not s8 or (len(open(out / 'eval.jsonl').readlines()) == len(done_ev) and all((out / f'model_{m:g}M.pt').exists() for m in a.marks if m not in marks)), 'an evaluation or a checkpoint is missing'
     json.dump(dict(transitions=n, seconds=round(time.time() - t0), stopped_by=stop, evaluations=done_ev, marks_left=marks), open(out / 'end.json', 'w'))
     print('finished', n, 'transitions', round(time.time() - t0), 's, stopped by:', stop, flush=True)
     FE.leave()
@@ -530,9 +607,77 @@ def report():
     fig.tight_layout(), fig.savefig(OUT / 'ways.png', dpi=100)
 
 
+def report8(run='D4'):
+    """results/stage8/final.json, learning.png, ways.png from the saved episodes, against D3-G and D4 of stage 7 (same starts; no simulator)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    E, R = ([json.loads(l) for l in open(OUT8 / run / f)] for f in ('eval.jsonl', 'log.jsonl'))
+    L = lambda f: torch.load(f, weights_only=False, map_location='cpu')['k']
+    at = [f"{e['transitions'] / 1e6:.2f}M" for e in E]
+    end = {q: L(EP8 / f'{run}_{at[-1]}_{q}.pt') for q in ('policy', 'drawn', 'none', 'one', 'two')}
+    ref = {'D3-G 2.46M (stage 7)': 'D3G_2.46M', 'D3-G 4.92M (stage 7)': 'D3G_4.92M', 'D4 2.46M (stage 7)': 'D4_2.46M', 'ways set by hand (diagnosis, stage 7)': 'after_hand_two_75'}
+    ref = {n: L(EP / f'{f}.pt') for n, f in ref.items()}
+    key = end['policy']['i_key']
+    same = {n: bool(torch.equal(k['i_key'], key)) for n, k in ref.items()}
+    sd = end['policy']['i_side'].abs() * 180 / math.pi
+    W = dict(all=sd > -1, front=sd < 45, side=(sd >= 45) & (sd < 135), behind=sd >= 135)
+    pair = lambda x, y, m, q: (lambda d: [round(float(d.mean()), 4), round(float(d.std() / len(d) ** .5), 4)])((x[q] - y[q])[m])
+    out = dict(run=run_info(), same_starts=same, table={**{n: summary(k) for n, k in ref.items()}, **{f'stage 8 {at[-1]} {q}': summary(k) for q, k in end.items()}}, paired={}, course=[dict(transitions=e['transitions'], policy={w: e[w] for w in W}, conditions=e['conditions'], forced=e['forced']) for e in E])
+    A = {'policy - D3-G 4.92M': (end['policy'], ref['D3-G 4.92M (stage 7)']), 'policy - no way': (end['policy'], end['none']), 'one - no way': (end['one'], end['none']), 'two - no way': (end['two'], end['none'])}
+    for n, (x, y) in A.items():
+        both = (x['true_success'] > 0) & (y['true_success'] > 0)
+        out['paired'][n] = {w: dict({q: pair(x, y, m & both, q) for q in ('depth_max', 'jerk_int', 'v_at_hold', 'time')}, success=pair(x, y, m, 'true_success'), discounted=pair(x, y, m, 'discounted'), better=round(float((x['discounted'] > y['discounted'])[m].float().mean()), 3)) for w, m in W.items()}
+    json.dump(out, open(OUT8 / 'final.json', 'w'), indent=1)
+    for n, s in out['table'].items():
+        for w in ('all', 'behind'):
+            print('TABLE', n, w, {k: s[w].get(k) for k in ('success', 'depth', 'below_20cm', 'depth_in', 'depth_close', 'depth_held', 'depth_leave', 'jerk', 'hold_speed', 'v_min_grasp', 'turn', 'turn_p95', 'turns_back', 'stops', 'fluent', 'executed', 'out_of_reach', 'time', 'discounted', 'violations', 'table_contact', 'first_none')})
+    print(json.dumps(out['paired']))
+    C = dict(policy='#257de0', none='#8a8a8a', one='#19a06e', two='#f47230')
+    fig, ax = plt.subplots(2, 4, figsize=(21, 9))
+    x, X = [r['transitions'] / 1e6 for r in R], [e['transitions'] / 1e6 for e in E]
+    a = ax[0]
+    a[0].plot(x, [100 * r['pi_none'] for r in R], color=C['policy'], lw=2, label='learned (without the floor)'), a[0].plot(x, [100 * r['first_none'] for r in R], color=C['none'], lw=2, label='drawn (with the floor)')
+    a[0].set(title="first decision: 'no way' [%]", ylim=(0, 100))
+    for q, k in dict(none='none', one='one', two='two').items():
+        a[1].plot(x, [r[f'return_{k}'] for r in R], color=C[q], lw=2, label=q)
+    a[1].set_title('return by drawn kind (exploring)')
+    a[2].plot(x, [r['value_explained_global'] for r in R], color=C['policy'], lw=2, label='V(s)'), a[2].plot(x, [r['q_explained'] for r in R], color=C['two'], lw=2, label='Q(s, kind)')
+    a[2].set(title='share of the return explained at decisions', ylim=(0, 1))
+    a[3].plot(x, [r['kl'] for r in R], color=C['two'], lw=2, label='10 Hz head'), a[3].plot(x, [r['kl_global'] for r in R], color=C['policy'], lw=2, label='global, joint'), a[3].plot(x, [r['kl_param_given_way'] for r in R], color=C['one'], lw=2, label='global, numbers of a way')
+    a[3].set(title='KL per step of the update (target .01)', yscale='log')
+    a = ax[1]
+    see = lambda e, q, k: (e if q == 'policy' else e['conditions'][q])['behind'][k]
+    for i, (k, s, tt) in enumerate((('depth', 100, 'from behind: mean largest intrusion [cm]'), ('discounted', 1, 'from behind: discounted return'))):
+        for q in C:
+            a[i].plot(X, [s * see(e, q, k) for e in E], color=C[q], lw=2, marker='o', label={'policy': 'as learned', 'none': 'no way', 'one': 'one way forced', 'two': 'two ways forced'}[q])
+        a[i].set_title(tt)
+    a[0].axhline(25, color='#555', ls=':', lw=1)
+    for q, z in (('one', 0), ('two', 1)):
+        a[2].errorbar(X, [e['forced'][q]['gain'] for e in E], [2 * e['forced'][q]['error'] for e in E], color=C[q], lw=2, marker='o', capsize=3, label=q)
+    a[2].axhline(0, color='#333', lw=1), a[2].set_title('from behind: gain of a forced way over no way (+- 2 errors)')
+    for q in C:
+        a[3].plot(X, [100 * see(e, q, 'turns_back') for e in E], color=C[q], lw=2, marker='o', label=q)
+    a[3].set_title('from behind: turned back by more than 90 deg [%]')
+    for q in ax.flat:
+        q.legend(frameon=False, fontsize=8), q.spines[['top', 'right']].set_visible(False), q.set_xlabel('million transitions')
+    fig.tight_layout(), fig.savefig(OUT8 / 'learning.png', dpi=90)
+    show = {'D3-G 4.92M (stage 7)': (ref['D3-G 4.92M (stage 7)'], '#8a8a8a'), 'as learned': (end['policy'], C['policy']), 'one way forced': (end['one'], C['one']), 'two ways forced': (end['two'], C['two'])}
+    ok = torch.stack([k['true_success'] > 0 for k, _ in show.values()]).all(0) & (end['policy']['i_dist'] > 2)
+    lanes = [int(i) for m, n in ((sd > 150, 4), ((sd > 60) & (sd < 120), 2), (sd < 30, 2)) for i in (ok & m).nonzero()[:n, 0]]      # the first ones, not chosen by their outcome
+    fig, ax = plt.subplots(2, 4, figsize=(20, 10))
+    for q, n in zip(ax.flat, lanes):
+        q.fill(*end['policy']['table'][n].numpy().T, color='#8a6d3b', alpha=.2, lw=0)
+        for lb, (k, c_) in show.items():
+            q.plot(*k['track'][n].numpy().T, color=c_, lw=1.7, ls='--' if lb == 'as learned' else '-', label=f"{lb}: {100 * float(k['depth_max'][n]):.0f} cm")
+        q.set_aspect('equal'), q.set_title(f'episode {n}, start {float(sd[n]):.0f} deg from the open side', fontsize=9), q.legend(frameon=False, fontsize=7)
+    fig.tight_layout(), fig.savefig(OUT8 / 'ways.png', dpi=90)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=('check', 'probe', 'train', 'after', 'report'))
+    ap.add_argument('what', choices=('check', 'probe', 'train', 'evalset', 'pipeline', 'after', 'report'))
     ap.add_argument('--stage', type=int, default=7, help='8: floor for ways, two advantages, evaluation under five conditions at the marks')
     ap.add_argument('--method', choices=('D4', 'D3G'), default='D4')
     ap.add_argument('--out')
@@ -541,5 +686,13 @@ if __name__ == '__main__':
     ap.add_argument('--eval-every', type=float, default=1.25)
     ap.add_argument('--marks', type=float, nargs='*', default=[2.5, 5, 7.5])
     ap.add_argument('--only', nargs='*', default=[], help='after: these runs')
+    ap.add_argument('--apart', action='store_true', help='train: only save at the marks; the evaluation (evalset) runs afterwards in one larger simulation')
+    ap.add_argument('--total', type=int, help='train: budget of the whole run, if this is a part of it')
+    ap.add_argument('--go-on', action='store_true', help='train: continue the run in --out from --init')
+    ap.add_argument('--models', nargs='*', default=[], help='evalset: checkpoints')
     a = ap.parse_args()
-    check() if a.what == 'check' else probe() if a.what == 'probe' else after(a.init, a.only) if a.what == 'after' else report() if a.what == 'report' else train(a)
+    if a.what == 'evalset':
+        evalset(a), FE.leave()
+    if a.what == 'pipeline':
+        raise SystemExit(pipeline(a))
+    check() if a.what == 'check' else probe() if a.what == 'probe' else after(a.init, a.only) if a.what == 'after' else (report8() if a.stage == 8 else report()) if a.what == 'report' else train(a)

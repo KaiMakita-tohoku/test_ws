@@ -1,0 +1,633 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798391727.871358 2250196 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798391727.871426 2250196 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (15 s) {'free_error_mm': 0.1746, 'free_speed_error': 0.0019829, 'rest_moved_mm': 0.010558, 'rest_speed_mm_s': 2.2219, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22186, 'opening_error_mm': 1.7924, 'held_after_close': 0.99951, 'held_after_lift': 0.99951, 'held_after_carry': 0.99951, 'carry_error_mm': 0.34821, 'carry_error_mean_mm': 0.25923, 'carry_speed_error': 0.087538, 'carry_speed_error_mean': 0.011834, 'slip_mm': 0.75872, 'slip_mean_mm': 0.042698}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d4.py:557: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  k = float(torch.maximum(kl, kg))
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+491520 true success 0.72 {'episode_discounted': 9.84248, 'std': 0.20758, 'lr': 8e-05, 'kl': 0.01402, 'kl_global': 0.0025, 'value_explained': 0.56779, 'value_explained_global': 0.28365, 'global_samples': 8104, 'first_none': 0.11565, 'pi_none': 0.15526, 'kl_max': 0.02934, 'q_explained': 0.34322, 'adv_param_std_two': 4.71567, 'ways_chosen': 650.0, 'ways_taken': 638.0, 'ways_passed': 700.0, 'first_two': 0.44354, 'ratio0_local': 0.00012, 'ratio0_global': 0.0, 'throughput': 4290.88117}
+983040 true success 0.82 {'episode_discounted': 14.53112, 'std': 0.20781, 'lr': 8e-05, 'kl': 0.01189, 'kl_global': 0.00179, 'value_explained': 0.68708, 'value_explained_global': 0.4313, 'global_samples': 8288, 'first_none': 0.33722, 'pi_none': 0.55229, 'kl_max': 0.02248, 'q_explained': 0.51401, 'adv_param_std_two': 4.14484, 'ways_chosen': 625.0, 'ways_taken': 616.0, 'ways_passed': 616.0, 'first_two': 0.30753, 'ratio0_local': 0.0001, 'ratio0_global': 0.0, 'throughput': 4356.23157}
+1474560 true success 0.83 {'episode_discounted': 18.1028, 'std': 0.20788, 'lr': 3e-05, 'kl': 0.0105, 'kl_global': 0.00159, 'value_explained': 0.79024, 'value_explained_global': 0.56932, 'global_samples': 8378, 'first_none': 0.63061, 'pi_none': 0.87918, 'kl_max': 0.02845, 'q_explained': 0.63883, 'adv_param_std_two': 5.35534, 'ways_chosen': 403.0, 'ways_taken': 399.0, 'ways_passed': 379.0, 'first_two': 0.18057, 'ratio0_local': 0.00013, 'ratio0_global': 0.0, 'throughput': 4524.02569}
+1966080 true success 0.84 {'episode_discounted': 19.66914, 'std': 0.20798, 'lr': 5e-05, 'kl': 0.01233, 'kl_global': 0.00141, 'value_explained': 0.86379, 'value_explained_global': 0.70851, 'global_samples': 8451, 'first_none': 0.67113, 'pi_none': 0.9612, 'kl_max': 0.04775, 'q_explained': 0.75794, 'adv_param_std_two': 3.92405, 'ways_chosen': 393.0, 'ways_taken': 388.0, 'ways_passed': 175.0, 'first_two': 0.16987, 'ratio0_local': 0.00012, 'ratio0_global': 0.0, 'throughput': 4454.68651}
+2457600 true success 0.87 {'episode_discounted': 20.30073, 'std': 0.20804, 'lr': 1e-05, 'kl': 0.01947, 'kl_global': 0.00024, 'value_explained': 0.87419, 'value_explained_global': 0.73959, 'global_samples': 8399, 'first_none': 0.64572, 'pi_none': 0.97855, 'kl_max': 0.0424, 'q_explained': 0.78598, 'adv_param_std_two': 4.6009, 'ways_chosen': 451.0, 'ways_taken': 448.0, 'ways_passed': 132.0, 'first_two': 0.18068, 'ratio0_local': 0.00011, 'ratio0_global': 0.0, 'throughput': 4613.05787}
+finished 2457600 transitions 553 s, stopped by: budget
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798392319.448796 2252177 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798392319.448840 2252177 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (26 s) {'free_error_mm': 0.17548, 'free_speed_error': 0.0020011, 'rest_moved_mm': 0.017964, 'rest_speed_mm_s': 3.1311, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22187, 'opening_error_mm': 1.7941, 'held_after_close': 1.0, 'held_after_lift': 0.99961, 'held_after_carry': 0.99941, 'carry_error_mm': 0.34857, 'carry_error_mean_mm': 0.25956, 'carry_speed_error': 0.084047, 'carry_speed_error_mean': 0.012184, 'slip_mm': 0.72922, 'slip_mean_mm': 0.046408}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+EVAL 0.00M policy all    {'success': 0.9023, 'depth': 0.2799, 'jerk': 206.877, 'hold_speed': 0.3627, 'turn': 17.8, 'turn_p95': 159.6, 'turns_back': 0.138, 'stops': 0.3144, 'fluent': 0.5649, 'executed': 0.9722, 'out_of_reach': 0.0278, 'time': 10.2771, 'discounted': 15.16, 'violations': 0, 'table_contact': 1, 'first_none': 0.0, 'first_one': 0.4497, 'first_two': 0.5503, 'first_p_none': 0.1001}
+EVAL 0.00M policy behind {'success': 0.9403, 'depth': 0.2557, 'jerk': 206.387, 'hold_speed': 0.3376, 'turn': 20.0, 'turn_p95': 168.2, 'turns_back': 0.1906, 'stops': 0.3217, 'fluent': 0.5645, 'executed': 0.9769, 'out_of_reach': 0.0231, 'time': 10.1922, 'discounted': 17.94, 'violations': 0, 'table_contact': 0, 'first_none': 0.0, 'first_one': 0.4547, 'first_two': 0.5453, 'first_p_none': 0.1001}
+EVAL 0.00M drawn  all    {'success': 0.7983, 'depth': 0.2947, 'jerk': 268.1304, 'hold_speed': 0.3522, 'turn': 18.7, 'turn_p95': 158.3, 'turns_back': 0.1431, 'stops': 0.1682, 'fluent': 0.6006, 'executed': 0.9438, 'out_of_reach': 0.0396, 'time': 11.8802, 'discounted': 8.87, 'violations': 0, 'table_contact': 22}
+EVAL 0.00M drawn  behind {'success': 0.79, 'depth': 0.2914, 'jerk': 270.8214, 'hold_speed': 0.3425, 'turn': 18.7, 'turn_p95': 159.6, 'turns_back': 0.1537, 'stops': 0.1927, 'fluent': 0.5684, 'executed': 0.9595, 'out_of_reach': 0.0366, 'time': 11.7767, 'discounted': 9.02, 'violations': 0, 'table_contact': 9}
+EVAL 0.00M none   all    {'success': 0.9702, 'depth': 0.2704, 'jerk': 198.7084, 'hold_speed': 0.4263, 'turn': 11.9, 'turn_p95': 34.6, 'turns_back': 0.0232, 'stops': 0.0755, 'fluent': 0.8857, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 7.0212, 'discounted': 20.77, 'violations': 0, 'table_contact': 0}
+EVAL 0.00M none   behind {'success': 0.973, 'depth': 0.3093, 'jerk': 202.8599, 'hold_speed': 0.4484, 'turn': 12.4, 'turn_p95': 30.8, 'turns_back': 0.0198, 'stops': 0.0653, 'fluent': 0.8979, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9982, 'discounted': 18.93, 'violations': 0, 'table_contact': 0}
+EVAL 0.00M one    all    {'success': 0.8999, 'depth': 0.2645, 'jerk': 183.8295, 'hold_speed': 0.3584, 'turn': 17.3, 'turn_p95': 166.1, 'turns_back': 0.1872, 'stops': 0.3207, 'fluent': 0.5464, 'executed': 0.9707, 'out_of_reach': 0.0293, 'time': 9.2784, 'discounted': 16.65, 'violations': 0, 'table_contact': 1}
+EVAL 0.00M one    behind {'success': 0.8979, 'depth': 0.2387, 'jerk': 180.3808, 'hold_speed': 0.3338, 'turn': 24.1, 'turn_p95': 172.0, 'turns_back': 0.2725, 'stops': 0.3841, 'fluent': 0.4547, 'executed': 0.9769, 'out_of_reach': 0.0231, 'time': 9.1724, 'discounted': 17.67, 'violations': 0, 'table_contact': 0}
+EVAL 0.00M two    all    {'success': 0.9077, 'depth': 0.2973, 'jerk': 224.6922, 'hold_speed': 0.3811, 'turn': 16.2, 'turn_p95': 131.2, 'turns_back': 0.0802, 'stops': 0.2501, 'fluent': 0.6436, 'executed': 0.9727, 'out_of_reach': 0.0259, 'time': 10.982, 'discounted': 13.83, 'violations': 0, 'table_contact': 2}
+EVAL 0.00M two    behind {'success': 0.948, 'depth': 0.2645, 'jerk': 227.3105, 'hold_speed': 0.3522, 'turn': 17.4, 'turn_p95': 158.7, 'turns_back': 0.1098, 'stops': 0.2785, 'fluent': 0.6435, 'executed': 0.9788, 'out_of_reach': 0.0212, 'time': 10.9122, 'discounted': 17.66, 'violations': 0, 'table_contact': 0}
+FORCED {'one': {'gain': -1.258, 'error': 0.494, 'better': 0.553, 'depth': -0.0691}, 'two': {'gain': -1.27, 'error': 0.328, 'better': 0.405, 'depth': -0.0457}}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+EVAL 1.18M policy all    {'success': 0.9624, 'depth': 0.2684, 'jerk': 196.649, 'hold_speed': 0.4249, 'turn': 11.7, 'turn_p95': 35.8, 'turns_back': 0.0284, 'stops': 0.0781, 'fluent': 0.873, 'executed': 0.0098, 'out_of_reach': 0.0, 'time': 7.0565, 'discounted': 20.81, 'violations': 1, 'table_contact': 0, 'first_none': 0.9902, 'first_one': 0.0098, 'first_two': 0.0, 'first_p_none': 0.7649}
+EVAL 1.18M policy behind {'success': 0.9538, 'depth': 0.3019, 'jerk': 200.2105, 'hold_speed': 0.4414, 'turn': 11.4, 'turn_p95': 32.2, 'turns_back': 0.0222, 'stops': 0.0727, 'fluent': 0.8748, 'executed': 0.0347, 'out_of_reach': 0.0, 'time': 7.0914, 'discounted': 19.04, 'violations': 0, 'table_contact': 0, 'first_none': 0.9653, 'first_one': 0.0347, 'first_two': 0.0, 'first_p_none': 0.636}
+EVAL 1.18M drawn  all    {'success': 0.9238, 'depth': 0.2679, 'jerk': 222.4883, 'hold_speed': 0.4007, 'turn': 16.0, 'turn_p95': 116.2, 'turns_back': 0.064, 'stops': 0.1105, 'fluent': 0.793, 'executed': 0.4331, 'out_of_reach': 0.0112, 'time': 8.3445, 'discounted': 17.7, 'violations': 1, 'table_contact': 9}
+EVAL 1.18M drawn  behind {'success': 0.9249, 'depth': 0.2885, 'jerk': 230.887, 'hold_speed': 0.3871, 'turn': 16.5, 'turn_p95': 138.7, 'turns_back': 0.0812, 'stops': 0.1354, 'fluent': 0.7572, 'executed': 0.5356, 'out_of_reach': 0.0096, 'time': 8.7088, 'discounted': 16.01, 'violations': 0, 'table_contact': 2}
+EVAL 1.18M none   all    {'success': 0.9619, 'depth': 0.2703, 'jerk': 196.7288, 'hold_speed': 0.4253, 'turn': 11.8, 'turn_p95': 35.6, 'turns_back': 0.0249, 'stops': 0.0751, 'fluent': 0.8779, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 7.0396, 'discounted': 20.78, 'violations': 0, 'table_contact': 0}
+EVAL 1.18M none   behind {'success': 0.9576, 'depth': 0.3093, 'jerk': 198.5446, 'hold_speed': 0.4445, 'turn': 11.9, 'turn_p95': 30.7, 'turns_back': 0.0161, 'stops': 0.0604, 'fluent': 0.8921, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9912, 'discounted': 18.93, 'violations': 0, 'table_contact': 0}
+EVAL 1.18M one    all    {'success': 0.9492, 'depth': 0.2453, 'jerk': 179.5481, 'hold_speed': 0.3609, 'turn': 13.5, 'turn_p95': 155.6, 'turns_back': 0.1204, 'stops': 0.2865, 'fluent': 0.6348, 'executed': 0.9824, 'out_of_reach': 0.0171, 'time': 8.6495, 'discounted': 20.92, 'violations': 0, 'table_contact': 0}
+EVAL 1.18M one    behind {'success': 0.9383, 'depth': 0.2296, 'jerk': 174.8358, 'hold_speed': 0.3669, 'turn': 13.4, 'turn_p95': 157.6, 'turns_back': 0.152, 'stops': 0.3409, 'fluent': 0.5472, 'executed': 0.9788, 'out_of_reach': 0.0193, 'time': 8.7489, 'discounted': 20.15, 'violations': 0, 'table_contact': 0}
+EVAL 1.18M two    all    {'success': 0.9414, 'depth': 0.2405, 'jerk': 224.8638, 'hold_speed': 0.335, 'turn': 18.5, 'turn_p95': 170.5, 'turns_back': 0.2173, 'stops': 0.4424, 'fluent': 0.4546, 'executed': 0.9839, 'out_of_reach': 0.0156, 'time': 9.9011, 'discounted': 19.06, 'violations': 0, 'table_contact': 0}
+EVAL 1.18M two    behind {'success': 0.9345, 'depth': 0.2488, 'jerk': 212.0468, 'hold_speed': 0.3333, 'turn': 19.5, 'turn_p95': 171.2, 'turns_back': 0.2206, 'stops': 0.5093, 'fluent': 0.3854, 'executed': 0.9827, 'out_of_reach': 0.0154, 'time': 10.0146, 'discounted': 18.75, 'violations': 0, 'table_contact': 0}
+FORCED {'one': {'gain': 1.212, 'error': 0.324, 'better': 0.63, 'depth': -0.078}, 'two': {'gain': -0.183, 'error': 0.354, 'better': 0.53, 'depth': -0.0616}}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+EVAL 2.46M policy all    {'success': 0.9697, 'depth': 0.2697, 'jerk': 192.37, 'hold_speed': 0.4179, 'turn': 12.2, 'turn_p95': 36.3, 'turns_back': 0.0206, 'stops': 0.0735, 'fluent': 0.8843, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9516, 'discounted': 21.04, 'violations': 0, 'table_contact': 0, 'first_none': 1.0, 'first_one': 0.0, 'first_two': 0.0, 'first_p_none': 0.9776}
+EVAL 2.46M policy behind {'success': 0.975, 'depth': 0.3076, 'jerk': 195.3125, 'hold_speed': 0.437, 'turn': 12.2, 'turn_p95': 32.3, 'turns_back': 0.0178, 'stops': 0.0731, 'fluent': 0.8902, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9278, 'discounted': 19.18, 'violations': 0, 'table_contact': 0, 'first_none': 1.0, 'first_one': 0.0, 'first_two': 0.0, 'first_p_none': 0.9503}
+EVAL 2.46M drawn  all    {'success': 0.9531, 'depth': 0.2689, 'jerk': 212.408, 'hold_speed': 0.4209, 'turn': 14.1, 'turn_p95': 49.1, 'turns_back': 0.02, 'stops': 0.0748, 'fluent': 0.8726, 'executed': 0.1099, 'out_of_reach': 0.0073, 'time': 7.287, 'discounted': 19.93, 'violations': 0, 'table_contact': 2}
+EVAL 2.46M drawn  behind {'success': 0.9538, 'depth': 0.301, 'jerk': 218.8941, 'hold_speed': 0.4228, 'turn': 13.7, 'turn_p95': 56.0, 'turns_back': 0.0303, 'stops': 0.0889, 'fluent': 0.8555, 'executed': 0.131, 'out_of_reach': 0.0077, 'time': 7.3624, 'discounted': 18.25, 'violations': 0, 'table_contact': 1}
+EVAL 2.46M none   all    {'success': 0.9688, 'depth': 0.27, 'jerk': 192.3142, 'hold_speed': 0.4183, 'turn': 12.1, 'turn_p95': 35.6, 'turns_back': 0.0181, 'stops': 0.0726, 'fluent': 0.8862, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9493, 'discounted': 21.0, 'violations': 0, 'table_contact': 0}
+EVAL 2.46M none   behind {'success': 0.9807, 'depth': 0.3089, 'jerk': 195.7108, 'hold_speed': 0.4372, 'turn': 12.2, 'turn_p95': 31.2, 'turns_back': 0.0138, 'stops': 0.0747, 'fluent': 0.8979, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9314, 'discounted': 19.1, 'violations': 0, 'table_contact': 0}
+EVAL 2.46M one    all    {'success': 0.9565, 'depth': 0.2489, 'jerk': 185.7436, 'hold_speed': 0.381, 'turn': 12.3, 'turn_p95': 45.6, 'turns_back': 0.0373, 'stops': 0.1302, 'fluent': 0.8096, 'executed': 0.9854, 'out_of_reach': 0.0132, 'time': 8.0713, 'discounted': 20.94, 'violations': 0, 'table_contact': 0}
+EVAL 2.46M one    behind {'success': 0.9538, 'depth': 0.2537, 'jerk': 179.5285, 'hold_speed': 0.3964, 'turn': 12.2, 'turn_p95': 97.6, 'turns_back': 0.0525, 'stops': 0.1596, 'fluent': 0.763, 'executed': 0.9846, 'out_of_reach': 0.0154, 'time': 8.0893, 'discounted': 19.91, 'violations': 0, 'table_contact': 0}
+EVAL 2.46M two    all    {'success': 0.9346, 'depth': 0.2445, 'jerk': 210.1234, 'hold_speed': 0.3505, 'turn': 14.3, 'turn_p95': 162.6, 'turns_back': 0.1526, 'stops': 0.3062, 'fluent': 0.5928, 'executed': 0.9829, 'out_of_reach': 0.0132, 'time': 8.6135, 'discounted': 19.44, 'violations': 0, 'table_contact': 1}
+EVAL 2.46M two    behind {'success': 0.9441, 'depth': 0.2441, 'jerk': 209.1547, 'hold_speed': 0.3457, 'turn': 16.8, 'turn_p95': 164.5, 'turns_back': 0.2061, 'stops': 0.3959, 'fluent': 0.474, 'executed': 0.9865, 'out_of_reach': 0.0135, 'time': 8.9031, 'discounted': 18.63, 'violations': 0, 'table_contact': 0}
+FORCED {'one': {'gain': 0.818, 'error': 0.307, 'better': 0.563, 'depth': -0.0531}, 'two': {'gain': -0.469, 'error': 0.363, 'better': 0.501, 'depth': -0.0649}}
+EVALSET 3 checkpoints x 5 conditions: 110 s start, 618 s evaluation
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798393049.862191 2253393 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798393049.862235 2253393 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (15 s) {'free_error_mm': 0.1746, 'free_speed_error': 0.0019829, 'rest_moved_mm': 0.010558, 'rest_speed_mm_s': 2.2219, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22186, 'opening_error_mm': 1.7924, 'held_after_close': 0.99951, 'held_after_lift': 0.99951, 'held_after_carry': 0.99951, 'carry_error_mm': 0.34821, 'carry_error_mean_mm': 0.25923, 'carry_speed_error': 0.087538, 'carry_speed_error_mean': 0.011834, 'slip_mm': 0.75872, 'slip_mean_mm': 0.042698}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d4.py:557: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  k = float(torch.maximum(kl, kg))
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+2949120 true success 0.88 {'episode_discounted': 20.39694, 'std': 0.20814, 'lr': 1e-05, 'kl': 0.01972, 'kl_global': 0.00219, 'value_explained': 0.89992, 'value_explained_global': 0.81348, 'global_samples': 8408, 'first_none': 0.68077, 'pi_none': 0.9882, 'kl_max': 0.06691, 'q_explained': 0.84147, 'adv_param_std_two': 2.91829, 'ways_chosen': 415.0, 'ways_taken': 409.0, 'ways_passed': 75.0, 'first_two': 0.14538, 'ratio0_local': 0.00012, 'ratio0_global': 0.0, 'throughput': 4355.89451}
+3440640 true success 0.85 {'episode_discounted': 20.19496, 'std': 0.20817, 'lr': 1e-05, 'kl': 0.01826, 'kl_global': 0.00025, 'value_explained': 0.90213, 'value_explained_global': 0.7973, 'global_samples': 8412, 'first_none': 0.68285, 'pi_none': 0.97967, 'kl_max': 0.04171, 'q_explained': 0.82773, 'adv_param_std_two': 2.93268, 'ways_chosen': 405.0, 'ways_taken': 399.0, 'ways_passed': 107.0, 'first_two': 0.16445, 'ratio0_local': 0.00014, 'ratio0_global': 0.0, 'throughput': 4506.07533}
+3932160 true success 0.85 {'episode_discounted': 20.29712, 'std': 0.20823, 'lr': 3e-05, 'kl': 0.01355, 'kl_global': 0.00033, 'value_explained': 0.91353, 'value_explained_global': 0.81792, 'global_samples': 8431, 'first_none': 0.71673, 'pi_none': 0.98191, 'kl_max': 0.03623, 'q_explained': 0.84943, 'adv_param_std_two': 3.94681, 'ways_chosen': 364.0, 'ways_taken': 359.0, 'ways_passed': 87.0, 'first_two': 0.1572, 'ratio0_local': 0.00015, 'ratio0_global': 0.0, 'throughput': 4532.46801}
+4423680 true success 0.87 {'episode_discounted': 20.38304, 'std': 0.20833, 'lr': 2e-05, 'kl': 0.01183, 'kl_global': 0.00043, 'value_explained': 0.91296, 'value_explained_global': 0.81641, 'global_samples': 8419, 'first_none': 0.68485, 'pi_none': 0.98586, 'kl_max': 0.02227, 'q_explained': 0.84465, 'adv_param_std_two': 2.64915, 'ways_chosen': 416.0, 'ways_taken': 414.0, 'ways_passed': 98.0, 'first_two': 0.15909, 'ratio0_local': 0.00013, 'ratio0_global': 0.0, 'throughput': 4564.30205}
+4915200 true success 0.86 {'episode_discounted': 20.83138, 'std': 0.20844, 'lr': 2e-05, 'kl': 0.01251, 'kl_global': 0.00064, 'value_explained': 0.91698, 'value_explained_global': 0.82753, 'global_samples': 8424, 'first_none': 0.67026, 'pi_none': 0.98399, 'kl_max': 0.03077, 'q_explained': 0.85709, 'adv_param_std_two': 2.94432, 'ways_chosen': 428.0, 'ways_taken': 424.0, 'ways_passed': 103.0, 'first_two': 0.17565, 'ratio0_local': 0.00014, 'ratio0_global': 0.0, 'throughput': 4526.70279}
+finished 4915200 transitions 544 s, stopped by: budget
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798393631.200697 2254097 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798393631.200757 2254097 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (26 s) {'free_error_mm': 0.17548, 'free_speed_error': 0.0020011, 'rest_moved_mm': 0.017964, 'rest_speed_mm_s': 3.1311, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22187, 'opening_error_mm': 1.7941, 'held_after_close': 1.0, 'held_after_lift': 0.99961, 'held_after_carry': 0.99941, 'carry_error_mm': 0.34857, 'carry_error_mean_mm': 0.25956, 'carry_speed_error': 0.084047, 'carry_speed_error_mean': 0.012184, 'slip_mm': 0.72922, 'slip_mean_mm': 0.046408}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+EVAL 3.74M policy all    {'success': 0.9683, 'depth': 0.2677, 'jerk': 189.7026, 'hold_speed': 0.4099, 'turn': 12.3, 'turn_p95': 35.3, 'turns_back': 0.0146, 'stops': 0.0661, 'fluent': 0.8931, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9137, 'discounted': 21.15, 'violations': 0, 'table_contact': 0, 'first_none': 0.9995, 'first_one': 0.0005, 'first_two': 0.0, 'first_p_none': 0.9799}
+EVAL 3.74M policy behind {'success': 0.973, 'depth': 0.3076, 'jerk': 193.1477, 'hold_speed': 0.4365, 'turn': 11.7, 'turn_p95': 30.3, 'turns_back': 0.0099, 'stops': 0.0713, 'fluent': 0.894, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.8953, 'discounted': 19.2, 'violations': 0, 'table_contact': 0, 'first_none': 0.9981, 'first_one': 0.0019, 'first_two': 0.0, 'first_p_none': 0.9535}
+EVAL 3.74M drawn  all    {'success': 0.9517, 'depth': 0.267, 'jerk': 208.4312, 'hold_speed': 0.4108, 'turn': 14.3, 'turn_p95': 49.0, 'turns_back': 0.0221, 'stops': 0.0872, 'fluent': 0.8594, 'executed': 0.0913, 'out_of_reach': 0.0078, 'time': 7.1861, 'discounted': 20.18, 'violations': 0, 'table_contact': 1}
+EVAL 3.74M drawn  behind {'success': 0.9672, 'depth': 0.2988, 'jerk': 214.6488, 'hold_speed': 0.4109, 'turn': 13.0, 'turn_p95': 44.1, 'turns_back': 0.0239, 'stops': 0.0857, 'fluent': 0.8805, 'executed': 0.1021, 'out_of_reach': 0.0077, 'time': 7.2034, 'discounted': 18.39, 'violations': 0, 'table_contact': 1}
+EVAL 3.74M none   all    {'success': 0.9741, 'depth': 0.2674, 'jerk': 189.7825, 'hold_speed': 0.4095, 'turn': 12.3, 'turn_p95': 34.9, 'turns_back': 0.015, 'stops': 0.0652, 'fluent': 0.8984, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9281, 'discounted': 21.21, 'violations': 0, 'table_contact': 0}
+EVAL 3.74M none   behind {'success': 0.973, 'depth': 0.3087, 'jerk': 194.8043, 'hold_speed': 0.4371, 'turn': 11.9, 'turn_p95': 30.2, 'turns_back': 0.0099, 'stops': 0.0574, 'fluent': 0.9075, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9483, 'discounted': 19.2, 'violations': 0, 'table_contact': 0}
+EVAL 3.74M one    all    {'success': 0.9565, 'depth': 0.24, 'jerk': 181.8122, 'hold_speed': 0.3654, 'turn': 12.4, 'turn_p95': 156.3, 'turns_back': 0.1016, 'stops': 0.2522, 'fluent': 0.689, 'executed': 0.9849, 'out_of_reach': 0.0142, 'time': 7.7799, 'discounted': 21.12, 'violations': 0, 'table_contact': 0}
+EVAL 3.74M one    behind {'success': 0.9615, 'depth': 0.2569, 'jerk': 180.6145, 'hold_speed': 0.3948, 'turn': 11.0, 'turn_p95': 129.9, 'turns_back': 0.0701, 'stops': 0.2124, 'fluent': 0.7303, 'executed': 0.9827, 'out_of_reach': 0.0154, 'time': 7.8885, 'discounted': 19.78, 'violations': 0, 'table_contact': 0}
+EVAL 3.74M two    all    {'success': 0.938, 'depth': 0.2368, 'jerk': 219.1231, 'hold_speed': 0.3443, 'turn': 12.9, 'turn_p95': 162.1, 'turns_back': 0.153, 'stops': 0.2728, 'fluent': 0.6411, 'executed': 0.9844, 'out_of_reach': 0.0137, 'time': 8.6007, 'discounted': 19.6, 'violations': 0, 'table_contact': 9}
+EVAL 3.74M two    behind {'success': 0.896, 'depth': 0.2451, 'jerk': 205.3001, 'hold_speed': 0.3486, 'turn': 14.4, 'turn_p95': 163.3, 'turns_back': 0.1871, 'stops': 0.314, 'fluent': 0.5491, 'executed': 0.9827, 'out_of_reach': 0.0135, 'time': 8.4804, 'discounted': 17.84, 'violations': 0, 'table_contact': 4}
+FORCED {'one': {'gain': 0.584, 'error': 0.3, 'better': 0.528, 'depth': -0.0507}, 'two': {'gain': -1.36, 'error': 0.417, 'better': 0.447, 'depth': -0.0626}}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+EVAL 4.92M policy all    {'success': 0.9707, 'depth': 0.2661, 'jerk': 188.6426, 'hold_speed': 0.393, 'turn': 13.2, 'turn_p95': 35.2, 'turns_back': 0.007, 'stops': 0.0654, 'fluent': 0.9028, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.902, 'discounted': 21.36, 'violations': 0, 'table_contact': 0, 'first_none': 1.0, 'first_one': 0.0, 'first_two': 0.0, 'first_p_none': 0.9839}
+EVAL 4.92M policy behind {'success': 0.9769, 'depth': 0.3091, 'jerk': 192.7913, 'hold_speed': 0.4239, 'turn': 13.3, 'turn_p95': 29.0, 'turns_back': 0.0059, 'stops': 0.0572, 'fluent': 0.9152, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.8918, 'discounted': 19.27, 'violations': 0, 'table_contact': 0, 'first_none': 1.0, 'first_one': 0.0, 'first_two': 0.0, 'first_p_none': 0.9624}
+EVAL 4.92M drawn  all    {'success': 0.9526, 'depth': 0.2649, 'jerk': 202.96, 'hold_speed': 0.3939, 'turn': 15.1, 'turn_p95': 53.1, 'turns_back': 0.022, 'stops': 0.08, 'fluent': 0.8691, 'executed': 0.083, 'out_of_reach': 0.0073, 'time': 7.0854, 'discounted': 20.35, 'violations': 0, 'table_contact': 1}
+EVAL 4.92M drawn  behind {'success': 0.9595, 'depth': 0.2986, 'jerk': 210.0801, 'hold_speed': 0.3973, 'turn': 13.8, 'turn_p95': 47.9, 'turns_back': 0.0221, 'stops': 0.0743, 'fluent': 0.8767, 'executed': 0.0925, 'out_of_reach': 0.0077, 'time': 7.1192, 'discounted': 18.59, 'violations': 0, 'table_contact': 0}
+EVAL 4.92M none   all    {'success': 0.9731, 'depth': 0.2661, 'jerk': 188.6047, 'hold_speed': 0.3927, 'turn': 13.6, 'turn_p95': 35.2, 'turns_back': 0.0085, 'stops': 0.0672, 'fluent': 0.9014, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.9126, 'discounted': 21.35, 'violations': 0, 'table_contact': 0}
+EVAL 4.92M none   behind {'success': 0.9711, 'depth': 0.3088, 'jerk': 192.1279, 'hold_speed': 0.4237, 'turn': 13.2, 'turn_p95': 30.0, 'turns_back': 0.006, 'stops': 0.0694, 'fluent': 0.8979, 'executed': 0.0, 'out_of_reach': 0.0, 'time': 6.88, 'discounted': 19.28, 'violations': 0, 'table_contact': 0}
+EVAL 4.92M one    all    {'success': 0.96, 'depth': 0.2318, 'jerk': 180.8594, 'hold_speed': 0.3427, 'turn': 14.1, 'turn_p95': 166.2, 'turns_back': 0.1465, 'stops': 0.2818, 'fluent': 0.6597, 'executed': 0.9863, 'out_of_reach': 0.0127, 'time': 7.7735, 'discounted': 21.52, 'violations': 0, 'table_contact': 1}
+EVAL 4.92M one    behind {'success': 0.9538, 'depth': 0.2484, 'jerk': 182.1566, 'hold_speed': 0.3841, 'turn': 12.1, 'turn_p95': 134.8, 'turns_back': 0.0667, 'stops': 0.2303, 'fluent': 0.711, 'executed': 0.9846, 'out_of_reach': 0.0135, 'time': 7.8417, 'discounted': 19.98, 'violations': 0, 'table_contact': 1}
+EVAL 4.92M two    all    {'success': 0.9487, 'depth': 0.2276, 'jerk': 208.2337, 'hold_speed': 0.3118, 'turn': 16.9, 'turn_p95': 171.6, 'turns_back': 0.2491, 'stops': 0.333, 'fluent': 0.5786, 'executed': 0.9863, 'out_of_reach': 0.0127, 'time': 8.4624, 'discounted': 20.46, 'violations': 0, 'table_contact': 2}
+EVAL 4.92M two    behind {'success': 0.9364, 'depth': 0.2351, 'jerk': 200.413, 'hold_speed': 0.3045, 'turn': 24.4, 'turn_p95': 173.3, 'turns_back': 0.3272, 'stops': 0.4136, 'fluent': 0.4644, 'executed': 0.9865, 'out_of_reach': 0.0135, 'time': 8.3822, 'discounted': 19.28, 'violations': 0, 'table_contact': 1}
+FORCED {'one': {'gain': 0.703, 'error': 0.302, 'better': 0.549, 'depth': -0.0608}, 'two': {'gain': 0.0, 'error': 0.368, 'better': 0.522, 'depth': -0.0738}}
+EVALSET 2 checkpoints x 5 conditions: 110 s start, 360 s evaluation
