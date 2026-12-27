@@ -51,6 +51,7 @@ class Far4(Far):
     g_out: tuple = (.8, .1, .1)          # the same when the object has just been taken
     g_floor: float = 0.0                 # stage 8: share of the exploring distribution q = (one .5, two .5) in the first decision of the way in: (1 - f) pi + f q
     g_split: bool = False                # stage 8: kind and numbers learn from different advantages, G - V(s) and G - Q(s, kind)
+    g_first_head: bool = False           # stage 9: the kind of the first decision of the way in has a head of its own (can be begun anew without touching any other output)
     g_q_lr: float = 1e-3                 # learning rate of Q(s, kind) (a head of its own, shares nothing with the policy)
 
 
@@ -346,7 +347,7 @@ class GlobalDist:
 
 class D4Actor(CandidateActor):
     """D3-G plus the global head. Weights of D3-G load unchanged; the new parts start at 0: without via states the policy is D3-G."""
-    TURN, FIRST, OUT, STD, FLOOR = True, Far4.g_first, Far4.g_out, Far4.g_std, 0.                         # set by build4
+    TURN, FIRST, OUT, STD, FLOOR, OWN = True, Far4.g_first, Far4.g_out, Far4.g_std, 0., False                         # set by build4
 
     def __init__(self, obs, *a, **k):
         super().__init__(obs, *a, **k)
@@ -360,6 +361,11 @@ class D4Actor(CandidateActor):
         self.later = nn.Parameter(torch.tensor([3., 3., 0., 0.]))              # after the first decision: keep while via states are held, else none (first setting: both at once, so that a quarter of the ways was given up after g_hold)
         self.start = nn.Parameter(torch.tensor((0., *self.FIRST)).clamp_min(1e-6).log())
         self.out = nn.Parameter(torch.tensor((0., *self.OUT)).clamp_min(1e-6).log())
+        self.OWN, self.FLOOR = self.OWN, self.FLOOR                          # settings of this network, not of the last one built
+        if self.OWN:
+            self.head_k = MLP(f + n, 4, [128], 'elu')
+            with torch.no_grad():
+                last(self.head_k).weight.zero_(), last(self.head_k).bias.copy_(torch.tensor((0., *self.FIRST)).clamp_min(1e-6).log().clamp_min(-5.) * torch.tensor([0., 1., 1., 1.]))
         self.via = None
 
     def global_dist(self, obs):
@@ -368,7 +374,10 @@ class D4Actor(CandidateActor):
         first, held = v[:, 14:15], v[:, -6:-5]
         one0 = torch.zeros_like(first)
         start = self.start * (1 - held) + self.out * held
-        return GlobalDist(x[:, :4] + start.clamp_min(-5.) * torch.tensor([0., 1., 1., 1.], device=v.device) + (1 - first) * self.later * torch.cat((v[:, 15:16], 1 - v[:, 15:16], one0, one0), -1), x[:, 4], x[:, 5:], self.g_log_std.exp(), v[:, 15] > .5, self.TURN, held[:, 0] > .5, self.FLOOR * ((first > .5) & (held < .5))[:, 0].float() if self.FLOOR else None)
+        kind = x[:, :4] + start.clamp_min(-5.) * torch.tensor([0., 1., 1., 1.], device=v.device) + (1 - first) * self.later * torch.cat((v[:, 15:16], 1 - v[:, 15:16], one0, one0), -1)
+        if self.OWN:                                                        # 'start' also belongs to the later decisions on the way in: the new head brings its own
+            kind = torch.where((first > .5) & (held < .5), self.head_k(torch.cat((h, v), -1)), kind)
+        return GlobalDist(kind, x[:, 4], x[:, 5:], self.g_log_std.exp(), v[:, 15] > .5, self.TURN, held[:, 0] > .5, self.FLOOR * ((first > .5) & (held < .5))[:, 0].float() if self.FLOOR else None)
 
     def forward(self, obs, masks=None, hidden_state=None, stochastic_output=False):
         self.via = obs['via']
@@ -613,7 +622,7 @@ def build4(env, c, d3g=None):
     d['actor']['class_name'], d['critic']['class_name'] = 'far_d4:D4Actor', 'far_d4:D4Critic'
     import far_d4 as own                                                     # the class the runner resolves by name
     own.D4Actor.TURN, own.D4Actor.FIRST, own.D4Actor.OUT, own.D4Actor.STD = c.g_prior == 'turn', c.g_first, c.g_out, c.g_std if c.g_prior == 'turn' else (.5, .6, .5, .15, .5, .6, *c.g_std[6:])
-    own.D4Actor.FLOOR, own.D4Critic.SPLIT = c.g_floor, c.g_split
+    own.D4Actor.FLOOR, own.D4Critic.SPLIT, own.D4Actor.OWN = c.g_floor, c.g_split, c.g_first_head
     alg = OnPolicyRunner(env, d, log_dir=None, device=str(env.device)).alg
     if d3g:
         ck = torch.load(d3g, map_location=env.device, weights_only=False)['alg']

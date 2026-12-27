@@ -25,6 +25,8 @@ DEV, D3G = 'cuda:0', HERE / 'results/stage5/D3G_g998/model.pt'
 OUT, EP = HERE / 'results/stage7', HERE / 'results/ep/stage7'
 OUT8, EP8 = HERE / 'results/stage8', HERE / 'results/ep/stage8'
 STAGE8 = dict(g_floor=.3, g_split=True)                                     # --stage 8: ways are drawn with 30 % or more, kind and numbers have advantages of their own
+STAGE9 = dict(STAGE8, g_first_head=True, g_first=(.34, .33, .33), num_envs=4096, minibatches=8)      # far_nine.py; twice the lanes in twice the minibatches: same size of a minibatch, same steps per transition
+STAGE = {7: {}, 8: STAGE8, 9: STAGE9}
 FORCED = dict(none=NONE, one=ONE, two=TWO)
 STD = .5                                                                    # local exploration: factor on the deviations of the D3-G taken over (both methods), see check()
 COMMON = dict(num_envs=2048, rollout=48, minibatches=4, seed=0, depart='front', noise_tau=2, noise_gain=1., gamma=.998, lam=.95, g_lam=.95, g_first=(.1, .45, .45))
@@ -180,6 +182,27 @@ def evalset(a):
     print('EVALSET', len(todo), 'checkpoints x', T, 'conditions:', round(t1 - t0), 's start,', round(time.time() - t1), 's evaluation', flush=True)
 
 
+def why8(a):
+    """Stage 8, after the training, nothing is learned: far_fast.MORE for the checkpoints --models. -> results/ep/stage8/why_*, results/stage8/why.json"""
+    import far_fast
+    c, T = config(**STAGE8), len(far_fast.MORE)
+    big = replace(c, num_envs=T * c.num_envs)
+    back, out = FE.backend(big, tiles=T), dict(run=run_info())
+    for p in a.models:
+        env = type('Tiled', (GlobalEnv,), dict(tiles=T))(big, DEV, back, record=True)
+        alg = networks(env, big, 'D4', p)[0]
+        n = torch.load(p, map_location='cpu', weights_only=False)['transitions']
+        X = far_fast.evaluate_together(env, alg.actor.eval(), FE.SEED, far_fast.MORE, alg.critic.eval())
+        for q, k in X.items():
+            torch.save(dict(k=k, name=q, run=run_info()), EP8 / f'why_{n / 1e6:.2f}M_{q}.pt')
+        out[f'{n / 1e6:.2f}M'] = {q: summary(k) for q, k in X.items()}
+        for q, k in out[f'{n / 1e6:.2f}M'].items():
+            print('WHY', n, q, {w: {z: k[w].get(z) for z in ('success', 'depth', 'jerk', 'hold_speed', 'turns_back', 'stops', 'fluent', 'executed', 'time', 'discounted')} for w in ('all', 'behind')}, flush=True)
+        del env, X
+        torch.cuda.empty_cache()
+    json.dump(out, open(OUT8 / 'why.json', 'w'), indent=1)
+
+
 def pipeline(a):
     """Stage 8 without a hand in between: training to 2.5 M - evaluation of 0, 1.25, 2.5 M - rules (review8) - training to 5 M - evaluation of 3.75, 5 M. One simulator at a time, each part a
     process of its own (the lanes begin anew after an evaluation in any case)."""
@@ -213,8 +236,8 @@ def due(n, per, marks):
 
 
 def train(a):
-    s8 = a.stage == 8
-    c, out = config(**(STAGE8 if s8 else {})), Path(a.out)
+    s8 = a.stage >= 8
+    c, out = config(**STAGE[a.stage]), Path(a.out)
     more = a.go_on and (out / 'log.jsonl').exists()
     assert more or not (out.exists() and any(out.iterdir())), f'{out} is not empty'
     torch.manual_seed(c.seed)
@@ -677,7 +700,7 @@ def report8(run='D4'):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=('check', 'probe', 'train', 'evalset', 'pipeline', 'after', 'report'))
+    ap.add_argument('what', choices=('check', 'probe', 'train', 'evalset', 'why8', 'pipeline', 'after', 'report'))
     ap.add_argument('--stage', type=int, default=7, help='8: floor for ways, two advantages, evaluation under five conditions at the marks')
     ap.add_argument('--method', choices=('D4', 'D3G'), default='D4')
     ap.add_argument('--out')
@@ -693,6 +716,8 @@ if __name__ == '__main__':
     a = ap.parse_args()
     if a.what == 'evalset':
         evalset(a), FE.leave()
+    if a.what == 'why8':
+        why8(a), FE.leave()
     if a.what == 'pipeline':
         raise SystemExit(pipeline(a))
     check() if a.what == 'check' else probe() if a.what == 'probe' else after(a.init, a.only) if a.what == 'after' else (report8() if a.stage == 8 else report()) if a.what == 'report' else train(a)

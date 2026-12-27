@@ -325,6 +325,31 @@ def test_good_ways_are_learned_although_ways_are_worse():
     assert clean[True] > clean[False]
 
 
+def test_start_of_stage_9():
+    """Only the kind of the first decision and the deviations of the numbers are new; the moments of Adam follow their parameters; the first updates stay small and leave a head of the later
+    decisions apart from that of the first one. As many samples per minibatch and steps per transition with 4,096 lanes as with 2,048."""
+    import tempfile
+    import far_nine as N
+    from far_train4 import STAGE8, STAGE9, config
+    a, b = config(**STAGE8), config(**STAGE9)
+    assert a.num_envs * a.rollout / a.minibatches == b.num_envs * b.rollout / b.minibatches and a.epochs * a.minibatches / (a.num_envs * a.rollout) == b.epochs * b.minibatches / (b.num_envs * b.rollout)
+    e = env4(512, 'L4', rollout=24, minibatches=2, epochs=2, **{k: v for k, v in STAGE9.items() if k not in ('num_envs', 'minibatches')}, depart='front', noise_tau=2., noise_gain=1.)
+    with tempfile.TemporaryDirectory() as d:
+        A, B = N.prepare(dst=Path(d) / 'start.pt', env=e)                   # asserts that nothing else differs
+    pa, pb = dict(zip(N.names(A), A.opt.param_groups[0]['params'])), dict(zip(N.names(B), B.opt.param_groups[0]['params']))
+    for n, p in pb.items():
+        if n in pa and n != 'actor.g_log_std':
+            assert torch.equal(p, pa[n]) and torch.equal(B.opt.state[p]['exp_avg'], A.opt.state[pa[n]]['exp_avg']) and torch.equal(B.opt.state[p]['exp_avg_sq'], A.opt.state[pa[n]]['exp_avg_sq'])
+        else:
+            assert n.startswith('actor.head_k') or n == 'actor.g_log_std'
+            assert p not in B.opt.state or not B.opt.state[p]
+    B.actor.train(), B.critic.train()
+    collect(e, B, 24)
+    s = B.update()
+    print('     first update: kl', s['kl'], 'largest', s['kl_max'], 'global', s['kl_global'], 'numbers of a way', s['kl_param_given_way'])
+    assert s['ratio0_local'] < 1e-2 and s['ratio0_global'] < 1e-2 and s['kl_max'] < .1 and s['kl_global'] < .1
+
+
 def test_evaluations_are_due():
     """Every mark is evaluated once, within the budget, none left out (they were in stage 7)."""
     from far_train4 import due, review8

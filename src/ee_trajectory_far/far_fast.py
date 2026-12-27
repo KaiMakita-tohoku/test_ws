@@ -68,18 +68,22 @@ def backend(c, tiles=1):
 
 
 CONDITIONS = ('policy', 'drawn', 'none', 'one', 'two')
+MORE = ('by_value', 'one_free', 'two_free', 'drawn_kept', 'none')           # diagnosis: kind with the largest Q(s, kind) at the first decision, then kept; one / two forced at the first decision
+                                                                            # only, the policy may give them up; drawn as in the training, but kept until passed; no way (again: what repeats)
 
 
-def evaluate_together(env, actor, seed):
+def evaluate_together(env, actor, seed, conditions=CONDITIONS, critic=None):
     """One checkpoint of D4 under CONDITIONS (far_train4: as learned; as drawn in the training; first decision made for it), one block of lanes each. -> {condition: statistics}"""
     import far_eval as FE
     from far_d4 import NONE, ONE, TWO
-    n, T = env.N // env.tiles, len(CONDITIONS)
+    n, T = env.N // env.tiles, len(conditions)
     assert env.tiles == T
     block = torch.arange(T, device=env.device).repeat_interleave(n)
-    is_ = {q: block == i for i, q in enumerate(CONDITIONS)}
-    made, first = is_['one'] | is_['two'], {}
-    want = torch.where(is_['one'], float(ONE), float(TWO))
+    is_ = {q: torch.zeros_like(block, dtype=torch.bool) for q in (*CONDITIONS, *MORE)}
+    is_.update({q: block == i for i, q in enumerate(conditions)})
+    drawn = is_['drawn'] | is_['drawn_kept']
+    made, stay, first = is_['one'] | is_['two'] | is_['one_free'] | is_['two_free'], is_['one'] | is_['two'] | is_['drawn_kept'] | is_['by_value'], {}
+    want = torch.where(is_['one'] | is_['one_free'], float(ONE), float(TWO))
     env.gen.manual_seed(seed), torch.manual_seed(0)
 
     def fn(e):
@@ -88,21 +92,72 @@ def evaluate_together(env, actor, seed):
         d = actor.global_dist(o)
         if not first:
             first.update(first_kind=d.pi.argmax(-1).float(), first_p_none=d.pi[:, NONE].exp(), first_p_one=d.pi[:, ONE].exp(), first_p_two=d.pi[:, TWO].exp())
-        g = torch.where(is_['drawn'][:, None], d.sample(), d.sample(mode=True))
+            if critic is not None:
+                first.update({f'first_q_{q}': critic.over_v(o, torch.full((e.N,), k, device=e.device)) for q, k in (('none', NONE), ('one', ONE), ('two', TWO))}, first_v=critic(o)[:, 0])
+                best = 1. + torch.stack([first[f'first_q_{q}'] for q in ('none', 'one', 'two')], -1).argmax(-1)
+                want.copy_(torch.where(is_['by_value'], best, want))
+        g = torch.where(drawn[:, None], d.sample(), d.sample(mode=True))
         start = e.first & ~e.was_held
-        g[:, 0] = torch.where(made & start, want, torch.where(made & e.via_on & ~e.was_held, 0., g[:, 0]))
+        g[:, 0] = torch.where((made | is_['by_value']) & start, want, torch.where(stay & e.via_on & ~e.was_held & ~start, 0., g[:, 0]))
         e.set_global(g)
         o = e.after_decision(o)
         a = actor(o, stochastic_output=True)
         e.keep_noise(actor.drawn)
-        return e.make_plan(torch.where(is_['drawn'][:, None], a, actor(o)))
+        return e.make_plan(torch.where(drawn[:, None], a, actor(o)))
     with torch.inference_mode():
         K = FE.rollout(env, fn)
     K.update({q: x.cpu() for q, x in first.items()})
     out = {}
-    for i, q in enumerate(CONDITIONS):
+    for i, q in enumerate(conditions):
         out[q] = {k: x[i * n:(i + 1) * n].clone() for k, x in K.items() if x.dim() <= 2 or k in ('track', 'table')}
         assert torch.equal(out[q]['i_key'], K['i_key'][:n])                 # the same starts
+    return out
+
+
+NINE = ('policy', 'drawn', 'none', 'one_free', 'two_free', 'value_free')    # stage 9. *_free: only the first decision is made for the policy, the rest is its own; value_free: kind with the largest Q(s, kind)
+NOISY = ('none_drawn', 'one_drawn')                                         # as one_free and none, but everything else is drawn as in the training
+
+
+def evaluate_first(env, actor, critic, seed, conditions, scale=None):
+    """As evaluate_together, but only the kind of the first decision is ever set. scale [conditions]: factor on the deviations of the numbers of a way at the first decision, which are drawn then
+    even in conditions that otherwise use the mean action (diagnosis before stage 9). Afterwards every condition decides as the policy, 'none' too."""
+    import far_eval as FE
+    from far_d4 import NONE, ONE, TWO
+    n, T = env.N // env.tiles, len(conditions)
+    assert env.tiles == T
+    dev, block = env.device, torch.arange(env.tiles, device=env.device).repeat_interleave(n)
+    pick = lambda f: torch.tensor([bool(f(q)) for q in conditions], device=dev)[block]
+    drawn, by_q = pick(lambda q: 'drawn' in q), pick(lambda q: q.startswith('value'))
+    want = torch.tensor([float(NONE if q.startswith('none') else ONE if q.startswith('one') else TWO if q.startswith('two') else -1) for q in conditions], device=dev)[block]
+    f = None if scale is None else torch.tensor(scale, device=dev)[block][:, None]
+    first = {}
+    env.gen.manual_seed(seed), torch.manual_seed(0)
+
+    def fn(e):
+        o = e.get_observations()
+        d = actor.global_dist(o)
+        q = torch.stack([critic.over_v(o, torch.full((e.N,), k, device=dev)) for k in (NONE, ONE, TWO)], -1)
+        if not first:
+            first.update(first_kind=d.pi.argmax(-1).float(), first_p_none=d.pi[:, NONE].exp(), first_p_one=d.pi[:, ONE].exp(), first_p_two=d.pi[:, TWO].exp(), first_q_none=q[:, 0], first_q_one=q[:, 1], first_q_two=q[:, 2], first_v=critic(o)[:, 0])
+        mean, g = d.sample(mode=True), d.sample()
+        g = torch.where(drawn[:, None], g, mean)
+        start = e.first & ~e.was_held & e.decide
+        if f is not None:
+            g[:, 2:] = torch.where(start[:, None], mean[:, 2:] + f * d.std * torch.randn_like(mean[:, 2:]), g[:, 2:])
+        g[:, 0] = torch.where(start & by_q, 1. + q.argmax(-1), torch.where(start & (want > 0), want, g[:, 0]))
+        first.setdefault('drawn_kind', torch.where(start, g[:, 0], 0.))
+        e.set_global(g)
+        o = e.after_decision(o)
+        a = actor(o, stochastic_output=True)
+        e.keep_noise(actor.drawn)
+        return e.make_plan(torch.where(drawn[:, None], a, actor(o)))
+    with torch.inference_mode():
+        K = FE.rollout(env, fn)
+    K.update({q: x.cpu() for q, x in first.items()})
+    out = {}
+    for i, q in enumerate(conditions):
+        out[q] = {k: x[i * n:(i + 1) * n].clone() for k, x in K.items() if x.dim() <= 2 or k in ('track', 'table')}
+        assert torch.equal(out[q]['i_key'], K['i_key'][:n])
     return out
 
 

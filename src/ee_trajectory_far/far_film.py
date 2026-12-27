@@ -190,7 +190,7 @@ def main():
     ap.add_argument('--episodes', type=int, default=2048)
     ap.add_argument('--scenes', nargs='*')
     ap.add_argument('--hand', help='D4 before its training (far_pre4.WAYS): via states set by hand, shown as crosses')
-    ap.add_argument('--stage7', choices=('D3G', 'D4', 'D4_forced', 'D4_hand'), help='networks of far_train4 (--run name=<model.pt>): the policy as trained, or D4 made to take a way at the start, or with the way two_along set by hand (diagnosis)')
+    ap.add_argument('--stage7', choices=('D3G', 'D4', 'D4_forced', 'D4_hand', 'D4_one'), help='networks of far_train4 (--run name=<model.pt>): the policy as trained, or D4 made to take a way at the start, or with the way two_along set by hand (diagnosis)')
     ap.add_argument('--lanes', nargs='*', default=[], help='name=episode: these instead of the automatic choice')
     ap.add_argument('--set', nargs='*', default=['depart="front"'])
     a = ap.parse_args()
@@ -202,7 +202,7 @@ def main():
     out = FE.OUT / 'videos_isaac' / a.name
     if a.stage7:
         import far_train4
-        c = far_train4.config(num_envs=a.episodes)
+        c = far_train4.config(num_envs=a.episodes, **(far_train4.STAGE8 if 'stage8' in str(path) else {}))
     else:
         c = FE.cfg_of(label, path, {**LEVELS[a.level], 'num_envs': a.episodes, 'seed': FE.SEED, **parse_set(a.set)})
     if a.hand:
@@ -222,6 +222,8 @@ def main():
             if a.stage7 == 'D4_hand':
                 from far_pre4 import hand
                 return e, policy4(net, choose=hand(angle=75., gap=.12, along=45.))
+            if a.stage7 == 'D4_one':
+                return e, far_train4.act_fn(net, 'D4', force=far_train4.ONE)
             return e, policy4(net, choose=far_train4.always_a_way(net)) if a.stage7 == 'D4_forced' else far_train4.act_fn(net, a.stage7)
         if a.hand:
             return far_pre4.ready(c, back, a.hand)
@@ -242,7 +244,7 @@ def main():
     print('RES', lanes, flush=True)
     out.mkdir(parents=True)
     stage, font = Stage(back), {n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', n) for n in (22, 30)}
-    log = dict(run=run_info(), policy=path or label, via_states=f'{a.hand}: set by hand (diagnosis), D4 is not trained' if a.hand else {'D4': 'chosen by the policy', 'D4_forced': 'numbers of the policy, but a way forced at the start (diagnosis)', 'D4_hand': 'set by hand (diagnosis), weights of the trained D4'}.get(a.stage7), level=a.level, seed=FE.SEED, episodes=a.episodes, conditions=asdict(c), fps=round(1 / (EVERY * c.tick)), size=[W, H], speed='real time', filmed='live PhysX state, one rollout of all environments per scene; drawn afterwards: text, path, markers', scenes={})
+    log = dict(run=run_info(), policy=path or label, via_states=f'{a.hand}: set by hand (diagnosis), D4 is not trained' if a.hand else {'D4': 'chosen by the policy', 'D4_forced': 'numbers of the policy, but a way forced at the start (diagnosis)', 'D4_hand': 'set by hand (diagnosis), weights of the trained D4', 'D4_one': 'one via state forced at the first decision, its numbers by the policy (diagnosis)'}.get(a.stage7), level=a.level, seed=FE.SEED, episodes=a.episodes, conditions=asdict(c), fps=round(1 / (EVERY * c.tick)), size=[W, H], speed='real time', filmed='live PhysX state, one rollout of all environments per scene; drawn afterwards: text, path, markers', scenes={})
     for name, i in lanes.items():
         t0 = time.time()
         env, fn = fresh()
