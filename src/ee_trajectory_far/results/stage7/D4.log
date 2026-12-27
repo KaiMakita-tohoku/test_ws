@@ -1,0 +1,101 @@
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-27T13:09:28Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798376968.938834 2216746 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798376968.938910 2216746 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-27T13:09:29Z [462ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+2026-12-27T13:09:46Z [18,131ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (22 s) {'free_error_mm': 0.1746, 'free_speed_error': 0.0019829, 'rest_moved_mm': 0.010558, 'rest_speed_mm_s': 2.2219, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22186, 'opening_error_mm': 1.7924, 'held_after_close': 0.99951, 'held_after_lift': 0.99951, 'held_after_carry': 0.99951, 'carry_error_mm': 0.34821, 'carry_error_mean_mm': 0.25923, 'carry_speed_error': 0.087538, 'carry_speed_error_mean': 0.011834, 'slip_mm': 0.75872, 'slip_mean_mm': 0.042698}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+EVAL 0.00M all     {'success': 0.8755, 'grasp': 0.8955, 'depth': 0.2913, 'depth_in': 0.2395, 'depth_close': 0.1886, 'depth_held': 0.2014, 'depth_leave': 0.1468, 'jerk': 216.436, 'jerk_yaw': 125.7865, 'hold_speed': 0.4073, 'v_min_grasp': 0.1441, 'turn': 13.5, 'turns_back': 0.0809, 'stops': 0.2956, 'time': 11.0564, 'discounted': 12.85, 'first_none': 0.0, 'first_one': 0.0005, 'first_two': 0.9995, 'first_p_none': 0.1, 'passed': 1.9326, 'g_changed': 0.0, 'out_of_reach': 0.0278, 'g_new_out': 0.0, 'violations': 1, 'table_contact': 9}
+EVAL 0.00M behind  {'success': 0.9538, 'grasp': 0.9711, 'depth': 0.2599, 'depth_in': 0.1609, 'depth_close': 0.1794, 'depth_held': 0.2356, 'depth_leave': 0.1837, 'jerk': 218.82, 'jerk_yaw': 125.7622, 'hold_speed': 0.3927, 'v_min_grasp': 0.1284, 'turn': 14.0, 'turns_back': 0.0869, 'stops': 0.3333, 'time': 11.018, 'discounted': 17.77, 'first_none': 0.0, 'first_one': 0.0, 'first_two': 1.0, 'first_p_none': 0.1, 'passed': 1.9499, 'g_changed': 0.0, 'out_of_reach': 0.0231, 'g_new_out': 0.0, 'violations': 0, 'table_contact': 0}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d4.py:495: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  k = float(torch.maximum(kl, kg))
+491520 true success 0.72 {'episode_discounted': 9.95347, 'std': 0.20768, 'lr': 5e-05, 'kl': 0.01276, 'kl_global': 0.00347, 'value_explained': 0.55896, 'value_explained_global': 0.2588, 'global_samples': 7979, 'first_none': 0.12386, 'first_two': 0.45111, 'ratio0_local': 9e-05, 'ratio0_global': 0.0, 'throughput': 3834.74344}
+983040 true success 0.87 {'episode_discounted': 15.59184, 'std': 0.2078, 'lr': 3e-05, 'kl': 0.00749, 'kl_global': 0.00285, 'value_explained': 0.71662, 'value_explained_global': 0.44951, 'global_samples': 8363, 'first_none': 0.53988, 'first_two': 0.21677, 'ratio0_local': 0.00013, 'ratio0_global': 0.0, 'throughput': 3744.40146}
+1474560 true success 0.86 {'episode_discounted': 20.35432, 'std': 0.20784, 'lr': 2e-05, 'kl': 0.01197, 'kl_global': 0.00065, 'value_explained': 0.87619, 'value_explained_global': 0.72212, 'global_samples': 9044, 'first_none': 0.91365, 'first_two': 0.03986, 'ratio0_local': 0.00013, 'ratio0_global': 0.0, 'throughput': 3879.78854}
+1966080 true success 0.87 {'episode_discounted': 20.22135, 'std': 0.2079, 'lr': 2e-05, 'kl': 0.01223, 'kl_global': 0.00021, 'value_explained': 0.88561, 'value_explained_global': 0.77434, 'global_samples': 8795, 'first_none': 0.97635, 'first_two': 0.0061, 'ratio0_local': 0.00014, 'ratio0_global': 0.0, 'throughput': 4013.09585}
+2457600 true success 0.86 {'episode_discounted': 20.5223, 'std': 0.20797, 'lr': 3e-05, 'kl': 0.00803, 'kl_global': 5e-05, 'value_explained': 0.90601, 'value_explained_global': 0.80994, 'global_samples': 8851, 'first_none': 0.99108, 'first_two': 0.0052, 'ratio0_local': 0.00013, 'ratio0_global': 0.0, 'throughput': 4001.91483}
+EVAL 2.46M all     {'success': 0.9697, 'grasp': 0.9878, 'depth': 0.2675, 'depth_in': 0.1989, 'depth_close': 0.1894, 'depth_held': 0.2046, 'depth_leave': 0.1425, 'jerk': 188.9072, 'jerk_yaw': 52.2863, 'hold_speed': 0.4069, 'v_min_grasp': 0.2524, 'turn': 12.1, 'turns_back': 0.0171, 'stops': 0.0715, 'time': 6.9743, 'discounted': 21.07, 'first_none': 1.0, 'first_one': 0.0, 'first_two': 0.0, 'first_p_none': 0.9908, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 0, 'table_contact': 0}
+EVAL 2.46M behind  {'success': 0.975, 'grasp': 0.9884, 'depth': 0.308, 'depth_in': 0.2934, 'depth_close': 0.2135, 'depth_held': 0.1715, 'depth_leave': 0.0858, 'jerk': 191.4348, 'jerk_yaw': 54.2289, 'hold_speed': 0.4302, 'v_min_grasp': 0.2656, 'turn': 12.5, 'turns_back': 0.0237, 'stops': 0.0751, 'time': 6.9589, 'discounted': 19.29, 'first_none': 1.0, 'first_one': 0.0, 'first_two': 0.0, 'first_p_none': 0.9883, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 0, 'table_contact': 0}
+REVIEW 2.5 ['first decision from behind: none 1.00 > 0.90']
+finished 2457600 transitions 718 s, stopped by: first decision from behind: none 1.00 > 0.90

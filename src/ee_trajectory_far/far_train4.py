@@ -90,13 +90,13 @@ def summary(k):
     return T
 
 
-def review(row, hist, mark):
+def review(row, hist, mark, method='D4'):
     """Rules of the instruction, fixed before the run. Limits marked * are mine (the instruction names no number)."""
-    b, a, s = row['behind'], row['all'], hist[0]
+    b, a, s = row['behind'], row['all'], hist[0]                              # (in the runs of stage 7 the rule of 28 cm was applied to D3-G as well, by mistake: stopped at 4.92 M)
     bad = []
     if a['success'] < .90:
         bad.append(f"true success {a['success']:.3f} < 0.90")
-    if mark >= 5 and b['depth'] > .28 and b['depth'] > min(x['behind']['depth'] for x in hist) - .01:                      # * 1 cm
+    if method == 'D4' and mark >= 5 and b['depth'] > .28 and b['depth'] > min(x['behind']['depth'] for x in hist) - .01:                      # * 1 cm
         bad.append(f"from behind {b['depth']:.3f} m > 0.28 and not improving")
     if b.get('first_none', 0) > .90:
         bad.append(f"first decision from behind: none {b['first_none']:.2f} > 0.90")
@@ -195,7 +195,8 @@ def train(a):
         mark = bool(marks) and n + per > marks[0] * 1e6
         if n >= next_ev or mark:
             next_ev = n + a.eval_every * 1e6
-            bad = review(test(), hist[:-1], marks[0]) if mark else []
+            row = test()
+            bad = review(row, hist[:-1], marks[0], a.method) if mark else []
             if mark:
                 save(f'model_{marks[0]:g}M.pt')
                 print('REVIEW', marks.pop(0), bad or 'go on', flush=True)
@@ -301,14 +302,134 @@ def check():
     FE.leave()
 
 
+# ------------------------------------------------------------------ after the training: why no way is chosen
+def always_a_way(actor, mode=True):
+    """choose(env): the numbers of the global head, but one or two via states at the first decision and kept until they are passed (diagnosis)."""
+    def choose(e):
+        d = actor.global_dist(e.get_observations())
+        g, k = d.sample(mode=mode), torch.where(torch.rand(e.N, device=DEV) < .5, ONE, TWO) if not mode else 2 + d.lk[:, ONE:].argmax(-1)
+        first = e.first & ~e.was_held
+        g[:, 0] = torch.where(first, k.float(), torch.where(e.via_on & ~e.was_held, 0., g[:, 0]))
+        e.set_global(g)
+    return choose
+
+
+def after(model, only=()):
+    """No training. The trained D4 with its global head switched off, forced to take a way, with ways set by hand; and what the drawn ways of the untrained head are worth
+    against no way from the same start (8 draws)."""
+    from far_pre4 import hand
+    c = config()
+    back = FE.backend(c)
+
+    def go(name, init, method, make, seed=0):
+        if only and name not in only:
+            return
+        e = GlobalEnv(c, DEV, back, record=True)
+        alg, _ = networks(e, c, method, init, 1.)
+        alg.actor.eval()
+        fn = make(alg.actor)
+        e.gen.manual_seed(FE.SEED), torch.manual_seed(seed)
+        with torch.inference_mode():
+            K = FE.rollout(e, fn)
+        K = {q: x for q, x in K.items() if x.dim() <= 2 or q in ('track', 'table')}
+        torch.save(dict(k=K, name=name, run=run_info()), EP / f'{name}.pt')
+        s = summary(K)
+        print('AFTER', name, json.dumps({w: {q: s[w][q] for q in ('success', 'depth', 'jerk', 'hold_speed', 'turn', 'time', 'discounted')} for w in ('all', 'behind')}), flush=True)
+    none = lambda e: e.decide.zero_()
+    go('after_off', model, 'D4', lambda a: policy4(a, choose=none))
+    go('after_forced', model, 'D4', lambda a: policy4(a, choose=always_a_way(a)))
+    go('after_hand_two_75', model, 'D4', lambda a: policy4(a, choose=hand(angle=75., gap=.12, along=45.)))
+    go('after_hand_two_0', model, 'D4', lambda a: policy4(a, choose=hand(angle=.1, gap=.25, along=45.)))
+    go('start_none', D3G, 'D4', lambda a: policy4(a, choose=none))
+    for i in range(1, 9):
+        go(f'start_draw_{i}', D3G, 'D4', lambda a: policy4(a, choose=always_a_way(a, False)), i)
+    FE.leave()
+
+
+def report():
+    """results/stage7/final.json, learning.png, ways.png from the saved episodes (no simulator)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    L = lambda n: torch.load(EP / f'{n}.pt', weights_only=False, map_location='cpu')['k']
+    names = dict(D3G_start='D3G_0.00M', D3G='D3G_2.46M', D3G_later='D3G_4.92M', D4_start='D4_0.00M', D4='D4_2.46M', D4_off='after_off', D4_forced='after_forced', D4_hand_75='after_hand_two_75', D4_hand_0='after_hand_two_0')
+    K = {q: L(n) for q, n in names.items()}
+    key = K['D3G']['i_key']
+    assert all(torch.equal(k['i_key'], key) for k in K.values())
+    sd = K['D3G']['i_side'].abs() * 180 / math.pi
+    W = dict(all=sd > -1, front=sd < 45, side=(sd >= 45) & (sd < 135), behind=sd >= 135)
+    out = dict(run=run_info(), table={q: summary(k) for q, k in K.items()}, paired={}, gain_over_no_way={}, draws={})
+    pair = lambda x, y, m, q: (lambda d: [round(float(d.mean()), 4), round(float(d.std() / len(d) ** .5), 4)])((x[q] - y[q])[m])
+    for n, x, y in (('D4 - D3G, 2.46M', 'D4', 'D3G'), ('D3G 4.92M - start', 'D3G_later', 'D3G_start'), ('D3G 2.46M - start', 'D3G', 'D3G_start')):
+        both = (K[x]['true_success'] > 0) & (K[y]['true_success'] > 0)
+        out['paired'][n] = {w: dict({q: pair(K[x], K[y], m & both, q) for q in ('depth_max', 'jerk_int', 'v_at_hold', 'time')}, success=pair(K[x], K[y], m, 'true_success'), discounted=pair(K[x], K[y], m, 'discounted')) for w, m in W.items()}
+    for q in ('D4_forced', 'D4_hand_75', 'D4_hand_0'):
+        out['gain_over_no_way'][q] = {w: dict(gain=pair(K[q], K['D4_off'], m, 'discounted'), better=round(float((K[q]['discounted'] > K['D4_off']['discounted'])[m].float().mean()), 3)) for w, m in W.items()}
+    b, D = L('start_none'), [L(f'start_draw_{i}') for i in range(1, 9)]
+    cat = lambda q: torch.stack([k[q] for k in D])
+    for w, m in W.items():
+        g = (cat('discounted') - b['discounted'])[:, m]
+        best, i = g.max(0)
+        ar, c = torch.arange(int(m.sum())), best > 0
+        out['draws'][w] = dict(starts=int(m.sum()), mean_gain=round(float(g.mean()), 2), share_better=round(float((g > 0).float().mean()), 3), success=round(float((cat('true_success') > 0)[:, m].float().mean()), 3), best_of_8=round(float(best.mean()), 2), starts_with_a_better_way=round(float(c.float().mean()), 3), best_way_or_none=round(float(best.clamp_min(0).mean()), 2),
+                               where_better=dict(depth_none=round(float(b['depth_max'][m][c].mean()), 3), depth_way=round(float(cat('depth_max')[:, m][i, ar][c].mean()), 3), time_none=round(float(b['time'][m][c].mean()), 2), time_way=round(float(cat('time')[:, m][i, ar][c].mean()), 2), turn=round(float(cat('turn_grasp')[:, m][i, ar][c].nanmedian()), 1)),
+                               mean_gain_by_part={q[2:]: round(float((cat(q) - b[q])[:, m].mean()), 2) for q in b if q.startswith('d_')})
+        print('DRAWS', w, json.dumps(out['draws'][w]))
+    json.dump(out, open(OUT / 'final.json', 'w'), indent=1)
+    for q, s in out['table'].items():
+        for w in ('all', 'behind'):
+            print('TABLE', q, w, {k: s[w].get(k) for k in ('success', 'depth', 'depth_in', 'depth_close', 'depth_held', 'depth_leave', 'jerk', 'hold_speed', 'v_min_grasp', 'turn', 'turns_back', 'stops', 'time', 'discounted', 'violations', 'table_contact')})
+    print(json.dumps(out['paired'], indent=0)[:3000]), print(json.dumps(out['gain_over_no_way']))
+    R = {m: [json.loads(x) for x in open(OUT / m / 'log.jsonl')] for m in ('D4', 'D3G')}
+    B, O, G = '#257de0', '#f47230', '#19a06e'
+    fig, ax = plt.subplots(1, 4, figsize=(20, 4.4))
+    x = lambda m: [r['transitions'] / 1e6 for r in R[m]]
+    ax[0].plot(x('D4'), [100 * r['first_none'] for r in R['D4']], color=B, lw=2, label='first decision'), ax[0].plot(x('D4'), [100 * r['later_none'] for r in R['D4']], color=G, lw=2, label='later decisions')
+    ax[0].set(title="D4: share of 'no way' while exploring [%]", xlabel='million transitions', ylim=(0, 103))
+    for m, c_ in (('D4', B), ('D3G', O)):
+        ax[1].plot(x(m), [r['episode_discounted'] for r in R[m]], color=c_, lw=2, label=m)
+    ax[1].set(title='discounted return of exploring episodes', xlabel='million transitions')
+    ax[2].plot(x('D4'), [r['value_explained_global'] for r in R['D4']], color=B, lw=2, label='D4, before a decision'), ax[2].plot(x('D4'), [r['value_explained'] for r in R['D4']], color=G, lw=2, label='D4, every step'), ax[2].plot(x('D3G'), [r['value_explained'] for r in R['D3G']], color=O, lw=2, label='D3G, every step')
+    ax[2].set(title='share of the return explained by the critic', xlabel='million transitions', ylim=(0, 1))
+    g, j = (cat('discounted') - b['discounted'])[:, W['behind']].flatten().numpy(), np.arange(-40, 15, 1.)
+    ax[3].hist(g.clip(-39.5, 14), j, color=B), ax[3].axvline(0, color='#333', lw=1), ax[3].axvline(g.mean(), color=O, lw=2, ls='--', label=f'mean {g.mean():.1f}')
+    ax[3].set(title='from behind, before the training: return of drawn ways\nminus no way, same start', xlabel='difference (discounted)', ylabel='episodes')
+    for q in ax:
+        q.legend(frameon=False, fontsize=8), q.spines[['top', 'right']].set_visible(False)
+    fig.tight_layout(), fig.savefig(OUT / 'learning.png', dpi=100)
+    look = dict(D3G=('D3-G, 2.46 M', O), D4=('D4, 2.46 M (as trained)', B), D4_forced=('D4, way forced', '#c23a6b'), D4_hand_75=('D4, way set by hand', G))
+    fig, ax = plt.subplots(2, 4, figsize=(20, 9))
+    ok = torch.stack([K[q]['true_success'] > 0 for q in look]).all(0)
+    lanes = [int(i) for i in (ok & (sd > 150) & (K['D3G']['i_dist'] > 2)).nonzero()[:2, 0]] + [int(i) for i in (ok & W['side'] & (K['D3G']['i_dist'] > 2)).nonzero()[:1, 0]] + [int(i) for i in (ok & (sd < 30)).nonzero()[:1, 0]]
+    for q, n in zip(ax[0], lanes):
+        T = K['D3G']['table'][n].numpy()
+        q.fill(*T.T, color='#8a6d3b', alpha=.2, lw=0)
+        for m, (lb, c_) in look.items():
+            q.plot(*K[m]['track'][n].numpy().T, color=c_, lw=1.6, ls='--' if m == 'D4' else '-', label=f"{lb}: {100 * float(K[m]['depth_max'][n]):.0f} cm")
+        q.set_aspect('equal'), q.set_title(f"episode {n}, start {float(sd[n]):.0f} deg from the open side"), q.legend(frameon=False, fontsize=7)
+    X = np.arange(4)
+    S = {m: out['table'][m]['behind'] for m in look}
+    for q, title, bars, sc in ((ax[1, 0], 'from behind: mean largest intrusion by phase [cm]', dict(depth_in='on the way in', depth_close='while closing', depth_held='0.5 s after the grasp', depth_leave='later'), 100), (ax[1, 1], 'from behind: squared jerk integral', dict(jerk_far='far', jerk_approach='last 0.6 m', jerk_leaving='leaving', jerk_yaw='yaw, whole episode'), 1)):
+        for i, (z, lb) in enumerate(bars.items()):
+            q.bar_label(q.bar(X + (i - 1.5) * .2, [sc * S[m][z] for m in look], .18, color=('#9cc3f0', '#257de0', '#17406e', '#9a9a9a')[i], label=lb), fmt='%.0f', fontsize=7)
+        q.set_title(title), q.legend(frameon=False, fontsize=8, ncol=2), q.margins(y=.25)
+    for q, z, title in ((ax[1, 2], 'hold_speed', 'from behind: speed when the grasp is confirmed [m/s]'), (ax[1, 3], 'discounted', 'from behind: discounted return')):
+        q.bar_label(q.bar(X, [S[m][z] for m in look], .5, color=[c_ for _, c_ in look.values()]), fmt='%.2f', fontsize=8), q.set_title(title)
+    for q in ax[1]:
+        q.set_xticks(X, [lb.replace(', ', ',\n') for lb, _ in look.values()], fontsize=8), q.spines[['top', 'right']].set_visible(False)
+    fig.tight_layout(), fig.savefig(OUT / 'ways.png', dpi=100)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=('check', 'train'))
+    ap.add_argument('what', choices=('check', 'train', 'after', 'report'))
     ap.add_argument('--method', choices=('D4', 'D3G'), default='D4')
     ap.add_argument('--out')
     ap.add_argument('--init', default=str(D3G))
     ap.add_argument('--transitions', type=int, default=7_500_000)
     ap.add_argument('--eval-every', type=float, default=1.25)
     ap.add_argument('--marks', type=float, nargs='*', default=[2.5, 5, 7.5])
+    ap.add_argument('--only', nargs='*', default=[], help='after: these runs')
     a = ap.parse_args()
-    check() if a.what == 'check' else train(a)
+    check() if a.what == 'check' else after(a.init, a.only) if a.what == 'after' else report() if a.what == 'report' else train(a)

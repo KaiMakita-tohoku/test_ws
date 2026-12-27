@@ -1,0 +1,90 @@
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-27T13:24:02Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798377842.585915 2217842 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798377842.585989 2217842 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+2026-12-27T13:24:02Z [443ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+2026-12-27T13:24:20Z [17,857ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (21 s) {'free_error_mm': 0.1746, 'free_speed_error': 0.0019829, 'rest_moved_mm': 0.010558, 'rest_speed_mm_s': 2.2219, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22186, 'opening_error_mm': 1.7924, 'held_after_close': 0.99951, 'held_after_lift': 0.99951, 'held_after_carry': 0.99951, 'carry_error_mm': 0.34821, 'carry_error_mean_mm': 0.25923, 'carry_speed_error': 0.087538, 'carry_speed_error_mean': 0.011834, 'slip_mm': 0.75872, 'slip_mean_mm': 0.042698}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: CandidateActor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+)
+Critic Model: MLPModel(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+)
+EVAL 0.00M all     {'success': 0.9717, 'grasp': 0.9907, 'depth': 0.2705, 'depth_in': 0.1994, 'depth_close': 0.1915, 'depth_held': 0.2065, 'depth_leave': 0.1448, 'jerk': 198.5485, 'jerk_yaw': 52.4279, 'hold_speed': 0.4266, 'v_min_grasp': 0.2585, 'turn': 12.3, 'turns_back': 0.0231, 'stops': 0.0819, 'time': 7.0132, 'discounted': 20.78, 'first_none': None, 'first_one': None, 'first_two': None, 'first_p_none': None, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 0, 'table_contact': 0}
+EVAL 0.00M behind  {'success': 0.9672, 'grasp': 0.9904, 'depth': 0.3095, 'depth_in': 0.2941, 'depth_close': 0.2137, 'depth_held': 0.1698, 'depth_leave': 0.0853, 'jerk': 201.6464, 'jerk_yaw': 54.1316, 'hold_speed': 0.4474, 'v_min_grasp': 0.2659, 'turn': 12.5, 'turns_back': 0.0159, 'stops': 0.0737, 'time': 6.9737, 'discounted': 18.94, 'first_none': None, 'first_one': None, 'first_two': None, 'first_p_none': None, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 0, 'table_contact': 0}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d4.py:495: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  k = float(torch.maximum(kl, kg))
+491520 true success 0.88 {'episode_discounted': 20.52567, 'std': 0.2075, 'lr': 3e-05, 'kl': 0.0074, 'value_explained': 0.89343, 'ratio0_local': 0.00013, 'throughput': 4225.82431}
+983040 true success 0.88 {'episode_discounted': 20.38116, 'std': 0.20756, 'lr': 2e-05, 'kl': 0.01523, 'value_explained': 0.8831, 'ratio0_local': 0.00012, 'throughput': 4105.18915}
+1474560 true success 0.85 {'episode_discounted': 20.89483, 'std': 0.20763, 'lr': 3e-05, 'kl': 0.00852, 'value_explained': 0.91729, 'ratio0_local': 0.00013, 'throughput': 4135.03433}
+1966080 true success 0.89 {'episode_discounted': 20.83363, 'std': 0.2077, 'lr': 2e-05, 'kl': 0.0096, 'value_explained': 0.91361, 'ratio0_local': 0.00016, 'throughput': 4171.38852}
+2457600 true success 0.88 {'episode_discounted': 20.51817, 'std': 0.20779, 'lr': 2e-05, 'kl': 0.01129, 'value_explained': 0.92151, 'ratio0_local': 0.00014, 'throughput': 4164.46574}
+EVAL 2.46M all     {'success': 0.9707, 'grasp': 0.9888, 'depth': 0.2654, 'depth_in': 0.1997, 'depth_close': 0.1889, 'depth_held': 0.201, 'depth_leave': 0.1371, 'jerk': 185.5685, 'jerk_yaw': 52.0072, 'hold_speed': 0.404, 'v_min_grasp': 0.2513, 'turn': 13.0, 'turns_back': 0.0241, 'stops': 0.0765, 'time': 6.8939, 'discounted': 21.25, 'first_none': None, 'first_one': None, 'first_two': None, 'first_p_none': None, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 2, 'table_contact': 2}
+EVAL 2.46M behind  {'success': 0.9807, 'grasp': 0.9923, 'depth': 0.3066, 'depth_in': 0.2928, 'depth_close': 0.2124, 'depth_held': 0.1678, 'depth_leave': 0.0828, 'jerk': 189.43, 'jerk_yaw': 54.3089, 'hold_speed': 0.4404, 'v_min_grasp': 0.2692, 'turn': 12.6, 'turns_back': 0.0177, 'stops': 0.053, 'time': 6.8883, 'discounted': 19.3, 'first_none': None, 'first_one': None, 'first_two': None, 'first_p_none': None, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 1, 'table_contact': 1}
+REVIEW 2.5 go on
+2949120 true success 0.89 {'episode_discounted': 20.89697, 'std': 0.20793, 'lr': 3e-05, 'kl': 0.00721, 'value_explained': 0.92384, 'ratio0_local': 0.00012, 'throughput': 4137.382}
+3440640 true success 0.87 {'episode_discounted': 20.89507, 'std': 0.20807, 'lr': 3e-05, 'kl': 0.00962, 'value_explained': 0.93829, 'ratio0_local': 0.0001, 'throughput': 4125.52808}
+3932160 true success 0.87 {'episode_discounted': 21.20789, 'std': 0.2082, 'lr': 3e-05, 'kl': 0.00952, 'value_explained': 0.94864, 'ratio0_local': 0.00012, 'throughput': 4138.88066}
+4423680 true success 0.88 {'episode_discounted': 20.79198, 'std': 0.20832, 'lr': 3e-05, 'kl': 0.0088, 'value_explained': 0.93132, 'ratio0_local': 0.00015, 'throughput': 4134.65409}
+4915200 true success 0.89 {'episode_discounted': 21.06964, 'std': 0.20846, 'lr': 5e-05, 'kl': 0.01258, 'value_explained': 0.93229, 'ratio0_local': 0.00015, 'throughput': 4282.5939}
+EVAL 4.92M all     {'success': 0.9727, 'grasp': 0.9927, 'depth': 0.2598, 'depth_in': 0.2002, 'depth_close': 0.186, 'depth_held': 0.1974, 'depth_leave': 0.1338, 'jerk': 181.968, 'jerk_yaw': 51.4327, 'hold_speed': 0.3567, 'v_min_grasp': 0.2322, 'turn': 15.2, 'turns_back': 0.0146, 'stops': 0.0703, 'time': 6.8454, 'discounted': 21.74, 'first_none': None, 'first_one': None, 'first_two': None, 'first_p_none': None, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 0, 'table_contact': 1}
+EVAL 4.92M behind  {'success': 0.975, 'grasp': 0.9923, 'depth': 0.3073, 'depth_in': 0.2939, 'depth_close': 0.2125, 'depth_held': 0.1733, 'depth_leave': 0.0867, 'jerk': 185.747, 'jerk_yaw': 54.337, 'hold_speed': 0.4013, 'v_min_grasp': 0.2497, 'turn': 13.5, 'turns_back': 0.0119, 'stops': 0.0632, 'time': 6.8864, 'discounted': 19.55, 'first_none': None, 'first_one': None, 'first_two': None, 'first_p_none': None, 'passed': 0.0, 'g_changed': None, 'out_of_reach': 0.0, 'g_new_out': None, 'violations': 0, 'table_contact': 0}
+REVIEW 5.0 ['from behind 0.307 m > 0.28 and not improving']
+finished 4915200 transitions 1337 s, stopped by: from behind 0.307 m > 0.28 and not improving
