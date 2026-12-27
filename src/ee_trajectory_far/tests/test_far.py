@@ -604,6 +604,35 @@ def test_tail_after_a_success_of_the_proxies():
     assert ((b['true_success'] >= b['true_at_end']).all() and (b['true_success'] > 0).float().mean() > .95 and (b['verdict'][b['reason'] == 1] > 0).all())
 
 
+def test_straight_baselines_after_the_departure():
+    """F1: B0 and B1 lay their straight line once the departure is over (stage 4 laid it at the start and came in up to 50 deg beside the fingers)."""
+    for kind in ('B0', 'B1'):
+        R = []
+        for replan in (False, True):
+            c = env_of('L2', 1024, depart='front')
+            c.gen.manual_seed(4)
+            with torch.inference_mode():
+                R.append((FE.rollout(c, Script(c, kind, replan=replan))['true_success'] > 0).float().mean())
+        assert R[1] > .97 and R[1] > R[0] + .1, (kind, R)
+
+
+def test_way_chosen_and_both_discounts():
+    """path_choice tells the way round from the way across; the discounted sums belong to their factors; the training gets the factor of the settings."""
+    c = env_of('L2', 1024, depart='front')
+    K = {}
+    for m in ('B1', 'B3'):
+        c.gen.manual_seed(4)
+        with torch.inference_mode():
+            K[m] = FE.rollout(c, Script(c, m))
+        assert (K[m]['disc995'] - K[m]['discounted']).abs().max() < 1e-3 and c.cfg.gamma == .995
+    b = (K['B1']['i_side'].abs() * 180 / math.pi > 150) & (K['B1']['i_corner'] == 0)
+    assert (K['B3']['side_entry'][b] < 60).float().mean() > .9 and (K['B1']['side_entry'][b] > 90).float().mean() > .9
+    assert (K['B1']['track'][b][:, 0].norm(dim=-1) - K['B1']['i_dist'][b]).abs().max() < .1 and K['B1']['track'][b][:, 0, 0].max() < 0      # behind: negative x
+    from far_train import build
+    d = env_of('L4', 8, method='D3G', depart='front', noise_tau=2., noise_gain=3., gamma=.998)
+    assert build(d, d.cfg).gamma == .998
+
+
 # ---------------------------------------------------------------- physics (one process)
 def physics():
     from sim import PhysicsBackend

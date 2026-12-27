@@ -309,6 +309,71 @@ def stage4(a=None, runs=None):
     fig.savefig(D / 'compare.png', dpi=110)
 
 
+def stage5(a=None, runs=None, new='D3G_g998'):
+    """gamma 0.998 against 0.995 (results/stage5): learning, paths by start direction, intrusion."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import numpy as np
+    plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 9})
+    D, t0 = FE.OUT / 'stage5', 9.961472
+    col, name = {new: '#257de0', 'D3G_corr': '#f47230', 'B3': '#19a06e'}, {new: 'stage 5: gamma 0.998', 'D3G_corr': 'stage 4: gamma 0.995', 'B3': 'B3 smooth way round'}
+    E = {m: [json.loads(x) for x in open(p / 'eval.jsonl')] for m, p in ((new, D / 'D3G_g998'), ('D3G_corr', FE.OUT / 'stage4/D3G_F1_corr'))}
+    L = [json.loads(x) for x in open(D / 'D3G_g998/log.jsonl')]
+    fig, ax = plt.subplots(2, 4, figsize=(18, 7.6))
+    for m, V in E.items():
+        v = [r for r in V if r['level'] == 'L4']
+        x = [r['transitions'] / 1e6 - t0 for r in v]
+        for q, y in ((ax[0, 0], [100 * r['success'] for r in v]), (ax[0, 1], [100 * r['back_depth'] for r in v]), (ax[0, 2], [r['jerk'] for r in v])):
+            q.plot(x, y, 'o-', color=col[m], ms=4, lw=1.7, label=name[m])
+    v = [r for r in E[new] if r['level'] == 'L4']
+    x = [r['transitions'] / 1e6 - t0 for r in v]
+    ax[0, 3].plot(x, [100 * r['path_choice']['behind']['shallow_20cm'] for r in v], 'o-', color=col[new], label='intrusion below 20 cm')
+    ax[0, 3].plot(x, [100 * r['path_choice']['behind']['enters_from_the_side'] for r in v], 'o--', color=col[new], label='comes in from the side')
+    x = [r['transitions'] / 1e6 - t0 for r in L]
+    for q, y, c_, lb in ((ax[1, 0], 'episode_return', '#19191f', 'without discount'), (ax[1, 0], 'episode_discounted', '#257de0', 'gamma 0.998'), (ax[1, 1], 'value_explained', '#257de0', None), (ax[1, 2], 'adv_q05', '#8fb8ea', '5 %'), (ax[1, 2], 'adv_median', '#257de0', 'median'), (ax[1, 2], 'adv_q95', '#8fb8ea', '95 %'), (ax[1, 3], 'value_rmse', '#257de0', None)):
+        q.plot(x, [r[y] for r in L], color=c_, lw=1.5, label=lb)
+    for q, t in zip(ax.flat, ('true success L4 [%]', 'mean largest intrusion, starts from behind [cm]', 'squared jerk integral, L4', 'starts from behind, L4 [% of successes]', 'reward per episode with exploration', 'critic: variance of the return explained', 'advantage (16 steps), quantiles', 'critic: rms difference to the 16-step return')):
+        q.set(title=t, xlabel='additional million transitions'), q.grid(color='#e8e7e3')
+    ax[0, 0].set_ylim(80, 101), ax[0, 1].set_ylim(0), ax[0, 2].set_ylim(0), ax[0, 3].set_ylim(0, 100), ax[1, 0].set_ylim(0)
+    for q in (ax[0, 0], ax[0, 3], ax[1, 0], ax[1, 2]):
+        q.legend(frameon=False, fontsize=8)
+    fig.tight_layout(), fig.savefig(D / 'learning.png', dpi=110)
+
+    K = {m: torch.load(FE.EP / f'L4_{m}_F1.pt', weights_only=False)['k'] for m in col}
+    fig, ax = plt.subplots(3, 6, figsize=(21, 10.5), sharex=True, sharey=True)
+    for i, (m, k) in enumerate(K.items()):
+        sd, ok = k['i_side'].abs() * 180 / math.pi, k['true_success'] > 0
+        for j in range(6):
+            q, g = ax[i, j], ok & (sd >= 30 * j) & (sd < 30 * j + 30) & (k['i_dist'] > 1.5)
+            for n in g.nonzero()[:14, 0].tolist():
+                s = 1 if k['i_side'][n] >= 0 else -1                        # all starts on one side
+                e = max(int(float(k['t_ir'][n]) / .2), 1)
+                t = k['track'][n].numpy() * [1, s]
+                q.fill(*(k['table'][n].numpy() * [1, s]).T, color='#8a6d3b', alpha=.05, lw=0)
+                q.plot(*t[:e + 1].T, color=col[m], lw=1.1, alpha=.8), q.plot(*t[e:].T, color='#9a9a9a', lw=.7, alpha=.6)
+            q.plot(0, 0, 'o', color='#191919', ms=4), q.set_aspect('equal'), q.set(xlim=(-5, 4), ylim=(-3.5, 5))
+            q.set_title(f'{30 * j}-{30 * j + 30} deg: {100 * float(k["depth_max"][g].mean()):.0f} cm', fontsize=9)
+        ax[i, 0].set_ylabel(name[m])
+    fig.suptitle('L4, F1: paths by start direction (0: open side, 180: behind the table). Object at the origin, nearest edge to the right [m]. Colour: until the beam, grey: leaving. Mean largest intrusion', fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, .97)), fig.savefig(D / 'paths.png', dpi=90)
+    fig, ax = plt.subplots(1, 4, figsize=(18, 4.2))
+    for i, (m, k) in enumerate(K.items()):
+        ok, sd = k['true_success'] > 0, k['i_side'].abs() * 180 / math.pi
+        x = np.sort(100 * k['depth_max'][ok & (sd >= 135)].numpy())
+        ax[0].plot(x, np.linspace(0, 100, len(x)), color=col[m], lw=1.8, label=name[m])
+        b = range(0, 180, 30)
+        for q, y in ((ax[1], 'depth_max'), (ax[2], 'path_in')):
+            q.plot([z + 15 for z in b], [float(k[y][ok & (sd >= z) & (sd < z + 30)].mean()) * (100 if y == 'depth_max' else 1) for z in b], 'o-', color=col[m], lw=1.8)
+        y = [float(torch.nan_to_num(k[f's_{s}_int'][ok]).mean()) for s in ('far', 'approach', 'closing', 'leaving')]
+        ax[3].bar_label(ax[3].bar(np.arange(4) + (i - 1) * .27, y, .25, color=col[m]), fmt='%.0f', fontsize=7)
+    for q, t in zip(ax, ('largest intrusion from behind [cm], share of successes below [%]', 'mean largest intrusion [cm] by start direction', 'path until the beam [m] by start direction', 'squared jerk integral by phase')):
+        q.set(title=t), q.grid(color='#e8e7e3')
+    ax[1].set_ylim(0), ax[2].set_ylim(0), ax[3].set(xticks=range(4), xticklabels=('far', 'last 0.6 m', 'closing', 'leaving'))
+    ax[0].legend(frameon=False, fontsize=8)
+    fig.tight_layout(), fig.savefig(D / 'compare.png', dpi=110)
+
+
 # ------------------------------------------------------------------ videos
 def pick(k, l):
     """Lanes for the videos asked for: closest start to the condition, a success if there is one."""

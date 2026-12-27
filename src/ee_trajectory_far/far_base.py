@@ -45,11 +45,13 @@ def route(m, a, b, check=.28, corner=.33):
 class Script:
     M = 7
 
-    def __init__(self, env, kind, speed=.8, vg=0., margin=(.28, .33), jerk=.35, t_min=.6):
+    def __init__(self, env, kind, speed=.8, vg=0., margin=(.28, .33), jerk=.35, t_min=.6, off=(0., 0.), leave=True, replan=True):
         self.e, self.kind, self.speed, self.vg, self.margin, self.jerk, self.t_min = env, kind, speed, vg, margin, jerk, t_min
         N, z = env.N, lambda *s: torch.zeros(env.N, *s, device=env.device)
         self.W, self.V, self.T, self.i, self.eta, self.left = z(self.M, 4), z(self.M, 4), z(self.M), z().long(), z(), z().bool()
         self.n = z().long()
+        self.off, self.leave = off, leave                                   # diagnosis: aims this far beside / above the grasp point; stays after the grasp
+        self.replan, self.dep = replan, z().bool()                          # B0, B1 with departure F1: the straight line is laid once the departure is over (stage 4 laid it at the start)
 
     def _set(self, m, way, moving):
         """way: list of (pose [N, 4], valid [N]); moving: list of speeds [N] at the points. Valid points are packed to the front."""
@@ -92,6 +94,8 @@ class Script:
         o, gz = e.grasp_p[:, :2], e.grasp_p[:, 2]
         round_ = self.kind in ('B2', 'B3')
         moving = self.kind == 'B3'
+        side = lambda yaw: torch.stack((-torch.sin(yaw), torch.cos(yaw)), -1) * self.off[0]
+        aim = lambda yaw: (pose(o + side(yaw), gz + self.off[1], yaw), on)
         fresh = ~e.hist_ok
         if bool(fresh.any()):
             self.left[fresh] = False
@@ -104,12 +108,27 @@ class Script:
                 spd = [torch.where(n > j + 1, vc, zero + .35) if moving else zero for j in range(3)] + [zero + self.vg]
             else:
                 yf = head(p, o)
-                way, spd = [(pose(o, gz, yf), on)], [zero + self.vg]
+                way, spd = [aim(yf)], [zero + self.vg]
                 if self.kind == 'B1':
                     _, Tb, pb = e.planner.brake(*e.ref)
                     way, spd = [(pb, e.ref[1].abs().amax(-1) > 1e-3)] + way, [zero] + spd
             self._set(fresh, way, spd)
-        go = (e.grip.state == HOLDING) & ~self.left
+        now = e.departing if c.depart == 'front' else self.dep & False
+        free = self.dep & ~now & ~fresh & (e.grip.state == OPEN) & self.replan
+        self.dep = now.clone()
+        if bool(free.any()) and not round_:
+            if self.kind == 'B1':                                           # stops, then straight
+                _, _, pb = e.planner.brake(*e.ref)
+                yf = head(pb, o)
+                self._set(free, [(torch.cat((pb[:, :3], yf[:, None]), -1), on), aim(yf)], [zero, zero + self.vg])
+            else:                                                           # keeps its speed: the curve bends, the fingers point along its end
+                yf = head(p, o)
+                for _ in range(2):
+                    self._set(free, [aim(yf)], [zero + self.vg])
+                    T = self.T[:, 0:1]
+                    yf = torch.where(free, torch.atan2(*(10 * (o - p[:, :2]) - 4 * T * e.ref[1][:, :2] - .5 * T ** 2 * e.ref[2][:, :2]).flip(-1).unbind(-1)), yf)
+                self._set(free, [aim(yf)], [zero + self.vg])
+        go = (e.grip.state == HOLDING) & ~self.left & self.leave
         if bool(go.any()):
             self.left |= go
             up, g, yaw = gz + .12, s['region'], p[:, 3]

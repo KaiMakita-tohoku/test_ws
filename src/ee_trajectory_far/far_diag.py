@@ -672,9 +672,154 @@ def pays(path='results/stage4/D3G_F1_corr/model.pt', n=2048, level='L4'):
     FE.leave()
 
 
+# ------------------------------------------------------------------ stage 5: discount factor
+GAMMAS = (.995, .998, .999, 1.)
+
+
+def _parts_over_time(e, fn):
+    """Rollout, and the reward of every step and part [N, T, parts] of the first episodes."""
+    H, done, step = [], torch.zeros(e.N, dtype=torch.bool, device=DEV), e.step_plan
+
+    def spy(pl):
+        r = step(pl)
+        H.append(torch.stack([x * ~done for x in r[3]['parts'].values()], -1))
+        done.logical_or_(r[1])
+        spy.names = list(r[3]['parts'])
+        return r
+    e.step_plan = spy
+    with torch.inference_mode():
+        k = FE.rollout(e, fn)
+    del e.step_plan
+    return k, torch.stack(H, 1), spy.names
+
+
+def discount(n=1024, new='results/stage4/D3G_F1_corr/model.pt'):
+    """Before the training: order of known motions under four discount factors (same starts, F1). Physics; near the object also the motions of reward()."""
+    from far_eval import method
+    S = lambda *a, **k: (lambda e: Script(e, *a, **k))
+    M = {'straight (B0)': S('B0'), 'straight, stops first (B1)': S('B1'), 'round, smooth (B3)': S('B3'), 'grazes the edge': S('B3', margin=(.0, .06)), 'round, stops before the grasp (B2)': S('B2'), 'straight, passes the grasp 0.3 m/s': S('B0', vg=.3), 'round, passes the grasp 0.3 m/s': S('B3', vg=.3),
+         'straight, 4.5 cm beside: knocks': S('B1', off=(.045, 0.)), 'straight, too low: hits the table': S('B1', off=(0., -.12)), 'still': None, 'round, slow (50 %)': S('B3', speed=.4), 'round, slow (30 %)': S('B3', speed=.24), 'round, very slow (15 %)': S('B3', speed=.12), 'straight, slow (30 %)': S('B1', speed=.24),
+         'round, grasps and stays': S('B3', leave=False), 'straight, grasps and stays': S('B1', leave=False), 'policy of stage 4': new, 'policy of stage 3': 'results/stage3/D3G/model.pt'}
+    back, out = FE.backend(make(**{**LEVELS['L4'], 'num_envs': n, 'seed': FE.SEED, 'depart': 'front'})), {}
+    for l in ('L4', 'L2'):
+        R, K = {}, {}
+        for m, mk in M.items():
+            pol = isinstance(mk, str)
+            base = json.load(open((HERE / mk).parent / 'config.json')) if pol else {}
+            e = FarEnv(make(**{**base, **LEVELS[l], 'num_envs': n, 'seed': FE.SEED, 'depart': 'front'}), DEV, back, record=True)
+            e.gen.manual_seed(FE.SEED)
+            fn = method(e, 'D3G', HERE / mk) if pol else mk(e) if mk else (lambda e_: e_.make_plan(torch.zeros(n, 9, device=DEV)))
+            k, H, names = _parts_over_time(e, fn)
+            K[m] = k
+            t = torch.arange(H.shape[1], device=DEV)
+            R[m] = {g: ((H * g ** t[None, :, None]).sum(1)).cpu() for g in GAMMAS}
+            if (H.sum((1, 2)).cpu() - k['return']).abs().max() > 1e-2 or (R[m][.995].sum(1) - k['disc995']).abs().max() > 1e-2:
+                raise SystemExit('the parts do not add up')
+        sd = K['still']['i_side'].abs() * 180 / math.pi
+        for m, k in K.items():
+            assert torch.equal(k['i_key'], K['still']['i_key'])
+            ok = k['true_success'] > 0
+            out.setdefault(l, {})[m] = dict(success=round(float(ok.float().mean()), 4), grasp=round(float((k['true_grasp'] > 0).float().mean()), 4), time=round(float(k['time'].mean()), 2), depth_behind=round(float(k['depth_max'][sd >= 135].mean()), 3), reasons={q: int((k['reason'] == i).sum()) for i, q in enumerate(REASONS) if i and (k['reason'] == i).any()},
+                                            returns={w: {str(g): round(float(R[m][g][x].sum(1).mean()), 2) for g in GAMMAS} for w, x in (('all', sd > -1), ('front', sd < 45), ('behind', sd >= 135))}, parts_behind={str(g): {q: round(float(R[m][g][sd >= 135][:, i].mean()), 2) for i, q in enumerate(names)} for g in GAMMAS})
+            print('RES', l, f'{m:36s}', f"succ {out[l][m]['success']:.2f} time {out[l][m]['time']:5.1f} depth behind {100 * out[l][m]['depth_behind']:4.1f} |", ' | '.join(f'{w} ' + ' '.join(f'{v:7.2f}' for v in x.values()) for w, x in out[l][m]['returns'].items()), out[l][m]['reasons'], flush=True)
+        # the four conditions of the instruction, for every discount factor
+        P = lambda m, g, x=None: R[m][g].sum(1)[slice(None) if x is None else x]
+        good = ('straight, stops first (B1)', 'round, smooth (B3)', 'grazes the edge', 'round, passes the grasp 0.3 m/s')
+        bad = ('straight, 4.5 cm beside: knocks', 'straight, too low: hits the table', 'still')
+        b = sd >= 135
+        C = {}
+        for g in GAMMAS:
+            mean = lambda m, x=None: float(P(m, g, x).mean())
+            C[str(g)] = {'1 grasp and leave above knocking, table, still (smallest margin)': round(min(mean(x) for x in good) - max(mean(x) for x in bad), 2),
+                         '2 shallow above deep from behind: round - straight': round(mean('round, smooth (B3)', b) - mean('straight, stops first (B1)', b), 2),
+                         '2 the same without the jerk parts': round(mean('round, smooth (B3)', b) - mean('straight, stops first (B1)', b) - float((R['round, smooth (B3)'][g] - R['straight, stops first (B1)'][g])[b][:, [names.index('jerk'), names.index('jerk_yaw')]].sum(1).mean()), 2),
+                         '2 edge - straight': round(mean('grazes the edge', b) - mean('straight, stops first (B1)', b), 2),
+                         '2 share of starts from behind with round above straight': round(float((P('round, smooth (B3)', g, b) > P('straight, stops first (B1)', g, b)).float().mean()), 3),
+                         '3 normal above slow (smallest margin)': round(min(mean('round, smooth (B3)') - max(mean(x) for x in ('round, slow (50 %)', 'round, slow (30 %)', 'round, very slow (15 %)')), mean('straight, stops first (B1)') - mean('straight, slow (30 %)')), 2),
+                         '4 leaves above stays (smallest margin)': round(min(mean('round, smooth (B3)') - mean('round, grasps and stays'), mean('straight, stops first (B1)') - mean('straight, grasps and stays')), 2),
+                         'round - policy of stage 4, from behind': round(mean('round, smooth (B3)', b) - mean('policy of stage 4', b), 2)}
+        out[l]['conditions'] = C
+        for q in C['1.0']:
+            print('RES', l, f'{q:75s}', [C[str(g)][q] for g in GAMMAS], flush=True)
+    # near the object (geometric): grasping and staying against knocking, standing beside
+    N = {'brakes, grasps, leaves': {}, 'grasps, stays': dict(leave=False), 'stops 6 cm before': dict(off=(-.10, 0, 0)), 'fast, 3 cm beside: knocks': dict(off=(0, .03, 0), v=.9, T=.6), 'slow, 4.5 cm beside: knocks': dict(off=(0, .045, 0)), 'still': None}
+    for l in ('L-2', 'L-1'):
+        for m, kw in N.items():
+            e = FarEnv(make(**{**LEVELS[l], 'mode': 'geometric', 'num_envs': n, 'seed': 11, 'depart': 'front'}), DEV, record=True)
+            e.gen.manual_seed(11)
+            k, H, names = _parts_over_time(e, (lambda e_: e_.make_plan(torch.zeros(n, 9, device=DEV))) if kw is None else Reach(e, **kw))
+            t = torch.arange(H.shape[1], device=DEV)
+            out.setdefault(l, {})[m] = dict(success=round(float((k['true_success'] > 0).float().mean()), 3), returns={str(g): round(float((H.sum(-1) * g ** t).sum(1).mean()), 2) for g in GAMMAS})
+            print('RES', l, m, out[l][m], flush=True)
+    e = make(**LEVELS['L4'])
+    out['notes'] = dict(progress='difference of the potential without the discount factor (far_env.step_plan): under gamma < 1 later progress counts less and the sum depends on the path; not the policy-invariant form gamma * new - old',
+                        gae=dict(lam=e.lam, rollout_steps=16, weight_after_steps={str(g): {str(h): round((g * e.lam) ** h, 3) for h in (10, 16, 30, 50)} for g in GAMMAS}, mean_reach_s={str(g): round(.1 / (1 - g * e.lam), 2) for g in GAMMAS}))
+    print('RES', out['notes'])
+    save('../stage5/discount', dict(n=n, depart='front', levels=out))
+    FE.leave()
+
+
+def learnt(paths=('results/stage4/D3G_F1_corr/model.pt',), name='learnt', n=2048, level='L4', seeds=(1, 2)):
+    """What PPO gets to see (physics, exploration on): error of the critic against the realised return, and the advantage (as in the training, whole episode) of the
+    first 2 s for tries that end up shallower or deeper than the mean action from the same start."""
+    from far_train import build
+    out, back = {}, None
+    for path in paths:
+        c = make(**{**json.load(open((HERE / path).parent / 'config.json')), **LEVELS[level], 'num_envs': n, 'seed': FE.SEED})
+        back = back or FE.backend(c)
+        ref, D, E = None, [], []
+        for seed in (0, *seeds):
+            e = FarEnv(c, DEV, back, record=True)
+            alg = build(e, c)
+            alg.load(torch.load(HERE / path, map_location=DEV, weights_only=False)['alg'], None, True)
+            alg.eval_mode()
+            V = []
+
+            def fn(e_):
+                o = e_.get_observations()
+                V.append(alg.critic(o).squeeze(-1))
+                a = alg.actor(o, stochastic_output=seed > 0)
+                if seed:
+                    e_.keep_noise(alg.actor.drawn)
+                return e_.make_plan(a)
+            e.gen.manual_seed(FE.SEED)
+            torch.manual_seed(seed)
+            k, H, _ = _parts_over_time(e, fn)
+            if seed == 0:
+                ref = k
+                continue
+            r, v = H.sum(-1), torch.stack(V[:H.shape[1]], 1)
+            T = r.shape[1]
+            on = torch.arange(T, device=DEV)[None] < k['steps'].to(DEV)[:, None]
+            g, G, A = torch.zeros(n, device=DEV), torch.zeros_like(r), torch.zeros_like(r)
+            a = torch.zeros(n, device=DEV)
+            for t in reversed(range(T)):
+                nv = v[:, t + 1] * on[:, t + 1] if t + 1 < T else 0 * g
+                g = r[:, t] * on[:, t] + c.gamma * g
+                a = (r[:, t] + c.gamma * nv - v[:, t]) * on[:, t] + c.gamma * c.lam * a
+                G[:, t], A[:, t] = g, a
+            m = (k['i_side'].abs() * 180 / math.pi >= 135) & (k['t_ir'] > 0) & (ref['t_ir'] > 0)
+            first, early = torch.arange(T, device=DEV)[None] < 20, (A[:, :20] * on[:, :20]).mean(1).cpu()
+            D.append(torch.stack((k['depth_max'] - ref['depth_max'], early / A[on].std().cpu(), (G[:, 0]).cpu(), k['away'] - ref['away'], k['path_in'] - ref['path_in']), 1)[m])
+            tir = torch.where(k['t_ir'] > 0, k['t_ir'], 99.).to(DEV)[:, None]
+            tm = torch.arange(T, device=DEV)[None] * .1
+            for q, x in (('all', on), ('first 2 s', on & first), ('later, before the beam', on & ~first & (tm < tir)), ('after the beam', on & (tm >= tir))):
+                E.append((q, float((G - v)[x].mean()), float((G - v)[x].square().mean().sqrt()), float(1 - (G - v)[x].var() / G[x].var()), [round(float(z), 2) for z in A[x][::7].quantile(torch.tensor([.05, .5, .95], device=DEV))]))
+        D = torch.cat(D)
+        R = dict(gamma=c.gamma, critic={q: dict(bias=round(sum(x[1] for x in E if x[0] == q) / len(seeds), 3), rmse=round(sum(x[2] for x in E if x[0] == q) / len(seeds), 3), explained=round(sum(x[3] for x in E if x[0] == q) / len(seeds), 3), advantage_5_50_95=next(x[4] for x in E if x[0] == q)) for q in dict.fromkeys(x[0] for x in E)},
+                 from_behind=[dict(change_of_depth_cm=[lo, hi], n=int(m.sum()), share=round(float(m.float().mean()), 4), early_advantage_in_std=round(float(D[m, 1].mean()), 3), se=round(float(D[m, 1].std() / m.sum() ** .5), 3), realised_discounted=round(float(D[m, 2].mean()), 2), path_change=round(float(D[m, 4].mean()), 3)) for lo, hi in ((-99, -10), (-10, -5), (-5, 5), (5, 99)) if (m := (D[:, 0] * 100 >= lo) & (D[:, 0] * 100 < hi)).sum() > 2])
+        out[path] = R
+        print('RES', path, json.dumps(R['critic']), *R['from_behind'], sep='\n  ', flush=True)
+    save(f'../stage5/{name}', dict(level=level, runs=out))
+    FE.leave()
+
+
 if __name__ == '__main__':
     w = sys.argv[1]
-    if w == 'action':
+    if w == 'learnt':
+        with torch.inference_mode():
+            learnt(tuple(sys.argv[3:]), sys.argv[2])
+    elif w == 'action':
         with torch.inference_mode():
             r = action()
         save('action', dict(settings='act_share %.2f, t_pred %s' % (make().act_share, make().t_pred), **r))

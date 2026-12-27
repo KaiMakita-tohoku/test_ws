@@ -72,6 +72,7 @@ def rollout(env, fn, keep_frames=False):
     if hasattr(env, 'j_last'):
         del env.j_last
     env.reset(torch.ones(N, dtype=torch.bool, device=dev))
+    G2, pw = {.995: torch.zeros(N, device=dev), .998: torch.zeros(N, device=dev)}, lambda g, k: g ** k      # the same rewards under both discount factors
     init, done, K, disc, d_r, tr, rec, vs = env.start_info(), torch.zeros(N, dtype=torch.bool, device=dev), {}, torch.zeros(N, device=dev), {}, [], [], []
     left, intact, late, peak = torch.zeros(N, dtype=torch.long, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, device=dev)
     for k in range(env.cfg.max_steps + TAIL):
@@ -81,6 +82,8 @@ def rollout(env, fn, keep_frames=False):
             intact &= f['truep'] | (left == 0)
             late |= (left > 0) & intact & (f['pass_t'] >= env.cfg.pass_time - 1e-4) & (peak <= 2.)
         disc += r * ~done * env.cfg.gamma ** k
+        for g in G2:
+            G2[g] += r * ~done * pw(g, k)
         for q, x in info['parts'].items():
             d_r['d_' + q] = d_r.get('d_' + q, 0.) + x * ~done * env.cfg.gamma ** k
         new = te & ~done
@@ -88,7 +91,7 @@ def rollout(env, fn, keep_frames=False):
             K[q] = torch.where(new, x.float(), K.get(q, torch.zeros(N, device=dev)))
         F = info['frames']
         tr.append(torch.stack([torch.stack([f['jref'][:, :3].square().sum(-1) * f['live'] * ~done for f in F], 1), torch.stack([(f['live'] & ~done).float() for f in F], 1)]))
-        vs.append([{q: f[q] for q in ('v', 'p', 'obj', 'state', 'pref', 'vref', 'aref', 'jref')} for f in F])
+        vs.append([{q: f[q] for q in ('v', 'p', 'obj', 'state', 'pref', 'vref', 'aref', 'jref', 'depth')} for f in F])
         if keep_frames:
             rec.append((info['plan'], F, done.clone()))
         over, left = left == 1, (left - 1).clamp_min(0)
@@ -124,6 +127,8 @@ def rollout(env, fn, keep_frames=False):
                     torch.cat([torch.stack([f['state'] for f in F], 1) for F in vs], 1), live > 0, K, dt))
     st = lambda q: torch.cat([torch.stack([f[q] for f in F], 1) for F in vs], 1)
     K.update(sections(st('pref'), st('vref'), st('aref'), st('jref'), st('state'), live > 0, init['i_obj'], K['t_ir'], dt))
+    K.update(path_choice(st('p')[..., :2], st('depth'), live > 0, init, K['t_ir'], env.map, dt))
+    K['disc995'], K['disc998'] = G2[.995], G2[.998]
     K['return'] = sum(K[q] for q in K if q.startswith('r_'))
     out = {q: x.cpu() for q, x in {**init, **K, **d_r, 'discounted': disc}.items()}
     return (out, rec) if keep_frames else out
@@ -177,6 +182,29 @@ def motion(v, x, st, live, K, dt):
                 turn_ir=pick(on, ang(b0, a1)), turn_grasp=pick(both, ang(b0, a0)), reversals=cnt, v_min_grasp=pick(both, lo), reaccel=pick(both & fast.any(1), (fast.float().argmax(1) - shut) * dt), prep_dist=pick(on, (x[ar, k, :2] - obj0).norm(dim=-1)),
                 v_fwd_ir=pick(on, (vi * fwd).sum(-1)), v_side_ir=pick(on, (vi[:, 0] * -fwd[:, 1] + vi[:, 1] * fwd[:, 0]).abs()), w_ir=pick(on, x[ar, i, 4].abs() * 180 / math.pi), yaw_ir=pick(on, (torch.remainder(torch.atan2(obj0[:, 1] - x[ar, k0, 1], obj0[:, 0] - x[ar, k0, 0]) - yaw + math.pi, 2 * math.pi) - math.pi).abs() * 180 / math.pi), close_time=pick(both, (shut - ir) * dt), close_move=pick(both, (ps[:, :2] - pi[:, :2]).norm(dim=-1)), close_yaw=pick(both, (torch.remainder(ps[:, 3] - yaw + math.pi, 2 * math.pi) - math.pi).abs() * 180 / math.pi),
                 obj_before_hold=pick(both, (ps[:, 5:7] - obj0).norm(dim=-1)))
+
+
+def path_choice(p, depth, live, init, t_ir, m, dt):
+    """Which way to the object (evaluation only). side: direction object -> TCP against the outward normal of the nearest edge, 0 = open side, 180 = behind the table."""
+    N, T, dev = *p.shape[:2], p.device
+    ar, t = torch.arange(N, device=dev), torch.arange(T, device=dev)[None]
+    ir = torch.where(t_ir > 0, (t_ir / dt).round().long() - 1, live.sum(1) - 1).clamp(0, T - 1)
+    d = p - init['i_obj'][:, None]
+    r, a = d.norm(dim=-1), torch.atan2(d[..., 1], d[..., 0])
+    side = torch.remainder(a - a[:, :1] + init['i_side'][:, None] + math.pi, 2 * math.pi) - math.pi
+    pre = live & (t <= ir[:, None])
+    back = lambda on: ((r - torch.where(on, r, 99.).cummin(1).values) * on).amax(1)      # largest distance regained after having been nearer
+    first = ((depth > 0) & pre).float().argmax(1)
+    deg = lambda i: side[ar, i].abs() * 180 / math.pi
+    every = torch.arange(0, T, 20, device=dev)                              # every 0.2 s: track in the frame of the edge normal (x outwards), object at the origin
+    n = a[:, 0] - init['i_side']
+    c, s = torch.cos(n)[:, None], torch.sin(n)[:, None]
+    q = torch.where(live[:, every, None], d[:, every], math.nan)
+    corner = torch.stack([m.centre + torch.stack((torch.cos(m.yaw) * u * m.half[:, 0] - torch.sin(m.yaw) * w * m.half[:, 1], torch.sin(m.yaw) * u * m.half[:, 0] + torch.cos(m.yaw) * w * m.half[:, 1]), -1) for u, w in ((1, 1), (-1, 1), (-1, -1), (1, -1))], 1) - init['i_obj'][:, None]
+    turn = lambda x: torch.stack((c * x[..., 0] + s * x[..., 1], -s * x[..., 0] + c * x[..., 1]), -1)
+    track = torch.full((N, 130, 2), math.nan, device=dev)
+    track[:, :min(len(every), 130)] = turn(q)[:, :130]
+    return dict(away=back(pre), away_late=back(pre & (t >= 200)), side_entry=deg(first), side_ir=deg(ir), track=track, table=turn(corner))
 
 
 SECTIONS = ('far', 'approach', 'ir', 'closing', 'leaving')
@@ -298,6 +326,12 @@ def one(k):
     fin = lambda x: x[x == x]
     seen = k['t_ir'] > 0                                                    # state at the beam reading, all episodes that got there
     out['reached'] = dict(n=int(seen.sum()), speed=q3(fin(k['v_at_ir'][seen])), yaw=q3(fin(k['yaw_ir'][seen])), side_speed=q3(fin(k['v_side_ir'][seen])), hold_speed=q3(fin(k['v_at_hold'][k['v_at_hold'] > 0])))
+    if 'away' in k:
+        b = (k['i_side'].abs() * 180 / math.pi >= 135) & ok
+        f = lambda x: round(float(x.float().mean()), 4)
+        out['path_choice'] = dict(moves_away_20cm=f(k['away'][ok] > .2), moves_away_20cm_after_2s=f(k['away_late'][ok] > .2), behind=dict(n=int(b.sum()), moves_away_20cm=f(k['away'][b] > .2), moves_away_20cm_after_2s=f(k['away_late'][b] > .2), enters_from_the_side=f(k['side_entry'][b] < 100), enters_at_the_open_side=f(k['side_entry'][b] < 60),
+                                  shallow_17cm=f(k['depth_max'][b] < .17), shallow_20cm=f(k['depth_max'][b] < .20), path_in=f(k['path_in'][b])))
+        out['disc995'], out['disc998'] = float(k['disc995'].mean()), float(k['disc998'].mean())
     out['start_rejected'] = float(k['i_rejected'].mean())
     out['motion'] = {q: q3(fin(k[q][ok])) for q in MOTION}
     out['motion']['directions_defined'] = float((k['turn_grasp'] == k['turn_grasp'])[ok].float().mean()) if ok.any() else None
