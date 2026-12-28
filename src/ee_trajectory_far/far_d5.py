@@ -635,10 +635,10 @@ def timing(seen):
 
 
 def film_policy(env, which):
-    """D5 ('E1', 'E2'), 'D4_Q' or 'D4' for far_film: 2,048 lanes, the candidates of final()."""
+    """D5 ('E1', 'E2', 'E3' of stage 11), 'D4_Q' or 'D4' for far_film: 2,048 lanes, the candidates of final()."""
     A, C = d4(env)
     z, u = common_draws()
-    return acting(A, Online(A, C, z, u, [which if which.startswith('D4') else evaluator(which)], json.load(open(OUT / 'oracle.json'))['factor']))
+    return acting(A, Online(A, C, z, u, [which if which.startswith('D4') else __import__('far_eleven').evaluator(which) if which == 'E3' else evaluator(which)], json.load(open(OUT / 'oracle.json'))['factor']))
 
 
 def report(a):
