@@ -171,7 +171,7 @@ def motions(items):
         D = torch.load(new or HERE / f'cache/paths_{name}.pt', map_location=DEV, weights_only=False)
         if new and not cond:
             key = 'ROLL' if int(lane) in D['rolls'] else 'C2'
-        folder = 'stage15' if new else 'motions'
+        folder = ('stage16' if name.startswith('S1b') else 'stage15') if new else 'motions'
         n = list(D['lanes'].tolist()).index(int(lane))
         o, tab = D[key], {k: v[n] for k, v in D['table'].items()}
         y, last = o['fine'][n], (int(D['live'][n].sum()) - 1) * 5

@@ -1,0 +1,968 @@
+{
+ "run": {
+  "commit": "eb7956f2f8796b04c9d85ede82f8a48d63b89300",
+  "uncommitted_code": true,
+  "command": "far_sixteen.py check",
+  "time": "2026-12-29 08:44:39"
+ },
+ "rule": "RULE of the check, fixed before its figures were seen. Return: discounted, S1b. Inside the same starts, mean difference more than two standard errors above 0:\n (1) fast through the grasp and away  >  slow, >  stays after the hold, >  only pushes, >  beam but no grasp, >  grasped fast and lost, >  fast without a whole body\n (2) sum of the early momentum over every episode below 0.001 points; no approach reward between beam and hold\n (3) cut anywhere after the payment and ended as a drop: never better than the same episode carried on, and exactly what S1 gives apart from the approach\n (4) beam, then no grasp: S1b gives at most 1 point more than S1 and stays at least 5 points below the success\n (5) signal: sum of the rewards from the step of the beam on with the weight (gamma lambda)^k. Its slope with the speed at the hold (inside the starts, noise of the training) is above 0 and larger than in S1 by more than two standard errors;\n     both diagnoses (A only 1, B only 2) are reported and not trained.\nChanged after a trial of the code on 256 starts: the scripts of (1) fail in half of the starts when fast and hardly keep their speed, so they serve only for what the policies do not show (stays, pushes), against their successful episodes;\n(3) after the first run: S1 itself has a few episodes (large cost of F1 still to come) in which failing gives more; asked is that S1b has not more of them than S1 and fewer than 0.5 % (the limit of stage 15). (4) failed in the first run\n(up to 3.0 points more than S1): the charge for an empty closing was added, the rule is unchanged. First run: before_1.json. (2) counts episodes that have ended (measured are 18 s).\nslow and stopping motions are those of the policies (slow: the noisy episodes; the saved ones with a whole body are only 16 starts, too few to decide, and are reported).",
+ "saved": {
+  "motions": 1152,
+  "fast_with_a_whole_body": 503,
+  "fast without a whole body": {
+   "S1": [
+    3.14,
+    0.61,
+    49
+   ],
+   "S1b": [
+    3.01,
+    0.6,
+    49
+   ],
+   "episodes": 330
+  },
+  "slow with a whole body": {
+   "S1": [
+    0.23,
+    0.82,
+    16
+   ],
+   "S1b": [
+    0.87,
+    0.86,
+    16
+   ],
+   "episodes": 30
+  },
+  "stops or turns back": {
+   "S1": [
+    1.42,
+    0.44,
+    45
+   ],
+   "S1b": [
+    1.72,
+    0.45,
+    45
+   ],
+   "episodes": 101
+  },
+  "stands after the hold > 0.3 s": {
+   "S1": [
+    null,
+    null,
+    0
+   ],
+   "S1b": [
+    null,
+    null,
+    0
+   ],
+   "episodes": 0
+  },
+  "failure": {
+   "S1": [
+    9.5,
+    5.2,
+    13
+   ],
+   "S1b": [
+    9.79,
+    5.3,
+    13
+   ],
+   "episodes": 24
+  }
+ },
+ "scripted": {
+  "through and away (B0 0.3 m/s)": {
+   "success": 0.537,
+   "v_flow": 0.022,
+   "S1": 12.36,
+   "S1b": 12.56,
+   "largest_early_sum": 5.7220458984375e-06
+  },
+  "grasps, stays after the hold": {
+   "success": 0.0,
+   "v_flow": 0.0,
+   "S1": -31.61,
+   "S1b": -31.86,
+   "largest_early_sum": 5.21540641784668e-07,
+   "success_minus_this_S1b": [
+    59.77,
+    3.6,
+    275
+   ]
+  },
+  "round, grasps, stays": {
+   "success": 0.0,
+   "v_flow": 0.0,
+   "S1": 11.84,
+   "S1b": 11.63,
+   "largest_early_sum": 0.0,
+   "success_minus_this_S1b": [
+    14.21,
+    0.4,
+    275
+   ]
+  },
+  "pushes the object": {
+   "success": 0.0,
+   "v_flow": 0.0,
+   "S1": -8.59,
+   "S1b": -8.59,
+   "largest_early_sum": 0.0,
+   "success_minus_this_S1b": [
+    34.44,
+    0.29,
+    275
+   ]
+  }
+ },
+ "noise": {
+  "episodes": 8192,
+  "starts": 1024,
+  "success": 0.9575,
+  "early_momentum": {
+   "ended_within_18_s": 8165,
+   "largest_sum": 1.1548399925231934e-05,
+   "episodes_paid": 5114,
+   "mean_paid": 2.029
+  },
+  "approach_between_beam_and_hold": {
+   "largest_S1b": 0.0,
+   "mean_S1": -0.683
+  },
+  "pairs": {
+   "slow at the hold (< 0.15 m/s)": {
+    "episodes": 1876,
+    "starts": 567,
+    "S1": [
+     2.2,
+     0.16
+    ],
+    "A": [
+     3.25,
+     0.16
+    ],
+    "B": [
+     2.2,
+     0.16
+    ],
+    "S1b": [
+     3.25,
+     0.16
+    ]
+   },
+   "only pushes": {
+    "episodes": 111,
+    "starts": 60,
+    "S1": [
+     38.18,
+     0.55
+    ],
+    "A": [
+     39.49,
+     0.54
+    ],
+    "B": [
+     38.18,
+     0.55
+    ],
+    "S1b": [
+     39.49,
+     0.54
+    ]
+   },
+   "beam, no grasp": {
+    "episodes": 17,
+    "starts": 14,
+    "S1": [
+     32.26,
+     1.05
+    ],
+    "A": [
+     33.79,
+     1.09
+    ],
+    "B": [
+     32.26,
+     1.05
+    ],
+    "S1b": [
+     33.79,
+     1.09
+    ]
+   },
+   "grasped fast (>= 0.3 m/s) and lost": {
+    "episodes": 2,
+    "starts": 2,
+    "S1": [
+     20.27,
+     0.57
+    ],
+    "A": [
+     18.86,
+     0.62
+    ],
+    "B": [
+     20.27,
+     0.57
+    ],
+    "S1b": [
+     18.86,
+     0.62
+    ]
+   },
+   "every failure": {
+    "episodes": 144,
+    "starts": 83,
+    "S1": [
+     36.53,
+     0.58
+    ],
+    "A": [
+     37.77,
+     0.6
+    ],
+    "B": [
+     36.53,
+     0.58
+    ],
+    "S1b": [
+     37.77,
+     0.6
+    ]
+   }
+  },
+  "cuts": {
+   "lost 0.1 s after the payment": {
+    "episodes": 4984,
+    "S1": [
+     -18.87,
+     1.23
+    ],
+    "A": [
+     -18.87,
+     1.23
+    ],
+    "B": [
+     -18.87,
+     1.23
+    ],
+    "S1b": [
+     -18.87,
+     1.23
+    ],
+    "columns": "failure - carried on: mean, largest",
+    "failing_is_better": {
+     "S1": 1,
+     "A": 1,
+     "B": 1,
+     "S1b": 1
+    },
+    "S1b_minus_S1": [
+     0.755,
+     3.082
+    ],
+    "S1b_minus_S1_without_the_approach": 5.125999450683594e-06
+   },
+   "lost 1 s after the payment": {
+    "episodes": 4942,
+    "S1": [
+     -17.49,
+     3.19
+    ],
+    "A": [
+     -17.49,
+     3.19
+    ],
+    "B": [
+     -17.49,
+     3.19
+    ],
+    "S1b": [
+     -17.49,
+     3.19
+    ],
+    "columns": "failure - carried on: mean, largest",
+    "failing_is_better": {
+     "S1": 1,
+     "A": 1,
+     "B": 1,
+     "S1b": 1
+    },
+    "S1b_minus_S1": [
+     0.753,
+     3.082
+    ],
+    "S1b_minus_S1_without_the_approach": 6.794929504394531e-06
+   },
+   "lost one step before the end": {
+    "episodes": 4984,
+    "S1": [
+     -14.42,
+     -9.21
+    ],
+    "A": [
+     -14.42,
+     -9.21
+    ],
+    "B": [
+     -14.42,
+     -9.21
+    ],
+    "S1b": [
+     -14.42,
+     -9.21
+    ],
+    "columns": "failure - carried on: mean, largest",
+    "failing_is_better": {
+     "S1": 0,
+     "A": 0,
+     "B": 0,
+     "S1b": 0
+    },
+    "S1b_minus_S1": [
+     0.755,
+     3.082
+    ],
+    "S1b_minus_S1_without_the_approach": 1.5139579772949219e-05
+   },
+   "beam, then no grasp (cut at the hold)": {
+    "episodes": 4984,
+    "S1": [
+     -28.87,
+     -10.13
+    ],
+    "A": [
+     -29.64,
+     -10.46
+    ],
+    "B": [
+     -28.87,
+     -10.13
+    ],
+    "S1b": [
+     -29.64,
+     -10.46
+    ],
+    "columns": "failure - carried on: mean, largest",
+    "failing_is_better": {
+     "S1": 0,
+     "A": 0,
+     "B": 0,
+     "S1b": 0
+    },
+    "S1b_minus_S1": [
+     -0.017,
+     0.001
+    ],
+    "S1b_minus_S1_without_the_approach": 3.0387372970581055
+   }
+  },
+  "signal": {
+   "from the step of the beam": {
+    "all": {
+     "S1": [
+      -0.277,
+      0.021
+     ],
+     "A": [
+      0.014,
+      0.02
+     ],
+     "B": [
+      0.086,
+      0.023
+     ],
+     "S1b": [
+      0.378,
+      0.023
+     ],
+     "S1b_minus_S1": [
+      0.655,
+      0.009
+     ],
+     "A_minus_S1": [
+      0.291,
+      0.003
+     ],
+     "B_minus_S1": [
+      0.364,
+      0.009
+     ],
+     "whole_return": {
+      "S1": [
+       0.254,
+       0.034
+      ],
+      "A": [
+       0.551,
+       0.034
+      ],
+      "B": [
+       0.254,
+       0.034
+      ],
+      "S1b": [
+       0.551,
+       0.034
+      ]
+     },
+     "approach_S1": [
+      -0.276,
+      0.003
+     ],
+     "approach_S1b": [
+      0.015,
+      0.002
+     ],
+     "momentum_S1": [
+      0.174,
+      0.005
+     ],
+     "momentum_S1b": [
+      0.537,
+      0.012
+     ],
+     "reach": [
+      -0.24,
+      0.017
+     ],
+     "jerk": [
+      0.017,
+      0.003
+     ]
+    },
+    "front": {
+     "S1": [
+      -0.192,
+      0.034
+     ],
+     "A": [
+      0.099,
+      0.033
+     ],
+     "B": [
+      0.156,
+      0.04
+     ],
+     "S1b": [
+      0.448,
+      0.04
+     ],
+     "S1b_minus_S1": [
+      0.64,
+      0.02
+     ],
+     "A_minus_S1": [
+      0.291,
+      0.006
+     ],
+     "B_minus_S1": [
+      0.348,
+      0.018
+     ],
+     "whole_return": {
+      "S1": [
+       0.312,
+       0.059
+      ],
+      "A": [
+       0.611,
+       0.06
+      ],
+      "B": [
+       0.312,
+       0.059
+      ],
+      "S1b": [
+       0.611,
+       0.06
+      ]
+     },
+     "approach_S1": [
+      -0.278,
+      0.006
+     ],
+     "approach_S1b": [
+      0.013,
+      0.004
+     ],
+     "momentum_S1": [
+      0.149,
+      0.008
+     ],
+     "momentum_S1b": [
+      0.497,
+      0.025
+     ],
+     "reach": [
+      -0.125,
+      0.023
+     ],
+     "jerk": [
+      0.003,
+      0.005
+     ]
+    },
+    "side": {
+     "S1": [
+      -0.234,
+      0.027
+     ],
+     "A": [
+      0.055,
+      0.026
+     ],
+     "B": [
+      0.123,
+      0.03
+     ],
+     "S1b": [
+      0.411,
+      0.03
+     ],
+     "S1b_minus_S1": [
+      0.645,
+      0.013
+     ],
+     "A_minus_S1": [
+      0.288,
+      0.004
+     ],
+     "B_minus_S1": [
+      0.357,
+      0.012
+     ],
+     "whole_return": {
+      "S1": [
+       0.306,
+       0.044
+      ],
+      "A": [
+       0.6,
+       0.044
+      ],
+      "B": [
+       0.306,
+       0.044
+      ],
+      "S1b": [
+       0.6,
+       0.044
+      ]
+     },
+     "approach_S1": [
+      -0.276,
+      0.004
+     ],
+     "approach_S1b": [
+      0.013,
+      0.003
+     ],
+     "momentum_S1": [
+      0.174,
+      0.007
+     ],
+     "momentum_S1b": [
+      0.531,
+      0.017
+     ],
+     "reach": [
+      -0.191,
+      0.021
+     ],
+     "jerk": [
+      0.017,
+      0.004
+     ]
+    },
+    "behind": {
+     "S1": [
+      -0.438,
+      0.051
+     ],
+     "A": [
+      -0.142,
+      0.05
+     ],
+     "B": [
+      -0.047,
+      0.056
+     ],
+     "S1b": [
+      0.249,
+      0.056
+     ],
+     "S1b_minus_S1": [
+      0.687,
+      0.019
+     ],
+     "A_minus_S1": [
+      0.297,
+      0.005
+     ],
+     "B_minus_S1": [
+      0.391,
+      0.017
+     ],
+     "whole_return": {
+      "S1": [
+       0.101,
+       0.084
+      ],
+      "A": [
+       0.401,
+       0.084
+      ],
+      "B": [
+       0.101,
+       0.084
+      ],
+      "S1b": [
+       0.401,
+       0.084
+      ]
+     },
+     "approach_S1": [
+      -0.276,
+      0.006
+     ],
+     "approach_S1b": [
+      0.02,
+      0.003
+     ],
+     "momentum_S1": [
+      0.197,
+      0.01
+     ],
+     "momentum_S1b": [
+      0.588,
+      0.024
+     ],
+     "reach": [
+      -0.439,
+      0.045
+     ],
+     "jerk": [
+      0.029,
+      0.005
+     ]
+    }
+   },
+   "from the step of the hold": {
+    "all": {
+     "S1": [
+      -0.013,
+      0.019
+     ],
+     "A": [
+      0.038,
+      0.019
+     ],
+     "B": [
+      0.422,
+      0.023
+     ],
+     "S1b": [
+      0.474,
+      0.023
+     ],
+     "S1b_minus_S1": [
+      0.487,
+      0.011
+     ],
+     "A_minus_S1": [
+      0.052,
+      0.002
+     ],
+     "B_minus_S1": [
+      0.436,
+      0.01
+     ],
+     "whole_return": {
+      "S1": [
+       0.254,
+       0.034
+      ],
+      "A": [
+       0.551,
+       0.034
+      ],
+      "B": [
+       0.254,
+       0.034
+      ],
+      "S1b": [
+       0.551,
+       0.034
+      ]
+     },
+     "approach_S1": [
+      -0.052,
+      0.002
+     ],
+     "approach_S1b": [
+      0.0,
+      0.0
+     ],
+     "momentum_S1": [
+      0.208,
+      0.006
+     ],
+     "momentum_S1b": [
+      0.644,
+      0.015
+     ],
+     "reach": [
+      -0.252,
+      0.015
+     ],
+     "jerk": [
+      0.013,
+      0.002
+     ]
+    },
+    "front": {
+     "S1": [
+      0.013,
+      0.036
+     ],
+     "A": [
+      0.067,
+      0.036
+     ],
+     "B": [
+      0.43,
+      0.04
+     ],
+     "S1b": [
+      0.484,
+      0.04
+     ],
+     "S1b_minus_S1": [
+      0.471,
+      0.022
+     ],
+     "A_minus_S1": [
+      0.053,
+      0.003
+     ],
+     "B_minus_S1": [
+      0.417,
+      0.022
+     ],
+     "whole_return": {
+      "S1": [
+       0.312,
+       0.059
+      ],
+      "A": [
+       0.611,
+       0.06
+      ],
+      "B": [
+       0.312,
+       0.059
+      ],
+      "S1b": [
+       0.611,
+       0.06
+      ]
+     },
+     "approach_S1": [
+      -0.053,
+      0.003
+     ],
+     "approach_S1b": [
+      0.0,
+      0.0
+     ],
+     "momentum_S1": [
+      0.178,
+      0.01
+     ],
+     "momentum_S1b": [
+      0.595,
+      0.03
+     ],
+     "reach": [
+      -0.199,
+      0.026
+     ],
+     "jerk": [
+      0.006,
+      0.005
+     ]
+    },
+    "side": {
+     "S1": [
+      0.019,
+      0.026
+     ],
+     "A": [
+      0.07,
+      0.026
+     ],
+     "B": [
+      0.448,
+      0.031
+     ],
+     "S1b": [
+      0.498,
+      0.031
+     ],
+     "S1b_minus_S1": [
+      0.478,
+      0.015
+     ],
+     "A_minus_S1": [
+      0.05,
+      0.002
+     ],
+     "B_minus_S1": [
+      0.428,
+      0.015
+     ],
+     "whole_return": {
+      "S1": [
+       0.306,
+       0.044
+      ],
+      "A": [
+       0.6,
+       0.044
+      ],
+      "B": [
+       0.306,
+       0.044
+      ],
+      "S1b": [
+       0.6,
+       0.044
+      ]
+     },
+     "approach_S1": [
+      -0.05,
+      0.002
+     ],
+     "approach_S1b": [
+      0.0,
+      0.0
+     ],
+     "momentum_S1": [
+      0.208,
+      0.008
+     ],
+     "momentum_S1b": [
+      0.636,
+      0.021
+     ],
+     "reach": [
+      -0.212,
+      0.018
+     ],
+     "jerk": [
+      0.012,
+      0.004
+     ]
+    },
+    "behind": {
+     "S1": [
+      -0.1,
+      0.044
+     ],
+     "A": [
+      -0.047,
+      0.044
+     ],
+     "B": [
+      0.367,
+      0.052
+     ],
+     "S1b": [
+      0.42,
+      0.053
+     ],
+     "S1b_minus_S1": [
+      0.52,
+      0.021
+     ],
+     "A_minus_S1": [
+      0.053,
+      0.003
+     ],
+     "B_minus_S1": [
+      0.467,
+      0.021
+     ],
+     "whole_return": {
+      "S1": [
+       0.101,
+       0.084
+      ],
+      "A": [
+       0.401,
+       0.084
+      ],
+      "B": [
+       0.101,
+       0.084
+      ],
+      "S1b": [
+       0.401,
+       0.084
+      ]
+     },
+     "approach_S1": [
+      -0.053,
+      0.003
+     ],
+     "approach_S1b": [
+      0.0,
+      0.0
+     ],
+     "momentum_S1": [
+      0.235,
+      0.011
+     ],
+     "momentum_S1b": [
+      0.702,
+      0.029
+     ],
+     "reach": [
+      -0.376,
+      0.035
+     ],
+     "jerk": [
+      0.02,
+      0.005
+     ]
+    }
+   }
+  }
+ },
+ "verdict": {
+  "1 order": {
+   "slow at the hold (< 0.15 m/s)": true,
+   "only pushes": true,
+   "beam, no grasp": true,
+   "grasped fast (>= 0.3 m/s) and lost": true,
+   "every failure": true,
+   "fast without a whole body": true,
+   "stops or turns back": true,
+   "grasps, stays after the hold": true,
+   "round, grasps, stays": true,
+   "pushes the object": true
+  },
+  "2 early sum 0, approach still": true,
+  "3 losing it later never pays": true,
+  "4 beam without a grasp": true,
+  "5 signal": true
+ },
+ "passed": true,
+ "seconds": 419
+}

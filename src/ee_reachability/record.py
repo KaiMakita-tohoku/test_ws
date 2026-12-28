@@ -14,7 +14,7 @@ from model import HERE
 FAR = HERE.parent / 'ee_trajectory_far'
 sys.path.insert(1, str(FAR))
 KEEP = ('p', 'v', 'a', 'pref', 'vref', 'aref', 'jref', 'q', 'ir', 'state', 'obj', 'held', 'live')
-MODELS = dict(D3G='stage7/D3G', D4='stage9/D4/model_2.5M.pt', Q='stage9/D4/model_2.5M.pt', E3='stage9/D4/model_2.5M.pt', G2='stage12/G2/model_5M.pt', R2='stage13/R2/model.pt', R3='stage14/R3/model.pt', R4='stage14/R4/model.pt', S0='stage15/S0/model.pt', S1='stage15/S1/model.pt', **{f'S{m}_{s}': f'stage15/S{m}_{s}/model.pt' for m in (0, 1) for s in (1, 2)}, B3=None)
+MODELS = dict(D3G='stage7/D3G', D4='stage9/D4/model_2.5M.pt', Q='stage9/D4/model_2.5M.pt', E3='stage9/D4/model_2.5M.pt', G2='stage12/G2/model_5M.pt', R2='stage13/R2/model.pt', R3='stage14/R3/model.pt', R4='stage14/R4/model.pt', S0='stage15/S0/model.pt', S1='stage15/S1/model.pt', **{f'S{m}_{s}': f'stage15/S{m}_{s}/model.pt' for m in (0, 1) for s in (1, 2)}, S1b='stage16/S1b/model.pt', B3=None)
 
 
 def main(names):

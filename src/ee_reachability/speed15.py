@@ -45,7 +45,7 @@ def get(name):
     return r, torch.where(ok[:, None], pi, torch.nan), k['i_side'].abs() * 180 / math.pi, k['i_key']
 
 
-def main(names):
+def main(names, to='speed15.json'):
     B, pb, side, key = get('R3')
     ways = dict(all=side > -1, front=side < 45, side=(side >= 45) & (side < 135), behind=side >= 135)
     f = lambda x: round(float(x.nanmean()), 3)
@@ -66,7 +66,7 @@ def main(names):
         d = A['v_hold'] - B['v_hold']
         r['v_hold_where_the_grasp_is_the_same'] = dict(share=f(same.float()), same=f(d[same]), other=f(d[~same]))
         out['change_from_R3'][n] = r
-    json.dump(out, open(HERE / 'results/speed15.json', 'w'), indent=1)
+    json.dump(out, open(HERE / 'results' / to, 'w'), indent=1)
     for q in out['R3']['all']:
         if q != 'speed_every_0_1_s':
             print(f'{q:28s}', out['R3']['all'][q], *[(n, *[out['change_from_R3'][n][w][q] for w in ways]) for n in names])
