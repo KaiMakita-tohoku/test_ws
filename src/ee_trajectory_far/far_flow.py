@@ -255,7 +255,7 @@ def order_(a, n=1024):
         st = lambda q: torch.stack([b[q].float() for b in B], 1)
         ok, dep, vf, back, stop = st('true_success') > 0, st('depth_max'), st('v_flow'), st('turn_grasp') > 90, st('v_min_grasp') < .05
         extra = st('d_in_time') + st('d_in_depth')
-        pay = W_FLOW * (vf / V_FLOW).clamp(0, 1) * ok * .998 ** (st('steps') - 1)
+        pay = W_FLOW * (vf / V_FLOW).clamp(0, 1) * (st('reason') == 1) * .998 ** (st('steps') - 1)
         R = dict(R0=st('discounted'), R1=st('discounted') + extra, R2=st('discounted') + extra + pay)
 
         def pair(A_, B_):

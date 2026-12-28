@@ -1,0 +1,521 @@
+{
+ "run": {
+  "commit": "6ee7c253f6200abfeb23d66e29051267f9a015d4",
+  "uncommitted_code": true,
+  "command": "far_four.py before",
+  "time": "2026-12-28 17:58:54"
+ },
+ "rule": "Fixed before the figures were seen. A reward may be trained if, inside the same starts, (1) 'shallow and fast' is worth more than each of the four other kinds by more than two standard errors, (2) 'fast but deep'\nis not worth more than 'shallow, slowed down' by more than two standard errors, (3) the whole return does not fall when the speed at the hold rises by 0.1 m/s (slope inside the starts, successes).",
+ "weights": {
+  "R0": [
+   1,
+   0
+  ],
+  "R1": [
+   2,
+   0
+  ],
+  "R2": [
+   2,
+   2
+  ],
+  "R3": [
+   1,
+   8
+  ],
+  "R4": [
+   2,
+   16
+  ]
+ },
+ "note": "no episode of the common 2,048 starts is used",
+ "sets": {
+  "validation starts, 8 policies": {
+   "episodes": {
+    "shallow and fast": 970,
+    "shallow, slowed down": 1389,
+    "fast but deep": 1016,
+    "stops": 1091,
+    "turns back": 516
+   },
+   "mean_return": {
+    "shallow and fast": {
+     "R0": 25.71,
+     "R1": 23.81,
+     "R2": 24.78,
+     "R3": 29.61,
+     "R4": 31.61
+    },
+    "shallow, slowed down": {
+     "R0": 24.96,
+     "R1": 23.03,
+     "R2": 23.15,
+     "R3": 25.43,
+     "R4": 23.97
+    },
+    "fast but deep": {
+     "R0": 19.83,
+     "R1": 12.41,
+     "R2": 13.39,
+     "R3": 23.73,
+     "R4": 20.21
+    },
+    "stops": {
+     "R0": 23.4,
+     "R1": 19.83,
+     "R2": 19.84,
+     "R3": 23.44,
+     "R4": 19.91
+    },
+    "turns back": {
+     "R0": 25.82,
+     "R1": 23.88,
+     "R2": 23.92,
+     "R3": 25.97,
+     "R4": 24.19
+    }
+   },
+   "pairs": {
+    "shallow and fast - shallow, slowed down": {
+     "starts": 107,
+     "R0": [
+      0.52,
+      0.12
+     ],
+     "R1": [
+      0.54,
+      0.16
+     ],
+     "R2": [
+      1.26,
+      0.16
+     ],
+     "R3": [
+      3.38,
+      0.16
+     ],
+     "R4": [
+      6.27,
+      0.25
+     ]
+    },
+    "shallow and fast - fast but deep": {
+     "starts": 31,
+     "R0": [
+      4.2,
+      0.62
+     ],
+     "R1": [
+      9.04,
+      1.27
+     ],
+     "R2": [
+      8.94,
+      1.26
+     ],
+     "R3": [
+      3.83,
+      0.63
+     ],
+     "R4": [
+      8.29,
+      1.29
+     ]
+    },
+    "shallow and fast - stops": {
+     "starts": 72,
+     "R0": [
+      1.04,
+      0.23
+     ],
+     "R1": [
+      1.37,
+      0.39
+     ],
+     "R2": [
+      2.28,
+      0.39
+     ],
+     "R3": [
+      4.69,
+      0.24
+     ],
+     "R4": [
+      8.68,
+      0.42
+     ]
+    },
+    "shallow and fast - turns back": {
+     "starts": 39,
+     "R0": [
+      0.03,
+      0.31
+     ],
+     "R1": [
+      -0.21,
+      0.53
+     ],
+     "R2": [
+      0.58,
+      0.52
+     ],
+     "R3": [
+      3.17,
+      0.35
+     ],
+     "R4": [
+      6.07,
+      0.61
+     ]
+    },
+    "fast but deep - shallow, slowed down": {
+     "starts": 37,
+     "R0": [
+      -3.75,
+      0.54
+     ],
+     "R1": [
+      -8.41,
+      0.97
+     ],
+     "R2": [
+      -7.49,
+      0.97
+     ],
+     "R3": [
+      -0.07,
+      0.57
+     ],
+     "R4": [
+      -1.05,
+      1.02
+     ]
+    }
+   },
+   "true_success_without_the_proxies": 0,
+   "proxies_without_true_success": 145,
+   "per_0.1_m_s_at_the_hold": {
+    "R0": -0.694,
+    "R1": -1.355,
+    "R2": -1.176,
+    "R3": 0.023,
+    "R4": 0.078
+   },
+   "per_0.1_of_v_flow": {
+    "R0": -0.041,
+    "R1": -0.229,
+    "R2": 0.118,
+    "R3": 1.349,
+    "R4": 2.552
+   },
+   "per_cm_of_intrusion": {
+    "R0": -0.287,
+    "R1": -0.572,
+    "R2": -0.549,
+    "R3": -0.194,
+    "R4": -0.388
+   },
+   "size_of_the_parts": {
+    "grasp_and_success": 32.15,
+    "intrusion": -4.15,
+    "jerk": -4.24,
+    "time": -0.68,
+    "bonus R2": 0.46,
+    "bonus R3": 1.82,
+    "bonus R4": 3.65
+   }
+  },
+  "from behind, 32 ways": {
+   "episodes": {
+    "shallow and fast": 678,
+    "shallow, slowed down": 724,
+    "fast but deep": 1545,
+    "stops": 1023,
+    "turns back": 623
+   },
+   "mean_return": {
+    "shallow and fast": {
+     "R0": 24.68,
+     "R1": 22.7,
+     "R2": 23.65,
+     "R3": 28.49,
+     "R4": 30.32
+    },
+    "shallow, slowed down": {
+     "R0": 23.42,
+     "R1": 21.25,
+     "R2": 21.37,
+     "R3": 23.89,
+     "R4": 22.18
+    },
+    "fast but deep": {
+     "R0": 17.59,
+     "R1": 8.59,
+     "R2": 9.66,
+     "R3": 21.85,
+     "R4": 17.11
+    },
+    "stops": {
+     "R0": 20.3,
+     "R1": 14.94,
+     "R2": 14.95,
+     "R3": 20.36,
+     "R4": 15.05
+    },
+    "turns back": {
+     "R0": 21.08,
+     "R1": 16.06,
+     "R2": 16.09,
+     "R3": 21.21,
+     "R4": 16.32
+    }
+   },
+   "pairs": {
+    "shallow and fast - shallow, slowed down": {
+     "starts": 108,
+     "R0": [
+      1.09,
+      0.22
+     ],
+     "R1": [
+      1.29,
+      0.23
+     ],
+     "R2": [
+      2.09,
+      0.23
+     ],
+     "R3": [
+      4.28,
+      0.24
+     ],
+     "R4": [
+      7.67,
+      0.28
+     ]
+    },
+    "shallow and fast - fast but deep": {
+     "starts": 97,
+     "R0": [
+      6.44,
+      0.76
+     ],
+     "R1": [
+      12.87,
+      1.42
+     ],
+     "R2": [
+      12.77,
+      1.42
+     ],
+     "R3": [
+      6.03,
+      0.76
+     ],
+     "R4": [
+      12.05,
+      1.43
+     ]
+    },
+    "shallow and fast - stops": {
+     "starts": 125,
+     "R0": [
+      2.39,
+      0.32
+     ],
+     "R1": [
+      4.14,
+      0.57
+     ],
+     "R2": [
+      5.05,
+      0.57
+     ],
+     "R3": [
+      6.06,
+      0.32
+     ],
+     "R4": [
+      11.49,
+      0.56
+     ]
+    },
+    "shallow and fast - turns back": {
+     "starts": 114,
+     "R0": [
+      1.14,
+      0.38
+     ],
+     "R1": [
+      2.18,
+      0.65
+     ],
+     "R2": [
+      3.1,
+      0.65
+     ],
+     "R3": [
+      4.8,
+      0.38
+     ],
+     "R4": [
+      9.49,
+      0.64
+     ]
+    },
+    "fast but deep - shallow, slowed down": {
+     "starts": 105,
+     "R0": [
+      -5.25,
+      0.5
+     ],
+     "R1": [
+      -11.57,
+      0.89
+     ],
+     "R2": [
+      -10.65,
+      0.89
+     ],
+     "R3": [
+      -1.54,
+      0.51
+     ],
+     "R4": [
+      -4.16,
+      0.91
+     ]
+    }
+   },
+   "true_success_without_the_proxies": 0,
+   "proxies_without_true_success": 141,
+   "per_0.1_m_s_at_the_hold": {
+    "R0": -0.593,
+    "R1": -1.476,
+    "R2": -1.237,
+    "R3": 0.362,
+    "R4": 0.434
+   },
+   "per_0.1_of_v_flow": {
+    "R0": 0.104,
+    "R1": -0.186,
+    "R2": 0.151,
+    "R3": 1.453,
+    "R4": 2.511
+   },
+   "per_cm_of_intrusion": {
+    "R0": -0.37,
+    "R1": -0.743,
+    "R2": -0.727,
+    "R3": -0.305,
+    "R4": -0.615
+   },
+   "size_of_the_parts": {
+    "grasp_and_success": 31.47,
+    "intrusion": -6.01,
+    "jerk": -4.55,
+    "time": -0.75,
+    "bonus R2": 0.52,
+    "bonus R3": 2.07,
+    "bonus R4": 4.14
+   }
+  }
+ },
+ "together": {
+  "R2": {
+   "shallow_and_fast_minus": {
+    "shallow, slowed down": [
+     1.68,
+     0.14
+    ],
+    "fast but deep": [
+     11.84,
+     1.13
+    ],
+    "stops": [
+     4.04,
+     0.4
+    ],
+    "turns back": [
+     2.45,
+     0.51
+    ]
+   },
+   "fast_but_deep_minus_shallow_slowed_down": [
+    -9.82,
+    0.71
+   ],
+   "per_0_1_m_s": -1.217,
+   "holds": [
+    true,
+    true,
+    false
+   ]
+  },
+  "R3": {
+   "shallow_and_fast_minus": {
+    "shallow, slowed down": [
+     3.84,
+     0.15
+    ],
+    "fast but deep": [
+     5.5,
+     0.6
+    ],
+    "stops": [
+     5.56,
+     0.23
+    ],
+    "turns back": [
+     4.38,
+     0.3
+    ]
+   },
+   "fast_but_deep_minus_shallow_slowed_down": [
+    -1.16,
+    0.41
+   ],
+   "per_0_1_m_s": 0.248,
+   "holds": [
+    true,
+    true,
+    true
+   ]
+  },
+  "R4": {
+   "shallow_and_fast_minus": {
+    "shallow, slowed down": [
+     6.98,
+     0.19
+    ],
+    "fast but deep": [
+     11.14,
+     1.14
+    ],
+    "stops": [
+     10.46,
+     0.4
+    ],
+    "turns back": [
+     8.62,
+     0.51
+    ]
+   },
+   "fast_but_deep_minus_shallow_slowed_down": [
+    -3.35,
+    0.73
+   ],
+   "per_0_1_m_s": 0.314,
+   "holds": [
+    true,
+    true,
+    true
+   ]
+  }
+ },
+ "allowed": {
+  "R2": false,
+  "R3": true,
+  "R4": true
+ }
+}
