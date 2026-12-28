@@ -73,6 +73,7 @@ def rollout(env, fn, keep_frames=False):
     if hasattr(env, 'j_last'):
         del env.j_last
     env.reset(torch.ones(N, dtype=torch.bool, device=dev))
+    table = env.map                                                         # of these episodes: a lane that has ended gets a new scene (until stage 10 the outline saved for the drawings was that of the new one)
     G2, pw = {.995: torch.zeros(N, device=dev), .998: torch.zeros(N, device=dev)}, lambda g, k: g ** k      # the same rewards under both discount factors
     init, done, K, disc, d_r, tr, rec, vs = env.start_info(), torch.zeros(N, dtype=torch.bool, device=dev), {}, torch.zeros(N, device=dev), {}, [], [], []
     left, intact, late, peak = torch.zeros(N, dtype=torch.long, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, device=dev)
@@ -128,7 +129,7 @@ def rollout(env, fn, keep_frames=False):
                     torch.cat([torch.stack([f['state'] for f in F], 1) for F in vs], 1), live > 0, K, dt))
     st = lambda q: torch.cat([torch.stack([f[q] for f in F], 1) for F in vs], 1)
     K.update(sections(st('pref'), st('vref'), st('aref'), st('jref'), st('state'), live > 0, init['i_obj'], K['t_ir'], dt))
-    K.update(path_choice(st('p')[..., :2], st('depth'), live > 0, init, K['t_ir'], env.map, dt))
+    K.update(path_choice(st('p')[..., :2], st('depth'), live > 0, init, K['t_ir'], table, dt))
     K['disc995'], K['disc998'] = G2[.995], G2[.998]
     K['return'] = sum(K[q] for q in K if q.startswith('r_'))
     out = {q: x.cpu() for q, x in {**init, **K, **d_r, 'discounted': disc}.items()}
