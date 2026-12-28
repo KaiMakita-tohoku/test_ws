@@ -208,8 +208,28 @@ def reward():
     save(fig, 'reward')
 
 
+def stage15():
+    """S0 and S1 against R3, same 512 starts."""
+    R = json.load(open(HERE / 'results/stage15.json'))['policies']
+    fig, a = plt.subplots(1, 3, figsize=(18, 4.8), width_ratios=(1, 1.15, 1))
+    col, lab = dict(R3='#c9c6c0', S0='#8a8a8a', S1=C['C2']), dict(R3='R3: where both began', S0='S0: intrusion depth, 8 M more', S1='S1: room for the whole body (F1), 8 M more')
+
+    def bars(ax, get, ticks, title):
+        x = np.arange(len(ticks))
+        for i, n in enumerate(R):
+            ax.bar_label(ax.bar(x + .27 * (i - 1), get(n), .25, color=col[n], label=lab[n]), fmt='%.0f', fontsize=8)
+        ax.set_xticks(x, ticks), ax.set_title(title)
+    w = ('all', 'front', 'side', 'behind')
+    bars(a[0], lambda n: [100 * R[n][q]['whole'] for q in w], [f"{q}\n({R['R3'][q]['n']})" for q in w], 'whole body found, by direction of the start [%]')
+    k = ('0.05', '0.1', '0.2', '0.3')
+    bars(a[1], lambda n: [100 * R[n]['all'][f'whole_flows_{q}'] for q in k] + [100 * R[n]['all']['whole_flows_base_rolls_0.05']], [f'EE at least\n{q} m/s' for q in k] + ['EE and base\nat least 0.05'], 'whole body found and taken along without stop or turn [%]')
+    bars(a[2], lambda n: [100 * R[n][q]['contact_after_hold'] for q in w], w, 'contact of the whole body after the hold [%] (less is better)')
+    a[0].set_ylim(0, 118), a[0].legend(frameon=False, loc='upper left', fontsize=8)
+    save(fig, 'stage15')
+
+
 if __name__ == '__main__':
     import sys
-    for f in (workspace, tables, speed, paths, flowing, reward):
+    for f in (workspace, tables, speed, paths, flowing, reward, stage15):
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
             f()

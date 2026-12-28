@@ -166,7 +166,12 @@ def motions(items):
         name, lane = it.split('=')
         lane, *cond = lane.split(':')
         key = cond[0] if cond else 'C2'
-        D = torch.load(HERE / f'cache/paths_{name}.pt', map_location=DEV, weights_only=False)
+        new = HERE / f'cache/paths15_film_{name}.pt'                         # stage 15: starts 258 - 769
+        new = new if new.exists() and int(lane) >= 258 else None
+        D = torch.load(new or HERE / f'cache/paths_{name}.pt', map_location=DEV, weights_only=False)
+        if new and not cond:
+            key = 'ROLL' if int(lane) in D['rolls'] else 'C2'
+        folder = 'stage15' if new else 'motions'
         n = list(D['lanes'].tolist()).index(int(lane))
         o, tab = D[key], {k: v[n] for k, v in D['table'].items()}
         y, last = o['fine'][n], (int(D['live'][n].sum()) - 1) * 5
@@ -189,14 +194,14 @@ def motions(items):
             S.shoot(dict(oblique=(grasp[0] + 3.6 * math.cos(a), grasp[1] + 3.6 * math.sin(a), 2.5), edge=(grasp[0] + .01, grasp[1], 5.2)), dict(oblique=c, edge=(grasp[0], grasp[1], 0.)))
             d = o['dist'][n, t]
             k = int(d.argmin())
-            lab = [f'{name} episode {lane}, {key}: ' + ('continuous whole-body motion found' if good else 'NO valid motion found; best attempt shown'), f't {t * .02:5.2f} s | nearest to the table: {list(PARTS)[k]} {1000 * float(d[k]):.0f} mm' + ('  CONTACT' if float(d[k]) < 0 else '')]
+            lab = [f'{name} episode {lane}{", base keeps rolling" if key == "ROLL" else ", " + key}: ' + ('continuous whole-body motion found' if good else 'NO valid motion found; best attempt shown'), f't {t * .02:5.2f} s | nearest to the table: {list(PARTS)[k]} {1000 * float(d[k]):.0f} mm' + ('  CONTACT' if float(d[k]) < 0 else '')]
             frames.append({q: text(p, lab) for q, p in S.picture().items()})
-        write(OUT / 'motions', f'{name}_{lane}_{key}', frames)
+        write(OUT / folder, f'{name}_{lane}_{key}', frames)
         meta[it] = dict(found=good, seconds=round(last * .02, 2), smallest_distance_m={p: round(float(o['table'][n, i]), 3) for i, p in enumerate(PARTS)}, base_distance_m=round(float(o['distance'][n]), 2), base_turning_rad=round(float(o['turning'][n]), 2))
         print('FILMED', it, meta[it], flush=True)
-        f = OUT / 'motions/motions.json'
+        f = OUT / folder / 'motions.json'
         old = json.load(open(f)) if f.exists() else {}
-        json.dump(old | meta, open(f, 'w'), indent=1)
+        json.dump(old | {it: meta[it]}, open(f, 'w'), indent=1)
 
 
 if __name__ == '__main__':
