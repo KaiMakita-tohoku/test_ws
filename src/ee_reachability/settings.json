@@ -1,0 +1,21 @@
+{
+ "_about": "SI units, radians. status: 'model' = read from URDF/MJCF/config, 'provisional' = not known for the real robot; change here, nothing else depends on the values.",
+ "joint_limits": {
+  "Shoulder_Revolve": {"lower": -3.14159265, "upper": 3.14159265, "status": "provisional", "note": "URDF: continuous, no limit given; MJCF control range +-pi. Cables may allow less"},
+  "Shoulder_Bend": {"lower": -1.5708, "upper": 1.5708, "status": "model"},
+  "Elbow_Bend": {"lower": -1.570796, "upper": 1.570696, "status": "model"},
+  "Elbow_Twist": {"lower": -3.14159265, "upper": 3.14159265, "status": "provisional", "note": "URDF: continuous; follows from the two elbow motors"},
+  "Wrist_Twist": {"lower": -3.14159265, "upper": 3.14159265, "status": "provisional", "note": "URDF: continuous; MJCF control range +-pi. Cables of the gripper may allow less"}
+ },
+ "elbow_motor_limits": {"lower": -3.14159265, "upper": 3.14159265, "status": "provisional", "note": "m1 = bend + twist, m2 = bend - twist (gear 1:1); MJCF control range +-pi"},
+ "slide_limits": {"lower": 0.0, "upper": 0.252, "status": "model"},
+ "speed_limits": {
+  "Shoulder_Revolve": 25.0, "Shoulder_Bend": 25.0, "Elbow_Motor": 27.2, "Wrist_Twist": 12.5, "Slide": 1.53, "Wheel": 40.8,
+  "status": "provisional", "note": "rated output speed of the motor data (config/arm_motor_specs.json), without load; URDF gives 25 / 25 / 33.5 / 15.7 / 1.53 / -"
+ },
+ "acceleration_limits": {"arm": 60.0, "slide": 5.0, "base_linear": 3.0, "base_angular": 6.0, "status": "provisional", "note": "not in any file; to be replaced by torque and inertia"},
+ "base": {"v_max": 3.0, "omega_max": 3.0, "forward_only": false, "status": "provisional", "note": "v: instruction (1 - 3 m/s); omega: no source"},
+ "tcp": {"parent": "Gripper_Base_Link", "xyz": [0.1076, 0.0, 0.0], "status": "model", "note": "as in ee_trajectory_isaac/gripper.py; beam at 0.12"},
+ "finger_open": 0.034388,
+ "collision": {"margin": 0.01, "voxel": 0.006, "points_per_m2": 9000, "status": "provisional"}
+}
