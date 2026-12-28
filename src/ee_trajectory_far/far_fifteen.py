@@ -163,7 +163,7 @@ def learn(method, c, back, seed=0):
         t1, acc, cnt, flow, reach, held = time.time(), {}, torch.zeros(len(S.REASONS), dtype=torch.long, device=DEV), torch.zeros(2, device=DEV), torch.zeros(4, device=DEV), torch.zeros(2, device=DEV)
         start = torch.zeros(3, device=DEV)
         if hasattr(env, 'speeds'):
-            env.speeds.zero_()
+            env.speeds = torch.zeros(2, 3, 2, device=DEV)
         with torch.inference_mode():
             for _ in range(c.rollout):
                 new = env.episode_length_buf == 0

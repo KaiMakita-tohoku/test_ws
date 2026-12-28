@@ -3,7 +3,8 @@
   python record.py S0 S1                       # motions, physics (R3 exists)
   python stage15.py solve R3 S0 S1             # continuous whole-body motion (C2), kinematic and geometric, 128 episodes at a time -> cache/paths15_<name>.pt
   python stage15.py roll R3 S0 S1              # second search near the first solution for one in which the base keeps rolling
-  python stage15.py report                     # -> results/stage15.json"""
+  python stage15.py report                     # -> results/stage15.json (seed 0)
+  python stage15.py seeds                      # all seeds (S0, S0_1, S0_2 ..) -> results/stage15_seeds.json; every seed begins with the same R3"""
 import json
 import math
 import sys
@@ -72,13 +73,13 @@ def roll(names):
         keep.write_bytes(old)
 
 
-def report(_):
+def episodes(names):
+    """Per policy the figures of every episode."""
     from flowing import base_speed, fluent, window
     from reward_check import costs, series
     from reward_fit import F1
-    f1, R = F1(), torch.load(HERE / 'cache/rolling15.pt', weights_only=False)
-    E, out = {}, dict(starts=[FROM, FROM + N - 1], note='whole body: a continuous motion was found by a kinematic and geometric search; no dynamics of the whole body', policies={}, differences={})
-    for name in NAMES:
+    f1, R, E = F1(), torch.load(HERE / 'cache/rolling15.pt', weights_only=False), {}
+    for name in names:
         D = load15(name)
         s, ok = D['stats'], D['C2']['ok']
         w, v = window(name, D), base_speed(D['C2']['x'])
@@ -105,6 +106,11 @@ def report(_):
             o[f'whole_flows_base_rolls_{q}'] = ok & fluent(s, .05) & (slow >= q)
         E[name] = {k: z.float() for k, z in o.items()}
         E[name]['key'] = s['i_key']
+    return E
+
+
+def report(_):
+    E, out = episodes(NAMES), dict(starts=[FROM, FROM + N - 1], note='whole body: a continuous motion was found by a kinematic and geometric search; no dynamics of the whole body', policies={}, differences={})
     assert all(torch.equal(E['R3']['key'], E[n]['key']) for n in NAMES), 'other starts'
     ways = dict(all=E['R3']['side'] > -1, front=E['R3']['side'] < 45, side=(E['R3']['side'] >= 45) & (E['R3']['side'] < 135), behind=E['R3']['side'] >= 135)
     for name in NAMES:
@@ -124,6 +130,34 @@ def report(_):
             if k != 'side':
                 print(f'  {k:32s}', [out['policies'][n][w][k] for n in NAMES], *([out['differences'][q][w][k] for q in out['differences']] if k in d else []))
     print(json.dumps(out['rule'], indent=1), out['passed'])
+
+
+def seeds(_):
+    """S0 and S1 over the seeds against each other and against R3. Units of the errors: seeds (standard deviation) and, for the mean of the seeds, starts (95 %, every start one value: mean over the seeds)."""
+    runs = {m: [n for n in (m, f'{m}_1', f'{m}_2') if (HERE / f'cache/paths15_{n}.pt').exists()] for m in ('S0', 'S1')}
+    E = episodes(['R3', *runs['S0'], *runs['S1']])
+    assert all(torch.equal(E['R3']['key'], e['key']) for e in E.values()), 'other starts'
+    a = E['R3']['side']
+    ways = dict(all=a > -1, front=a < 45, side=(a >= 45) & (a < 135), behind=a >= 135)
+    keys = [k for k in E['R3'] if k not in ('key', 'side')]
+    f = lambda z: round(float(z.nanmean()), 4)
+    out = dict(starts=[FROM, FROM + N - 1], runs=runs, note='all seeds begin with the same R3: repeatability of the continued training, not of a training from the beginning. whole body: kinematic and geometric search, no dynamics', R3={w: {k: f(E['R3'][k][m]) for k in keys} for w, m in ways.items()})
+    for q in ('S0', 'S1'):
+        out[q] = {w: {k: (lambda v: dict(seeds=v, mean=round(sum(v) / len(v), 4), sd=round(float(torch.tensor(v).std()), 4)))([f(E[n][k][m]) for n in runs[q]]) for k in keys} for w, m in ways.items()}
+    M = {q: {k: torch.stack([E[n][k] for n in runs[q]]).nanmean(0) for k in keys} for q in runs} | {'R3': E['R3']}
+
+    def diff(x, y, m):
+        d = (x - y)[m]
+        d = d[~d.isnan()]
+        return [round(float(d.mean()), 4), round(float(1.96 * d.std() / len(d) ** .5), 4)]
+    out['differences'] = {f'{p} - {q}': {w: {k: diff(M[p][k], M[q][k], m) for k in keys} for w, m in ways.items()} for p, q in (('S1', 'S0'), ('S1', 'R3'), ('S0', 'R3'))}
+    out['per_seed'] = {f'{p} - {q}, seed {i}': {w: {k: diff(E[runs[p][i]][k], (E[runs[q][i]] if q != 'R3' else E['R3'])[k], m) for k in keys} for w, m in ways.items()} for p, q in (('S1', 'S0'), ('S1', 'R3'), ('S0', 'R3')) for i in range(len(runs['S1']))}
+    json.dump(out, open(HERE / 'results/stage15_seeds.json', 'w'), indent=1)
+    torch.save(E, HERE / 'cache/stage15_episodes_all.pt')
+    for w in ways:
+        print(w)
+        for k in keys:
+            print(f'  {k:28s} R3 {out["R3"][w][k]:8.3f}  S0 {out["S0"][w][k]["seeds"]} {out["S0"][w][k]["mean"]}  S1 {out["S1"][w][k]["seeds"]} {out["S1"][w][k]["mean"]} ', *[(q, *v[w][k]) for q, v in out['differences'].items()])
 
 
 def films(names):
@@ -146,4 +180,4 @@ def films(names):
 
 
 if __name__ == '__main__':
-    {'solve': solve, 'roll': roll, 'report': report, 'films': films}[sys.argv[1]](sys.argv[2:] or list(NAMES))
+    {'solve': solve, 'roll': roll, 'report': report, 'films': films, 'seeds': seeds}[sys.argv[1]](sys.argv[2:] or list(NAMES))
