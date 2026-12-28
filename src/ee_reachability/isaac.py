@@ -41,7 +41,7 @@ def world(n, floating, cameras=False, spacing=6., gravity=True, extra=None):
     path = usd(floating)
     s = su.SimulationContext(su.SimulationCfg(device=DEV, dt=.002, render_interval=1000, gravity=(0., 0., -9.81 if gravity else 0.)))
     c = InteractiveSceneCfg(num_envs=n, env_spacing=spacing, replicate_physics=True)
-    c.light = AssetBaseCfg(prim_path='/World/light', spawn=su.DomeLightCfg(intensity=1500.))
+    c.light = AssetBaseCfg(prim_path='/World/light', spawn=su.DomeLightCfg(intensity=1500. if not cameras else 380.))
     if floating:
         c.ground = AssetBaseCfg(prim_path='/World/ground', spawn=su.GroundPlaneCfg())
     c.robot = ArticulationCfg(prim_path='{ENV_REGEX_NS}/Robot', spawn=su.UsdFileCfg(usd_path=path, rigid_props=su.RigidBodyPropertiesCfg(disable_gravity=False), articulation_props=su.ArticulationRootPropertiesCfg(enabled_self_collisions=False, solver_position_iteration_count=32)),

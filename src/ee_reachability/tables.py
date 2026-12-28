@@ -171,10 +171,11 @@ def edge(name='edge', conds=CONDITIONS, **k):
 def vary():
     """Middle height again with other assumptions: margin of the tilt, table without legs, TCP higher above the table."""
     global ABOVE
-    edge('level2', ('C0', 'C2'), tol=2.)
-    edge('tilt15', ('C0', 'C2'), tol=15.)
+    edge('solid', ('C0', 'C2'), legs='solid')
+    scenes(200, 24, 'solid')
+    edge('tilt15', ('C2',), tol=15.)
     ABOVE = .08
-    edge('above8', ('C0', 'C2'))
+    edge('above8', ('C2',))
     ABOVE = .052
 
 
@@ -204,18 +205,18 @@ def scene_grasps(n, yaws, seed=0):
     return C, dict(rel=rel, edges=rep(e), nearest=rep(d), second=rep(e.sort(1).values[:, 1]), corner=rep(c), scene=rep(ar), top=C['top'])
 
 
-def scenes(n=400, yaws=24):
+def scenes(n=400, yaws=24, legs=True):
     """What share of the grasps, and of the objects, can be served at all, by direction."""
-    t0, R = time.time(), Reach()
+    t0, R = time.time(), Reach(legs=legs)
     C, I = scene_grasps(n, yaws)
     keep = dict(info=pack(I), grasps=pack(C), yaws=yaws, margin=R.S.margin)
-    for cond in CONDITIONS:
+    for cond in CONDITIONS if legs is True else ('C0', 'C2'):
         o = R.solve(C, cond, first=1500, climb=(3, 384), near=lambda ok: ok.view(n, yaws).any(1).repeat_interleave(yaws), log='SCENES')
         ok = o['score'] >= R.S.margin
         a = (torch.rad2deg(torch.atan2(torch.sin(I['rel']), torch.cos(I['rel'])))).abs()
-        print('SCENES', cond, 'grasps', round(float(ok.float().mean()), 3), 'objects with any', round(float(ok.view(n, yaws).any(1).float().mean()), 3), {int(b): round(float(ok[(a - b).abs() < 1].float().mean()), 3) for b in range(0, 181, 15)}, round(time.time() - t0), 's', flush=True)
+        print('SCENES', legs, cond, 'grasps', round(float(ok.float().mean()), 3), 'objects with any', round(float(ok.view(n, yaws).any(1).float().mean()), 3), {int(b): round(float(ok[(a - b).abs() < 1].float().mean()), 3) for b in range(0, 181, 15)}, round(time.time() - t0), 's', flush=True)
         keep[cond] = pack(o)
-        torch.save(keep, HERE / 'cache/table_scenes.pt')
+        torch.save(keep, HERE / ('cache/table_scenes.pt' if legs is True else f'cache/table_scenes_{legs}.pt'))
 
 
 if __name__ == '__main__':

@@ -141,7 +141,7 @@ def paths():
     x = np.arange(len(n))
     for i, (k, c, l) in enumerate((('ee_success', '#c9c6c0', 'EE alone (simulated grasp)'), ('whole_body_C2', C['C2'], 'whole body, slides used'), ('whole_body_C0', C['C0'], 'whole body, level'))):
         a[0].bar_label(a[0].bar(x + .27 * (i - 1), [100 * R[q][k] for q in n], .25, color=c, label=l), fmt='%.0f', fontsize=8)
-    a[0].set_xticks(x, n), a[0].legend(frameon=False, loc='lower left', fontsize=8), a[0].set_title('episodes with one continuous motion [%]')
+    a[0].set_xticks(x, n), a[0].set_ylim(0, 140), a[0].legend(frameon=False, loc='upper left', fontsize=8), a[0].set_title('episodes with one continuous motion [%]')
     b = [0, .1, .15, .2, .25, .3, .6]
     for q in n:
         D = L(f'paths_{q}')

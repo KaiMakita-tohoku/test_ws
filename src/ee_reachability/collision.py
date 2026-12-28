@@ -198,13 +198,16 @@ def _inv(T):
 
 
 def table(centre, yaw, size, top, thick=.03, leg=.04, inset=.03, legs=True):
-    """Boxes of tables: top board and four legs. centre [N, 2], yaw [N], size [N, 2], top [N] height of the upper face. Leg size and place: provisional."""
+    """legs: True | False | 'solid': nothing fits under the table (closed down to the floor).
+    Boxes of tables: top board and four legs. centre [N, 2], yaw [N], size [N, 2], top [N] height of the upper face. Leg size and place: provisional."""
     from model import rz
     N, dev, dt = len(top), top.device, top.dtype
     R = rz(yaw)
     off, half = [torch.zeros(N, 2, device=dev, dtype=dt)], [torch.cat((size / 2, torch.full((N, 1), thick / 2, device=dev, dtype=dt)), -1)]
     z = [top - thick / 2]
-    if legs:
+    if legs == 'solid':
+        off.append(off[0]), half.append(torch.cat((size / 2, (top - thick)[:, None] / 2), -1)), z.append((top - thick) / 2)
+    elif legs:
         for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
             off.append((size / 2 - inset - leg / 2) * torch.tensor([a, b], device=dev, dtype=dt))
             half.append(torch.stack((torch.full_like(top, leg / 2), torch.full_like(top, leg / 2), (top - thick) / 2), -1))

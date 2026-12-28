@@ -24,7 +24,7 @@ class Set:
 
         def extra(c, su):
             from isaaclab.assets import AssetBaseCfg
-            c.sun = AssetBaseCfg(prim_path='/World/sun', spawn=su.DistantLightCfg(intensity=900., angle=1.))
+            c.sun = AssetBaseCfg(prim_path='/World/sun', spawn=su.DistantLightCfg(intensity=900., angle=1.), init_state=AssetBaseCfg.InitialStateCfg(rot=(.30, .25, 0., .92)))
         self.sim, self.scene, su = isaac.world(1, False, cameras=True, gravity=False, extra=extra)
         from isaaclab.sensors import Camera, CameraCfg
         from isaaclab.sim.utils.stage import get_current_stage
