@@ -93,7 +93,7 @@ def flowing(n):
                 s = torch.maximum(self.at_ir[i] - PRE, self.born[i])
                 fits = k - s < RING
                 j = (s[:, None] + torch.arange(RING, device=self.device)).clamp_max(k) % RING
-                self.flow[i] = torch.where(fits, kept(self.ring[j, i[:, None]], 0 * s, self.at_ir[i] - s, self.at_got[i] - s, (k - s).clamp_max(RING - 1)).clamp_min(0), 0.)
+                self.flow[i] = torch.where(fits, kept(self.ring[j, i[:, None]], 0 * s, *((x - s).clamp(0, RING - 1) for x in (self.at_ir[i], self.at_got[i], torch.full_like(s, k)))).clamp_min(0), 0.)      # more than 2 s between beam and hold: nothing kept (the first run of R1 stopped here, index out of range)
             if self.record:                                                 # evaluation only: directions at the beam against the normal of the nearest edge, pointing into the table
                 self.S['v_flow'] = self.flow.clone()
                 if bool(now_ir.any()):
@@ -276,7 +276,7 @@ def order_(a, n=1024):
 
 # ------------------------------------------------------------------ training
 SIZES, SEED = 14, 150001
-BUDGET, ROLLOUT, LANES = 4_400_000, 24, 8192                                # per method; the diagnosis took 2.07 M of the 11 M. 8,192 lanes x 24 steps = as many samples per update as 4,096 x 48
+BUDGET, HALFWAY, ROLLOUT, LANES = 3_950_000, 2_359_296, 24, 8192            # per method. Of the 11 M the diagnosis took 2.07, the first run of R1 (4.4 M planned) stopped at 2.95 by an error and went on from 2.36. 8,192 lanes x 24 steps = as many samples per update as 4,096 x 48
 KLS, OLD = dict(A=.02, B=.06), dict(A=.1, B=.3)                             # first decision, usual and wide: KL of one update; KL since the drawing above which a sample is no longer used
 WIDE_STD, HALF = (.5, .5, .5, .25, .5, .5, .5, .25, .5, .25, .25), S.K // 2
 
@@ -396,7 +396,7 @@ def load(env, path):
 def train(a):
     c = F.config(**{**F.STAGE9, 'seed': SIZES, 'num_envs': LANES, 'rollout': ROLLOUT})
     for m in ('R1', 'R2'):
-        assert not (OUT / m).exists() or not any((OUT / m).iterdir()), f'{m} is not empty'
+        assert not (OUT / m).exists() or not any((OUT / m).iterdir()) or (OUT / m / 'model_half.pt').exists() and not (OUT / m / 'end.json').exists(), f'{m} is not empty'
     t0 = time.time()
     back = FE.backend(c, tiles=S.K)
     start_up = time.time() - t0
@@ -415,12 +415,25 @@ def learn(method, c, back, start_up):
     L = Rest(alg, env.cfg, ck['learner']['lr'])
     L.opt.load_state_dict(ck['learner']['opt']), L.opt_q.load_state_dict(ck['learner']['opt_q'])
     twin = SimpleNamespace(actor=copy.deepcopy(A), critic=copy.deepcopy(alg.critic)), copy.deepcopy(A), copy.deepcopy(B)
-    I = dict(A=Better(A, c.clip, c.entropy, KLS['A'], OLD['A']), B=Better(B, c.clip, c.entropy, KLS['B'], OLD['B']))
+    begin = lambda: dict(A=Better(A, c.clip, c.entropy, KLS['A'], OLD['A']), B=Better(B, c.clip, c.entropy, KLS['B'], OLD['B']))
+    I = begin()
     env.cfg.save(out / 'config.json')
     json.dump(dict(**run_info(), method=method, reward=REWARD[method], v_flow=V_FLOW, start=str(START), starts=n0, usual=HALF, wide=S.K - HALF, wide_std=WIDE_STD, kl=KLS, left_out_above=OLD, keeps_its_way=True, mix=[.2, .2], sizes=SIZES, seed=SEED, start_up_s=round(start_up)), open(out / 'run.json', 'w'), indent=1)
     json.dump(dict(budget=BUDGET), open(out / 'settings.json', 'w'))
-    log, ev = open(out / 'log.jsonl', 'w'), open(out / 'eval.jsonl', 'w')
     n, it, used, stop, per, t0, checked = 0, 0, 0, 'budget', c.rollout * c.num_envs, time.time(), False
+    first_run = None
+    if (out / 'model_half.pt').exists():                                    # goes on from the middle, as every run does after its evaluation there: groups and the optimisers of the first decision begin anew
+        rows = [json.loads(l) for l in open(out / 'log.jsonl')]
+        (out / 'log.jsonl').rename(out / 'log_first_run.jsonl')
+        first_run = [q for q in rows if q['transitions'] <= HALFWAY]
+        ck = torch.load(out / 'model_half.pt', map_location=DEV, weights_only=False)
+        alg.actor.load_state_dict(ck['alg']['actor_state_dict']), alg.critic.load_state_dict(ck['alg']['critic_state_dict']), A.load_state_dict(ck['first']), B.load_state_dict(ck['wide'])
+        L.opt.load_state_dict(ck['learner']['opt']), L.opt_q.load_state_dict(ck['learner']['opt_q'])
+        L.lr, n, it, used, checked = ck['learner']['lr'], ck['transitions'], len(first_run), first_run[-1]['transitions_used'], True
+        assert n == HALFWAY
+    log, ev = open(out / 'log.jsonl', 'w'), open(out / 'eval.jsonl', 'a')
+    for q in first_run or []:
+        log.write(json.dumps(q) + '\n')
 
     def save(name):
         torch.save(dict(alg=dict(actor_state_dict=alg.actor.state_dict(), critic_state_dict=alg.critic.state_dict()), first=A.state_dict(), wide=B.state_dict(), learner=dict(opt=L.opt.state_dict(), opt_q=L.opt_q.state_dict(), lr=L.lr), method=method, transitions=n), out / name)
@@ -440,9 +453,10 @@ def learn(method, c, back, start_up):
             for w in ('all', 'front', 'behind'):
                 print(f'EVAL {method} {n / 1e6:.2f}M {q} {w:6s}', {i: r[w][i] for i in ('success', 'depth', 'depth_held', 'jerk', 'hold_speed', 'turns_back', 'stops', 'fluent', 'from_the_side', 'ways')}, flush=True)
         return max(r['all']['success'] for r in R.values())
-    env.gen.manual_seed(SEED), torch.manual_seed(SEED)
+    env.gen.manual_seed(SEED + n), torch.manual_seed(SEED + n)
     with torch.inference_mode():
         Q = Half(env, A, B, c.gamma, c.rollout)
+        Q.total, Q.used = n, used
     while n + per <= BUDGET:
         t1, acc, cnt, flow = time.time(), {}, torch.zeros(len(S.REASONS), dtype=torch.long, device=DEV), torch.zeros(3, device=DEV)
         with torch.inference_mode():
@@ -474,7 +488,7 @@ def learn(method, c, back, start_up):
                    throughput=per / sec, collect_s=t2 - t1, update_s=time.time() - t2, vram_mb=torch.cuda.memory_reserved() / 2 ** 20, gpu_used_mb=(torch.cuda.mem_get_info()[1] - torch.cuda.mem_get_info()[0]) / 2 ** 20, **acc, **mine, **{'rest_' + k: v for k, v in rest.items()}, lr=L.lr)
         log.write(json.dumps(row) + '\n'), log.flush()
         print(method, n, {q: round(row[q], 3) for q in ('success', 'v_flow', 'groups', 'A_returned', 'B_returned', 'A_kl', 'B_kl', 'A_clipped', 'B_clipped', 'A_old_ratio_outside', 'A_kl_since_drawing', 'B_kl_since_drawing', 'A_left_out', 'B_left_out', 'A_effective', 'rest_kl', 'rest_value_explained', 'throughput', 'gpu_used_mb') if q in row}, flush=True)
-        if not checked and n >= BUDGET / 2:
+        if not checked and n >= HALFWAY:
             checked = True
             save('model_half.pt')
             s = check()
@@ -485,8 +499,10 @@ def learn(method, c, back, start_up):
                 t, u = Q.total, Q.used
                 Q = Half(env, A, B, c.gamma, c.rollout)
                 Q.total, Q.used = t, u
+            I = begin()
+            env.gen.manual_seed(SEED + n), torch.manual_seed(SEED + n)
     save('model.pt')
-    json.dump(dict(transitions=n, transitions_used=Q.used, seconds=round(time.time() - t0), stopped_by=stop, updates_first=I['A'].updates, steps_first={q: I[q].steps for q in I}, updates_rest=it, steps_rest=it * c.epochs * c.minibatches), open(out / 'end.json', 'w'))
+    json.dump(dict(transitions=n, transitions_used=Q.used, seconds=round(time.time() - t0), stopped_by=stop, updates_rest=it, steps_rest=it * c.epochs * c.minibatches), open(out / 'end.json', 'w'))
     print('finished', method, open(out / 'end.json').read(), flush=True)
 
 

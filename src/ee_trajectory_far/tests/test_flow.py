@@ -32,6 +32,21 @@ def test_what_counts_as_kept():
     assert abs(path([(.4, 0)] * 30 + [(.4 * .866, .2)] * 30 + [(.2, .4 * .866)] * 50) - .4 * .866) < .01      # curve of 60 deg: cos 30
 
 
+def test_long_way_between_beam_and_hold():
+    """Beam long before the hold (stopped the first run of R1): no error, nothing kept."""
+    e = W.env_of(D.settings(8, 1, mode='geometric'), None, 1, 'R2')
+    e.reset(torch.ones(8, dtype=torch.bool, device=DEV))
+    p, no = torch.zeros(8, 4, device=DEV), torch.zeros(8, dtype=torch.bool, device=DEV)
+    m = no.clone()
+    m[2], late = True, no.clone()
+    late[3] = True
+    for k in range(1000):
+        p = p + .004
+        e._tick(p, m if k == 50 else late if k == 660 else no, (m | late) if k == 700 else no)
+    torch.cuda.synchronize()
+    assert float(e.flow[2]) == 0 and abs(float(e.flow[3]) - .4 * 2 ** .5) < 1e-2
+
+
 def test_noise_of_running_lanes_stays():
     """A reset of some lanes leaves the noise state of all others alone; a group that begins together shares it."""
     e = D.tiled(S.K)(D.settings(32, S.K, mode='geometric'), DEV)

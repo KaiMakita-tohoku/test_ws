@@ -1,0 +1,276 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798442744.099137 2387876 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798442744.099225 2387876 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-28T07:25:43Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+2026-12-28T07:25:44Z [437ms] [Error] [omni.core.ITypeFactory] Circular dependency detected! Interface: omni::platforminfo::ICpuInfo requested. But plugin with an interface: /home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/kernel/plugins/libomni.platforminfo.plugin.so is already in resolving state.
+2026-12-28T07:25:44Z [437ms] [Error] [carb] [Plugin: gpu.foundation.plugin] Dependency: [omni::platforminfo::ICpuInfo v1.0] failed to be resolved.
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (22 s) {'free_error_mm': 0.1755, 'free_speed_error': 0.0019911, 'rest_moved_mm': 0.01713, 'rest_speed_mm_s': 3.2381, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22196, 'opening_error_mm': 1.7934, 'held_after_close': 0.99988, 'held_after_lift': 0.99988, 'held_after_carry': 0.99988, 'carry_error_mm': 0.34693, 'carry_error_mean_mm': 0.25901, 'carry_speed_error': 0.085261, 'carry_speed_error_mean': 0.011967, 'slip_mm': 0.71156, 'slip_mean_mm': 0.044843}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d4.py:566: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  k = float(torch.maximum(kl, kg))
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+R1 196608 {'success': 0.0, 'v_flow': 0.0, 'rest_kl': 0.013, 'rest_value_explained': 0.829, 'throughput': 12561.246, 'gpu_used_mb': 10016.125}
+R1 393216 {'success': 0.179, 'v_flow': 0.257, 'rest_kl': 0.01, 'rest_value_explained': 0.695, 'throughput': 11391.399, 'gpu_used_mb': 10016.125}
+R1 589824 {'success': 0.838, 'v_flow': 0.161, 'rest_kl': 0.012, 'rest_value_explained': 0.73, 'throughput': 10303.986, 'gpu_used_mb': 10018.312}
+R1 786432 {'success': 0.984, 'v_flow': 0.122, 'groups': 196, 'A_returned': 17.899, 'B_returned': 15.794, 'A_kl': 0.016, 'B_kl': 0.033, 'A_clipped': 0.162, 'B_clipped': 0.136, 'A_old_ratio_outside': 0.0, 'A_kl_since_drawing': -0.0, 'B_kl_since_drawing': -0.0, 'A_left_out': 0.0, 'B_left_out': 0.0, 'A_effective': 1.0, 'rest_kl': 0.008, 'rest_value_explained': 0.845, 'throughput': 9843.578, 'gpu_used_mb': 10022.125}
+R1 983040 {'success': 0.982, 'v_flow': 0.093, 'groups': 396, 'A_returned': 16.872, 'B_returned': 14.138, 'A_kl': 0.018, 'B_kl': 0.062, 'A_clipped': 0.201, 'B_clipped': 0.371, 'A_old_ratio_outside': 0.233, 'A_kl_since_drawing': 0.017, 'B_kl_since_drawing': 0.035, 'A_left_out': 0.0, 'B_left_out': 0.0, 'A_effective': 0.967, 'rest_kl': 0.013, 'rest_value_explained': 0.887, 'throughput': 10564.804, 'gpu_used_mb': 10028.125}
+R1 1179648 {'success': 0.943, 'v_flow': 0.101, 'groups': 244, 'A_returned': 16.366, 'B_returned': 13.112, 'A_kl': 0.008, 'B_kl': 0.063, 'A_clipped': 0.195, 'B_clipped': 0.425, 'A_old_ratio_outside': 0.399, 'A_kl_since_drawing': 0.051, 'B_kl_since_drawing': 0.117, 'A_left_out': 0.07, 'B_left_out': 0.0, 'A_effective': 0.853, 'rest_kl': 0.009, 'rest_value_explained': 0.83, 'throughput': 10493.293, 'gpu_used_mb': 10028.312}
+R1 1376256 {'success': 0.927, 'v_flow': 0.133, 'groups': 144, 'A_returned': 17.273, 'B_returned': 14.675, 'A_kl': 0.03, 'B_kl': 0.064, 'A_clipped': 0.11, 'B_clipped': 0.402, 'A_old_ratio_outside': 0.389, 'A_kl_since_drawing': 0.058, 'B_kl_since_drawing': 0.226, 'A_left_out': 0.111, 'B_left_out': 0.208, 'A_effective': 0.812, 'rest_kl': 0.009, 'rest_value_explained': 0.81, 'throughput': 10144.432, 'gpu_used_mb': 10028.312}
+R1 1572864 {'success': 0.967, 'v_flow': 0.119, 'groups': 198, 'A_returned': 16.793, 'B_returned': 14.689, 'A_kl': 0.024, 'B_kl': 0.079, 'A_clipped': 0.058, 'B_clipped': 0.373, 'A_old_ratio_outside': 0.426, 'A_kl_since_drawing': 0.093, 'B_kl_since_drawing': 0.335, 'A_left_out': 0.359, 'B_left_out': 0.535, 'A_effective': 0.59, 'rest_kl': 0.015, 'rest_value_explained': 0.858, 'throughput': 10214.943, 'gpu_used_mb': 10028.125}
+R1 1769472 {'success': 0.981, 'v_flow': 0.099, 'groups': 285, 'A_returned': 17.216, 'B_returned': 15.583, 'A_kl': 0.03, 'B_kl': 0.09, 'A_clipped': 0.148, 'B_clipped': 0.217, 'A_old_ratio_outside': 0.505, 'A_kl_since_drawing': 0.123, 'B_kl_since_drawing': 0.478, 'A_left_out': 0.505, 'B_left_out': 0.705, 'A_effective': 0.449, 'rest_kl': 0.01, 'rest_value_explained': 0.885, 'throughput': 10167.574, 'gpu_used_mb': 10028.312}
+R1 1966080 {'success': 0.969, 'v_flow': 0.105, 'groups': 257, 'A_returned': 16.593, 'B_returned': 14.775, 'A_kl': 0.017, 'B_kl': 0.065, 'A_clipped': 0.025, 'B_clipped': 0.176, 'A_old_ratio_outside': 0.566, 'A_kl_since_drawing': 0.183, 'B_kl_since_drawing': 0.545, 'A_left_out': 0.829, 'B_left_out': 0.72, 'A_effective': 0.152, 'rest_kl': 0.008, 'rest_value_explained': 0.862, 'throughput': 10329.334, 'gpu_used_mb': 10028.312}
+R1 2162688 {'success': 0.958, 'v_flow': 0.119, 'groups': 198, 'A_returned': 17.678, 'B_returned': 16.078, 'A_kl': 0.029, 'B_kl': 0.09, 'A_clipped': 0.246, 'B_clipped': 0.272, 'A_old_ratio_outside': 0.534, 'A_kl_since_drawing': 0.154, 'B_kl_since_drawing': 0.555, 'A_left_out': 0.712, 'B_left_out': 0.737, 'A_effective': 0.257, 'rest_kl': 0.01, 'rest_value_explained': 0.851, 'throughput': 10179.981, 'gpu_used_mb': 10027.938}
+R1 2359296 {'success': 0.963, 'v_flow': 0.126, 'groups': 197, 'A_returned': 17.418, 'B_returned': 16.467, 'A_kl': 0.029, 'B_kl': 0.049, 'A_clipped': 0.113, 'B_clipped': 0.101, 'A_old_ratio_outside': 0.533, 'A_kl_since_drawing': 0.195, 'B_kl_since_drawing': 0.602, 'A_left_out': 0.843, 'B_left_out': 0.792, 'A_effective': 0.143, 'rest_kl': 0.01, 'rest_value_explained': 0.859, 'throughput': 10123.339, 'gpu_used_mb': 10028.312}
+EVAL R1 2.36M A all    {'success': 0.9668, 'depth': 0.2328, 'depth_held': 0.1995, 'jerk': 164.9271, 'hold_speed': 0.2937, 'turns_back': 0.1192, 'stops': 0.1838, 'fluent': 0.7461, 'from_the_side': 0.719, 'ways': 0.625}
+EVAL R1 2.36M A front  {'success': 0.9922, 'depth': 0.2282, 'depth_held': 0.219, 'jerk': 150.4931, 'hold_speed': 0.251, 'turns_back': 0.1797, 'stops': 0.2188, 'fluent': 0.7132, 'from_the_side': 0.992, 'ways': 0.535}
+EVAL R1 2.36M A behind {'success': 0.9769, 'depth': 0.2599, 'depth_held': 0.1848, 'jerk': 175.6244, 'hold_speed': 0.3447, 'turns_back': 0.0315, 'stops': 0.189, 'fluent': 0.7923, 'from_the_side': 0.268, 'ways': 0.662}
+EVAL R1 2.36M B all    {'success': 0.9766, 'depth': 0.2388, 'depth_held': 0.2104, 'jerk': 171.0871, 'hold_speed': 0.2822, 'turns_back': 0.044, 'stops': 0.132, 'fluent': 0.834, 'from_the_side': 0.818, 'ways': 0.582}
+EVAL R1 2.36M B front  {'success': 0.9845, 'depth': 0.2345, 'depth_held': 0.226, 'jerk': 168.3784, 'hold_speed': 0.258, 'turns_back': 0.0551, 'stops': 0.1732, 'fluent': 0.8062, 'from_the_side': 1.0, 'ways': 0.496}
+EVAL R1 2.36M B behind {'success': 0.9538, 'depth': 0.2643, 'depth_held': 0.1989, 'jerk': 175.4545, 'hold_speed': 0.3151, 'turns_back': 0.0, 'stops': 0.1048, 'fluent': 0.8538, 'from_the_side': 0.516, 'ways': 0.615}
+R1 2555904 {'success': 0.0, 'v_flow': 0.0, 'rest_kl': 0.012, 'rest_value_explained': 0.885, 'throughput': 12636.456, 'gpu_used_mb': 11286.125}
+R1 2752512 {'success': 0.284, 'v_flow': 0.19, 'rest_kl': 0.01, 'rest_value_explained': 0.765, 'throughput': 11383.553, 'gpu_used_mb': 11286.125}
+R1 2949120 {'success': 0.898, 'v_flow': 0.16, 'rest_kl': 0.015, 'rest_value_explained': 0.775, 'throughput': 10363.856, 'gpu_used_mb': 11286.312}
+/pytorch/aten/src/ATen/native/cuda/IndexKernel.cu:111: operator(): block: [0,0,0], thread: [20,0,0] Assertion `-sizes[i] <= index && index < sizes[i] && "index out of bounds"` failed.
+/pytorch/aten/src/ATen/native/cuda/IndexKernel.cu:111: operator(): block: [0,0,0], thread: [21,0,0] Assertion `-sizes[i] <= index && index < sizes[i] && "index out of bounds"` failed.
+2026-12-28T07:25:44Z [517ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-28T07:26:47Z [63,539ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+2026-12-28T07:34:12Z [508,578ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuArticulationView.cpp: 684
+2026-12-28T07:34:12Z [508,579ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/CudaKernels.cu: 579
+2026-12-28T07:34:12Z [508,579ms] [Error] [omni.physx.tensors.plugin] Failed to submit DOF actuation force attribute
+Traceback (most recent call last):
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_flow.py", line 611, in <module>
+    globals()[{'wide': 'wide_', 'order': 'order_'}.get(a.what, a.what)](a)
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_flow.py", line 404, in train
+    learn(m, c, back, start_up)
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_flow.py", line 451, in learn
+    r, te, _, info = env.step_plan(env.make_plan(act))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_flow.py", line 108, in step_plan
+    r, te, tr, info = super().step_plan(plan)
+                      ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d4.py", line 258, in step_plan
+    out = super().step_plan(plan)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_env.py", line 416, in step_plan
+    b.advance(P[:, k], V[:, k], A[:, k], self.grip.tick(self.ir, b.q.mean(-1)))
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_fast.py", line 43, in advance
+    self.send()
+  File "/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_fast.py", line 30, in <lambda>
+    self.send = lambda: (v.set_dof_actuation_forces(arr[2], w), v.set_dof_position_targets(arr[0], w), v.set_dof_velocity_targets(arr[1], w))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/extscache/omni.physics.tensors-110.1.13+110.1.2.lx64.r.cp312.u7f4/omni/physics/tensors/api.py", line 1788, in set_dof_actuation_forces
+    raise Exception("Failed to set DOF actuation forces in backend")
+Exception: Failed to set DOF actuation forces in backend
+2026-12-28T07:34:13Z [509,138ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,170ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,170ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,170ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,170ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,202ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,204ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,204ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,207ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,208ms] [Warning] [omni.physx.plugin] PhysX warning: PxgCudaDeviceMemoryDeallocate fail to deallocate memory!! Result = 710
+, FILE /builds/omniverse/physics/physx/source/gpucommon/src/PxgCudaMemoryAllocator.cpp, LINE 191
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 187
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 188
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 189
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 190
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 191
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 192
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 193
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 194
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 195
+2026-12-28T07:34:13Z [509,783ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 196
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 187
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 188
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 189
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 190
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 191
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 192
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 193
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 194
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 195
+2026-12-28T07:34:13Z [509,785ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 196
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 187
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 188
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 189
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 190
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 191
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 192
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 193
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 194
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 195
+2026-12-28T07:34:13Z [509,787ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 196
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 187
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 188
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 189
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 190
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 191
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 192
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 193
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 194
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 195
+2026-12-28T07:34:13Z [509,788ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 196
+2026-12-28T07:34:13Z [509,789ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 187
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 188
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 189
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 190
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 191
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 192
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 193
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 194
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 195
+2026-12-28T07:34:13Z [509,790ms] [Error] [omni.physx.tensors.plugin] CUDA error: device-side assert triggered: /builds/omniverse/physics/omni/ovruntime/source/omni.physx.tensors/plugins/gpu/GpuRigidBodyView.cpp: 196
