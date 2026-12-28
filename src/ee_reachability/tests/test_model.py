@@ -55,6 +55,8 @@ def test_forward_kinematics_mujoco():
         er = max(er, np.abs(A[:, :3, :3] - r).max())
         g = names.index('Gripper_Base_Link')
         et = max(et, np.abs(x[g] + r[g] @ np.array(R.set['tcp']['xyz']) - tcp[i, :3, 3].cpu().numpy()).max())
+    from collision import BODIES as B_
+    assert max(float((x - P[l]).abs().max()) for x, l in zip(R.bodies(q, s), B_.values())) < 1e-12      # short cut for the moving bodies
     OUT['fk_mujoco'] = dict(configurations=n, links=len(names), position_m=float(ep), rotation=float(er), tcp_m=float(et))
     assert ep < 1e-6 and er < 1e-6 and et < 1e-6, OUT
 
@@ -124,6 +126,22 @@ def test_standing_body():
         worst = [max(w, abs(x - y)) for w, x, y in zip(worst, sim, (h, p, r))]
     OUT['standing_height_pitch_roll'] = dict(rows=rows, largest_difference=[float(worst[0]), math.degrees(worst[1]), math.degrees(worst[2])])
     assert worst[0] < .004 and max(worst[1:]) < math.radians(.5), OUT['standing_height_pitch_roll']
+
+
+def test_centre_of_mass_and_stability():
+    """Centre of mass against MuJoCo; a robot whose arm hangs far out loses margin, the triangle is the one of the three supports."""
+    mujoco, m, d = mj()
+    n = 100
+    q, s = q_random(n, 8), torch.rand(n, 2, device=DEV, dtype=torch.float64) * .252
+    c, e = R.centre_of_mass(q, s), 0.
+    k = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, 'base_link')
+    for i in range(n):
+        put(mujoco, m, d, q[i].tolist(), s[i].tolist(), R.set['finger_open'])
+        mujoco.mj_kinematics(m, d), mujoco.mj_comPos(m, d)
+        e = max(e, np.abs((d.subtree_com[k] - d.xpos[k]) @ d.xmat[k].reshape(3, 3) - c[i].cpu().numpy()).max())
+    a = R.stability(R.t([[.1442, .1442]] * 3), R.t([[0., 0., 0., 0., 0.], [0., 1.5, 1.5, 0., 0.], [math.pi / 2, 1.5, 1.5, 0., 0.]]))
+    OUT['centre_of_mass_m'], OUT['stability_margin_m_level'] = float(e), dict(zip(('arm up', 'arm forward', 'arm to the side'), a.tolist()))
+    assert e < 2e-3 and bool((a > 0).all()), (e, a)
 
 
 def test_distances_against_meshes():

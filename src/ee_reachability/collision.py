@@ -40,7 +40,7 @@ class Shapes:
             torch.save(self._build(c), f)
         d = torch.load(f, map_location=robot.device, weights_only=False)
         self.info = d['info']
-        self.points = {k: v.to(robot.dtype) for k, v in d['points'].items()}
+        self.points, self.label = {k: v.to(robot.dtype) for k, v in d['points'].items()}, d['label']
         self.grid, self.low = {k: v.to(torch.float32) for k, v in d['grid'].items()}, {k: v.to(robot.dtype) for k, v in d['low'].items()}
         self.few, self.cover, self.part = {}, {}, {}
         for p, (body, links) in PARTS.items():
@@ -121,8 +121,8 @@ class Shapes:
         return v + voxel * (u - c).norm(dim=-1)
 
     def poses(self, q, s=None):
-        P = self.r.link_poses(q, s, elbow_motors=False)
-        return {k: P[l] for k, l in BODIES.items()}
+        s = torch.zeros(len(q), 2, device=q.device, dtype=q.dtype) if s is None else s
+        return dict(zip(BODIES, self.r.bodies(q, s)))
 
     def _points_in(self, P, i, j, pts, k=None):
         A, B = (P[j], P[i]) if k is None else (P[j][k], P[i][k])

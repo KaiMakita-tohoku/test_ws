@@ -153,6 +153,26 @@ class Robot:
             P[j['child']] = T
         return P
 
+    def bodies(self, q, s):
+        """Poses of the eight moving bodies only (collision.BODIES), the same as link_poses with far fewer operations."""
+        N = len(q)
+        if not hasattr(self, '_slide'):
+            j = [self.joints[n] for n in SLIDES]
+            self._slide = [(x['T'].to(q.device, q.dtype), self.t(x['axis'])) for x in j]
+            self._base = self.link_poses(q[:1] * 0)['Chasis_Link'][0]
+        out = [torch.eye(4, device=q.device, dtype=q.dtype).expand(N, 4, 4)]
+        for i, (T, a) in enumerate(self._slide):
+            M = (self._base @ T).repeat(N, 1, 1)
+            M[:, :3, 3] = M[:, :3, 3] + s[:, i:i + 1] * (M[0, :3, :3] @ a)
+            out.append(M)
+        R, p = torch.eye(3, device=q.device, dtype=q.dtype).expand(N, 3, 3), torch.zeros(N, 3, device=q.device, dtype=q.dtype)
+        for i, c in enumerate(self.C):
+            p, R = p + (R @ c[:3, 3]), (R @ c[:3, :3]) @ turn(self.axes[i], q[:, i])
+            M = torch.zeros(N, 4, 4, device=q.device, dtype=q.dtype)
+            M[:, :3, :3], M[:, :3, 3], M[:, 3, 3] = R, p, 1.
+            out.append(M)
+        return out
+
     def valid(self, q, margin=0.):
         """Joint limits, the two motors of the elbow differential included."""
         m1, m2 = q[:, 2] + q[:, 3], q[:, 2] - q[:, 3]
@@ -210,6 +230,34 @@ class Robot:
         """Height of base_link [m], pitch (nose down > 0), roll [rad] for slides s."""
         T = self.stand(torch.zeros(len(s), 3, device=s.device, dtype=s.dtype), s)
         return T[:, 2, 3], torch.atan2(-T[:, 2, 0], T[:, 0, 0]), torch.atan2(T[:, 2, 1], T[:, 2, 2])
+
+    def centre_of_mass(self, q, s):
+        """[N, 3] of the whole robot in base_link, fingers open; masses and centres from the URDF."""
+        if not hasattr(self, 'inertial'):
+            root = ET.parse(self.dir / 'urdf/urdf_zentai.urdf').getroot()
+            self.inertial = {}
+            for l in root.findall('link'):
+                i = l.find('inertial')
+                self.inertial[l.get('name')] = (float(i.find('mass').get('value')), self.t([float(x) for x in i.find('origin').get('xyz').split()]))
+            self.mass = sum(m for m, _ in self.inertial.values())
+        P = self.link_poses(q, s)
+        return sum(m * (P[l][:, :3, :3] @ c + P[l][:, :3, 3]) for l, (m, c) in self.inertial.items()) / self.mass
+
+    def stability(self, s, q, payload=0.):
+        """Static: smallest distance [m] on the ground from the point under the centre of mass to the edges of the triangle left wheel - right wheel - caster (< 0: tips over). The rocker of the caster turns freely and
+        therefore supports at its pivot, not at its two wheels. payload [kg] at the TCP."""
+        W = self.stand(torch.zeros(len(s), 3, device=s.device, dtype=s.dtype), s)
+        c = self.centre_of_mass(q, s)
+        if payload:
+            c = (c * self.mass + payload * self.arm(q)[:, :3, 3]) / (self.mass + payload)
+        A = self.axle0[None] + s[:, :, None] * self.axle1[None]
+        X = torch.stack((A[:, 0], self.caster.expand(len(s), 3), A[:, 1], c), 1)      # counter-clockwise seen from above
+        g = (X @ W[:, :3, :3].transpose(1, 2) + W[:, None, :3, 3])[..., :2]
+        out = []
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            e, d = g[:, j] - g[:, i], g[:, 3] - g[:, i]
+            out.append((e[:, 0] * d[:, 1] - e[:, 1] * d[:, 0]) / e.norm(dim=-1))
+        return torch.stack(out, 1).amin(1)
 
     def fk(self, b, s, q):
         return self.stand(b, s) @ self.arm(q)

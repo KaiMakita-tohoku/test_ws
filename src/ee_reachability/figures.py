@@ -1,0 +1,163 @@
+"""python figures.py    pictures of results/ and cache/ -> figures/*.png (no calculation of poses)"""
+import json
+import math
+
+import matplotlib
+
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+
+from collision import PARTS
+from model import HERE
+from workspace import H, LOW, NY, SHAPE
+
+OUT = HERE / 'figures'
+C = dict(C0='#8a8a8a', C1='#257de0', C2='#19a06e')
+NAME = dict(C0='C0 level body', C1='C1 pitch', C2='C2 pitch + roll')
+plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 9})
+L = lambda f: torch.load(HERE / f'cache/{f}.pt', map_location='cpu', weights_only=False)
+
+
+def save(fig, name):
+    OUT.mkdir(exist_ok=True)
+    fig.savefig(OUT / f'{name}.png', dpi=110, bbox_inches='tight')
+    plt.close(fig)
+
+
+def workspace():
+    K = L('workspace')
+    ax = [LOW[i] + H * (np.arange(SHAPE[i]) + .5) for i in range(3)]
+    ext = lambda i, j: (LOW[i], LOW[i] + H * SHAPE[i], LOW[j], LOW[j] + H * SHAPE[j])
+    fig, a = plt.subplots(3, 5, figsize=(21, 11.5))
+    for r, c in enumerate(C):
+        y = K[c, 5.]['w3'].view(*SHAPE, NY).sum(-1).float() * 360 / NY     # reachable yaw range per place
+        cuts = [(y[:, :, int((z - LOW[2]) / H)], f'height {z:.2f} m', (0, 1)) for z in (.70, .80, .90)] + [(y.amax(1), 'side view, best over y', (0, 2)), (y.amax(0), 'front view, best over x', (1, 2))]
+        for q, (m, t, (i, j)) in zip(a[r], cuts):
+            im = q.imshow(np.where(m.T > 0, m.T, np.nan), origin='lower', extent=ext(i, j), cmap='Blues', vmin=0, vmax=180)
+            q.set_title(f'{c}: {t}'), q.set(xlabel='xyz'[i] + ' [m]', ylabel='xyz'[j] + ' [m]')
+            q.set_facecolor('#f6f5f2')
+    fig.colorbar(im, ax=a, shrink=.6, label='yaw range reached [deg], tilt <= 5 deg, free of itself')
+    fig.suptitle('Arm alone, base standing at the origin, heading +x: where a level gripper gets to (white: not found)')
+    save(fig, 'workspace_sections')
+    fig, a = plt.subplots(1, 3, figsize=(16, 5.4), subplot_kw=dict(projection='3d'))
+    for q, c in zip(a, C):
+        w = K[c, 5.]['w3'].view(*SHAPE, NY).any(-1)
+        i = w.nonzero().numpy()
+        i = i[::max(1, len(i) // 6000)]
+        q.scatter(ax[0][i[:, 0]], ax[1][i[:, 1]], ax[2][i[:, 2]], c=ax[2][i[:, 2]], s=4, cmap='viridis', alpha=.35, lw=0)
+        q.set_title(f'{NAME[c]}: {float(w.sum()) * H ** 3:.2f} m3'), q.set(xlabel='x', ylabel='y', zlabel='z', zlim=(.2, 1.8))
+    save(fig, 'workspace_3d')
+    fig, a = plt.subplots(1, 2, figsize=(12, 4))
+    W = json.load(open(HERE / 'results/workspace.json'))['conditions']
+    t = [2, 5, 10, 20]
+    for c in C:
+        a[0].plot(t, [W[c][f'tilt <= {x}']['W3_volume_m3'] for x in t], color=C[c], lw=2, marker='o', label=NAME[c])
+        a[1].plot(t, [100 * W[c][f'tilt <= {x}']['cells_with_yaw']['W3'] / (math.prod(SHAPE) * NY) for x in t], color=C[c], lw=2, marker='o', label=NAME[c])
+    a[0].set(title='volume reached in some yaw [m3]', xlabel='tilt allowed [deg]', ylim=(0, None)), a[1].set(title='share of place x yaw cells reached [%]', xlabel='tilt allowed [deg]', ylim=(0, None))
+    a[0].legend(frameon=False)
+    save(fig, 'workspace_tilt')
+
+
+def tables():
+    K = L('table_edge')
+    g, m, yaws, tops = K['grid'], K['margin'], K['yaws'], K['tops']
+
+    def deep(c, h):
+        out = []
+        for y in yaws:
+            i = ((g[:, 0] - h).abs() < 1e-3) & ((g[:, 2] - y).abs() < 1e-3) & (K[c]['score'] >= m)
+            out.append(100 * float(g[i, 1].max()) if i.any() else 0.)
+        return out
+    fig, a = plt.subplots(2, 3, figsize=(15, 7.5), sharex=True, sharey=True)
+    for q, h in zip(a.flat, tops):
+        for c in C:
+            q.plot(yaws, deep(c, h), color=C[c], lw=2, label=NAME[c])
+        q.set_title(f'table top {h:.2f} m'), q.set_xticks(range(0, 181, 30)), q.grid(color='#eceae6')
+        q.axhspan(3, 20, color='#e8a33d', alpha=.12, lw=0)
+    a[0, 0].legend(frameon=False), a[1, 1].set_xlabel('gripper yaw to the inward normal of the edge [deg] (0: into the table, 90: along the edge, 180: out of it)'), a[0, 0].set_ylabel('deepest TCP found [cm]'), a[1, 0].set_ylabel('deepest TCP found [cm]')
+    fig.suptitle('One long straight edge, base in front of it, tilt <= 5 deg, 1 cm clearance (shaded: objects of the EE training, 3 - 20 cm)')
+    save(fig, 'table_depth_yaw')
+    fig, a = plt.subplots(1, 3, figsize=(17, 4.6))
+    X = np.array([deep('C0', h) for h in tops])
+    im = a[0].imshow(X, origin='lower', aspect='auto', extent=(-3.75, 183.75, .625, .925), cmap='Blues')
+    a[0].set(title='C0: deepest TCP [cm] by table height and yaw', xlabel='gripper yaw [deg]', ylabel='table top [m]'), fig.colorbar(im, ax=a[0])
+    ok = K['C2']['score'] >= m
+    from model import rz  # noqa: F401
+    b = torch.rad2deg(K['C2']['base'][:, 2])
+    b = torch.atan2(torch.sin(torch.deg2rad(b)), torch.cos(torch.deg2rad(b))) * 180 / math.pi
+    a[1].scatter(g[ok, 2] + 2 * torch.randn(int(ok.sum())), b[ok], s=6, c=100 * g[ok, 1], cmap='viridis', lw=0)
+    a[1].set(title='heading of the base in the best pose (C2; colour: depth)', xlabel='gripper yaw [deg]', ylabel='heading to the inward normal [deg]')
+    import workspace as w_  # noqa: F401
+    s = K['C2']['s']
+    from model import Robot
+    h_, p, r = Robot('cpu').attitude(s[ok].float())
+    a[2].scatter(g[ok, 2] + 2 * torch.randn(int(ok.sum())), torch.rad2deg(p), s=6, c='#257de0', lw=0, label='pitch (nose down +)'), a[2].scatter(g[ok, 2] + 2 * torch.randn(int(ok.sum())), torch.rad2deg(r), s=6, c='#f47230', lw=0, label='roll')
+    a[2].set(title='attitude of the body in the best pose (C2)', xlabel='gripper yaw [deg]', ylabel='deg'), a[2].legend(frameon=False)
+    save(fig, 'table_height_heading_attitude')
+    S = L('table_scenes')
+    n = S['yaws']
+    rel = torch.rad2deg(torch.atan2(torch.sin(S['info']['rel']), torch.cos(S['info']['rel']))).abs()
+    fig, a = plt.subplots(1, 3, figsize=(17, 4.4))
+    x = list(range(0, 181, 15))
+    for c in C:
+        ok = S[c]['score'] >= S['margin']
+        a[0].plot(x, [100 * float(ok[(rel - v).abs() < 1].float().mean()) for v in x], color=C[c], lw=2, label=NAME[c])
+        a[1].plot(x, [100 * float((S[c]['count'] / S[c]['tried'])[(rel - v).abs() < 1].mean()) for v in x], color=C[c], lw=2)
+    a[0].set(title='real tables, base anywhere:\ngrasps reached [%]', xlabel='gripper yaw to the inward normal of the NEAREST edge [deg]', ylim=(0, 104)), a[0].legend(frameon=False)
+    a[1].set(title='whole-body poses that fit [%]\n(how much choice is left)', xlabel='gripper yaw [deg]', ylim=(0, None))
+    ok = S['C2']['score'] >= S['margin']
+    P = S['C2']['parts'][~ok]
+    k = P.argmin(1)
+    v = [100 * float((k == i).float().mean()) for i in range(len(PARTS))]
+    a[2].barh(list(PARTS), v, color='#c23a6b'), a[2].invert_yaxis(), a[2].set(title='grasps without a pose (C2):\npart deepest in the table, best attempt [%]')
+    save(fig, 'table_scenes')
+
+
+def speed():
+    R = json.load(open(HERE / 'results/speed.json'))['rows']
+    fig, a = plt.subplots(2, 3, figsize=(15, 7), sharex=True)
+    for j, y in enumerate((0., 45., 90.)):
+        for c, col in (('C0', C['C0']), ('C2', C['C2'])):
+            r = next(x for x in R if x['condition'] == c and x['gripper_yaw_to_normal'] == y)['base']
+            v = [float(k) for k in r]
+            for k, ls in (('forward', '-'), ('sideways', '--')):
+                q = np.array([r[str(x)][k]['quantiles_10_50_90'] for x in v])
+                a[0, j].plot(v, q[:, 1], color=col, ls=ls, lw=2, marker='o', label=f'{NAME[c]}, {k}')
+            q = np.degrees(np.array([r[str(x)]['yaw_rate_at_035']['quantiles_10_50_90'] for x in v]))
+            a[1, j].plot(v, q[:, 1], color=col, lw=2, marker='o'), a[1, j].fill_between(v, q[:, 0], q[:, 2].clip(0, 900), color=col, alpha=.15, lw=0)
+        a[0, j].axhline(.35, color='#c23a6b', lw=1), a[1, j].axhline(90, color='#c23a6b', lw=1), a[1, j].set_ylim(0, 900), a[0, j].set_ylim(0, 8)
+        a[0, j].set_title(f'grasp yaw {y:.0f} deg: largest TCP speed, yaw kept [m/s]'), a[1, j].set_title('largest yaw rate at 0.35 m/s forwards [deg/s]'), a[1, j].set_xlabel('speed the base may use [m/s]')
+    a[0, 0].legend(frameon=False, fontsize=8)
+    fig.suptitle('Kinematic speed at grasps that exist (median; red: what the EE training uses at the grasp)')
+    save(fig, 'speed')
+
+
+def paths():
+    R = json.load(open(HERE / 'results/paths.json'))
+    fig, a = plt.subplots(1, 3, figsize=(17, 4.6))
+    n = list(R)
+    x = np.arange(len(n))
+    for i, (k, c, l) in enumerate((('ee_success', '#c9c6c0', 'EE alone (simulated grasp)'), ('whole_body_C2', C['C2'], 'whole body, slides used'), ('whole_body_C0', C['C0'], 'whole body, level'))):
+        a[0].bar_label(a[0].bar(x + .27 * (i - 1), [100 * R[q][k] for q in n], .25, color=c, label=l), fmt='%.0f', fontsize=8)
+    a[0].set_xticks(x, n), a[0].legend(frameon=False, loc='lower left', fontsize=8), a[0].set_title('episodes with one continuous motion [%]')
+    b = [0, .1, .15, .2, .25, .3, .6]
+    for q in n:
+        D = L(f'paths_{q}')
+        d, ok = D['stats']['depth_max'], D['C2']['ok'].float()
+        m = [100 * float(ok[(d >= lo) & (d < hi)].mean()) if int(((d >= lo) & (d < hi)).sum()) > 7 else np.nan for lo, hi in zip(b, b[1:])]
+        a[1].plot([100 * (lo + hi) / 2 for lo, hi in zip(b, b[1:-1] + [.4])], m, marker='o', lw=2, label=q)
+        s = D['stats']['side_ir']
+        e = [0, 45, 75, 105, 135, 181]
+        a[2].plot([(lo + hi) / 2 for lo, hi in zip(e, e[1:])], [100 * float(ok[(s >= lo) & (s < hi)].mean()) if int(((s >= lo) & (s < hi)).sum()) > 7 else np.nan for lo, hi in zip(e, e[1:])], marker='o', lw=2, label=q)
+    a[1].set(title='whole body found [%] by largest intrusion of the EE', xlabel='largest intrusion [cm]', ylim=(0, 102)), a[1].legend(frameon=False)
+    a[2].set(title='whole body found [%] by side of the grasp', xlabel='gripper at the beam: angle to the outward normal [deg]', ylim=(0, 102))
+    save(fig, 'paths')
+
+
+if __name__ == '__main__':
+    import sys
+    for f in (workspace, tables, speed, paths):
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
+            f()

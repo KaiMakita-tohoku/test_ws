@@ -1,0 +1,2538 @@
+{
+ "note": "Step 7: how fast the TCP can move at whole-body grasps that exist (cache/table_edge.pt). -> results/speed.json\n\n  V_EE = J_b (v, omega) + J_a qd + J_s sd   with v, omega, qd (elbow motors!), sd inside their limits, roll and pitch rate zero, vertical speed zero: linear programmes, exact for the instant.\nkinematic: only speeds. acceleration: the same with the (provisional) limits of acceleration, without the terms in qd^2. torque: base at rest, qdd limited by the peak and by the rated torque of the arm motors against\ninertia and gravity (Pinocchio) - says nothing about grip on the floor, tipping or heat.",
+ "rows": [
+  {
+   "condition": "C0",
+   "gripper_yaw_to_normal": 0.0,
+   "poses": 30,
+   "smallest_singular_value_arm": [
+    0.013,
+    0.046,
+    0.049
+   ],
+   "base": {
+    "0.0": {
+     "forward": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "sideways": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "backward": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.22,
+       1.63,
+       2.02
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.25,
+       2.6,
+       3.1
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 0.03,
+      "quantiles_10_50_90": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 0.03,
+      "quantiles_10_50_90": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 0.07,
+      "quantiles_10_50_90": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "0.5": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.89,
+       0.93,
+       1.2
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.01,
+       2.59,
+       3.3
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.89,
+       0.93,
+       1.2
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.45,
+       2.68,
+       3.13
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.66,
+       4.16,
+       4.69
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 0.97,
+      "quantiles_10_50_90": [
+       0.2,
+       0.27,
+       1.03
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.41,
+       3.47,
+       3.87
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.88,
+       2.13,
+       2.38
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.33,
+       1.39,
+       1.5
+      ]
+     }
+    },
+    "1.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.02,
+       1.21,
+       1.72
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.01,
+       2.99,
+       3.83
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.02,
+       1.21,
+       1.72
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.79,
+       3.02,
+       3.51
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.05,
+       4.57,
+       5.43
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.43,
+       0.59,
+       1.54
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.57,
+       3.73,
+       4.41
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.68,
+       2.72,
+       2.76
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.8,
+       1.95,
+       2.24
+      ]
+     }
+    },
+    "2.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.28,
+       1.49,
+       2.3
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.01,
+       3.35,
+       4.31
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.28,
+       1.49,
+       2.3
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.46,
+       3.57,
+       4.48
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.81,
+       5.4,
+       6.93
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.7,
+       1.55,
+       1.9
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.59,
+       4.24,
+       5.48
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.72,
+       3.09,
+       3.57
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.41,
+       3.04,
+       3.58
+      ]
+     }
+    },
+    "3.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.54,
+       1.69,
+       2.78
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.01,
+       3.77,
+       5.33
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.54,
+       1.69,
+       2.78
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.13,
+       4.09,
+       5.44
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.58,
+       6.23,
+       8.43
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.78,
+       2.06,
+       2.83
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.59,
+       5.06,
+       6.19
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.72,
+       3.09,
+       4.47
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.41,
+       3.04,
+       3.92
+      ]
+     }
+    }
+   },
+   "acceleration_whole_body_m_s2": [
+    2.3,
+    4.1,
+    10.4
+   ],
+   "gravity_share_of_rated_torque": {
+    "Shoulder_Revolve": [
+     0.0,
+     0.0
+    ],
+    "Shoulder_Bend": [
+     0.79,
+     0.96
+    ],
+    "Elbow_Motor_1": [
+     0.04,
+     0.23
+    ],
+    "Elbow_Motor_2": [
+     0.2,
+     0.22
+    ],
+    "Wrist_Twist": [
+     0.0,
+     0.0
+    ]
+   },
+   "arm_alone_forward_acceleration_m_s2": {
+    "rated": [
+     10.2,
+     13.9,
+     19.2
+    ],
+    "peak": [
+     18.9,
+     34.7,
+     48.1
+    ],
+    "possible": 1.0
+   }
+  },
+  {
+   "condition": "C0",
+   "gripper_yaw_to_normal": 45.0,
+   "poses": 30,
+   "smallest_singular_value_arm": [
+    0.016,
+    0.025,
+    0.094
+   ],
+   "base": {
+    "0.0": {
+     "forward": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "sideways": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "backward": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.21,
+       0.76,
+       2.02
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.25,
+       0.84,
+       12.77
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 0.37,
+      "quantiles_10_50_90": [
+       0.0,
+       0.0,
+       0.65
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 0.2,
+      "quantiles_10_50_90": [
+       0.0,
+       0.0,
+       0.78
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 0.7,
+      "quantiles_10_50_90": [
+       0.0,
+       0.3,
+       2.46
+      ]
+     }
+    },
+    "0.5": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.87,
+       1.28,
+       1.33
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.72,
+       1.0,
+       3.28
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.87,
+       1.28,
+       1.33
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.38,
+       2.0,
+       2.86
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.68,
+       2.23,
+       20.68
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.03,
+       1.43,
+       1.86
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.38,
+       1.72,
+       4.06
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.08,
+       2.03,
+       6.63
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.29,
+       1.97,
+       9.09
+      ]
+     }
+    },
+    "1.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.27,
+       1.36,
+       1.5
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.24,
+       1.5,
+       4.55
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.27,
+       1.36,
+       1.5
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.83,
+       2.3,
+       3.28
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.24,
+       2.57,
+       23.13
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.53,
+       1.74,
+       1.93
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.92,
+       2.23,
+       5.32
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.77,
+       3.04,
+       9.19
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.07,
+       2.98,
+       11.22
+      ]
+     }
+    },
+    "2.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       1.5,
+       2.09
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.27,
+       2.51,
+       7.08
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       1.5,
+       2.09
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.74,
+       2.91,
+       3.91
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.24,
+       3.34,
+       28.04
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.86,
+       2.26,
+       2.64
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.99,
+       3.19,
+       7.85
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.1,
+       3.15,
+       12.43
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.45,
+       3.82,
+       12.67
+      ]
+     }
+    },
+    "3.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       1.5,
+       2.9
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.28,
+       3.51,
+       9.61
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       1.5,
+       2.9
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.51,
+       3.64,
+       4.42
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.92,
+       4.44,
+       32.95
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.86,
+       2.26,
+       3.44
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.19,
+       4.06,
+       10.38
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.1,
+       4.25,
+       13.88
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.82,
+       4.83,
+       14.12
+      ]
+     }
+    }
+   },
+   "acceleration_whole_body_m_s2": [
+    3.3,
+    3.8,
+    10.0
+   ],
+   "gravity_share_of_rated_torque": {
+    "Shoulder_Revolve": [
+     0.0,
+     0.0
+    ],
+    "Shoulder_Bend": [
+     0.87,
+     0.96
+    ],
+    "Elbow_Motor_1": [
+     0.2,
+     0.23
+    ],
+    "Elbow_Motor_2": [
+     0.05,
+     0.22
+    ],
+    "Wrist_Twist": [
+     0.0,
+     0.0
+    ]
+   },
+   "arm_alone_forward_acceleration_m_s2": {
+    "rated": [
+     4.0,
+     12.6,
+     17.2
+    ],
+    "peak": [
+     10.0,
+     31.4,
+     43.0
+    ],
+    "possible": 1.0
+   }
+  },
+  {
+   "condition": "C0",
+   "gripper_yaw_to_normal": 90.0,
+   "poses": 30,
+   "smallest_singular_value_arm": [
+    0.025,
+    0.047,
+    0.05
+   ],
+   "base": {
+    "0.0": {
+     "forward": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "sideways": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "backward": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.76,
+       1.96,
+       2.03
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.84,
+       2.48,
+       3.02
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 0.7,
+      "quantiles_10_50_90": [
+       0.0,
+       0.65,
+       0.83
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 0.0,
+      "quantiles_10_50_90": [
+       -0.0,
+       -0.0,
+       0.0
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 0.93,
+      "quantiles_10_50_90": [
+       0.3,
+       0.67,
+       0.86
+      ]
+     }
+    },
+    "0.5": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.84,
+       0.95,
+       1.28
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.72,
+       2.15,
+       3.1
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       0.84,
+       0.95,
+       1.28
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.0,
+       2.8,
+       3.12
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.23,
+       3.88,
+       4.31
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.4,
+       1.77,
+       1.86
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.72,
+       3.21,
+       4.01
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.08,
+       1.83,
+       2.11
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.29,
+       2.5,
+       2.96
+      ]
+     }
+    },
+    "1.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.27,
+       1.29,
+       1.36
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.24,
+       2.71,
+       3.36
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.27,
+       1.29,
+       1.36
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.3,
+       3.19,
+       3.44
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.57,
+       4.06,
+       5.08
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.81,
+       1.93,
+       2.11
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.23,
+       3.76,
+       4.05
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.77,
+       2.48,
+       3.14
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.07,
+       3.16,
+       4.0
+      ]
+     }
+    },
+    "2.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       1.98,
+       2.16
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.27,
+       3.04,
+       3.82
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       1.98,
+       2.16
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.91,
+       3.55,
+       4.61
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.24,
+       4.41,
+       6.82
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.86,
+       2.51,
+       2.81
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.19,
+       3.98,
+       4.24
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.05,
+       3.8,
+       5.11
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.42,
+       4.47,
+       5.75
+      ]
+     }
+    },
+    "3.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       2.27,
+       3.04
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.04,
+       3.41,
+       4.7
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.36,
+       2.27,
+       3.04
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.51,
+       3.84,
+       5.78
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.92,
+       4.77,
+       8.56
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       1.86,
+       2.51,
+       3.69
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.19,
+       3.98,
+       4.67
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.1,
+       5.07,
+       5.58
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.82,
+       5.28,
+       5.96
+      ]
+     }
+    }
+   },
+   "acceleration_whole_body_m_s2": [
+    3.3,
+    3.8,
+    8.8
+   ],
+   "gravity_share_of_rated_torque": {
+    "Shoulder_Revolve": [
+     0.0,
+     0.0
+    ],
+    "Shoulder_Bend": [
+     0.73,
+     0.87
+    ],
+    "Elbow_Motor_1": [
+     0.19,
+     0.23
+    ],
+    "Elbow_Motor_2": [
+     0.05,
+     0.22
+    ],
+    "Wrist_Twist": [
+     0.0,
+     0.0
+    ]
+   },
+   "arm_alone_forward_acceleration_m_s2": {
+    "rated": [
+     12.6,
+     14.5,
+     18.1
+    ],
+    "peak": [
+     31.4,
+     36.2,
+     45.2
+    ],
+    "possible": 1.0
+   }
+  },
+  {
+   "condition": "C2",
+   "gripper_yaw_to_normal": 0.0,
+   "poses": 30,
+   "smallest_singular_value_arm": [
+    0.044,
+    0.05,
+    0.06
+   ],
+   "base": {
+    "0.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.18,
+       3.94,
+       8.13
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.88,
+       3.88,
+       5.44
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.18,
+       3.94,
+       8.13
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.55,
+       5.78,
+       8.75
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.69,
+       10.28,
+       17.45
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.05,
+       3.62,
+       7.36
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.62,
+       4.42,
+       6.05
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.58,
+       6.97,
+       8.92
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.65,
+       6.48,
+       9.29
+      ]
+     }
+    },
+    "0.5": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.72,
+       4.89,
+       9.0
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.48,
+       4.82,
+       6.23
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.72,
+       4.89,
+       9.0
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.82,
+       7.12,
+       9.0
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.66,
+       11.81,
+       18.72
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.95,
+       4.18,
+       8.24
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.21,
+       5.52,
+       6.87
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.15,
+       7.88,
+       10.65
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.29,
+       7.59,
+       10.87
+      ]
+     }
+    },
+    "1.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.06,
+       5.18,
+       9.08
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.98,
+       5.39,
+       6.64
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.06,
+       5.18,
+       9.08
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.26,
+       7.6,
+       9.22
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.63,
+       12.01,
+       19.26
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.39,
+       4.47,
+       8.91
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.72,
+       6.08,
+       7.24
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.07,
+       8.63,
+       10.71
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.14,
+       8.33,
+       10.93
+      ]
+     }
+    },
+    "2.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.75,
+       5.6,
+       9.08
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.99,
+       6.39,
+       7.45
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.75,
+       5.6,
+       9.08
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.97,
+       8.56,
+       9.65
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       10.59,
+       12.4,
+       20.34
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.03,
+       5.16,
+       9.44
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.73,
+       7.21,
+       8.06
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.74,
+       10.14,
+       11.84
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.65,
+       9.95,
+       11.86
+      ]
+     }
+    },
+    "3.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.43,
+       6.21,
+       9.08
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.0,
+       7.03,
+       8.27
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.43,
+       6.21,
+       9.08
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.38,
+       9.52,
+       10.08
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       12.08,
+       12.79,
+       21.42
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.42,
+       5.85,
+       9.44
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.73,
+       7.79,
+       8.89
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       11.23,
+       11.65,
+       12.48
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       11.16,
+       11.3,
+       12.65
+      ]
+     }
+    }
+   },
+   "acceleration_whole_body_m_s2": [
+    13.1,
+    15.9,
+    20.7
+   ],
+   "gravity_share_of_rated_torque": {
+    "Shoulder_Revolve": [
+     0.01,
+     0.27
+    ],
+    "Shoulder_Bend": [
+     0.64,
+     0.91
+    ],
+    "Elbow_Motor_1": [
+     0.05,
+     0.22
+    ],
+    "Elbow_Motor_2": [
+     0.18,
+     0.22
+    ],
+    "Wrist_Twist": [
+     0.0,
+     0.0
+    ]
+   },
+   "arm_alone_forward_acceleration_m_s2": {
+    "rated": [
+     10.2,
+     17.0,
+     22.2
+    ],
+    "peak": [
+     19.4,
+     42.3,
+     54.0
+    ],
+    "possible": 1.0
+   }
+  },
+  {
+   "condition": "C2",
+   "gripper_yaw_to_normal": 45.0,
+   "poses": 30,
+   "smallest_singular_value_arm": [
+    0.042,
+    0.054,
+    0.095
+   ],
+   "base": {
+    "0.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.03,
+       3.36,
+       8.13
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.14,
+       3.14,
+       5.74
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.03,
+       3.36,
+       8.13
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.54,
+       5.09,
+       8.75
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.41,
+       10.28,
+       20.32
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.65,
+       3.71,
+       7.36
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.3,
+       3.96,
+       6.45
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.29,
+       6.15,
+       10.61
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.75,
+       6.1,
+       10.67
+      ]
+     }
+    },
+    "0.5": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.63,
+       3.96,
+       9.0
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.39,
+       4.22,
+       6.87
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.63,
+       3.96,
+       9.0
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.36,
+       5.66,
+       9.0
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.18,
+       11.67,
+       23.26
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.29,
+       4.18,
+       8.24
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.18,
+       5.03,
+       7.59
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.15,
+       7.69,
+       11.31
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.29,
+       7.67,
+       11.37
+      ]
+     }
+    },
+    "1.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.71,
+       4.41,
+       9.08
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.8,
+       4.62,
+       6.97
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.71,
+       4.41,
+       9.08
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.53,
+       5.96,
+       9.22
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.38,
+       12.03,
+       24.03
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.34,
+       4.65,
+       8.91
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.67,
+       5.44,
+       7.68
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.07,
+       8.4,
+       11.86
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.24,
+       8.53,
+       11.93
+      ]
+     }
+    },
+    "2.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.82,
+       5.3,
+       9.08
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.63,
+       5.43,
+       7.4
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.82,
+       5.3,
+       9.08
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.89,
+       6.75,
+       9.65
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.69,
+       12.48,
+       25.57
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.44,
+       5.39,
+       9.44
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.65,
+       6.25,
+       7.99
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.7,
+       9.92,
+       12.97
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.8,
+       10.09,
+       12.73
+      ]
+     }
+    },
+    "3.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.92,
+       5.77,
+       9.08
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.45,
+       6.13,
+       8.25
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.92,
+       5.77,
+       9.08
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.23,
+       7.22,
+       10.08
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       10.01,
+       13.3,
+       27.11
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.54,
+       5.91,
+       9.44
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.61,
+       7.02,
+       8.84
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       10.37,
+       11.77,
+       13.76
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       10.73,
+       11.94,
+       12.73
+      ]
+     }
+    }
+   },
+   "acceleration_whole_body_m_s2": [
+    11.4,
+    15.2,
+    21.4
+   ],
+   "gravity_share_of_rated_torque": {
+    "Shoulder_Revolve": [
+     0.04,
+     0.2
+    ],
+    "Shoulder_Bend": [
+     0.68,
+     0.91
+    ],
+    "Elbow_Motor_1": [
+     0.1,
+     0.2
+    ],
+    "Elbow_Motor_2": [
+     0.06,
+     0.22
+    ],
+    "Wrist_Twist": [
+     0.0,
+     0.0
+    ]
+   },
+   "arm_alone_forward_acceleration_m_s2": {
+    "rated": [
+     5.7,
+     13.4,
+     22.2
+    ],
+    "peak": [
+     15.4,
+     35.0,
+     54.0
+    ],
+    "possible": 1.0
+   }
+  },
+  {
+   "condition": "C2",
+   "gripper_yaw_to_normal": 90.0,
+   "poses": 30,
+   "smallest_singular_value_arm": [
+    0.044,
+    0.045,
+    0.054
+   ],
+   "base": {
+    "0.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.67,
+       3.36,
+       4.25
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.99,
+       3.54,
+       7.42
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       2.67,
+       3.36,
+       4.25
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.67,
+       5.16,
+       8.26
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.47,
+       9.93,
+       10.69
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.04,
+       3.77,
+       5.0
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.84,
+       4.32,
+       8.31
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.5,
+       5.58,
+       10.0
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.05,
+       5.65,
+       11.31
+      ]
+     }
+    },
+    "0.5": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.14,
+       3.89,
+       4.91
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.03,
+       4.64,
+       8.1
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.14,
+       3.89,
+       4.91
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.56,
+       5.71,
+       9.15
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.89,
+       10.92,
+       11.81
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.49,
+       4.28,
+       5.66
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.88,
+       5.35,
+       8.95
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.54,
+       7.52,
+       11.79
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.07,
+       7.59,
+       13.1
+      ]
+     }
+    },
+    "1.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.57,
+       4.31,
+       5.2
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.44,
+       5.04,
+       8.24
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.57,
+       4.31,
+       5.2
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.75,
+       6.06,
+       9.33
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.56,
+       11.22,
+       12.36
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       3.91,
+       4.7,
+       5.95
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.29,
+       5.73,
+       9.08
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.31,
+       8.26,
+       13.46
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.8,
+       8.33,
+       14.11
+      ]
+     }
+    },
+    "2.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.43,
+       5.01,
+       5.78
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.24,
+       5.72,
+       8.45
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.43,
+       5.01,
+       5.78
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.07,
+       6.75,
+       9.69
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.89,
+       11.83,
+       13.76
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       4.75,
+       5.45,
+       6.53
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.09,
+       6.53,
+       9.15
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       7.83,
+       9.74,
+       15.04
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.3,
+       9.81,
+       15.18
+      ]
+     }
+    },
+    "3.0": {
+     "forward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.28,
+       5.56,
+       6.42
+      ]
+     },
+     "sideways": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.6,
+       6.13,
+       8.45
+      ]
+     },
+     "backward": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.28,
+       5.56,
+       6.42
+      ]
+     },
+     "forward_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.38,
+       7.57,
+       10.05
+      ]
+     },
+     "sideways_yaw_free": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       10.92,
+       12.44,
+       15.08
+      ]
+     },
+     "forward_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       5.59,
+       6.14,
+       7.28
+      ]
+     },
+     "sideways_yaw_90": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       6.71,
+       7.02,
+       9.15
+      ]
+     },
+     "yaw_rate_at_rest": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       8.59,
+       11.23,
+       16.1
+      ]
+     },
+     "yaw_rate_at_035": {
+      "possible": 1.0,
+      "quantiles_10_50_90": [
+       9.06,
+       11.3,
+       16.23
+      ]
+     }
+    }
+   },
+   "acceleration_whole_body_m_s2": [
+    11.5,
+    15.2,
+    18.6
+   ],
+   "gravity_share_of_rated_torque": {
+    "Shoulder_Revolve": [
+     0.02,
+     0.2
+    ],
+    "Shoulder_Bend": [
+     0.64,
+     0.84
+    ],
+    "Elbow_Motor_1": [
+     0.16,
+     0.21
+    ],
+    "Elbow_Motor_2": [
+     0.05,
+     0.22
+    ],
+    "Wrist_Twist": [
+     0.0,
+     0.0
+    ]
+   },
+   "arm_alone_forward_acceleration_m_s2": {
+    "rated": [
+     12.5,
+     16.2,
+     22.2
+    ],
+    "peak": [
+     31.5,
+     40.6,
+     54.0
+    ],
+    "possible": 1.0
+   }
+  }
+ ],
+ "seconds": 17
+}
