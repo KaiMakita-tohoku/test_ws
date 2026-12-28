@@ -37,7 +37,7 @@ SERIES = ('transitions_per_second', 'success_rate', 'collision_rate', 'timeout_r
           'grasp_count', 'explained_variance', 'entropy', 'kl', 'value_loss', 'retreat_success_rate')
 LOG_NAMES = ('learning.jsonl', 'log.jsonl')
 # other names of the same quantities (ee_trajectory_rl, ee_trajectory_isaac)
-ALIASES = dict(transitions_per_second=('throughput',), success_rate=('success_true', 'success', 'success_share'),
+ALIASES = dict(transitions_per_second=('throughput',), success_rate=('success_true', 'true_success', 'success', 'success_share'), grasp_rate=('true_grasp',),
                collision_rate=('table', 'table_collision_share'), timeout_rate=('timeout', 'timeout_share'), kl=('approx_kl',),
                value_loss=('value',))
 REAL_FS = {'ext2', 'ext3', 'ext4', 'xfs', 'btrfs', 'zfs', 'vfat', 'exfat', 'ntfs', 'ntfs3', 'fuseblk', 'nfs', 'nfs4',
@@ -339,7 +339,7 @@ def latest_evaluation(folder):
     if not evaluations:
         path = folder / 'eval.jsonl'                     # ee_trajectory_rl
         e = last_line(path) if path.exists() else None
-        return e and dict(file=path.name, episodes=e.get('episodes'), success_rate=e.get('success_rate'), collision_rate=e.get('table_collision_rate'))
+        return e and dict(file=path.name, episodes=e.get('episodes'), success_rate=e.get('success_rate', e.get('success')), grasp_rate=e.get('grasp'), collision_rate=e.get('table_collision_rate'), level=e.get('level'))
     e = _read_json(evaluations[-1])
     if 'summary' in e:                                   # EE trajectory generator format
         s = e['summary']
@@ -349,6 +349,33 @@ def latest_evaluation(folder):
     n = len(episodes) if isinstance(episodes, list) and episodes else 1
     return dict(file=evaluations[-1].name, episodes=n, success_rate=e.get('success_count', 0) / n,
                 grasp_rate=e.get('grasp_count', 0) / n)
+
+
+def sources():
+    """{prefix of the run id: src folder}: the workspace itself and its other git worktrees (~/test_ws-ee-fast ...)."""
+    out = {'': SRC}
+    for line in run(['git', '-C', str(WORKSPACE), 'worktree', 'list', '--porcelain']).splitlines():
+        if line.startswith('worktree '):
+            path = Path(line[len('worktree '):])
+            if path.resolve() != WORKSPACE.resolve() and (path / 'src').is_dir():
+                out[path.name] = path / 'src'
+    return out
+
+
+def run_id_of(folder):
+    for prefix, src in cached('sources', 60, sources).items():
+        if src in folder.parents:
+            return str(Path(prefix) / folder.relative_to(src)) if prefix else str(folder.relative_to(src))
+    raise ValueError(folder)
+
+
+def log_of(run_id):
+    """Log file of a run id, None if it is not a run below one of the src folders."""
+    src = cached('sources', 60, sources)
+    first, _, rest = run_id.partition('/')
+    root, rel = (src[first], rest) if first and first in src else (SRC, run_id)
+    path = next((p for p in ((root / rel / n).resolve() for n in LOG_NAMES) if p.exists()), None)
+    return path if path and root.resolve() in path.parents else None
 
 
 def run_summary(log):
@@ -362,28 +389,32 @@ def run_summary(log):
     if eta is None and total and steps and tps:
         eta = max(0, total - steps) / tps
     finished = any((folder / n).exists() for n in ('final.pt', 'evaluation_final_det.json', 'summary.json')) \
-        or (log.name == 'log.jsonl' and (folder / 'stages.json').exists())      # written at the end of the training
+        or (log.name == 'log.jsonl' and (folder / 'stages.json').exists()) \
+        or bool(total and steps and last.get('level') and steps + 65536 > total)      # ee_trajectory_far: the last rollout that fits the budget
     age = time.time() - mtime
     state = '完了' if finished else ('実行中' if age < ACTIVE_SECONDS else '停止/中断')
-    return dict(id=str(folder.relative_to(SRC)), state=state, updated_seconds_ago=age, steps=steps, total=total,
-                tps=tps, eta_seconds=eta, stage=last.get('stage'), success_rate=last.get('success_rate'),
+    return dict(id=run_id_of(folder), state=state, updated_seconds_ago=age, steps=steps, total=total,
+                tps=tps, eta_seconds=eta, stage=last.get('stage') or last.get('level'), success_rate=last.get('success_rate'),
                 grasp_rate=last.get('grasp_rate'), latest_eval=latest_evaluation(folder), mtime=mtime)
 
 
 def find_logs():
-    """LOG_NAMES files changed within LIST_HOURS anywhere under src (symlinked folders are not followed)."""
+    """LOG_NAMES files changed within LIST_HOURS anywhere under src, also of other worktrees (symlinked folders are not followed)."""
     horizon = time.time() - LIST_HOURS * 3600
     found = []
-    for root, dirs, files in os.walk(SRC):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith('.')]
-        name = next((n for n in LOG_NAMES if n in files), None)
-        if name:
-            path = Path(root) / name
-            try:
-                if path.stat().st_mtime >= horizon:
-                    found.append(path)
-            except OSError:
-                pass
+    for src in cached('sources', 60, sources).values():
+        for root, dirs, files in os.walk(src):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith('.')]
+            name = next((n for n in LOG_NAMES if n in files), None)
+            if name:
+                path = Path(root) / name
+                if src != SRC and (SRC / path.relative_to(src)).exists():         # checked out copy of a run of the workspace
+                    continue
+                try:
+                    if path.stat().st_mtime >= horizon:
+                        found.append(path)
+                except OSError:
+                    pass
     return found
 
 
@@ -476,8 +507,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(status(), ensure_ascii=False, default=str), 'application/json')
         if url.path == '/api/series':
             run_id = query.get('run', [''])[0]
-            path = next((p for p in ((SRC / run_id / n).resolve() for n in LOG_NAMES) if p.exists()), None)
-            if path is None or SRC.resolve() not in path.parents:
+            path = log_of(run_id)
+            if path is None:
                 return self.send(404, 'not found', 'text/plain')
             return self.send(200, json.dumps(read_series(path)), 'application/json')
         return self.send(404, 'not found', 'text/plain')
