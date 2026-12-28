@@ -22,6 +22,7 @@
 | EE単体のオンライン把持軌道生成（Isaac Lab、IR自動閉鎖、src/ee_trajectory_isaac） | `tasks/ee_trajectory_isaac.md` |
 | 長距離・全周・高速のEE軌道生成（D2-A、D3、src/ee_trajectory_far） | `tasks/ee_trajectory_far.md` |
 | 全身モデルでのEEの到達可能性・机との干渉（src/ee_reachability） | `tasks/ee_reachability.md` |
+| 第15段階の計画（全身の実現可能性を報酬に入れる、S0〜S3） | `tasks/ee_stage15_plan.md` `tasks/ee_reachability.md` |
 | Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
 | A-I・B-IのCUDA Graph実行 | `implementation/performance.md` `evidence/performance.md` |

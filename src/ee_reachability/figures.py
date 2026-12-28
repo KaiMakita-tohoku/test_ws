@@ -184,8 +184,32 @@ def flowing():
     save(fig, 'flowing')
 
 
+def reward():
+    """Stage 15 before the training: which kind of motion a reward prefers; three known motions."""
+    import torch
+    from reward_check import FLOOR, TAU  # noqa: F401
+    R = json.load(open(HERE / 'results/reward_check.json'))
+    fig, a = plt.subplots(1, 2, figsize=(16, 4.8), width_ratios=(1.25, 1))
+    n = dict(fast_not='no whole body,\nfast', lost_on_the_way_out='whole body lost\non the way out', shallow_not='no whole body,\nshallow', slow_whole='whole body,\nslow', stops_whole='whole body,\nstops / turns back')
+    now, new = R['returns']['S0 (R3) bonus 8']['both']['fast_whole_minus'], R['threshold_and_weight']['tau 0.1 weight 10']['pairs']
+    x = np.arange(len(n))
+    for i, (p, c, l) in enumerate(((now, '#8a8a8a', 'S0: intrusion depth (now)'), (new, C['C2'], 'S1: room for the whole body (F1)'))):
+        a[0].bar(x + .37 * (i - .5), [p[q][0] for q in n], .35, yerr=[2 * p[q][1] for q in n], color=c, label=l, error_kw=dict(lw=1, ecolor='#444'))
+    a[0].axhline(0, color='#444', lw=.8), a[0].set_xticks(x, [f'{v}\n({new[q][2]} starts)' for q, v in n.items()], fontsize=8.5), a[0].legend(frameon=False, loc='upper left')
+    a[0].set_title('points by which "fast, with a whole body" is worth more than .. (same starts, 2 s.e.)')
+    d = L('reward_check')
+    S, k = d['S'], d['k']
+    for lane, c in ((833, C['C2']), (104, '#eb6834'), (993, '#4a3aa7')):
+        i = int(((S['lane'] == lane) & (S['policy'] == 3)).nonzero()[0, 0])
+        m = S['live'][i]
+        a[1].plot((S['t'][0][m] - k['t_hold'][i]).numpy(), 100 * S['f'][i][m].numpy(), color=c, lw=2, label=f"R3 {lane}: whole body {'found' if S['found'][i] else 'not found'}")
+    a[1].axhspan(0, 100 * TAU, color='#f6dede', zorder=0), a[1].axvline(0, color='#444', lw=.8, ls=':')
+    a[1].set(xlabel='time after the hold [s]', title='share of whole-body poses that fit [%] (shaded: costs points)', ylim=(0, 102), xlim=(-3, 3)), a[1].legend(frameon=False, loc='center right')
+    save(fig, 'reward')
+
+
 if __name__ == '__main__':
     import sys
-    for f in (workspace, tables, speed, paths, flowing):
+    for f in (workspace, tables, speed, paths, flowing, reward):
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
             f()

@@ -50,11 +50,11 @@ class Fast:
             self.lib[b] = X, base, q, s, self.R.r.limit_margin(q)
         return self.lib[b]
 
-    def ask(self, l, yaw, z, size, top, thick=None, parts=False, chunk=24):
-        """TCP l [N, 2] and yaw [N] in the frame of the table (centre at the origin), height z above the ground, size [N, 2], top [N]. -> bin [N], distance [N, n] (with parts: [N, n, 10])."""
+    def ask(self, l, yaw, z, size, top, thick=None, parts=False, chunk=24, legs=True):
+        """TCP l [N, 2] and yaw [N] in the frame of the table (centre at the origin), height z above the ground, size [N, 2], top [N]. -> bin [N], distance [N, n] (with parts: [N, n, 10]; legs='both': [N, n] with the four legs and [N, n] with everything below the board occupied, stacked last)."""
         thick = torch.full_like(top, .03) if thick is None else thick
         b = (z / DZ).round().long().clamp(*BINS)
-        out = torch.zeros(len(l), self.n, *((len(P_NAMES),) if parts else ()), device=DEV)
+        out = torch.zeros(len(l), self.n, *((len(P_NAMES),) if parts else (2,) if legs == 'both' else ()), device=DEV)
         for bb in b.unique().tolist():
             X, *_ = self.poses(bb)
             ix = (b == bb).nonzero()[:, 0]
@@ -68,6 +68,11 @@ class Fast:
                 board = self._box(ex, ey, (zz - t + w / 2).abs() - w / 2)
                 leg = self._box((ex + .05).abs() - .02, (ey + .05).abs() - .02, zz - t + w)
                 d = torch.minimum(board, leg)
+                if legs == 'both':
+                    d = torch.stack((d.amin(-1), torch.minimum(board, self._box(ex, ey, zz - t + w)).amin(-1)), -1)
+                    out[i, :d.shape[1]] = d
+                    out[i, d.shape[1]:] = -1.
+                    continue
                 if parts:
                     d = torch.stack([d[..., self.part == j].amin(-1) for j in range(len(P_NAMES))], -1)
                     out[i, :d.shape[1]] = d
