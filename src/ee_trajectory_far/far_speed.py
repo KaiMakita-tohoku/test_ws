@@ -1,6 +1,6 @@
 """Stage 15, diagnosis of the speed at the hold (nothing is trained, no reward is changed). Validation starts (sizes 13, starts 130001), never the 512 of the evaluation.
 
-  python far_speed.py       -> results/stage15/speed.json
+  python far_speed.py       -> results/stage15/speed.json;  python far_speed.py potential
 1. Speed at the beam and the hold along the training: R3, the models at 3.9 M and 7.9 M of S0 and S1, all seeds.
 2. What the reward pays for speed: 1,024 starts x 8 episodes of R3 with the noise of the training; inside each start the change of every part of the return with the speed at the hold.
 3. Does the bonus reach the grasp? Time from the hold to its payment, direct weight of GAE, and how much of a bonus that is already earned (0.6 s after the hold) the critic knows: slope of V against the bonus still to be paid, same start."""
@@ -132,7 +132,36 @@ def noisy(env, n=1024):
     return r
 
 
+def potential():
+    """Reward for coming nearer while the fingers close: its potential is measured from the FIRST place of the object, so a gripper that goes on with the object in it seems to leave it. Saved motions, no physics -> results/stage15/potential.json"""
+    out = {}
+    for name in ('R3', 'S0', 'S0_1', 'S0_2', 'S1', 'S1_1', 'S1_2'):
+        d = torch.load(HERE.parent / f'ee_reachability/cache/motion_{name}.pt', weights_only=False, map_location='cpu')
+        m, k, s, n = d['motion'], d['stats'], d['scene'], len(d['ticks'])
+        e = X.env_of(D5.settings(n, 1, mode='geometric'), None, 1, 'S0')
+        e.reset(torch.ones(n, dtype=torch.bool, device=DEV))
+        for q in ('obj', 'd', 'h', 'top'):
+            e.scene[q] = s[q].to(DEV)
+        e.grasp_p = torch.cat((s['obj'][:, :2], (s['top'] + (s['h'] / 2).clamp_min(e.cfg.grasp_h_min))[:, None]), -1).to(DEV)
+        e.d0 = (m['pref'][:, 0, :3].to(DEV) - e.grasp_p).norm(dim=-1)
+        ir, got, i = (k['t_ir'] * 100).round().long() - 1, (k['t_hold'] * 100).round().long() - 1, torch.arange(n)
+        ok = (k['true_success'] > 0) & (ir > 0) & (got > 0)
+        at = lambda c: m['p'][i, c.clamp(0, m['p'].shape[1] - 1)].to(DEV)
+        with torch.inference_mode():
+            best = torch.stack([e._approach(at(torch.minimum(ir + j, got))).cpu() for j in range(0, 40, 2)]).amax(0)
+            lost = best - e._approach(at(got)).cpu()
+        way, v = (at(got)[:, :2] - at(ir)[:, :2]).norm(dim=-1).cpu(), k['v_at_hold']
+        c = lambda a, b: torch.cov(torch.stack((a[ok], b[ok])))
+        out[name] = dict(moved_while_closing_cm=round(100 * float(way[ok].mean()), 2), points_lost=round(float(lost[ok].mean()), 3), points_per_cm=round(.01 * float(c(way, lost)[0, 1] / way[ok].var()), 3), points_per_0_1_m_s=round(.1 * float(c(v, lost)[0, 1] / v[ok].var()), 3), correlation_with_the_way=round(float(torch.corrcoef(torch.stack((way[ok], lost[ok])))[0, 1]), 3))
+        print('POTENTIAL', name, out[name], flush=True)
+    json.dump(out, open(OUT / 'potential.json', 'w'), indent=1)
+
+
 if __name__ == '__main__':
+    import sys
+    if 'potential' in sys.argv:
+        potential()
+        sys.exit()
     t0 = time.time()
     c, env = curve()
     out = dict(run=run_info(), starts='validation, 1,024', curve=c, noisy=noisy(env), seconds=0)

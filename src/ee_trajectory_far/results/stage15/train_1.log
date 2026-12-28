@@ -1,0 +1,251 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798480169.686000 2584498 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798480169.686094 2584498 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (22 s) {'free_error_mm': 0.17551, 'free_speed_error': 0.0019885, 'rest_moved_mm': 0.013509, 'rest_speed_mm_s': 3.3863, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22174, 'opening_error_mm': 1.7912, 'held_after_close': 0.99988, 'held_after_lift': 0.99976, 'held_after_carry': 0.99976, 'carry_error_mm': 0.34665, 'carry_error_mean_mm': 0.25637, 'carry_speed_error': 0.083586, 'carry_speed_error_mean': 0.011631, 'slip_mm': 0.69324, 'slip_mean_mm': 0.04155}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_d4.py:566: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  k = float(torch.maximum(kl, kg))
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+S0 196608 {'success': 0.0, 'v_flow': 0.0, 'v_hold': 0.312, 'v_hold_behind': 0.343, 'reach_cost_per_episode': 38.527, 'reach_cost_after_hold_per_episode': 2.259, 'reach_cost_without_data_share': 0.479, 'held_and_slow': 0.017, 'rest_kl': 0.012, 'rest_value_explained': 0.897, 'throughput': 12423.911}
+S0 393216 {'success': 0.363, 'v_flow': 0.244, 'v_hold': 0.281, 'v_hold_behind': 0.323, 'reach_cost_per_episode': 5.982, 'reach_cost_after_hold_per_episode': 2.192, 'reach_cost_without_data_share': 0.004, 'held_and_slow': 0.007, 'rest_kl': 0.014, 'rest_value_explained': 0.782, 'throughput': 10996.8}
+S0 589824 {'success': 0.948, 'v_flow': 0.161, 'v_hold': 0.256, 'v_hold_behind': 0.282, 'reach_cost_per_episode': 0.696, 'reach_cost_after_hold_per_episode': 0.402, 'reach_cost_without_data_share': 0.0, 'held_and_slow': 0.004, 'A_returned': 22.332, 'B_returned': 23.977, 'rest_kl': 0.009, 'rest_value_explained': 0.88, 'throughput': 10105.885}
+S0 786432 {'success': 0.992, 'v_flow': 0.111, 'v_hold': 0.239, 'v_hold_behind': 0.258, 'reach_cost_per_episode': 0.108, 'reach_cost_after_hold_per_episode': 0.072, 'reach_cost_without_data_share': 0.017, 'held_and_slow': 0.002, 'A_returned': 24.181, 'B_returned': 24.037, 'rest_kl': 0.013, 'rest_value_explained': 0.922, 'throughput': 10165.575}
+S0 983040 {'success': 0.994, 'v_flow': 0.09, 'v_hold': 0.25, 'v_hold_behind': 0.271, 'reach_cost_per_episode': 0.104, 'reach_cost_after_hold_per_episode': 0.049, 'reach_cost_without_data_share': 0.077, 'held_and_slow': 0.002, 'A_returned': 23.216, 'B_returned': 22.843, 'rest_kl': 0.014, 'rest_value_explained': 0.943, 'throughput': 10597.563}
+S0 1179648 {'success': 0.969, 'v_flow': 0.094, 'v_hold': 0.272, 'v_hold_behind': 0.3, 'reach_cost_per_episode': 0.538, 'reach_cost_after_hold_per_episode': 0.251, 'reach_cost_without_data_share': 0.006, 'held_and_slow': 0.003, 'A_returned': 22.966, 'B_returned': 22.491, 'rest_kl': 0.009, 'rest_value_explained': 0.892, 'throughput': 10523.358}
+S0 1376256 {'success': 0.973, 'v_flow': 0.127, 'v_hold': 0.259, 'v_hold_behind': 0.285, 'reach_cost_per_episode': 0.435, 'reach_cost_after_hold_per_episode': 0.247, 'reach_cost_without_data_share': 0.0, 'held_and_slow': 0.003, 'A_returned': 23.254, 'B_returned': 22.587, 'rest_kl': 0.016, 'rest_value_explained': 0.91, 'throughput': 10459.666}
+S0 1572864 {'success': 0.986, 'v_flow': 0.115, 'v_hold': 0.254, 'v_hold_behind': 0.294, 'reach_cost_per_episode': 0.189, 'reach_cost_after_hold_per_episode': 0.107, 'reach_cost_without_data_share': 0.005, 'held_and_slow': 0.002, 'A_returned': 24.025, 'B_returned': 23.726, 'groups': 1203, 'A_kl': 0.019, 'B_kl': 0.038, 'rest_kl': 0.008, 'rest_value_explained': 0.923, 'throughput': 10005.896}
+S0 1769472 {'success': 0.985, 'v_flow': 0.105, 'v_hold': 0.26, 'v_hold_behind': 0.276, 'reach_cost_per_episode': 0.175, 'reach_cost_after_hold_per_episode': 0.089, 'reach_cost_without_data_share': 0.016, 'held_and_slow': 0.002, 'A_returned': 22.918, 'B_returned': 22.869, 'rest_kl': 0.012, 'rest_value_explained': 0.922, 'throughput': 10428.418}
+S0 1966080 {'success': 0.978, 'v_flow': 0.109, 'v_hold': 0.266, 'v_hold_behind': 0.288, 'reach_cost_per_episode': 0.31, 'reach_cost_after_hold_per_episode': 0.16, 'reach_cost_without_data_share': 0.015, 'held_and_slow': 0.003, 'A_returned': 22.953, 'B_returned': 22.283, 'rest_kl': 0.008, 'rest_value_explained': 0.924, 'throughput': 10383.495}
+S0 2162688 {'success': 0.984, 'v_flow': 0.116, 'v_hold': 0.263, 'v_hold_behind': 0.285, 'reach_cost_per_episode': 0.319, 'reach_cost_after_hold_per_episode': 0.172, 'reach_cost_without_data_share': 0.009, 'held_and_slow': 0.003, 'A_returned': 23.06, 'B_returned': 22.7, 'rest_kl': 0.011, 'rest_value_explained': 0.932, 'throughput': 10341.397}
+S0 2359296 {'success': 0.987, 'v_flow': 0.119, 'v_hold': 0.261, 'v_hold_behind': 0.286, 'reach_cost_per_episode': 0.25, 'reach_cost_after_hold_per_episode': 0.126, 'reach_cost_without_data_share': 0.009, 'held_and_slow': 0.002, 'A_returned': 23.268, 'B_returned': 23.242, 'groups': 914, 'A_kl': 0.014, 'B_kl': 0.06, 'rest_kl': 0.008, 'rest_value_explained': 0.928, 'throughput': 9864.493}
+S0 2555904 {'success': 0.977, 'v_flow': 0.114, 'v_hold': 0.256, 'v_hold_behind': 0.282, 'reach_cost_per_episode': 0.216, 'reach_cost_after_hold_per_episode': 0.128, 'reach_cost_without_data_share': 0.007, 'held_and_slow': 0.002, 'A_returned': 23.158, 'B_returned': 23.096, 'rest_kl': 0.011, 'rest_value_explained': 0.921, 'throughput': 10523.615}
+S0 2752512 {'success': 0.977, 'v_flow': 0.112, 'v_hold': 0.265, 'v_hold_behind': 0.295, 'reach_cost_per_episode': 0.27, 'reach_cost_after_hold_per_episode': 0.143, 'reach_cost_without_data_share': 0.002, 'held_and_slow': 0.003, 'A_returned': 23.27, 'B_returned': 22.856, 'rest_kl': 0.011, 'rest_value_explained': 0.919, 'throughput': 10331.55}
+S0 2949120 {'success': 0.975, 'v_flow': 0.117, 'v_hold': 0.26, 'v_hold_behind': 0.285, 'reach_cost_per_episode': 0.28, 'reach_cost_after_hold_per_episode': 0.153, 'reach_cost_without_data_share': 0.013, 'held_and_slow': 0.002, 'A_returned': 23.32, 'B_returned': 22.733, 'rest_kl': 0.009, 'rest_value_explained': 0.922, 'throughput': 10237.557}
+S0 3145728 {'success': 0.978, 'v_flow': 0.119, 'v_hold': 0.263, 'v_hold_behind': 0.276, 'reach_cost_per_episode': 0.313, 'reach_cost_after_hold_per_episode': 0.162, 'reach_cost_without_data_share': 0.025, 'held_and_slow': 0.002, 'A_returned': 23.251, 'B_returned': 23.101, 'groups': 909, 'A_kl': 0.021, 'B_kl': 0.127, 'rest_kl': 0.016, 'rest_value_explained': 0.914, 'throughput': 9982.811}
+S0 3342336 {'success': 0.981, 'v_flow': 0.115, 'v_hold': 0.253, 'v_hold_behind': 0.259, 'reach_cost_per_episode': 0.245, 'reach_cost_after_hold_per_episode': 0.132, 'reach_cost_without_data_share': 0.01, 'held_and_slow': 0.003, 'A_returned': 23.244, 'B_returned': 22.83, 'rest_kl': 0.011, 'rest_value_explained': 0.93, 'throughput': 10291.863}
+S0 3538944 {'success': 0.989, 'v_flow': 0.12, 'v_hold': 0.254, 'v_hold_behind': 0.268, 'reach_cost_per_episode': 0.263, 'reach_cost_after_hold_per_episode': 0.149, 'reach_cost_without_data_share': 0.005, 'held_and_slow': 0.003, 'A_returned': 23.568, 'B_returned': 22.673, 'rest_kl': 0.013, 'rest_value_explained': 0.938, 'throughput': 10710.287}
+S0 3735552 {'success': 0.976, 'v_flow': 0.107, 'v_hold': 0.262, 'v_hold_behind': 0.287, 'reach_cost_per_episode': 0.26, 'reach_cost_after_hold_per_episode': 0.141, 'reach_cost_without_data_share': 0.009, 'held_and_slow': 0.002, 'A_returned': 23.178, 'B_returned': 23.252, 'rest_kl': 0.008, 'rest_value_explained': 0.911, 'throughput': 10655.713}
+S0 3932160 {'success': 0.983, 'v_flow': 0.12, 'v_hold': 0.267, 'v_hold_behind': 0.283, 'reach_cost_per_episode': 0.268, 'reach_cost_after_hold_per_episode': 0.16, 'reach_cost_without_data_share': 0.006, 'held_and_slow': 0.003, 'A_returned': 23.262, 'B_returned': 23.032, 'groups': 921, 'A_kl': 0.029, 'B_kl': 0.09, 'rest_kl': 0.012, 'rest_value_explained': 0.93, 'throughput': 10189.893}
+S0 4128768 {'success': 0.989, 'v_flow': 0.119, 'v_hold': 0.257, 'v_hold_behind': 0.29, 'reach_cost_per_episode': 0.224, 'reach_cost_after_hold_per_episode': 0.122, 'reach_cost_without_data_share': 0.007, 'held_and_slow': 0.002, 'A_returned': 23.646, 'B_returned': 23.3, 'rest_kl': 0.013, 'rest_value_explained': 0.942, 'throughput': 10533.012}
+S0 4325376 {'success': 0.979, 'v_flow': 0.118, 'v_hold': 0.252, 'v_hold_behind': 0.27, 'reach_cost_per_episode': 0.262, 'reach_cost_after_hold_per_episode': 0.135, 'reach_cost_without_data_share': 0.014, 'held_and_slow': 0.003, 'A_returned': 23.62, 'B_returned': 23.274, 'rest_kl': 0.012, 'rest_value_explained': 0.918, 'throughput': 10865.743}
+S0 4521984 {'success': 0.978, 'v_flow': 0.109, 'v_hold': 0.257, 'v_hold_behind': 0.278, 'reach_cost_per_episode': 0.281, 'reach_cost_after_hold_per_episode': 0.162, 'reach_cost_without_data_share': 0.018, 'held_and_slow': 0.002, 'A_returned': 23.281, 'B_returned': 23.196, 'rest_kl': 0.014, 'rest_value_explained': 0.918, 'throughput': 10948.697}
+S0 4718592 {'success': 0.982, 'v_flow': 0.119, 'v_hold': 0.26, 'v_hold_behind': 0.28, 'reach_cost_per_episode': 0.244, 'reach_cost_after_hold_per_episode': 0.128, 'reach_cost_without_data_share': 0.018, 'held_and_slow': 0.003, 'A_returned': 23.781, 'B_returned': 23.413, 'groups': 949, 'A_kl': 0.038, 'B_kl': 0.088, 'rest_kl': 0.01, 'rest_value_explained': 0.927, 'throughput': 10181.778}
+S0 4915200 {'success': 0.987, 'v_flow': 0.126, 'v_hold': 0.259, 'v_hold_behind': 0.286, 'reach_cost_per_episode': 0.234, 'reach_cost_after_hold_per_episode': 0.132, 'reach_cost_without_data_share': 0.024, 'held_and_slow': 0.002, 'A_returned': 23.234, 'B_returned': 23.222, 'rest_kl': 0.013, 'rest_value_explained': 0.938, 'throughput': 10832.527}
+S0 5111808 {'success': 0.988, 'v_flow': 0.121, 'v_hold': 0.262, 'v_hold_behind': 0.293, 'reach_cost_per_episode': 0.264, 'reach_cost_after_hold_per_episode': 0.142, 'reach_cost_without_data_share': 0.02, 'held_and_slow': 0.003, 'A_returned': 23.435, 'B_returned': 23.211, 'rest_kl': 0.011, 'rest_value_explained': 0.936, 'throughput': 10750.517}
+S0 5308416 {'success': 0.98, 'v_flow': 0.124, 'v_hold': 0.267, 'v_hold_behind': 0.274, 'reach_cost_per_episode': 0.229, 'reach_cost_after_hold_per_episode': 0.125, 'reach_cost_without_data_share': 0.02, 'held_and_slow': 0.002, 'A_returned': 23.411, 'B_returned': 23.392, 'rest_kl': 0.008, 'rest_value_explained': 0.928, 'throughput': 10718.048}
+S0 5505024 {'success': 0.978, 'v_flow': 0.125, 'v_hold': 0.262, 'v_hold_behind': 0.28, 'reach_cost_per_episode': 0.249, 'reach_cost_after_hold_per_episode': 0.128, 'reach_cost_without_data_share': 0.02, 'held_and_slow': 0.002, 'A_returned': 24.098, 'B_returned': 23.312, 'groups': 897, 'A_kl': 0.027, 'B_kl': 0.104, 'rest_kl': 0.01, 'rest_value_explained': 0.92, 'throughput': 10330.43}
+S0 5701632 {'success': 0.984, 'v_flow': 0.124, 'v_hold': 0.252, 'v_hold_behind': 0.273, 'reach_cost_per_episode': 0.266, 'reach_cost_after_hold_per_episode': 0.156, 'reach_cost_without_data_share': 0.018, 'held_and_slow': 0.003, 'A_returned': 23.648, 'B_returned': 23.414, 'rest_kl': 0.009, 'rest_value_explained': 0.932, 'throughput': 10740.394}
+S0 5898240 {'success': 0.977, 'v_flow': 0.122, 'v_hold': 0.255, 'v_hold_behind': 0.274, 'reach_cost_per_episode': 0.259, 'reach_cost_after_hold_per_episode': 0.152, 'reach_cost_without_data_share': 0.004, 'held_and_slow': 0.003, 'A_returned': 23.637, 'B_returned': 23.139, 'rest_kl': 0.01, 'rest_value_explained': 0.926, 'throughput': 10895.97}
+S0 6094848 {'success': 0.985, 'v_flow': 0.117, 'v_hold': 0.256, 'v_hold_behind': 0.283, 'reach_cost_per_episode': 0.267, 'reach_cost_after_hold_per_episode': 0.154, 'reach_cost_without_data_share': 0.015, 'held_and_slow': 0.003, 'A_returned': 23.146, 'B_returned': 22.578, 'rest_kl': 0.01, 'rest_value_explained': 0.935, 'throughput': 10632.196}
+S0 6291456 {'success': 0.981, 'v_flow': 0.118, 'v_hold': 0.251, 'v_hold_behind': 0.284, 'reach_cost_per_episode': 0.257, 'reach_cost_after_hold_per_episode': 0.147, 'reach_cost_without_data_share': 0.009, 'held_and_slow': 0.002, 'A_returned': 23.592, 'B_returned': 23.132, 'groups': 911, 'A_kl': 0.016, 'B_kl': 0.114, 'rest_kl': 0.011, 'rest_value_explained': 0.932, 'throughput': 10347.487}
+S0 6488064 {'success': 0.985, 'v_flow': 0.117, 'v_hold': 0.255, 'v_hold_behind': 0.276, 'reach_cost_per_episode': 0.264, 'reach_cost_after_hold_per_episode': 0.156, 'reach_cost_without_data_share': 0.0, 'held_and_slow': 0.003, 'A_returned': 23.791, 'B_returned': 23.248, 'rest_kl': 0.008, 'rest_value_explained': 0.938, 'throughput': 10677.848}
+S0 6684672 {'success': 0.979, 'v_flow': 0.118, 'v_hold': 0.253, 'v_hold_behind': 0.266, 'reach_cost_per_episode': 0.276, 'reach_cost_after_hold_per_episode': 0.165, 'reach_cost_without_data_share': 0.01, 'held_and_slow': 0.003, 'A_returned': 23.491, 'B_returned': 22.958, 'rest_kl': 0.009, 'rest_value_explained': 0.925, 'throughput': 10482.462}
+S0 6881280 {'success': 0.983, 'v_flow': 0.108, 'v_hold': 0.245, 'v_hold_behind': 0.28, 'reach_cost_per_episode': 0.208, 'reach_cost_after_hold_per_episode': 0.131, 'reach_cost_without_data_share': 0.005, 'held_and_slow': 0.003, 'A_returned': 23.87, 'B_returned': 23.284, 'rest_kl': 0.012, 'rest_value_explained': 0.943, 'throughput': 10797.718}
+S0 7077888 {'success': 0.983, 'v_flow': 0.114, 'v_hold': 0.25, 'v_hold_behind': 0.281, 'reach_cost_per_episode': 0.24, 'reach_cost_after_hold_per_episode': 0.145, 'reach_cost_without_data_share': 0.006, 'held_and_slow': 0.003, 'A_returned': 23.135, 'B_returned': 23.147, 'groups': 914, 'A_kl': 0.024, 'B_kl': 0.128, 'rest_kl': 0.014, 'rest_value_explained': 0.934, 'throughput': 10732.424}
+S0 7274496 {'success': 0.986, 'v_flow': 0.117, 'v_hold': 0.253, 'v_hold_behind': 0.267, 'reach_cost_per_episode': 0.257, 'reach_cost_after_hold_per_episode': 0.155, 'reach_cost_without_data_share': 0.012, 'held_and_slow': 0.003, 'A_returned': 23.349, 'B_returned': 23.014, 'rest_kl': 0.009, 'rest_value_explained': 0.942, 'throughput': 10753.459}
+S0 7471104 {'success': 0.988, 'v_flow': 0.112, 'v_hold': 0.249, 'v_hold_behind': 0.268, 'reach_cost_per_episode': 0.258, 'reach_cost_after_hold_per_episode': 0.14, 'reach_cost_without_data_share': 0.007, 'held_and_slow': 0.003, 'A_returned': 23.568, 'B_returned': 23.348, 'rest_kl': 0.013, 'rest_value_explained': 0.947, 'throughput': 10620.963}
+S0 7667712 {'success': 0.985, 'v_flow': 0.113, 'v_hold': 0.25, 'v_hold_behind': 0.268, 'reach_cost_per_episode': 0.28, 'reach_cost_after_hold_per_episode': 0.166, 'reach_cost_without_data_share': 0.01, 'held_and_slow': 0.003, 'A_returned': 23.414, 'B_returned': 23.223, 'rest_kl': 0.009, 'rest_value_explained': 0.946, 'throughput': 10959.402}
+S0 7864320 {'success': 0.986, 'v_flow': 0.115, 'v_hold': 0.258, 'v_hold_behind': 0.286, 'reach_cost_per_episode': 0.303, 'reach_cost_after_hold_per_episode': 0.17, 'reach_cost_without_data_share': 0.018, 'held_and_slow': 0.003, 'A_returned': 23.283, 'B_returned': 23.236, 'groups': 924, 'A_kl': 0.017, 'B_kl': 0.12, 'rest_kl': 0.009, 'rest_value_explained': 0.941, 'throughput': 10781.446}
+finished S0 {"transitions": 7864320, "transitions_used": 6143728, "seconds": 745, "stopped_by": "budget", "updates_first": {"A": 9, "B": 9}, "skipped_first": 0, "groups_not_used": 0, "updates_rest": 36, "updates_critic_only": 4}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+S1 196608 {'success': 0.0, 'v_flow': 0.0, 'v_hold': 0.313, 'v_hold_behind': 0.343, 'reach_cost_per_episode': 38.527, 'reach_cost_after_hold_per_episode': 2.259, 'reach_cost_without_data_share': 0.479, 'held_and_slow': 0.017, 'rest_kl': 0.013, 'rest_value_explained': 0.888, 'throughput': 13598.342}
+S1 393216 {'success': 0.363, 'v_flow': 0.243, 'v_hold': 0.281, 'v_hold_behind': 0.323, 'reach_cost_per_episode': 5.982, 'reach_cost_after_hold_per_episode': 2.193, 'reach_cost_without_data_share': 0.004, 'held_and_slow': 0.007, 'rest_kl': 0.017, 'rest_value_explained': 0.754, 'throughput': 11339.19}
+S1 589824 {'success': 0.949, 'v_flow': 0.16, 'v_hold': 0.256, 'v_hold_behind': 0.282, 'reach_cost_per_episode': 0.694, 'reach_cost_after_hold_per_episode': 0.401, 'reach_cost_without_data_share': 0.0, 'held_and_slow': 0.004, 'A_returned': 23.144, 'B_returned': 25.177, 'rest_kl': 0.01, 'rest_value_explained': 0.855, 'throughput': 10404.131}
+S1 786432 {'success': 0.992, 'v_flow': 0.111, 'v_hold': 0.239, 'v_hold_behind': 0.259, 'reach_cost_per_episode': 0.108, 'reach_cost_after_hold_per_episode': 0.072, 'reach_cost_without_data_share': 0.017, 'held_and_slow': 0.002, 'A_returned': 25.832, 'B_returned': 25.885, 'rest_kl': 0.013, 'rest_value_explained': 0.908, 'throughput': 10610.007}
+S1 983040 {'success': 0.994, 'v_flow': 0.09, 'v_hold': 0.249, 'v_hold_behind': 0.269, 'reach_cost_per_episode': 0.103, 'reach_cost_after_hold_per_episode': 0.049, 'reach_cost_without_data_share': 0.078, 'held_and_slow': 0.002, 'A_returned': 24.736, 'B_returned': 24.48, 'rest_kl': 0.012, 'rest_value_explained': 0.935, 'throughput': 10780.423}
+S1 1179648 {'success': 0.978, 'v_flow': 0.093, 'v_hold': 0.273, 'v_hold_behind': 0.301, 'reach_cost_per_episode': 0.552, 'reach_cost_after_hold_per_episode': 0.258, 'reach_cost_without_data_share': 0.003, 'held_and_slow': 0.003, 'A_returned': 24.281, 'B_returned': 23.917, 'rest_kl': 0.011, 'rest_value_explained': 0.896, 'throughput': 11368.864}
+S1 1376256 {'success': 0.966, 'v_flow': 0.127, 'v_hold': 0.26, 'v_hold_behind': 0.286, 'reach_cost_per_episode': 0.462, 'reach_cost_after_hold_per_episode': 0.254, 'reach_cost_without_data_share': 0.007, 'held_and_slow': 0.003, 'A_returned': 24.371, 'B_returned': 24.347, 'rest_kl': 0.011, 'rest_value_explained': 0.894, 'throughput': 10380.244}
+S1 1572864 {'success': 0.988, 'v_flow': 0.114, 'v_hold': 0.253, 'v_hold_behind': 0.277, 'reach_cost_per_episode': 0.183, 'reach_cost_after_hold_per_episode': 0.11, 'reach_cost_without_data_share': 0.018, 'held_and_slow': 0.002, 'A_returned': 25.03, 'B_returned': 24.678, 'groups': 1211, 'A_kl': 0.013, 'B_kl': 0.031, 'rest_kl': 0.01, 'rest_value_explained': 0.924, 'throughput': 10038.145}
+S1 1769472 {'success': 0.985, 'v_flow': 0.107, 'v_hold': 0.265, 'v_hold_behind': 0.292, 'reach_cost_per_episode': 0.226, 'reach_cost_after_hold_per_episode': 0.124, 'reach_cost_without_data_share': 0.02, 'held_and_slow': 0.002, 'A_returned': 24.913, 'B_returned': 24.237, 'rest_kl': 0.012, 'rest_value_explained': 0.922, 'throughput': 10879.918}
+S1 1966080 {'success': 0.981, 'v_flow': 0.125, 'v_hold': 0.267, 'v_hold_behind': 0.291, 'reach_cost_per_episode': 0.317, 'reach_cost_after_hold_per_episode': 0.171, 'reach_cost_without_data_share': 0.011, 'held_and_slow': 0.002, 'A_returned': 24.361, 'B_returned': 24.141, 'rest_kl': 0.012, 'rest_value_explained': 0.91, 'throughput': 10681.297}
+S1 2162688 {'success': 0.982, 'v_flow': 0.125, 'v_hold': 0.26, 'v_hold_behind': 0.282, 'reach_cost_per_episode': 0.281, 'reach_cost_after_hold_per_episode': 0.159, 'reach_cost_without_data_share': 0.019, 'held_and_slow': 0.002, 'A_returned': 24.495, 'B_returned': 24.515, 'rest_kl': 0.012, 'rest_value_explained': 0.915, 'throughput': 10573.766}
+S1 2359296 {'success': 0.979, 'v_flow': 0.114, 'v_hold': 0.255, 'v_hold_behind': 0.271, 'reach_cost_per_episode': 0.281, 'reach_cost_after_hold_per_episode': 0.156, 'reach_cost_without_data_share': 0.01, 'held_and_slow': 0.002, 'A_returned': 25.192, 'B_returned': 25.041, 'groups': 925, 'A_kl': 0.014, 'B_kl': 0.051, 'rest_kl': 0.01, 'rest_value_explained': 0.926, 'throughput': 10623.824}
+S1 2555904 {'success': 0.985, 'v_flow': 0.11, 'v_hold': 0.261, 'v_hold_behind': 0.283, 'reach_cost_per_episode': 0.268, 'reach_cost_after_hold_per_episode': 0.157, 'reach_cost_without_data_share': 0.019, 'held_and_slow': 0.002, 'A_returned': 25.099, 'B_returned': 24.623, 'rest_kl': 0.011, 'rest_value_explained': 0.931, 'throughput': 10750.001}
+S1 2752512 {'success': 0.983, 'v_flow': 0.121, 'v_hold': 0.262, 'v_hold_behind': 0.281, 'reach_cost_per_episode': 0.26, 'reach_cost_after_hold_per_episode': 0.152, 'reach_cost_without_data_share': 0.034, 'held_and_slow': 0.003, 'A_returned': 24.344, 'B_returned': 23.912, 'rest_kl': 0.013, 'rest_value_explained': 0.925, 'throughput': 10706.453}
+S1 2949120 {'success': 0.978, 'v_flow': 0.114, 'v_hold': 0.259, 'v_hold_behind': 0.291, 'reach_cost_per_episode': 0.268, 'reach_cost_after_hold_per_episode': 0.158, 'reach_cost_without_data_share': 0.017, 'held_and_slow': 0.002, 'A_returned': 25.075, 'B_returned': 24.675, 'rest_kl': 0.008, 'rest_value_explained': 0.921, 'throughput': 10805.52}
+S1 3145728 {'success': 0.987, 'v_flow': 0.121, 'v_hold': 0.256, 'v_hold_behind': 0.27, 'reach_cost_per_episode': 0.238, 'reach_cost_after_hold_per_episode': 0.127, 'reach_cost_without_data_share': 0.028, 'held_and_slow': 0.003, 'A_returned': 24.507, 'B_returned': 24.493, 'groups': 908, 'A_kl': 0.025, 'B_kl': 0.043, 'rest_kl': 0.013, 'rest_value_explained': 0.93, 'throughput': 10442.021}
+S1 3342336 {'success': 0.977, 'v_flow': 0.116, 'v_hold': 0.262, 'v_hold_behind': 0.277, 'reach_cost_per_episode': 0.242, 'reach_cost_after_hold_per_episode': 0.136, 'reach_cost_without_data_share': 0.027, 'held_and_slow': 0.002, 'A_returned': 24.718, 'B_returned': 24.707, 'rest_kl': 0.011, 'rest_value_explained': 0.923, 'throughput': 10966.232}
+S1 3538944 {'success': 0.983, 'v_flow': 0.114, 'v_hold': 0.252, 'v_hold_behind': 0.269, 'reach_cost_per_episode': 0.223, 'reach_cost_after_hold_per_episode': 0.132, 'reach_cost_without_data_share': 0.007, 'held_and_slow': 0.003, 'A_returned': 24.281, 'B_returned': 24.545, 'rest_kl': 0.011, 'rest_value_explained': 0.927, 'throughput': 10739.854}
+S1 3735552 {'success': 0.982, 'v_flow': 0.107, 'v_hold': 0.253, 'v_hold_behind': 0.28, 'reach_cost_per_episode': 0.197, 'reach_cost_after_hold_per_episode': 0.121, 'reach_cost_without_data_share': 0.011, 'held_and_slow': 0.002, 'A_returned': 25.123, 'B_returned': 25.027, 'rest_kl': 0.01, 'rest_value_explained': 0.939, 'throughput': 10469.702}
+S1 3932160 {'success': 0.986, 'v_flow': 0.111, 'v_hold': 0.257, 'v_hold_behind': 0.278, 'reach_cost_per_episode': 0.232, 'reach_cost_after_hold_per_episode': 0.133, 'reach_cost_without_data_share': 0.023, 'held_and_slow': 0.002, 'A_returned': 24.92, 'B_returned': 24.691, 'groups': 897, 'A_kl': 0.022, 'B_kl': 0.063, 'rest_kl': 0.008, 'rest_value_explained': 0.943, 'throughput': 10535.133}
+S1 4128768 {'success': 0.988, 'v_flow': 0.118, 'v_hold': 0.261, 'v_hold_behind': 0.277, 'reach_cost_per_episode': 0.244, 'reach_cost_after_hold_per_episode': 0.151, 'reach_cost_without_data_share': 0.034, 'held_and_slow': 0.003, 'A_returned': 24.824, 'B_returned': 24.783, 'rest_kl': 0.012, 'rest_value_explained': 0.94, 'throughput': 10615.99}
+S1 4325376 {'success': 0.99, 'v_flow': 0.112, 'v_hold': 0.25, 'v_hold_behind': 0.267, 'reach_cost_per_episode': 0.209, 'reach_cost_after_hold_per_episode': 0.126, 'reach_cost_without_data_share': 0.001, 'held_and_slow': 0.003, 'A_returned': 25.149, 'B_returned': 25.031, 'rest_kl': 0.013, 'rest_value_explained': 0.945, 'throughput': 10602.378}
+S1 4521984 {'success': 0.98, 'v_flow': 0.111, 'v_hold': 0.257, 'v_hold_behind': 0.277, 'reach_cost_per_episode': 0.237, 'reach_cost_after_hold_per_episode': 0.136, 'reach_cost_without_data_share': 0.018, 'held_and_slow': 0.003, 'A_returned': 25.434, 'B_returned': 25.238, 'rest_kl': 0.011, 'rest_value_explained': 0.928, 'throughput': 10504.667}
+S1 4718592 {'success': 0.985, 'v_flow': 0.114, 'v_hold': 0.251, 'v_hold_behind': 0.269, 'reach_cost_per_episode': 0.237, 'reach_cost_after_hold_per_episode': 0.156, 'reach_cost_without_data_share': 0.017, 'held_and_slow': 0.002, 'A_returned': 25.561, 'B_returned': 24.947, 'groups': 900, 'A_kl': 0.023, 'B_kl': 0.133, 'rest_kl': 0.011, 'rest_value_explained': 0.943, 'throughput': 10493.377}
+S1 4915200 {'success': 0.983, 'v_flow': 0.116, 'v_hold': 0.253, 'v_hold_behind': 0.27, 'reach_cost_per_episode': 0.243, 'reach_cost_after_hold_per_episode': 0.148, 'reach_cost_without_data_share': 0.029, 'held_and_slow': 0.003, 'A_returned': 25.347, 'B_returned': 24.78, 'rest_kl': 0.012, 'rest_value_explained': 0.933, 'throughput': 10656.161}
+S1 5111808 {'success': 0.983, 'v_flow': 0.116, 'v_hold': 0.264, 'v_hold_behind': 0.273, 'reach_cost_per_episode': 0.216, 'reach_cost_after_hold_per_episode': 0.133, 'reach_cost_without_data_share': 0.008, 'held_and_slow': 0.002, 'A_returned': 25.097, 'B_returned': 24.768, 'rest_kl': 0.012, 'rest_value_explained': 0.943, 'throughput': 10753.341}
+S1 5308416 {'success': 0.977, 'v_flow': 0.119, 'v_hold': 0.246, 'v_hold_behind': 0.261, 'reach_cost_per_episode': 0.265, 'reach_cost_after_hold_per_episode': 0.157, 'reach_cost_without_data_share': 0.049, 'held_and_slow': 0.003, 'A_returned': 25.609, 'B_returned': 25.045, 'rest_kl': 0.012, 'rest_value_explained': 0.921, 'throughput': 10694.836}
+S1 5505024 {'success': 0.982, 'v_flow': 0.128, 'v_hold': 0.24, 'v_hold_behind': 0.254, 'reach_cost_per_episode': 0.221, 'reach_cost_after_hold_per_episode': 0.117, 'reach_cost_without_data_share': 0.042, 'held_and_slow': 0.003, 'A_returned': 25.001, 'B_returned': 24.599, 'groups': 924, 'A_kl': 0.02, 'B_kl': 0.13, 'rest_kl': 0.012, 'rest_value_explained': 0.941, 'throughput': 10502.803}
+S1 5701632 {'success': 0.985, 'v_flow': 0.102, 'v_hold': 0.25, 'v_hold_behind': 0.256, 'reach_cost_per_episode': 0.213, 'reach_cost_after_hold_per_episode': 0.132, 'reach_cost_without_data_share': 0.017, 'held_and_slow': 0.003, 'A_returned': 25.294, 'B_returned': 24.858, 'rest_kl': 0.012, 'rest_value_explained': 0.952, 'throughput': 10760.708}
+S1 5898240 {'success': 0.989, 'v_flow': 0.115, 'v_hold': 0.241, 'v_hold_behind': 0.254, 'reach_cost_per_episode': 0.191, 'reach_cost_after_hold_per_episode': 0.106, 'reach_cost_without_data_share': 0.03, 'held_and_slow': 0.003, 'A_returned': 25.154, 'B_returned': 24.804, 'rest_kl': 0.013, 'rest_value_explained': 0.949, 'throughput': 10608.08}
+S1 6094848 {'success': 0.983, 'v_flow': 0.107, 'v_hold': 0.245, 'v_hold_behind': 0.264, 'reach_cost_per_episode': 0.261, 'reach_cost_after_hold_per_episode': 0.16, 'reach_cost_without_data_share': 0.021, 'held_and_slow': 0.002, 'A_returned': 24.958, 'B_returned': 24.965, 'rest_kl': 0.011, 'rest_value_explained': 0.95, 'throughput': 10793.505}
+S1 6291456 {'success': 0.985, 'v_flow': 0.118, 'v_hold': 0.246, 'v_hold_behind': 0.265, 'reach_cost_per_episode': 0.196, 'reach_cost_after_hold_per_episode': 0.131, 'reach_cost_without_data_share': 0.004, 'held_and_slow': 0.003, 'A_returned': 25.775, 'B_returned': 25.223, 'groups': 909, 'A_kl': 0.027, 'B_kl': 0.064, 'rest_kl': 0.011, 'rest_value_explained': 0.947, 'throughput': 10192.997}
+S1 6488064 {'success': 0.987, 'v_flow': 0.108, 'v_hold': 0.24, 'v_hold_behind': 0.267, 'reach_cost_per_episode': 0.202, 'reach_cost_after_hold_per_episode': 0.139, 'reach_cost_without_data_share': 0.0, 'held_and_slow': 0.003, 'A_returned': 25.62, 'B_returned': 25.151, 'rest_kl': 0.011, 'rest_value_explained': 0.948, 'throughput': 10759.541}
+S1 6684672 {'success': 0.984, 'v_flow': 0.109, 'v_hold': 0.244, 'v_hold_behind': 0.258, 'reach_cost_per_episode': 0.245, 'reach_cost_after_hold_per_episode': 0.141, 'reach_cost_without_data_share': 0.018, 'held_and_slow': 0.003, 'A_returned': 25.254, 'B_returned': 25.196, 'rest_kl': 0.009, 'rest_value_explained': 0.948, 'throughput': 10761.349}
+S1 6881280 {'success': 0.984, 'v_flow': 0.108, 'v_hold': 0.241, 'v_hold_behind': 0.254, 'reach_cost_per_episode': 0.208, 'reach_cost_after_hold_per_episode': 0.119, 'reach_cost_without_data_share': 0.027, 'held_and_slow': 0.003, 'A_returned': 25.413, 'B_returned': 24.715, 'rest_kl': 0.014, 'rest_value_explained': 0.95, 'throughput': 10629.587}
+S1 7077888 {'success': 0.986, 'v_flow': 0.111, 'v_hold': 0.24, 'v_hold_behind': 0.267, 'reach_cost_per_episode': 0.191, 'reach_cost_after_hold_per_episode': 0.115, 'reach_cost_without_data_share': 0.024, 'held_and_slow': 0.003, 'A_returned': 25.401, 'B_returned': 25.262, 'groups': 935, 'A_kl': 0.033, 'B_kl': 0.075, 'rest_kl': 0.01, 'rest_value_explained': 0.955, 'throughput': 10631.042}
+S1 7274496 {'success': 0.987, 'v_flow': 0.1, 'v_hold': 0.236, 'v_hold_behind': 0.252, 'reach_cost_per_episode': 0.196, 'reach_cost_after_hold_per_episode': 0.116, 'reach_cost_without_data_share': 0.034, 'held_and_slow': 0.003, 'A_returned': 25.408, 'B_returned': 25.36, 'rest_kl': 0.013, 'rest_value_explained': 0.954, 'throughput': 10962.072}
+S1 7471104 {'success': 0.99, 'v_flow': 0.097, 'v_hold': 0.231, 'v_hold_behind': 0.246, 'reach_cost_per_episode': 0.196, 'reach_cost_after_hold_per_episode': 0.117, 'reach_cost_without_data_share': 0.032, 'held_and_slow': 0.003, 'A_returned': 25.815, 'B_returned': 25.478, 'rest_kl': 0.009, 'rest_value_explained': 0.955, 'throughput': 10619.455}
+S1 7667712 {'success': 0.983, 'v_flow': 0.103, 'v_hold': 0.235, 'v_hold_behind': 0.248, 'reach_cost_per_episode': 0.172, 'reach_cost_after_hold_per_episode': 0.113, 'reach_cost_without_data_share': 0.027, 'held_and_slow': 0.003, 'A_returned': 25.235, 'B_returned': 25.124, 'rest_kl': 0.012, 'rest_value_explained': 0.95, 'throughput': 10714.869}
+S1 7864320 {'success': 0.986, 'v_flow': 0.106, 'v_hold': 0.237, 'v_hold_behind': 0.244, 'reach_cost_per_episode': 0.169, 'reach_cost_after_hold_per_episode': 0.102, 'reach_cost_without_data_share': 0.03, 'held_and_slow': 0.003, 'A_returned': 25.472, 'B_returned': 25.071, 'groups': 883, 'A_kl': 0.039, 'B_kl': 0.105, 'rest_kl': 0.012, 'rest_value_explained': 0.952, 'throughput': 10586.688}
+finished S1 {"transitions": 7864320, "transitions_used": 6160523, "seconds": 734, "stopped_by": "budget", "updates_first": {"A": 9, "B": 9}, "skipped_first": 0, "groups_not_used": 0, "updates_rest": 36, "updates_critic_only": 4}

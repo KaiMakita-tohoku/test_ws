@@ -228,8 +228,36 @@ def stage15():
     save(fig, 'stage15')
 
 
+def seeds():
+    """Three seeds of S0 and S1 against R3, and where the speed goes."""
+    R, V = json.load(open(HERE / 'results/stage15_seeds.json')), json.load(open(HERE / 'results/speed15.json'))
+    fig, a = plt.subplots(1, 3, figsize=(18, 4.8), width_ratios=(1.35, 1, 1))
+    rows = [('all', 'whole', 'whole body\nfound'), ('behind', 'whole', 'the same,\nstart behind'), ('all', 'contact_after_hold', 'contact after\nthe hold'), ('all', 'whole_flows_0.1', 'whole body,\nEE >= 0.1 m/s'), ('all', 'whole_flows_0.2', 'whole body,\nEE >= 0.2 m/s'), ('all', 'whole_flows_base_rolls_0.05', 'whole body,\nbase rolls')]
+    x = np.arange(len(rows))
+    for i, (q, c, l) in enumerate((('S0', '#8a8a8a', 'S0: intrusion depth'), ('S1', C['C2'], 'S1: room for the whole body (F1)'))):
+        s = np.array([[100 * v for v in R[q][w][k]['seeds']] for w, k, _ in rows])
+        a[0].bar(x + .36 * (i - .5), s.mean(1), .34, color=c, label=f'{l}, mean of 3 seeds')
+        for j in range(s.shape[1]):
+            a[0].scatter(x + .36 * (i - .5) + .07 * (j - 1), s[:, j], s=16, color='white', edgecolor='#333', lw=.8, zorder=3)
+    for j, (w, k, _) in enumerate(rows):
+        a[0].plot([j - .4, j + .4], [100 * R['R3'][w][k]] * 2, color='#c0392b', lw=2, label='R3: where all began' if j == 0 else None)
+    a[0].set_xticks(x, [r[2] for r in rows], fontsize=7.5), a[0].set_ylim(0, 108), a[0].legend(frameon=False, loc='upper right', fontsize=8), a[0].set_title('same 512 starts [%]; dots: seeds')
+    t = np.arange(-2, 2.01, .1)
+    for q, c in (('S0', '#8a8a8a'), ('S1', C['C2'])):
+        for j, n in enumerate((q, f'{q}_1', f'{q}_2')):
+            a[1].plot(t, 100 * np.array(V['change_from_R3'][n]['all']['speed_every_0_1_s']), color=c, lw=1.5, label=f'{q}, 3 seeds' if j == 0 else None)
+    a[1].axhline(0, color='#444', lw=.8), a[1].axvspan(-.24, 0, color='#f3e3c3', zorder=0), a[1].set_xlim(-1, 1), a[1].set_ylim(-6, 10), a[1].legend(frameon=False, loc='upper right')
+    a[1].set(title='speed of the EE, change from R3 [cm/s]', xlabel='time after the hold [s] (shaded: fingers close)')
+    F = json.load(open(HERE.parent / 'ee_trajectory_far/results/stage15/speed.json'))['noisy']['points_per_0.1_m_s_at_the_hold']['all']
+    k = [('progress', 'coming nearer\n(at once)'), ('in_depth', 'intrusion, S0 only\n(at once)'), ('jerk', 'jerk\n(at once)'), ('flow', 'speed kept\n(about 3 s later)')]
+    v = [F[q][0] for q, _ in k]
+    a[2].bar_label(a[2].bar(range(4), v, .6, color=['#c0392b' if z < 0 else C['C2'] for z in v], yerr=[2 * F[q][1] for q, _ in k], error_kw=dict(lw=1)), fmt='%+.2f', padding=3)
+    a[2].axhline(0, color='#444', lw=.8), a[2].set_xticks(range(4), [q for _, q in k], fontsize=7.5), a[2].set_ylim(-.5, 1.), a[2].set_title('points for + 0.1 m/s at the hold (R3, same starts)')
+    save(fig, 'stage15_seeds')
+
+
 if __name__ == '__main__':
     import sys
-    for f in (workspace, tables, speed, paths, flowing, reward, stage15):
+    for f in (workspace, tables, speed, paths, flowing, reward, stage15, seeds):
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
             f()
