@@ -14,7 +14,7 @@ from model import HERE
 FAR = HERE.parent / 'ee_trajectory_far'
 sys.path.insert(1, str(FAR))
 KEEP = ('p', 'v', 'a', 'pref', 'vref', 'aref', 'jref', 'q', 'ir', 'state', 'obj', 'held', 'live')
-MODELS = dict(D3G='stage7/D3G', D4='stage9/D4/model_2.5M.pt', Q='stage9/D4/model_2.5M.pt', E3='stage9/D4/model_2.5M.pt', G2='stage12/G2/model_5M.pt', R2='stage13/R2/model.pt', R3='stage14/R3/model.pt', R4='stage14/R4/model.pt', B3=None)
+MODELS = dict(D3G='stage7/D3G', D4='stage9/D4/model_2.5M.pt', Q='stage9/D4/model_2.5M.pt', E3='stage9/D4/model_2.5M.pt', G2='stage12/G2/model_5M.pt', R2='stage13/R2/model.pt', R3='stage14/R3/model.pt', R4='stage14/R4/model.pt', S0='stage15/S0/model.pt', S1='stage15/S1/model.pt', B3=None)
 
 
 def main(names):
@@ -44,8 +44,8 @@ def main(names):
             fn = F.act_fn(net, 'D3G')
         else:
             p = FAR / 'results' / m
-            env = W.env_of(c, back, 1, stay=name in ('R2', 'R3', 'R4'))
-            w = W.load(env, p)['B'] if name[0] == 'R' else S.frozen(*S.load(env, p)[:2])
+            env = W.env_of(c, back, 1, stay=name in ('R2', 'R3', 'R4', 'S0', 'S1'))
+            w = W.load(env, p)['B'] if name[0] in 'RS' else S.frozen(*S.load(env, p)[:2])
             fn = S.blocks(env, [(w, dict(Q='Q', E3=S.e3(n, None) if name == 'E3' else None).get(name) or 'mode')], {})
         env.gen.manual_seed(FE.SEED), torch.manual_seed(0)
         start = {}
