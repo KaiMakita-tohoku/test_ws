@@ -3,11 +3,13 @@
   S0  reward of R3
   S1  the same without the two costs of the intrusion, with  - 10 [max(0, (0.10 - f) / 0.10)]^2 per second;  f: share of whole-body poses that fit at the reference pose of the TCP, from the outline and height of the table in the map
 
-  python far_fifteen.py train         # S0, then S1, in one process -> results/stage15/{S0,S1}
+  python far_fifteen.py train [--seed 1]         # S0, then S1, in one process -> results/stage15/{S0,S1} (seed 0), {S0_1,S1_1} ..
+A seed changes the sizes of tables and objects in the simulator, the starts and the noise; all seeds begin with the same R3: they show how the continued training repeats, not a training from the beginning.
 The first 4 rollouts of both change only the critic. Evaluated is the last model with the wide first decision (as R3): nothing is chosen. The evaluation itself is in ee_reachability (record.py, nine.py, fifteen.py)."""
 import argparse
 import copy
 import json
+import math
 import sys
 import time
 from dataclasses import replace
@@ -28,7 +30,7 @@ DEV = F.DEV
 OUT, START = HERE / 'results/stage15', HERE / 'results/stage14/R3/model.pt'
 TAU, WEIGHT = .10, 10.
 W.REWARD.update(S0=({}, 8.), S1=(dict(w_in_t=0., w_in_d=0.), 8.))
-SIZES, SEED = 16, 170001                                                    # seed 0 of this stage
+SIZES, SEED = 16, 170001                                                    # seed 0 of this stage; seed s: + s, + 1000 s
 BUDGET, ROLLOUT, LANES, WARM = 8_000_000, 24, 8192, 4
 MOMENTS = (5, 10)                                                           # ticks of a step of 0.1 s at which f is asked
 KNOWN = dict(top=(.60, .95), long=(.4, 2.), wide=(.4, 1.6), above=(-.04, .55))      # what F1 was fitted on
@@ -43,6 +45,10 @@ def room(env_cls, weight):
         def _tick(self, p, now_ir, got):
             self.ran.append(self.t > self.t_seen)                           # lanes whose episode went on in this tick
             self.t_seen = self.t
+            hs, on = self.back.v[:, :2].norm(dim=-1), self.ran[-1]               # speed of the TCP at the beam and at the hold (log only)
+            way = (self.i_way if hasattr(self, 'i_way') else 0 * self.episode_length_buf)
+            for i, m in enumerate((now_ir & on, got & on)):
+                self.speeds[i].index_add_(0, way[m], torch.stack((torch.ones_like(hs), hs), 1)[m])
             super()._tick(p, now_ir, got)
 
         def ask(self, P):
@@ -60,6 +66,13 @@ def room(env_cls, weight):
 
         def step_plan(self, plan):
             self.ran, self.t_seen = [], self.t.clone()
+            if not hasattr(self, 'speeds'):
+                self.speeds, self.i_way = torch.zeros(2, 3, 2, device=self.device), torch.zeros(self.N, dtype=torch.long, device=self.device)
+            new = self.episode_length_buf == 0
+            if bool(new.any()):                                             # start in front, beside, behind
+                s, d = self.scene, self.ref[0][:, :2] - self.scene['obj'][:, :2]
+                a = torch.nn.functional.cosine_similarity(d, s['edge_n'], dim=-1)
+                self.i_way = torch.where(new, (a < math.cos(math.pi / 4)).long() + (a < -math.cos(math.pi / 4)).long(), self.i_way)
             r, te, tr, info = super().step_plan(plan)
             u = torch.tensor(MOMENTS, device=self.device) * self.cfg.tick
             P = self.planner.sample(self.last_plan, u[None].expand(self.N, len(u)))[0]
@@ -111,40 +124,46 @@ def begin(env, c):
     return alg, A, B, L, I
 
 
-def settings():
-    return F.config(**{**F.STAGE9, 'seed': SIZES, 'num_envs': LANES, 'rollout': ROLLOUT})
+def settings(seed=0):
+    return F.config(**{**F.STAGE9, 'seed': SIZES + seed, 'num_envs': LANES, 'rollout': ROLLOUT})
 
 
 def train(a):
-    c = settings()
-    for m in ('S0', 'S1'):
+    c = settings(a.seed)
+    for m in (folder('S0', a.seed), folder('S1', a.seed)):
         assert not (OUT / m).exists() or not any((OUT / m).iterdir()), f'{m} is not empty'
     back = FE.backend(c, tiles=S.K)
     for m in ('S0', 'S1'):
-        learn(m, c, back)
+        learn(m, c, back, a.seed)
         torch.cuda.empty_cache()
 
 
-def learn(method, c, back):
+def folder(method, seed):
+    return f'{method}_{seed}' if seed else method
+
+
+def learn(method, c, back, seed=0):
     """far_four.learn with the first WARM rollouts for the critic only and the figures of F1."""
-    out, H, K = OUT / method, W.HALF, S.K
+    out, H, K, start_seed = OUT / folder(method, seed), W.HALF, S.K, SEED + 1000 * seed
     out.mkdir(parents=True, exist_ok=True)
     env = env_of(c, back, K, method, mix=True)
     alg, A, B, L, I = begin(env, c)
     env.cfg.save(out / 'config.json')
-    json.dump(dict(**run_info(), method=method, reward=W.REWARD[method], reach=dict(tau=TAU, weight=env.w_reach), start=str(START), critic_only=WARM, first_every=Q4.EVERY, kl=Q4.KLS, left_out_above=Q4.OLD, least=Q4.LEAST, mix=[.2, .2], sizes=SIZES, seed=SEED), open(out / 'run.json', 'w'), indent=1)
+    json.dump(dict(**run_info(), method=method, reward=W.REWARD[method], reach=dict(tau=TAU, weight=env.w_reach), start=str(START), critic_only=WARM, first_every=Q4.EVERY, kl=Q4.KLS, left_out_above=Q4.OLD, least=Q4.LEAST, mix=[.2, .2], sizes=SIZES + seed, seed=start_seed, run_seed=seed), open(out / 'run.json', 'w'), indent=1)
     json.dump(dict(budget=BUDGET), open(out / 'settings.json', 'w'))
     log = open(out / 'log.jsonl', 'w')
     n, it, used, stop, per, t0, wait, skipped, poor, slow = 0, 0, 0, 'budget', c.rollout * c.num_envs, time.time(), [], 0, 0, 0
 
     def save(name):
         torch.save(dict(alg=dict(actor_state_dict=alg.actor.state_dict(), critic_state_dict=alg.critic.state_dict()), first=A.state_dict(), wide=B.state_dict(), learner=dict(opt=L.opt.state_dict(), opt_q=L.opt_q.state_dict(), lr=L.lr), method=method, transitions=n), out / name)
-    env.gen.manual_seed(SEED), torch.manual_seed(SEED)
+    env.gen.manual_seed(start_seed), torch.manual_seed(start_seed)
     with torch.inference_mode():
         G = W.Half(env, A, B, c.gamma, c.rollout)
     while n + per <= BUDGET:
         t1, acc, cnt, flow, reach, held = time.time(), {}, torch.zeros(len(S.REASONS), dtype=torch.long, device=DEV), torch.zeros(2, device=DEV), torch.zeros(4, device=DEV), torch.zeros(2, device=DEV)
         start = torch.zeros(3, device=DEV)
+        if hasattr(env, 'speeds'):
+            env.speeds.zero_()
         with torch.inference_mode():
             for _ in range(c.rollout):
                 new = env.episode_length_buf == 0
@@ -189,11 +208,13 @@ def learn(method, c, back):
         torch.cuda.synchronize()
         n, cnt, flow, reach, held, start = n + per, cnt.tolist(), flow.tolist(), reach.tolist(), held.tolist(), start.tolist()
         tot, sec = max(sum(cnt[1:]), 1), time.time() - t1
+        sp = env.speeds.sum(1).tolist()
+        speed = dict(v_ir=sp[0][1] / max(sp[0][0], 1), v_hold=sp[1][1] / max(sp[1][0], 1), **{f'v_hold_{w}': float(env.speeds[1, i, 1] / env.speeds[1, i, 0].clamp_min(1)) for i, w in enumerate(('front', 'side', 'behind'))})
         row = dict(transitions=n, transitions_used=G.used, level='L4', seconds=round(time.time() - t0, 1), episodes=tot, **{q: cnt[j] / tot for j, q in enumerate(S.REASONS) if j}, true_success=mine.get('A_true', 0.), episode_discounted=mine.get('A_returned', 0.), v_flow=flow[1] / max(flow[0], 1),
                    reach_cost_per_episode=reach[0] / tot, reach_cost_without_data_share=reach[1] / max(reach[0], 1e-9), reach_low_time_share=reach[2] / steps, reach_cost_after_hold_per_episode=reach[3] / tot, held_and_slow=held[1] / max(held[0], 1), starts=start[0], starts_without_data=start[1] / max(start[0], 1), starts_below_threshold=start[2] / max(start[0], 1),
-                   critic_only=it <= WARM, updates_first=I['A'].updates, skipped_first=skipped, updates_rest=max(0, it - WARM), throughput=per / sec, collect_s=t2 - t1, update_s=time.time() - t2, vram_mb=torch.cuda.memory_reserved() / 2 ** 20, gpu_used_mb=(torch.cuda.mem_get_info()[1] - torch.cuda.mem_get_info()[0]) / 2 ** 20, **acc, **mine, **{'rest_' + k: v for k, v in rest.items()}, lr=L.lr)
+                   **speed, critic_only=it <= WARM, updates_first=I['A'].updates, skipped_first=skipped, updates_rest=max(0, it - WARM), throughput=per / sec, collect_s=t2 - t1, update_s=time.time() - t2, vram_mb=torch.cuda.memory_reserved() / 2 ** 20, gpu_used_mb=(torch.cuda.mem_get_info()[1] - torch.cuda.mem_get_info()[0]) / 2 ** 20, **acc, **mine, **{'rest_' + k: v for k, v in rest.items()}, lr=L.lr)
         log.write(json.dumps(row) + '\n'), log.flush()
-        print(method, n, {q: round(row[q], 3) for q in ('success', 'v_flow', 'reach_cost_per_episode', 'reach_cost_after_hold_per_episode', 'reach_cost_without_data_share', 'held_and_slow', 'A_returned', 'B_returned', 'groups', 'A_kl', 'B_kl', 'rest_kl', 'rest_value_explained', 'throughput') if q in row}, flush=True)
+        print(method, n, {q: round(row[q], 3) for q in ('success', 'v_flow', 'v_hold', 'v_hold_behind', 'reach_cost_per_episode', 'reach_cost_after_hold_per_episode', 'reach_cost_without_data_share', 'held_and_slow', 'A_returned', 'B_returned', 'groups', 'A_kl', 'B_kl', 'rest_kl', 'rest_value_explained', 'throughput') if q in row}, flush=True)
         poor = poor + 1 if tot > 1000 and row['success'] < .90 and it > 4 else 0
         slow = slow + 1 if row['held_and_slow'] > .10 and it > 4 else 0
         if poor == 2 or slow == 2:
@@ -209,6 +230,7 @@ def learn(method, c, back):
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('what', choices=('train',))
+    p.add_argument('--seed', type=int, default=0)
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     globals()[a.what](a)
