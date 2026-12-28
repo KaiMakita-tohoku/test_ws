@@ -1,0 +1,1842 @@
+{
+ "run": {
+  "commit": "2c13d2394e87b312841c300c7d1f86a45e5cc219",
+  "uncommitted_code": false,
+  "command": "far_four.py validate",
+  "time": "2026-12-28 18:26:32"
+ },
+ "starts": 1024,
+ "transitions": 1474560,
+ "aim": "Fixed before the training. 'Shallow at speed': true success without stop (< 0.05 m/s) or turn back (> 90 deg), largest intrusion <= 23 cm, speed at the hold >= 0.33 m/s; from behind also 'from the side': gripper\nwithin 100 deg of the outward normal when the beam reacts (as episode 833). The model: R3, R4 with the usual (A) or the wide (B) first decision, success >= 95 %, smallest sum of the relative shortfalls of the nine goals and\nof v_flow >= 0.150. The weights of the reward are tuned further only if the chosen model has 5 points more starts 'shallow at speed' than both G2 and R2 (more than two standard errors) and a mean v_flow above 0.150.",
+ "table": {
+  "G2": {
+   "all": {
+    "success": 0.9697,
+    "depth": 0.2432,
+    "below_20cm": 0.3686,
+    "depth_in": 0.1824,
+    "depth_held": 0.2018,
+    "depth_leave": 0.1419,
+    "jerk": 164.5993,
+    "hold_speed": 0.3199,
+    "turns_back": 0.0211,
+    "stops": 0.0977,
+    "fluent": 0.8662,
+    "time": 7.0652,
+    "discounted": 22.61,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.661,
+    "straight_from_behind": 0.153,
+    "ways": 0.565,
+    "v_flow": 0.1519,
+    "grip_in": 75.8,
+    "move_in": 77.3,
+    "along_the_edge": 0.328,
+    "passed": 0.18,
+    "at_speed": 0.1523,
+    "at_speed_side": 0.1211,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.167,
+     0.26,
+     0.315
+    ],
+    "v_flow_above": {
+     "0.1": 0.613,
+     "0.15": 0.542,
+     "0.2": 0.409,
+     "0.3": 0.131
+    }
+   },
+   "front": {
+    "success": 0.977,
+    "depth": 0.2396,
+    "below_20cm": 0.3843,
+    "depth_in": 0.1314,
+    "depth_held": 0.2302,
+    "depth_leave": 0.1935,
+    "jerk": 156.9469,
+    "hold_speed": 0.2853,
+    "turns_back": 0.0235,
+    "stops": 0.1412,
+    "fluent": 0.8352,
+    "time": 6.8679,
+    "discounted": 23.69,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.996,
+    "straight_from_behind": 0.0,
+    "ways": 0.51,
+    "v_flow": 0.1283,
+    "grip_in": 23.3,
+    "move_in": 22.9,
+    "along_the_edge": 0.039,
+    "passed": 0.128,
+    "at_speed": 0.092,
+    "at_speed_side": 0.092,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.124,
+     0.229,
+     0.288
+    ],
+    "v_flow_above": {
+     "0.1": 0.537,
+     "0.15": 0.475,
+     "0.2": 0.369,
+     "0.3": 0.082
+    }
+   },
+   "side": {
+    "success": 0.9622,
+    "depth": 0.2304,
+    "below_20cm": 0.4132,
+    "depth_in": 0.1734,
+    "depth_held": 0.198,
+    "depth_leave": 0.1382,
+    "jerk": 163.2793,
+    "hold_speed": 0.3176,
+    "turns_back": 0.0248,
+    "stops": 0.0847,
+    "fluent": 0.8648,
+    "time": 7.1018,
+    "discounted": 22.77,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.777,
+    "straight_from_behind": 0.029,
+    "ways": 0.571,
+    "v_flow": 0.1513,
+    "grip_in": 71.1,
+    "move_in": 73.1,
+    "along_the_edge": 0.539,
+    "passed": 0.199,
+    "at_speed": 0.1909,
+    "at_speed_side": 0.1909,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.162,
+     0.257,
+     0.305
+    ],
+    "v_flow_above": {
+     "0.1": 0.61,
+     "0.15": 0.531,
+     "0.2": 0.395,
+     "0.3": 0.12
+    }
+   },
+   "behind": {
+    "success": 0.9769,
+    "depth": 0.2714,
+    "below_20cm": 0.2677,
+    "depth_in": 0.2506,
+    "depth_held": 0.1805,
+    "depth_leave": 0.0973,
+    "jerk": 174.7971,
+    "hold_speed": 0.3589,
+    "turns_back": 0.0118,
+    "stops": 0.0787,
+    "fluent": 0.9,
+    "time": 7.1936,
+    "discounted": 21.2,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.102,
+    "straight_from_behind": 0.543,
+    "ways": 0.612,
+    "v_flow": 0.1766,
+    "grip_in": 137.5,
+    "move_in": 139.7,
+    "along_the_edge": 0.217,
+    "passed": 0.189,
+    "at_speed": 0.1385,
+    "at_speed_side": 0.0154,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.193,
+     0.289,
+     0.344
+    ],
+    "v_flow_above": {
+     "0.1": 0.697,
+     "0.15": 0.63,
+     "0.2": 0.476,
+     "0.3": 0.201
+    }
+   }
+  },
+  "R2_A": {
+   "all": {
+    "success": 0.9678,
+    "depth": 0.228,
+    "below_20cm": 0.4369,
+    "depth_in": 0.1666,
+    "depth_held": 0.1968,
+    "depth_leave": 0.1328,
+    "jerk": 162.2346,
+    "hold_speed": 0.2874,
+    "turns_back": 0.1524,
+    "stops": 0.2038,
+    "fluent": 0.6973,
+    "time": 7.4346,
+    "discounted": 22.86,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.729,
+    "straight_from_behind": 0.091,
+    "ways": 0.619,
+    "v_flow": 0.1087,
+    "grip_in": 66.8,
+    "move_in": 68.3,
+    "along_the_edge": 0.343,
+    "passed": 0.973,
+    "at_speed": 0.0977,
+    "at_speed_side": 0.0771,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.089,
+     0.196,
+     0.273
+    ],
+    "v_flow_above": {
+     "0.1": 0.474,
+     "0.15": 0.369,
+     "0.2": 0.244,
+     "0.3": 0.058
+    }
+   },
+   "front": {
+    "success": 0.9808,
+    "depth": 0.2229,
+    "below_20cm": 0.4805,
+    "depth_in": 0.1308,
+    "depth_held": 0.2117,
+    "depth_leave": 0.1576,
+    "jerk": 148.6393,
+    "hold_speed": 0.2536,
+    "turns_back": 0.2227,
+    "stops": 0.2578,
+    "fluent": 0.6169,
+    "time": 7.0974,
+    "discounted": 24.26,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.996,
+    "straight_from_behind": 0.0,
+    "ways": 0.544,
+    "v_flow": 0.0829,
+    "grip_in": 21.3,
+    "move_in": 21.7,
+    "along_the_edge": 0.02,
+    "passed": 0.972,
+    "at_speed": 0.046,
+    "at_speed_side": 0.046,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.012,
+     0.171,
+     0.229
+    ],
+    "v_flow_above": {
+     "0.1": 0.371,
+     "0.15": 0.277,
+     "0.2": 0.168,
+     "0.3": 0.027
+    }
+   },
+   "side": {
+    "success": 0.9543,
+    "depth": 0.2181,
+    "below_20cm": 0.4667,
+    "depth_in": 0.1618,
+    "depth_held": 0.1945,
+    "depth_leave": 0.1264,
+    "jerk": 162.5071,
+    "hold_speed": 0.2871,
+    "turns_back": 0.1708,
+    "stops": 0.1958,
+    "fluent": 0.6899,
+    "time": 7.4485,
+    "discounted": 22.88,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.812,
+    "straight_from_behind": 0.019,
+    "ways": 0.626,
+    "v_flow": 0.1103,
+    "grip_in": 64.3,
+    "move_in": 66.2,
+    "along_the_edge": 0.5,
+    "passed": 0.975,
+    "at_speed": 0.1233,
+    "at_speed_side": 0.1233,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.092,
+     0.2,
+     0.277
+    ],
+    "v_flow_above": {
+     "0.1": 0.479,
+     "0.15": 0.377,
+     "0.2": 0.25,
+     "0.3": 0.067
+    }
+   },
+   "behind": {
+    "success": 0.9808,
+    "depth": 0.2516,
+    "below_20cm": 0.3373,
+    "depth_in": 0.2113,
+    "depth_held": 0.1862,
+    "depth_leave": 0.12,
+    "jerk": 175.3704,
+    "hold_speed": 0.322,
+    "turns_back": 0.0471,
+    "stops": 0.1647,
+    "fluent": 0.7923,
+    "time": 7.7468,
+    "discounted": 21.43,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.302,
+    "straight_from_behind": 0.318,
+    "ways": 0.681,
+    "v_flow": 0.1317,
+    "grip_in": 117.0,
+    "move_in": 119.3,
+    "along_the_edge": 0.373,
+    "passed": 0.972,
+    "at_speed": 0.1,
+    "at_speed_side": 0.0192,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.137,
+     0.221,
+     0.287
+    ],
+    "v_flow_above": {
+     "0.1": 0.569,
+     "0.15": 0.447,
+     "0.2": 0.31,
+     "0.3": 0.071
+    }
+   }
+  },
+  "R2_B": {
+   "all": {
+    "success": 0.9834,
+    "depth": 0.2351,
+    "below_20cm": 0.4032,
+    "depth_in": 0.1566,
+    "depth_held": 0.2086,
+    "depth_leave": 0.1634,
+    "jerk": 178.6454,
+    "hold_speed": 0.2795,
+    "turns_back": 0.0109,
+    "stops": 0.1231,
+    "fluent": 0.8604,
+    "time": 7.8031,
+    "discounted": 22.61,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.83,
+    "straight_from_behind": 0.061,
+    "ways": 0.586,
+    "v_flow": 0.1213,
+    "grip_in": 56.5,
+    "move_in": 58.1,
+    "along_the_edge": 0.31,
+    "passed": 0.967,
+    "at_speed": 0.0938,
+    "at_speed_side": 0.085,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.113,
+     0.206,
+     0.275
+    ],
+    "v_flow_above": {
+     "0.1": 0.531,
+     "0.15": 0.428,
+     "0.2": 0.271,
+     "0.3": 0.051
+    }
+   },
+   "front": {
+    "success": 0.9923,
+    "depth": 0.2348,
+    "below_20cm": 0.4208,
+    "depth_in": 0.1292,
+    "depth_held": 0.224,
+    "depth_leave": 0.188,
+    "jerk": 170.4379,
+    "hold_speed": 0.2561,
+    "turns_back": 0.0154,
+    "stops": 0.1815,
+    "fluent": 0.8084,
+    "time": 7.2392,
+    "discounted": 23.6,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 1.0,
+    "straight_from_behind": 0.0,
+    "ways": 0.452,
+    "v_flow": 0.1033,
+    "grip_in": 20.6,
+    "move_in": 21.1,
+    "along_the_edge": 0.027,
+    "passed": 0.966,
+    "at_speed": 0.0498,
+    "at_speed_side": 0.0498,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.086,
+     0.186,
+     0.246
+    ],
+    "v_flow_above": {
+     "0.1": 0.463,
+     "0.15": 0.363,
+     "0.2": 0.212,
+     "0.3": 0.027
+    }
+   },
+   "side": {
+    "success": 0.9781,
+    "depth": 0.2269,
+    "below_20cm": 0.4228,
+    "depth_in": 0.1516,
+    "depth_held": 0.2062,
+    "depth_leave": 0.1596,
+    "jerk": 180.2467,
+    "hold_speed": 0.2807,
+    "turns_back": 0.0102,
+    "stops": 0.1037,
+    "fluent": 0.8748,
+    "time": 7.7878,
+    "discounted": 22.75,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.876,
+    "straight_from_behind": 0.01,
+    "ways": 0.594,
+    "v_flow": 0.1203,
+    "grip_in": 55.3,
+    "move_in": 57.1,
+    "along_the_edge": 0.392,
+    "passed": 0.97,
+    "at_speed": 0.1133,
+    "at_speed_side": 0.1133,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.108,
+     0.204,
+     0.277
+    ],
+    "v_flow_above": {
+     "0.1": 0.52,
+     "0.15": 0.417,
+     "0.2": 0.266,
+     "0.3": 0.049
+    }
+   },
+   "behind": {
+    "success": 0.9846,
+    "depth": 0.2512,
+    "below_20cm": 0.3477,
+    "depth_in": 0.1938,
+    "depth_held": 0.1976,
+    "depth_leave": 0.1456,
+    "jerk": 183.8716,
+    "hold_speed": 0.3009,
+    "turns_back": 0.0078,
+    "stops": 0.1016,
+    "fluent": 0.8846,
+    "time": 8.403,
+    "discounted": 21.32,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.57,
+    "straight_from_behind": 0.219,
+    "ways": 0.704,
+    "v_flow": 0.1415,
+    "grip_in": 95.3,
+    "move_in": 97.4,
+    "along_the_edge": 0.438,
+    "passed": 0.962,
+    "at_speed": 0.1,
+    "at_speed_side": 0.0654,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.155,
+     0.241,
+     0.293
+    ],
+    "v_flow_above": {
+     "0.1": 0.621,
+     "0.15": 0.516,
+     "0.2": 0.34,
+     "0.3": 0.078
+    }
+   }
+  },
+  "R3_A": {
+   "all": {
+    "success": 0.9746,
+    "depth": 0.2283,
+    "below_20cm": 0.4399,
+    "depth_in": 0.1694,
+    "depth_held": 0.1949,
+    "depth_leave": 0.1328,
+    "jerk": 162.2727,
+    "hold_speed": 0.2747,
+    "turns_back": 0.1493,
+    "stops": 0.2034,
+    "fluent": 0.7129,
+    "time": 7.3561,
+    "discounted": 23.06,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.721,
+    "straight_from_behind": 0.094,
+    "ways": 0.562,
+    "v_flow": 0.1067,
+    "grip_in": 67.7,
+    "move_in": 69.5,
+    "along_the_edge": 0.34,
+    "passed": 0.969,
+    "at_speed": 0.084,
+    "at_speed_side": 0.0635,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.081,
+     0.193,
+     0.268
+    ],
+    "v_flow_above": {
+     "0.1": 0.447,
+     "0.15": 0.353,
+     "0.2": 0.235,
+     "0.3": 0.055
+    }
+   },
+   "front": {
+    "success": 0.9885,
+    "depth": 0.2211,
+    "below_20cm": 0.4651,
+    "depth_in": 0.1304,
+    "depth_held": 0.2091,
+    "depth_leave": 0.1554,
+    "jerk": 150.7775,
+    "hold_speed": 0.2353,
+    "turns_back": 0.2326,
+    "stops": 0.2364,
+    "fluent": 0.6437,
+    "time": 7.0983,
+    "discounted": 24.6,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.996,
+    "straight_from_behind": 0.004,
+    "ways": 0.494,
+    "v_flow": 0.0836,
+    "grip_in": 21.6,
+    "move_in": 21.8,
+    "along_the_edge": 0.031,
+    "passed": 0.969,
+    "at_speed": 0.0345,
+    "at_speed_side": 0.0345,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.027,
+     0.166,
+     0.23
+    ],
+    "v_flow_above": {
+     "0.1": 0.38,
+     "0.15": 0.279,
+     "0.2": 0.171,
+     "0.3": 0.023
+    }
+   },
+   "side": {
+    "success": 0.9702,
+    "depth": 0.2174,
+    "below_20cm": 0.4734,
+    "depth_in": 0.1638,
+    "depth_held": 0.1919,
+    "depth_leave": 0.1271,
+    "jerk": 161.5715,
+    "hold_speed": 0.2717,
+    "turns_back": 0.1578,
+    "stops": 0.209,
+    "fluent": 0.7038,
+    "time": 7.3399,
+    "discounted": 23.22,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.811,
+    "straight_from_behind": 0.016,
+    "ways": 0.567,
+    "v_flow": 0.1056,
+    "grip_in": 65.3,
+    "move_in": 67.3,
+    "along_the_edge": 0.496,
+    "passed": 0.965,
+    "at_speed": 0.0934,
+    "at_speed_side": 0.0934,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.07,
+     0.191,
+     0.266
+    ],
+    "v_flow_above": {
+     "0.1": 0.428,
+     "0.15": 0.348,
+     "0.2": 0.23,
+     "0.3": 0.059
+    }
+   },
+   "behind": {
+    "success": 0.9692,
+    "depth": 0.2568,
+    "below_20cm": 0.3492,
+    "depth_in": 0.2204,
+    "depth_held": 0.186,
+    "depth_leave": 0.1205,
+    "jerk": 175.3994,
+    "hold_speed": 0.3209,
+    "turns_back": 0.0476,
+    "stops": 0.1587,
+    "fluent": 0.8,
+    "time": 7.6515,
+    "discounted": 21.22,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.266,
+    "straight_from_behind": 0.337,
+    "ways": 0.619,
+    "v_flow": 0.1325,
+    "grip_in": 119.8,
+    "move_in": 122.7,
+    "along_the_edge": 0.353,
+    "passed": 0.975,
+    "at_speed": 0.1154,
+    "at_speed_side": 0.0346,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.126,
+     0.218,
+     0.288
+    ],
+    "v_flow_above": {
+     "0.1": 0.552,
+     "0.15": 0.437,
+     "0.2": 0.313,
+     "0.3": 0.079
+    }
+   }
+  },
+  "R3_B": {
+   "all": {
+    "success": 0.9805,
+    "depth": 0.2332,
+    "below_20cm": 0.4094,
+    "depth_in": 0.1646,
+    "depth_held": 0.2022,
+    "depth_leave": 0.1503,
+    "jerk": 180.3185,
+    "hold_speed": 0.2797,
+    "turns_back": 0.007,
+    "stops": 0.1185,
+    "fluent": 0.8623,
+    "time": 7.6662,
+    "discounted": 22.63,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.771,
+    "straight_from_behind": 0.086,
+    "ways": 0.477,
+    "v_flow": 0.1291,
+    "grip_in": 63.3,
+    "move_in": 65.1,
+    "along_the_edge": 0.334,
+    "passed": 0.965,
+    "at_speed": 0.1084,
+    "at_speed_side": 0.084,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.129,
+     0.22,
+     0.283
+    ],
+    "v_flow_above": {
+     "0.1": 0.55,
+     "0.15": 0.452,
+     "0.2": 0.32,
+     "0.3": 0.069
+    }
+   },
+   "front": {
+    "success": 0.977,
+    "depth": 0.2339,
+    "below_20cm": 0.4039,
+    "depth_in": 0.1295,
+    "depth_held": 0.2228,
+    "depth_leave": 0.1867,
+    "jerk": 175.3127,
+    "hold_speed": 0.2451,
+    "turns_back": 0.0118,
+    "stops": 0.1333,
+    "fluent": 0.8467,
+    "time": 7.2566,
+    "discounted": 23.53,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.996,
+    "straight_from_behind": 0.0,
+    "ways": 0.36,
+    "v_flow": 0.1065,
+    "grip_in": 21.2,
+    "move_in": 21.5,
+    "along_the_edge": 0.02,
+    "passed": 0.968,
+    "at_speed": 0.0498,
+    "at_speed_side": 0.0498,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.1,
+     0.194,
+     0.238
+    ],
+    "v_flow_above": {
+     "0.1": 0.494,
+     "0.15": 0.38,
+     "0.2": 0.227,
+     "0.3": 0.031
+    }
+   },
+   "side": {
+    "success": 0.9801,
+    "depth": 0.2243,
+    "below_20cm": 0.4422,
+    "depth_in": 0.1593,
+    "depth_held": 0.1992,
+    "depth_leave": 0.1463,
+    "jerk": 179.4922,
+    "hold_speed": 0.2766,
+    "turns_back": 0.0081,
+    "stops": 0.1075,
+    "fluent": 0.8708,
+    "time": 7.6182,
+    "discounted": 22.84,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.85,
+    "straight_from_behind": 0.026,
+    "ways": 0.483,
+    "v_flow": 0.1302,
+    "grip_in": 60.5,
+    "move_in": 62.8,
+    "along_the_edge": 0.436,
+    "passed": 0.963,
+    "at_speed": 0.1113,
+    "at_speed_side": 0.1113,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.127,
+     0.224,
+     0.279
+    ],
+    "v_flow_above": {
+     "0.1": 0.546,
+     "0.15": 0.45,
+     "0.2": 0.327,
+     "0.3": 0.071
+    }
+   },
+   "behind": {
+    "success": 0.9846,
+    "depth": 0.2496,
+    "below_20cm": 0.3516,
+    "depth_in": 0.2098,
+    "depth_held": 0.1873,
+    "depth_leave": 0.1217,
+    "jerk": 186.8958,
+    "hold_speed": 0.3204,
+    "turns_back": 0.0,
+    "stops": 0.125,
+    "fluent": 0.8615,
+    "time": 8.1664,
+    "discounted": 21.33,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.395,
+    "straight_from_behind": 0.285,
+    "ways": 0.581,
+    "v_flow": 0.1496,
+    "grip_in": 110.5,
+    "move_in": 113.0,
+    "along_the_edge": 0.449,
+    "passed": 0.967,
+    "at_speed": 0.1615,
+    "at_speed_side": 0.0654,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.162,
+     0.257,
+     0.301
+    ],
+    "v_flow_above": {
+     "0.1": 0.613,
+     "0.15": 0.527,
+     "0.2": 0.398,
+     "0.3": 0.102
+    }
+   }
+  },
+  "R4_A": {
+   "all": {
+    "success": 0.9688,
+    "depth": 0.2262,
+    "below_20cm": 0.4395,
+    "depth_in": 0.1675,
+    "depth_held": 0.1949,
+    "depth_leave": 0.1317,
+    "jerk": 163.653,
+    "hold_speed": 0.2643,
+    "turns_back": 0.131,
+    "stops": 0.2117,
+    "fluent": 0.7129,
+    "time": 7.4139,
+    "discounted": 22.92,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.729,
+    "straight_from_behind": 0.091,
+    "ways": 0.565,
+    "v_flow": 0.1015,
+    "grip_in": 66.4,
+    "move_in": 68.4,
+    "along_the_edge": 0.345,
+    "passed": 0.971,
+    "at_speed": 0.082,
+    "at_speed_side": 0.0635,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.072,
+     0.185,
+     0.259
+    ],
+    "v_flow_above": {
+     "0.1": 0.453,
+     "0.15": 0.344,
+     "0.2": 0.216,
+     "0.3": 0.039
+    }
+   },
+   "front": {
+    "success": 0.977,
+    "depth": 0.2194,
+    "below_20cm": 0.4784,
+    "depth_in": 0.1308,
+    "depth_held": 0.2095,
+    "depth_leave": 0.1555,
+    "jerk": 152.9514,
+    "hold_speed": 0.2316,
+    "turns_back": 0.1961,
+    "stops": 0.2667,
+    "fluent": 0.6437,
+    "time": 7.1267,
+    "discounted": 24.42,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 1.0,
+    "straight_from_behind": 0.0,
+    "ways": 0.483,
+    "v_flow": 0.084,
+    "grip_in": 20.9,
+    "move_in": 21.8,
+    "along_the_edge": 0.027,
+    "passed": 0.968,
+    "at_speed": 0.0345,
+    "at_speed_side": 0.0345,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.029,
+     0.163,
+     0.219
+    ],
+    "v_flow_above": {
+     "0.1": 0.424,
+     "0.15": 0.29,
+     "0.2": 0.133,
+     "0.3": 0.02
+    }
+   },
+   "side": {
+    "success": 0.9662,
+    "depth": 0.2152,
+    "below_20cm": 0.4733,
+    "depth_in": 0.1616,
+    "depth_held": 0.192,
+    "depth_leave": 0.127,
+    "jerk": 163.657,
+    "hold_speed": 0.2608,
+    "turns_back": 0.144,
+    "stops": 0.2037,
+    "fluent": 0.7117,
+    "time": 7.4173,
+    "discounted": 23.05,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.805,
+    "straight_from_behind": 0.016,
+    "ways": 0.573,
+    "v_flow": 0.0976,
+    "grip_in": 63.8,
+    "move_in": 66.2,
+    "along_the_edge": 0.496,
+    "passed": 0.969,
+    "at_speed": 0.0974,
+    "at_speed_side": 0.0974,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.063,
+     0.178,
+     0.259
+    ],
+    "v_flow_above": {
+     "0.1": 0.422,
+     "0.15": 0.309,
+     "0.2": 0.212,
+     "0.3": 0.041
+    }
+   },
+   "behind": {
+    "success": 0.9654,
+    "depth": 0.2544,
+    "below_20cm": 0.3347,
+    "depth_in": 0.2163,
+    "depth_held": 0.1857,
+    "depth_leave": 0.1167,
+    "jerk": 174.5175,
+    "hold_speed": 0.3045,
+    "turns_back": 0.0398,
+    "stops": 0.1713,
+    "fluent": 0.7846,
+    "time": 7.6991,
+    "discounted": 21.17,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.307,
+    "straight_from_behind": 0.327,
+    "ways": 0.635,
+    "v_flow": 0.127,
+    "grip_in": 117.5,
+    "move_in": 120.2,
+    "along_the_edge": 0.375,
+    "passed": 0.976,
+    "at_speed": 0.1,
+    "at_speed_side": 0.0269,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.138,
+     0.218,
+     0.269
+    ],
+    "v_flow_above": {
+     "0.1": 0.542,
+     "0.15": 0.466,
+     "0.2": 0.307,
+     "0.3": 0.056
+    }
+   }
+  },
+  "R4_B": {
+   "all": {
+    "success": 0.9727,
+    "depth": 0.2296,
+    "below_20cm": 0.4307,
+    "depth_in": 0.1576,
+    "depth_held": 0.2031,
+    "depth_leave": 0.1527,
+    "jerk": 180.2931,
+    "hold_speed": 0.2603,
+    "turns_back": 0.0201,
+    "stops": 0.1466,
+    "fluent": 0.8271,
+    "time": 7.7472,
+    "discounted": 22.84,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.801,
+    "straight_from_behind": 0.063,
+    "ways": 0.546,
+    "v_flow": 0.1196,
+    "grip_in": 59.3,
+    "move_in": 61.5,
+    "along_the_edge": 0.329,
+    "passed": 0.968,
+    "at_speed": 0.0869,
+    "at_speed_side": 0.0732,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.115,
+     0.202,
+     0.268
+    ],
+    "v_flow_above": {
+     "0.1": 0.533,
+     "0.15": 0.419,
+     "0.2": 0.261,
+     "0.3": 0.054
+    }
+   },
+   "front": {
+    "success": 0.9732,
+    "depth": 0.2343,
+    "below_20cm": 0.4213,
+    "depth_in": 0.1294,
+    "depth_held": 0.2219,
+    "depth_leave": 0.187,
+    "jerk": 174.0315,
+    "hold_speed": 0.2387,
+    "turns_back": 0.0315,
+    "stops": 0.2441,
+    "fluent": 0.728,
+    "time": 7.2787,
+    "discounted": 23.65,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.996,
+    "straight_from_behind": 0.0,
+    "ways": 0.395,
+    "v_flow": 0.1009,
+    "grip_in": 21.1,
+    "move_in": 21.9,
+    "along_the_edge": 0.024,
+    "passed": 0.971,
+    "at_speed": 0.0498,
+    "at_speed_side": 0.0498,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.093,
+     0.177,
+     0.235
+    ],
+    "v_flow_above": {
+     "0.1": 0.472,
+     "0.15": 0.366,
+     "0.2": 0.169,
+     "0.3": 0.035
+    }
+   },
+   "side": {
+    "success": 0.9722,
+    "depth": 0.2192,
+    "below_20cm": 0.4806,
+    "depth_in": 0.1528,
+    "depth_held": 0.1989,
+    "depth_leave": 0.1463,
+    "jerk": 180.4981,
+    "hold_speed": 0.2604,
+    "turns_back": 0.0225,
+    "stops": 0.1166,
+    "fluent": 0.8569,
+    "time": 7.7023,
+    "discounted": 23.03,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.861,
+    "straight_from_behind": 0.016,
+    "ways": 0.553,
+    "v_flow": 0.1184,
+    "grip_in": 57.3,
+    "move_in": 60.0,
+    "along_the_edge": 0.405,
+    "passed": 0.971,
+    "at_speed": 0.0994,
+    "at_speed_side": 0.0994,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.112,
+     0.202,
+     0.267
+    ],
+    "v_flow_above": {
+     "0.1": 0.53,
+     "0.15": 0.401,
+     "0.2": 0.26,
+     "0.3": 0.049
+    }
+   },
+   "behind": {
+    "success": 0.9731,
+    "depth": 0.2451,
+    "below_20cm": 0.3439,
+    "depth_in": 0.1951,
+    "depth_held": 0.1923,
+    "depth_leave": 0.1306,
+    "jerk": 186.1833,
+    "hold_speed": 0.2818,
+    "turns_back": 0.004,
+    "stops": 0.1067,
+    "fluent": 0.8692,
+    "time": 8.3042,
+    "discounted": 21.66,
+    "violations": 0,
+    "table_contact": 0,
+    "from_the_side": 0.49,
+    "straight_from_behind": 0.217,
+    "ways": 0.685,
+    "v_flow": 0.1408,
+    "grip_in": 101.6,
+    "move_in": 104.3,
+    "along_the_edge": 0.49,
+    "passed": 0.961,
+    "at_speed": 0.1,
+    "at_speed_side": 0.0462,
+    "v_flow_quantiles": [
+     0.0,
+     0.0,
+     0.152,
+     0.231,
+     0.287
+    ],
+    "v_flow_above": {
+     "0.1": 0.601,
+     "0.15": 0.506,
+     "0.2": 0.356,
+     "0.3": 0.083
+    }
+   }
+  }
+ },
+ "goals": {
+  "G2": {
+   "success": {
+    "value": 0.9697,
+    "goal": ">= 0.95",
+    "reached": true,
+    "short": 0.0
+   },
+   "depth_behind": {
+    "value": 0.2714,
+    "goal": "<= 0.23",
+    "reached": false,
+    "short": 0.18
+   },
+   "depth_front": {
+    "value": 0.2396,
+    "goal": "<= 0.22",
+    "reached": false,
+    "short": 0.0891
+   },
+   "jerk": {
+    "value": 164.5993,
+    "goal": "<= 180",
+    "reached": true,
+    "short": 0.0
+   },
+   "turns_back": {
+    "value": 0.0211,
+    "goal": "<= 0.05",
+    "reached": true,
+    "short": 0.0
+   },
+   "stops": {
+    "value": 0.0977,
+    "goal": "<= 0.1",
+    "reached": true,
+    "short": 0.0
+   },
+   "hold_speed": {
+    "value": 0.3199,
+    "goal": ">= 0.3",
+    "reached": true,
+    "short": 0.0
+   },
+   "fluent": {
+    "value": 0.8662,
+    "goal": ">= 0.88",
+    "reached": false,
+    "short": 0.0157
+   },
+   "hold_speed_front": {
+    "value": 0.2853,
+    "goal": ">= 0.33",
+    "reached": false,
+    "short": 0.1355
+   },
+   "v_flow": {
+    "value": 0.1519,
+    "goal": "> 0.150 (aim, not one of the nine)",
+    "reached": true,
+    "short": 0.0
+   }
+  },
+  "R2_A": {
+   "success": {
+    "value": 0.9678,
+    "goal": ">= 0.95",
+    "reached": true,
+    "short": 0.0
+   },
+   "depth_behind": {
+    "value": 0.2516,
+    "goal": "<= 0.23",
+    "reached": false,
+    "short": 0.0939
+   },
+   "depth_front": {
+    "value": 0.2229,
+    "goal": "<= 0.22",
+    "reached": false,
+    "short": 0.0132
+   },
+   "jerk": {
+    "value": 162.2346,
+    "goal": "<= 180",
+    "reached": true,
+    "short": 0.0
+   },
+   "turns_back": {
+    "value": 0.1524,
+    "goal": "<= 0.05",
+    "reached": false,
+    "short": 2.048
+   },
+   "stops": {
+    "value": 0.2038,
+    "goal": "<= 0.1",
+    "reached": false,
+    "short": 1.038
+   },
+   "hold_speed": {
+    "value": 0.2874,
+    "goal": ">= 0.3",
+    "reached": false,
+    "short": 0.042
+   },
+   "fluent": {
+    "value": 0.6973,
+    "goal": ">= 0.88",
+    "reached": false,
+    "short": 0.2076
+   },
+   "hold_speed_front": {
+    "value": 0.2536,
+    "goal": ">= 0.33",
+    "reached": false,
+    "short": 0.2315
+   },
+   "v_flow": {
+    "value": 0.1087,
+    "goal": "> 0.150 (aim, not one of the nine)",
+    "reached": false,
+    "short": 0.2753
+   }
+  },
+  "R2_B": {
+   "success": {
+    "value": 0.9834,
+    "goal": ">= 0.95",
+    "reached": true,
+    "short": 0.0
+   },
+   "depth_behind": {
+    "value": 0.2512,
+    "goal": "<= 0.23",
+    "reached": false,
+    "short": 0.0922
+   },
+   "depth_front": {
+    "value": 0.2348,
+    "goal": "<= 0.22",
+    "reached": false,
+    "short": 0.0673
+   },
+   "jerk": {
+    "value": 178.6454,
+    "goal": "<= 180",
+    "reached": true,
+    "short": 0.0
+   },
+   "turns_back": {
+    "value": 0.0109,
+    "goal": "<= 0.05",
+    "reached": true,
+    "short": 0.0
+   },
+   "stops": {
+    "value": 0.1231,
+    "goal": "<= 0.1",
+    "reached": false,
+    "short": 0.231
+   },
+   "hold_speed": {
+    "value": 0.2795,
+    "goal": ">= 0.3",
+    "reached": false,
+    "short": 0.0683
+   },
+   "fluent": {
+    "value": 0.8604,
+    "goal": ">= 0.88",
+    "reached": false,
+    "short": 0.0223
+   },
+   "hold_speed_front": {
+    "value": 0.2561,
+    "goal": ">= 0.33",
+    "reached": false,
+    "short": 0.2239
+   },
+   "v_flow": {
+    "value": 0.1213,
+    "goal": "> 0.150 (aim, not one of the nine)",
+    "reached": false,
+    "short": 0.1913
+   }
+  },
+  "R3_A": {
+   "success": {
+    "value": 0.9746,
+    "goal": ">= 0.95",
+    "reached": true,
+    "short": 0.0
+   },
+   "depth_behind": {
+    "value": 0.2568,
+    "goal": "<= 0.23",
+    "reached": false,
+    "short": 0.1165
+   },
+   "depth_front": {
+    "value": 0.2211,
+    "goal": "<= 0.22",
+    "reached": false,
+    "short": 0.005
+   },
+   "jerk": {
+    "value": 162.2727,
+    "goal": "<= 180",
+    "reached": true,
+    "short": 0.0
+   },
+   "turns_back": {
+    "value": 0.1493,
+    "goal": "<= 0.05",
+    "reached": false,
+    "short": 1.986
+   },
+   "stops": {
+    "value": 0.2034,
+    "goal": "<= 0.1",
+    "reached": false,
+    "short": 1.034
+   },
+   "hold_speed": {
+    "value": 0.2747,
+    "goal": ">= 0.3",
+    "reached": false,
+    "short": 0.0843
+   },
+   "fluent": {
+    "value": 0.7129,
+    "goal": ">= 0.88",
+    "reached": false,
+    "short": 0.1899
+   },
+   "hold_speed_front": {
+    "value": 0.2353,
+    "goal": ">= 0.33",
+    "reached": false,
+    "short": 0.287
+   },
+   "v_flow": {
+    "value": 0.1067,
+    "goal": "> 0.150 (aim, not one of the nine)",
+    "reached": false,
+    "short": 0.2887
+   }
+  },
+  "R3_B": {
+   "success": {
+    "value": 0.9805,
+    "goal": ">= 0.95",
+    "reached": true,
+    "short": 0.0
+   },
+   "depth_behind": {
+    "value": 0.2496,
+    "goal": "<= 0.23",
+    "reached": false,
+    "short": 0.0852
+   },
+   "depth_front": {
+    "value": 0.2339,
+    "goal": "<= 0.22",
+    "reached": false,
+    "short": 0.0632
+   },
+   "jerk": {
+    "value": 180.3185,
+    "goal": "<= 180",
+    "reached": false,
+    "short": 0.0018
+   },
+   "turns_back": {
+    "value": 0.007,
+    "goal": "<= 0.05",
+    "reached": true,
+    "short": 0.0
+   },
+   "stops": {
+    "value": 0.1185,
+    "goal": "<= 0.1",
+    "reached": false,
+    "short": 0.185
+   },
+   "hold_speed": {
+    "value": 0.2797,
+    "goal": ">= 0.3",
+    "reached": false,
+    "short": 0.0677
+   },
+   "fluent": {
+    "value": 0.8623,
+    "goal": ">= 0.88",
+    "reached": false,
+    "short": 0.0201
+   },
+   "hold_speed_front": {
+    "value": 0.2451,
+    "goal": ">= 0.33",
+    "reached": false,
+    "short": 0.2573
+   },
+   "v_flow": {
+    "value": 0.1291,
+    "goal": "> 0.150 (aim, not one of the nine)",
+    "reached": false,
+    "short": 0.1393
+   }
+  },
+  "R4_A": {
+   "success": {
+    "value": 0.9688,
+    "goal": ">= 0.95",
+    "reached": true,
+    "short": 0.0
+   },
+   "depth_behind": {
+    "value": 0.2544,
+    "goal": "<= 0.23",
+    "reached": false,
+    "short": 0.1061
+   },
+   "depth_front": {
+    "value": 0.2194,
+    "goal": "<= 0.22",
+    "reached": true,
+    "short": 0.0
+   },
+   "jerk": {
+    "value": 163.653,
+    "goal": "<= 180",
+    "reached": true,
+    "short": 0.0
+   },
+   "turns_back": {
+    "value": 0.131,
+    "goal": "<= 0.05",
+    "reached": false,
+    "short": 1.62
+   },
+   "stops": {
+    "value": 0.2117,
+    "goal": "<= 0.1",
+    "reached": false,
+    "short": 1.117
+   },
+   "hold_speed": {
+    "value": 0.2643,
+    "goal": ">= 0.3",
+    "reached": false,
+    "short": 0.119
+   },
+   "fluent": {
+    "value": 0.7129,
+    "goal": ">= 0.88",
+    "reached": false,
+    "short": 0.1899
+   },
+   "hold_speed_front": {
+    "value": 0.2316,
+    "goal": ">= 0.33",
+    "reached": false,
+    "short": 0.2982
+   },
+   "v_flow": {
+    "value": 0.1015,
+    "goal": "> 0.150 (aim, not one of the nine)",
+    "reached": false,
+    "short": 0.3233
+   }
+  },
+  "R4_B": {
+   "success": {
+    "value": 0.9727,
+    "goal": ">= 0.95",
+    "reached": true,
+    "short": 0.0
+   },
+   "depth_behind": {
+    "value": 0.2451,
+    "goal": "<= 0.23",
+    "reached": false,
+    "short": 0.0657
+   },
+   "depth_front": {
+    "value": 0.2343,
+    "goal": "<= 0.22",
+    "reached": false,
+    "short": 0.065
+   },
+   "jerk": {
+    "value": 180.2931,
+    "goal": "<= 180",
+    "reached": false,
+    "short": 0.0016
+   },
+   "turns_back": {
+    "value": 0.0201,
+    "goal": "<= 0.05",
+    "reached": true,
+    "short": 0.0
+   },
+   "stops": {
+    "value": 0.1466,
+    "goal": "<= 0.1",
+    "reached": false,
+    "short": 0.466
+   },
+   "hold_speed": {
+    "value": 0.2603,
+    "goal": ">= 0.3",
+    "reached": false,
+    "short": 0.1323
+   },
+   "fluent": {
+    "value": 0.8271,
+    "goal": ">= 0.88",
+    "reached": false,
+    "short": 0.0601
+   },
+   "hold_speed_front": {
+    "value": 0.2387,
+    "goal": ">= 0.33",
+    "reached": false,
+    "short": 0.2767
+   },
+   "v_flow": {
+    "value": 0.1196,
+    "goal": "> 0.150 (aim, not one of the nine)",
+    "reached": false,
+    "short": 0.2027
+   }
+  }
+ },
+ "shortfall": {
+  "R3_A": 3.9914,
+  "R3_B": 0.8196,
+  "R4_A": 3.7735,
+  "R4_B": 1.2701
+ },
+ "choice": "R3_B",
+ "other": "R4_B",
+ "more": {
+  "R3_A": {
+   "G2": {
+    "at_speed all": [
+     -6.84,
+     1.11
+    ],
+    "at_speed front": [
+     -5.75,
+     1.54
+    ],
+    "at_speed behind": [
+     -2.31,
+     2.43
+    ],
+    "at_speed_side all": [
+     -5.76,
+     0.99
+    ],
+    "at_speed_side front": [
+     -5.75,
+     1.54
+    ],
+    "at_speed_side behind": [
+     1.92,
+     1.38
+    ],
+    "v_flow": [
+     -0.0457,
+     0.0032
+    ]
+   },
+   "R2_B": {
+    "at_speed all": [
+     -0.98,
+     0.94
+    ],
+    "at_speed front": [
+     -1.53,
+     1.08
+    ],
+    "at_speed behind": [
+     1.54,
+     2.24
+    ],
+    "at_speed_side all": [
+     -2.15,
+     0.87
+    ],
+    "at_speed_side front": [
+     -1.53,
+     1.08
+    ],
+    "at_speed_side behind": [
+     -3.08,
+     1.8
+    ],
+    "v_flow": [
+     -0.015,
+     0.0029
+    ]
+   }
+  },
+  "R3_B": {
+   "G2": {
+    "at_speed all": [
+     -4.39,
+     1.12
+    ],
+    "at_speed front": [
+     -4.21,
+     1.65
+    ],
+    "at_speed behind": [
+     2.31,
+     2.55
+    ],
+    "at_speed_side all": [
+     -3.71,
+     1.0
+    ],
+    "at_speed_side front": [
+     -4.21,
+     1.65
+    ],
+    "at_speed_side behind": [
+     5.0,
+     1.56
+    ],
+    "v_flow": [
+     -0.0247,
+     0.003
+    ]
+   },
+   "R2_B": {
+    "at_speed all": [
+     1.46,
+     0.84
+    ],
+    "at_speed front": [
+     0.0,
+     1.44
+    ],
+    "at_speed behind": [
+     6.15,
+     1.93
+    ],
+    "at_speed_side all": [
+     -0.1,
+     0.79
+    ],
+    "at_speed_side front": [
+     0.0,
+     1.44
+    ],
+    "at_speed_side behind": [
+     0.0,
+     1.54
+    ],
+    "v_flow": [
+     0.0075,
+     0.0023
+    ]
+   }
+  },
+  "R4_A": {
+   "G2": {
+    "at_speed all": [
+     -7.03,
+     1.07
+    ],
+    "at_speed front": [
+     -5.75,
+     1.44
+    ],
+    "at_speed behind": [
+     -3.85,
+     2.3
+    ],
+    "at_speed_side all": [
+     -5.76,
+     0.96
+    ],
+    "at_speed_side front": [
+     -5.75,
+     1.44
+    ],
+    "at_speed_side behind": [
+     1.15,
+     1.15
+    ],
+    "v_flow": [
+     -0.0502,
+     0.0031
+    ]
+   },
+   "R2_B": {
+    "at_speed all": [
+     -1.17,
+     0.92
+    ],
+    "at_speed front": [
+     -1.53,
+     1.08
+    ],
+    "at_speed behind": [
+     0.0,
+     2.04
+    ],
+    "at_speed_side all": [
+     -2.15,
+     0.87
+    ],
+    "at_speed_side front": [
+     -1.53,
+     1.08
+    ],
+    "at_speed_side behind": [
+     -3.85,
+     1.71
+    ],
+    "v_flow": [
+     -0.0195,
+     0.0027
+    ]
+   }
+  },
+  "R4_B": {
+   "G2": {
+    "at_speed all": [
+     -6.54,
+     1.09
+    ],
+    "at_speed front": [
+     -4.21,
+     1.74
+    ],
+    "at_speed behind": [
+     -3.85,
+     2.3
+    ],
+    "at_speed_side all": [
+     -4.79,
+     1.0
+    ],
+    "at_speed_side front": [
+     -4.21,
+     1.74
+    ],
+    "at_speed_side behind": [
+     3.08,
+     1.43
+    ],
+    "v_flow": [
+     -0.034,
+     0.0031
+    ]
+   },
+   "R2_B": {
+    "at_speed all": [
+     -0.68,
+     0.8
+    ],
+    "at_speed front": [
+     0.0,
+     1.21
+    ],
+    "at_speed behind": [
+     0.0,
+     1.63
+    ],
+    "at_speed_side all": [
+     -1.17,
+     0.79
+    ],
+    "at_speed_side front": [
+     0.0,
+     1.21
+    ],
+    "at_speed_side behind": [
+     -1.92,
+     1.58
+    ],
+    "v_flow": [
+     -0.0011,
+     0.0018
+    ]
+   }
+  }
+ },
+ "seconds": 228
+}

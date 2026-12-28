@@ -57,7 +57,7 @@
 | tasks/ee_trajectory_generator.md | EEのオンライン軌道生成（Receding Horizon、PPO） | ee trajectory generation | 2026-12-24 | Stage 1-3 compared (3 seeds x 50M) |
 | tasks/ee_trajectory_rl.md | EEのオンライン軌道生成（3次元TCP＋Yaw、PPO、机の過剰進入） | ee trajectory rl 3d | 2026-12-24 | v2: S0-S4, curriculum split, short 50M done; 200M pending |
 | tasks/ee_trajectory_isaac.md | EE単体のオンライン把持軌道生成（Isaac Lab、物理把持、PPO） | ee trajectory isaac lab grasp | 2026-12-25 | Stage 4 paused: evaluation fixes, limited grasp time; remaining training on hold |
-| tasks/ee_trajectory_far.md | 長距離・全周・高速のEE軌道生成（D2-A、D3-G、D4、D5） | ee trajectory long range fast | 2026-12-28 | Stage 13 (1 seed): intrusion cost doubled + bonus for speed kept through the grasp (R2), ways kept until passed: 23.0 cm front, 25.0 cm behind (grasps from the side 15 -> 55 %), but slower (0.28 m/s), bonus too weak, 6 of 9 goals missed; next not approved |
+| tasks/ee_trajectory_far.md | 長距離・全周・高速のEE軌道生成（D2-A、D3-G、D4、D5） | ee trajectory long range fast | 2026-12-28 | Stage 14 (1 seed): bonus for the kept speed raised to 8 / 16 (R3, R4): 22.6 / 22.4 cm front, 25.5 / 24.5 cm behind, still slow (0.28 / 0.26 m/s), shallow grasps at speed in 13 / 11 % of the starts (D4 24 %); tuning of the weights ended; next (one generator for grasp pose, speed and exit) not approved |
 | tasks/performance_v25.md | v25独立性能調査 | runtime performance | — | C2 prototype and CPU equivalence validated |
 | tasks/v24.md | v24作業仕様 | v24 | 2026-12-13 | current |
 | tasks/v25.md | v25 作業仕様 | observation, geometric diagnostics, CPU validation | — | CPU validation complete |
