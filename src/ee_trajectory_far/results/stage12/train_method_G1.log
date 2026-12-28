@@ -1,0 +1,142 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798435488.961447 2342171 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798435488.961502 2342171 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                 Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                  |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name    | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z   |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | slide_1 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
+|   5   | slide_2 |  3.0e+03  |  60.000 |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |     15.000    |
++-------+---------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 1)
+start check passed (17 s) {'free_error_mm': 0.1755, 'free_speed_error': 0.0019864, 'rest_moved_mm': 0.011188, 'rest_speed_mm_s': 3.2004, 'beam_ok': 1.0, 'closed': 1.0, 'close_time_low': 0.17, 'close_time_high': 0.27, 'close_time_mean': 0.22276, 'opening_error_mm': 1.7902, 'held_after_close': 1.0, 'held_after_lift': 1.0, 'held_after_carry': 0.99976, 'carry_error_mm': 0.36215, 'carry_error_mean_mm': 0.26063, 'carry_speed_error': 0.093145, 'carry_speed_error_mean': 0.013334, 'slip_mm': 0.76096, 'slip_mean_mm': 0.052878}
+--------------------------------------------------------------------------------
+Resolved observation sets: 
+	 actor :  ['policy']
+	 critic :  ['policy', 'noise']
+--------------------------------------------------------------------------------
+Actor Model: D4Actor(
+  (obs_normalizer): EmpiricalNormalization()
+  (distribution): Noise()
+  (mlp): Sequential(
+    (0): MLP(
+      (0): Linear(in_features=317, out_features=512, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=512, out_features=256, bias=True)
+      (3): ELU(alpha=1.0)
+      (4): Linear(in_features=256, out_features=128, bias=True)
+    )
+    (1): ELU(alpha=1.0)
+  )
+  (head_c): Linear(in_features=128, out_features=8, bias=True)
+  (head_l): LocalHead(
+    (lin): Linear(in_features=128, out_features=9, bias=True)
+    (mlp): MLP(
+      (0): Linear(in_features=136, out_features=128, bias=True)
+      (1): ELU(alpha=1.0)
+      (2): Linear(in_features=128, out_features=9, bias=True)
+    )
+  )
+  (head_g): MLP(
+    (0): Linear(in_features=235, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=16, bias=True)
+  )
+  (head_v): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=9, bias=True)
+  )
+  (head_k): MLP(
+    (0): Linear(in_features=235, out_features=128, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+Critic Model: D4Critic(
+  (obs_normalizer): EmpiricalNormalization()
+  (mlp): MLP(
+    (0): Linear(in_features=323, out_features=512, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=512, out_features=256, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=256, out_features=128, bias=True)
+    (5): ELU(alpha=1.0)
+    (6): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (extra): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=1, bias=True)
+  )
+  (kinds): MLP(
+    (0): Linear(in_features=430, out_features=256, bias=True)
+    (1): ELU(alpha=1.0)
+    (2): Linear(in_features=256, out_features=128, bias=True)
+    (3): ELU(alpha=1.0)
+    (4): Linear(in_features=128, out_features=4, bias=True)
+  )
+)
+196608 {'true_success': 0.0, 'episode_discounted': 0.0, 'throughput': 8832.4451}
+/home/makita/test_ws-ee-fast/src/ee_trajectory_far/far_g.py:150: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  assert math.isfinite(float(loss)), 'not finite'
+393216 {'true_success': 0.9189, 'episode_discounted': 23.1127, 'groups': 165, 'kl_first': 0.0254, 'first_lr': 0.0, 'group_spread': 3.0084, 'logp_moved_since_drawing': 0.0, 'share_none': 0.3242, 'adv_none': 0.1329, 'adv_one': -0.1117, 'adv_two': 0.02, 'throughput': 7616.115}
+589824 {'true_success': 0.8574, 'episode_discounted': 21.6363, 'groups': 327, 'kl_first': 0.0272, 'first_lr': 0.0, 'group_spread': 3.021, 'logp_moved_since_drawing': 0.1464, 'share_none': 0.3123, 'adv_none': -0.0672, 'adv_one': -0.0463, 'adv_two': 0.1695, 'throughput': 7741.2094}
+786432 {'true_success': 0.8808, 'episode_discounted': 22.434, 'groups': 321, 'kl_first': 0.016, 'first_lr': 0.0, 'group_spread': 3.8278, 'logp_moved_since_drawing': 0.1216, 'share_none': 0.331, 'adv_none': 0.2425, 'adv_one': -0.0503, 'adv_two': -0.2301, 'throughput': 7771.9057}
+983040 {'true_success': 0.8678, 'episode_discounted': 22.0225, 'groups': 276, 'kl_first': 0.0281, 'first_lr': 0.0, 'group_spread': 3.0422, 'logp_moved_since_drawing': 0.1183, 'share_none': 0.3324, 'adv_none': 0.0334, 'adv_one': -0.0152, 'adv_two': -0.019, 'throughput': 7858.1228}
+1179648 {'true_success': 0.8807, 'episode_discounted': 22.7427, 'groups': 306, 'kl_first': 0.0229, 'first_lr': 0.0, 'group_spread': 2.5623, 'logp_moved_since_drawing': 0.1605, 'share_none': 0.3292, 'adv_none': 0.0596, 'adv_one': 0.0108, 'adv_two': -0.0963, 'throughput': 7759.7652}
+EVAL 1.18M policy all    {'success': 0.9727, 'depth': 0.251, 'depth_held': 0.2067, 'jerk': 166.0948, 'hold_speed': 0.3556, 'turns_back': 0.0201, 'stops': 0.0904, 'fluent': 0.873, 'from_the_side': 0.683, 'ways': 0.58, 'discounted': 22.45}
+EVAL 1.18M policy front  {'success': 0.9845, 'depth': 0.2503, 'depth_held': 0.2404, 'jerk': 155.4307, 'hold_speed': 0.3283, 'turns_back': 0.0315, 'stops': 0.1102, 'fluent': 0.8605, 'from_the_side': 1.0, 'ways': 0.519, 'discounted': 23.58}
+EVAL 1.18M policy behind {'success': 0.969, 'depth': 0.2778, 'depth_held': 0.1838, 'jerk': 178.3757, 'hold_speed': 0.3831, 'turns_back': 0.024, 'stops': 0.096, 'fluent': 0.8527, 'from_the_side': 0.136, 'ways': 0.597, 'discounted': 20.78}
+EVAL 1.18M drawn  all    {'success': 0.9727, 'depth': 0.2548, 'depth_held': 0.2076, 'jerk': 170.9792, 'hold_speed': 0.3561, 'turns_back': 0.0232, 'stops': 0.0904, 'fluent': 0.8725, 'from_the_side': 0.68, 'ways': 0.707, 'discounted': 22.0}
+EVAL 1.18M drawn  front  {'success': 0.9834, 'depth': 0.2519, 'depth_held': 0.2422, 'jerk': 158.9162, 'hold_speed': 0.326, 'turns_back': 0.0259, 'stops': 0.1115, 'fluent': 0.8594, 'from_the_side': 0.995, 'ways': 0.67, 'discounted': 23.36}
+EVAL 1.18M drawn  behind {'success': 0.9712, 'depth': 0.2834, 'depth_held': 0.1822, 'jerk': 184.0736, 'hold_speed': 0.3909, 'turns_back': 0.0262, 'stops': 0.1015, 'fluent': 0.8571, 'from_the_side': 0.168, 'ways': 0.718, 'discounted': 20.01}
+1376256 {'true_success': 0.0, 'episode_discounted': 0.0, 'throughput': 8732.1423}
+1572864 {'true_success': 0.8905, 'episode_discounted': 22.9433, 'groups': 169, 'kl_first': 0.0201, 'first_lr': 0.0001, 'group_spread': 3.2045, 'logp_moved_since_drawing': 0.0, 'share_none': 0.3314, 'adv_none': 0.055, 'adv_one': 0.1398, 'adv_two': -0.3006, 'throughput': 7754.722}
+1769472 {'true_success': 0.8636, 'episode_discounted': 22.1485, 'groups': 328, 'kl_first': 0.0281, 'first_lr': 0.0, 'group_spread': 2.6276, 'logp_moved_since_drawing': 0.137, 'share_none': 0.3639, 'adv_none': 0.0195, 'adv_one': 0.0233, 'adv_two': -0.0671, 'throughput': 7711.7671}
+1966080 {'true_success': 0.8754, 'episode_discounted': 22.8361, 'groups': 315, 'kl_first': 0.0299, 'first_lr': 0.0, 'group_spread': 2.376, 'logp_moved_since_drawing': 0.1388, 'share_none': 0.3667, 'adv_none': -0.0235, 'adv_one': -0.0104, 'adv_two': 0.0523, 'throughput': 7754.5419}
+2162688 {'true_success': 0.8719, 'episode_discounted': 21.9484, 'groups': 283, 'kl_first': 0.0144, 'first_lr': 0.0, 'group_spread': 2.7847, 'logp_moved_since_drawing': 0.1549, 'share_none': 0.3392, 'adv_none': -0.1039, 'adv_one': 0.0689, 'adv_two': 0.0274, 'throughput': 7805.0518}
+2359296 {'true_success': 0.8574, 'episode_discounted': 22.5358, 'groups': 313, 'kl_first': 0.026, 'first_lr': 0.0, 'group_spread': 2.5273, 'logp_moved_since_drawing': 0.1195, 'share_none': 0.3303, 'adv_none': -0.0924, 'adv_one': 0.0368, 'adv_two': 0.0617, 'throughput': 7665.8484}
+EVAL 2.36M policy all    {'success': 0.9668, 'depth': 0.25, 'depth_held': 0.2058, 'jerk': 166.5253, 'hold_speed': 0.353, 'turns_back': 0.0202, 'stops': 0.0747, 'fluent': 0.8828, 'from_the_side': 0.689, 'ways': 0.59, 'discounted': 22.35}
+EVAL 2.36M policy front  {'success': 0.9767, 'depth': 0.2481, 'depth_held': 0.2387, 'jerk': 155.2506, 'hold_speed': 0.3231, 'turns_back': 0.0317, 'stops': 0.1111, 'fluent': 0.8527, 'from_the_side': 1.0, 'ways': 0.527, 'discounted': 23.71}
+EVAL 2.36M policy behind {'success': 0.9767, 'depth': 0.2763, 'depth_held': 0.1803, 'jerk': 180.7944, 'hold_speed': 0.3847, 'turns_back': 0.0238, 'stops': 0.0714, 'fluent': 0.8837, 'from_the_side': 0.135, 'ways': 0.597, 'discounted': 20.31}
+EVAL 2.36M drawn  all    {'success': 0.9713, 'depth': 0.2541, 'depth_held': 0.208, 'jerk': 170.1871, 'hold_speed': 0.3543, 'turns_back': 0.0279, 'stops': 0.0905, 'fluent': 0.8658, 'from_the_side': 0.682, 'ways': 0.713, 'discounted': 22.06}
+EVAL 2.36M drawn  front  {'success': 0.9812, 'depth': 0.2521, 'depth_held': 0.2428, 'jerk': 157.8449, 'hold_speed': 0.3261, 'turns_back': 0.0305, 'stops': 0.1185, 'fluent': 0.8472, 'from_the_side': 0.994, 'ways': 0.668, 'discounted': 23.35}
+EVAL 2.36M drawn  behind {'success': 0.9734, 'depth': 0.2806, 'depth_held': 0.1825, 'jerk': 184.069, 'hold_speed': 0.3886, 'turns_back': 0.0216, 'stops': 0.0842, 'fluent': 0.876, 'from_the_side': 0.167, 'ways': 0.73, 'discounted': 20.23}
+2555904 {'true_success': 0.0, 'episode_discounted': 0.0, 'throughput': 8733.8169}
+2752512 {'true_success': 0.8677, 'episode_discounted': 22.79, 'groups': 189, 'kl_first': 0.0284, 'first_lr': 0.0, 'group_spread': 4.0565, 'logp_moved_since_drawing': 0.0, 'share_none': 0.3399, 'adv_none': -0.0371, 'adv_one': 0.037, 'adv_two': -0.0136, 'throughput': 7641.0086}
+2949120 {'true_success': 0.8719, 'episode_discounted': 22.2755, 'groups': 321, 'kl_first': 0.0296, 'first_lr': 0.0, 'group_spread': 3.218, 'logp_moved_since_drawing': 0.1714, 'share_none': 0.2878, 'adv_none': -0.1672, 'adv_one': 0.0511, 'adv_two': 0.098, 'throughput': 7650.2612}
+3145728 {'true_success': 0.8683, 'episode_discounted': 22.7039, 'groups': 297, 'kl_first': 0.0209, 'first_lr': 0.0, 'group_spread': 2.8118, 'logp_moved_since_drawing': 0.1192, 'share_none': 0.3304, 'adv_none': -0.0011, 'adv_one': 0.094, 'adv_two': -0.1697, 'throughput': 7751.4916}
+3342336 {'true_success': 0.8666, 'episode_discounted': 22.314, 'groups': 297, 'kl_first': 0.0186, 'first_lr': 0.0, 'group_spread': 2.4934, 'logp_moved_since_drawing': 0.1398, 'share_none': 0.3018, 'adv_none': -0.1023, 'adv_one': 0.0819, 'adv_two': -0.0222, 'throughput': 7746.2015}
+3538944 {'true_success': 0.8369, 'episode_discounted': 22.6524, 'groups': 308, 'kl_first': 0.0286, 'first_lr': 0.0, 'group_spread': 2.2247, 'logp_moved_since_drawing': 0.1324, 'share_none': 0.3332, 'adv_none': -0.0099, 'adv_one': -0.0223, 'adv_two': 0.0513, 'throughput': 7675.6129}
+3735552 {'true_success': 0.8576, 'episode_discounted': 22.1046, 'groups': 294, 'kl_first': 0.03, 'first_lr': 0.0, 'group_spread': 2.8159, 'logp_moved_since_drawing': 0.1907, 'share_none': 0.2938, 'adv_none': -0.0187, 'adv_one': 0.0987, 'adv_two': -0.1555, 'throughput': 7641.709}
+EVAL 3.74M policy all    {'success': 0.9727, 'depth': 0.2496, 'depth_held': 0.2085, 'jerk': 166.3886, 'hold_speed': 0.3519, 'turns_back': 0.0201, 'stops': 0.0863, 'fluent': 0.8789, 'from_the_side': 0.693, 'ways': 0.615, 'discounted': 22.55}
+EVAL 3.74M policy front  {'success': 0.9845, 'depth': 0.2506, 'depth_held': 0.2404, 'jerk': 156.1295, 'hold_speed': 0.3247, 'turns_back': 0.0236, 'stops': 0.0945, 'fluent': 0.8837, 'from_the_side': 0.992, 'ways': 0.527, 'discounted': 23.58}
+EVAL 3.74M policy behind {'success': 0.9767, 'depth': 0.2736, 'depth_held': 0.1845, 'jerk': 181.9745, 'hold_speed': 0.3821, 'turns_back': 0.0238, 'stops': 0.0952, 'fluent': 0.8682, 'from_the_side': 0.143, 'ways': 0.643, 'discounted': 20.64}
+EVAL 3.74M drawn  all    {'success': 0.9696, 'depth': 0.2521, 'depth_held': 0.2074, 'jerk': 169.936, 'hold_speed': 0.3525, 'turns_back': 0.0302, 'stops': 0.0932, 'fluent': 0.8624, 'from_the_side': 0.689, 'ways': 0.739, 'discounted': 22.15}
+EVAL 3.74M drawn  front  {'success': 0.9756, 'depth': 0.2514, 'depth_held': 0.2414, 'jerk': 157.5763, 'hold_speed': 0.3232, 'turns_back': 0.0375, 'stops': 0.1146, 'fluent': 0.845, 'from_the_side': 0.995, 'ways': 0.692, 'discounted': 23.39}
+EVAL 3.74M drawn  behind {'success': 0.9801, 'depth': 0.2766, 'depth_held': 0.1823, 'jerk': 183.631, 'hold_speed': 0.3867, 'turns_back': 0.0192, 'stops': 0.0972, 'fluent': 0.8715, 'from_the_side': 0.199, 'ways': 0.765, 'discounted': 20.38}
+3932160 {'true_success': 0.0, 'episode_discounted': 0.0, 'throughput': 8797.6762}
+4128768 {'true_success': 0.8507, 'episode_discounted': 23.3504, 'groups': 185, 'kl_first': 0.0117, 'first_lr': 0.0, 'group_spread': 2.2873, 'logp_moved_since_drawing': 0.0, 'share_none': 0.3527, 'adv_none': 0.0514, 'adv_one': 0.0027, 'adv_two': -0.0901, 'throughput': 7795.0083}
+4325376 {'true_success': 0.8758, 'episode_discounted': 22.2103, 'groups': 318, 'kl_first': 0.0299, 'first_lr': 0.0, 'group_spread': 2.9012, 'logp_moved_since_drawing': 0.0989, 'share_none': 0.296, 'adv_none': 0.0151, 'adv_one': 0.1153, 'adv_two': -0.2391, 'throughput': 7845.1548}
+4521984 {'true_success': 0.8803, 'episode_discounted': 22.3944, 'groups': 306, 'kl_first': 0.0248, 'first_lr': 0.0, 'group_spread': 3.2088, 'logp_moved_since_drawing': 0.1397, 'share_none': 0.2745, 'adv_none': -0.164, 'adv_one': 0.14, 'adv_two': -0.0966, 'throughput': 7699.4131}
+4718592 {'true_success': 0.8812, 'episode_discounted': 22.123, 'groups': 284, 'kl_first': 0.0298, 'first_lr': 0.0001, 'group_spread': 2.9804, 'logp_moved_since_drawing': 0.093, 'share_none': 0.279, 'adv_none': -0.2377, 'adv_one': 0.0696, 'adv_two': 0.1317, 'throughput': 7749.5013}
+4915200 {'true_success': 0.8685, 'episode_discounted': 22.2805, 'groups': 307, 'kl_first': 0.0289, 'first_lr': 0.0, 'group_spread': 2.8737, 'logp_moved_since_drawing': 0.2246, 'share_none': 0.2826, 'adv_none': 0.1104, 'adv_one': 0.0131, 'adv_two': -0.1641, 'throughput': 7817.1277}
+finished {"transitions": 4915200, "transitions_used": 4211407, "seconds": 901, "stopped_by": "budget", "updates_first": 21, "steps_first": 359, "updates_rest": 0, "steps_rest": 0, "actor_moved": 0.0}

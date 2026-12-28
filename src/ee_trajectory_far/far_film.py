@@ -190,7 +190,7 @@ def main():
     ap.add_argument('--episodes', type=int, default=2048)
     ap.add_argument('--scenes', nargs='*')
     ap.add_argument('--hand', help='D4 before its training (far_pre4.WAYS): via states set by hand, shown as crosses')
-    ap.add_argument('--stage7', choices=('D3G', 'D4', 'D4_forced', 'D4_hand', 'D4_one', 'D4_Q', 'D5_E1', 'D5_E2', 'D5_E3'), help='networks of far_train4 (--run name=<model.pt>): the policy as trained, or D4 made to take a way at the start, or with the way two_along set by hand (diagnosis)')
+    ap.add_argument('--stage7', choices=('D3G', 'D4', 'D4_forced', 'D4_hand', 'D4_one', 'D4_Q', 'D5_E1', 'D5_E2', 'D5_E3', 'G'), help='networks of far_train4 (--run name=<model.pt>): the policy as trained, or D4 made to take a way at the start, or with the way two_along set by hand (diagnosis)')
     ap.add_argument('--lanes', nargs='*', default=[], help='name=episode: these instead of the automatic choice')
     ap.add_argument('--set', nargs='*', default=['depart="front"'])
     a = ap.parse_args()
@@ -203,7 +203,7 @@ def main():
     if a.stage7:
         import far_train4
         import far_d5
-        c = far_d5.settings(a.episodes, 1) if a.stage7 in ('D4_Q', 'D5_E1', 'D5_E2', 'D5_E3') else far_train4.config(num_envs=a.episodes, **{k: v for k, v in far_train4.STAGE[next((s for s in (8, 9) if f'stage{s}' in str(path)), 7)].items() if k != 'num_envs'})
+        c = far_d5.settings(a.episodes, 1) if a.stage7 in ('D4_Q', 'D5_E1', 'D5_E2', 'D5_E3', 'G') else far_train4.config(num_envs=a.episodes, **{k: v for k, v in far_train4.STAGE[next((s for s in (8, 9) if f'stage{s}' in str(path)), 7)].items() if k != 'num_envs'})
     else:
         c = FE.cfg_of(label, path, {**LEVELS[a.level], 'num_envs': a.episodes, 'seed': FE.SEED, **parse_set(a.set)})
     if a.hand:
@@ -218,8 +218,8 @@ def main():
         if a.stage7:
             from far_d4 import GlobalEnv, policy4
             e = GlobalEnv(c, FE.DEV, back, record=True)
-            if a.stage7 in ('D4_Q', 'D5_E1', 'D5_E2', 'D5_E3'):
-                fn = far_d5.film_policy(e, a.stage7.replace('D5_', ''))
+            if a.stage7 in ('D4_Q', 'D5_E1', 'D5_E2', 'D5_E3', 'G'):
+                fn = __import__('far_g').film_policy(e, path) if a.stage7 == 'G' else far_d5.film_policy(e, a.stage7.replace('D5_', ''))
                 e.gen.manual_seed(FE.SEED), torch.manual_seed(0)
                 return e, fn
             net = far_train4.networks(e, c, a.stage7.split('_')[0], path, 1.)[0].actor.eval()
@@ -249,7 +249,7 @@ def main():
     print('RES', lanes, flush=True)
     out.mkdir(parents=True)
     stage, font = Stage(back), {n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', n) for n in (22, 30)}
-    log = dict(run=run_info(), policy=path or label, via_states=f'{a.hand}: set by hand (diagnosis), D4 is not trained' if a.hand else {'D4': 'chosen by the policy', 'D4_forced': 'numbers of the policy, but a way forced at the start (diagnosis)', 'D4_hand': 'set by hand (diagnosis), weights of the trained D4', 'D4_Q': 'kind by Q(s, kind) of D4', 'D5_E1': 'candidate chosen by the evaluator E1', 'D5_E2': 'candidate chosen by the evaluator E2', 'D5_E3': 'candidate chosen by the evaluator E3 (stage 11)', 'D4_one': 'one via state forced at the first decision, its numbers by the policy (diagnosis)'}.get(a.stage7), level=a.level, seed=FE.SEED, episodes=a.episodes, conditions=asdict(c), fps=round(1 / (EVERY * c.tick)), size=[W, H], speed='real time', filmed='live PhysX state, one rollout of all environments per scene; drawn afterwards: text, path, markers', scenes={})
+    log = dict(run=run_info(), policy=path or label, via_states=f'{a.hand}: set by hand (diagnosis), D4 is not trained' if a.hand else {'D4': 'chosen by the policy', 'D4_forced': 'numbers of the policy, but a way forced at the start (diagnosis)', 'D4_hand': 'set by hand (diagnosis), weights of the trained D4', 'D4_Q': 'kind by Q(s, kind) of D4', 'G': 'chosen by the policy (stage 12, far_g.py)', 'D5_E1': 'candidate chosen by the evaluator E1', 'D5_E2': 'candidate chosen by the evaluator E2', 'D5_E3': 'candidate chosen by the evaluator E3 (stage 11)', 'D4_one': 'one via state forced at the first decision, its numbers by the policy (diagnosis)'}.get(a.stage7), level=a.level, seed=FE.SEED, episodes=a.episodes, conditions=asdict(c), fps=round(1 / (EVERY * c.tick)), size=[W, H], speed='real time', filmed='live PhysX state, one rollout of all environments per scene; drawn afterwards: text, path, markers', scenes={})
     for name, i in lanes.items():
         t0 = time.time()
         env, fn = fresh()

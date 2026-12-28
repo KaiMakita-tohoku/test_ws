@@ -433,7 +433,7 @@ def train(a):
                     Q = Groups(env, first, c.gamma)
                     Q.total, Q.used = t, u
     save('model.pt')
-    same = {k: float((v.float() - before[k].float()).abs().max()) for k, v in alg.actor.state_dict().items()}
+    same = {k: float((v.float() - before[k].float()).abs().max()) for k, v in alg.actor.state_dict().items() if not k.endswith('count')}
     if not G2:
         assert max(same.values()) == 0, 'the later decisions or the 10 Hz head have moved'
     json.dump(dict(transitions=n, transitions_used=Q.used, seconds=round(time.time() - t0), stopped_by=stop, updates_first=I.updates, steps_first=I.steps, updates_rest=it if G2 else 0, steps_rest=it * c.epochs * c.minibatches if G2 else 0, actor_moved=max(same.values())), open(out / 'end.json', 'w'))
@@ -569,6 +569,11 @@ def compare(a, seconds=None):
     for k in ('gain_over_Q_of_kind', 'gain_over_E3', 'gain_best', 'as_in_stage_11', 'starts_differ'):
         print('FINAL', k, json.dumps(out[k]), flush=True)
     print('GOALS', q, json.dumps(out['goals'][q]), 'all', all(v['reached'] for v in out['goals'][q].values()), flush=True)
+
+
+def film_policy(env, path):
+    """Mean action of a model of far_g (or of D4) for far_film: 2,048 lanes."""
+    return blocks(env, [(frozen(*load(env, path)[:2]), 'mode')], {})
 
 
 def pipeline(a):
