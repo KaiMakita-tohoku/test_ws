@@ -63,7 +63,7 @@ TAIL = 10                                                                   # st
 VERDICT = ('', 'true at the end', 'true within the tail', 'never held', 'held, never passed', 'lost before the end', 'lost in the tail', 'table contact')
 
 
-def rollout(env, fn, keep_frames=False):
+def rollout(env, fn, keep_frames=False, stop=10 ** 9):
     """First episode of every lane. The proxies (no simulator truth) end an episode as in the training. After a success of the proxies the same policy goes on
     for TAIL steps so that the strict criterion (truly passed, then held for pass_time) can finish: the proxies need the passage slightly deeper inside the
     disc, or see it slightly earlier. The object has to be past the exit when the proxies end the episode and must not be lost until then. All
@@ -77,7 +77,7 @@ def rollout(env, fn, keep_frames=False):
     G2, pw = {.995: torch.zeros(N, device=dev), .998: torch.zeros(N, device=dev)}, lambda g, k: g ** k      # the same rewards under both discount factors
     init, done, K, disc, d_r, tr, rec, vs = env.start_info(), torch.zeros(N, dtype=torch.bool, device=dev), {}, torch.zeros(N, device=dev), {}, [], [], []
     left, intact, late, peak = torch.zeros(N, dtype=torch.long, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, dtype=torch.bool, device=dev), torch.zeros(N, device=dev)
-    for k in range(env.cfg.max_steps + TAIL):
+    for k in range(min(env.cfg.max_steps + TAIL, stop)):                    # stop: what has not ended by then has no result and is no success
         r, te, _, info = env.step_plan(fn(env))
         for f in info['frames'] if bool((left > 0).any()) else []:
             peak = torch.maximum(peak, f['contact'] * (left > 0))

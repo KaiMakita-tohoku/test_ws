@@ -48,7 +48,8 @@ def tiled(n):
         def reset(self, m):
             super().reset(m)
             if self.cfg.noise_tau > 0:
-                self.eps = self.eps[:self.N // n].repeat(n, 1, 1)
+                b0 = m & m[:self.N // n].repeat(n)                          # only lanes that begin now, together with their lane in block 0 (until stage 12 all lanes were overwritten at every call, running ones too)
+                self.eps = torch.where(b0[:, None, None], self.eps[:self.N // n].repeat(n, 1, 1), self.eps)
     return Tiled
 
 

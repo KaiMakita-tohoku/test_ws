@@ -1,0 +1,97 @@
+{
+ "run": {
+  "commit": "896c5c8afb3534d678912e3ce16d5dfb515e503f",
+  "uncommitted_code": true,
+  "command": "far_flow.py wide",
+  "time": "2026-12-28 16:03:36"
+ },
+ "starts": 256,
+ "transitions": 1335296,
+ "seconds": 250,
+ "drawn": {
+  "G2": {
+   "success": 0.977,
+   "fluent": 0.898,
+   "depth": 0.2756,
+   "below_20": 0.2065,
+   "out_of_reach": 0.019,
+   "given_up_before_passing": 0.753,
+   "passed": 0.228
+  },
+  "wide": {
+   "success": 0.953,
+   "fluent": 0.864,
+   "depth": 0.2881,
+   "below_20": 0.1665,
+   "out_of_reach": 0.047,
+   "given_up_before_passing": 0.844,
+   "passed": 0.109
+  }
+ },
+ "found": {
+  "G2": {
+   "20 cm": {
+    "starts_with_one": 0.359,
+    "confirmed_in_other_lanes": 0.348,
+    "repeats_that_hold": [
+     0.952,
+     0.935
+    ]
+   },
+   "23 cm": {
+    "starts_with_one": 0.508,
+    "confirmed_in_other_lanes": 0.484,
+    "repeats_that_hold": [
+     0.949,
+     0.942
+    ]
+   },
+   "best_again": {
+    "depth_max": 0.241,
+    "depth_in": 0.218,
+    "depth_held": 0.191,
+    "jerk_int": 176.653,
+    "v_at_hold": 0.34,
+    "v_flow": 0.172,
+    "move_in": 128.793,
+    "side_ir": 124.659,
+    "discounted": 22.013,
+    "time": 7.309
+   },
+   "best_again_fluent": 0.97
+  },
+  "wide": {
+   "20 cm": {
+    "starts_with_one": 0.395,
+    "confirmed_in_other_lanes": 0.363,
+    "repeats_that_hold": [
+     0.87,
+     0.884
+    ]
+   },
+   "23 cm": {
+    "starts_with_one": 0.531,
+    "confirmed_in_other_lanes": 0.504,
+    "repeats_that_hold": [
+     0.908,
+     0.911
+    ]
+   },
+   "best_again": {
+    "depth_max": 0.234,
+    "depth_in": 0.208,
+    "depth_held": 0.195,
+    "jerk_int": 173.113,
+    "v_at_hold": 0.332,
+    "v_flow": 0.161,
+    "move_in": 114.25,
+    "side_ir": 110.594,
+    "discounted": 22.05,
+    "time": 7.803
+   },
+   "best_again_fluent": 0.941
+  }
+ },
+ "rule": "the first decision is learned with wide draws if they give a confirmed way of at most 20 cm in 10 % of the starts or more, and in more of them than the ways of G2 (fixed before the measurement)",
+ "learn_first": true
+}

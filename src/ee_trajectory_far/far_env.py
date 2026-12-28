@@ -390,6 +390,9 @@ class FarEnv:
         o = torch.zeros(self.N, device=self.device) if o is None else o
         self.S[k] = torch.maximum(o, x) if mode == 'max' else o + x
 
+    def _tick(self, p, now_ir, got):
+        """Every 0.01 s, nothing here (far_flow: speed kept through the grasp)."""
+
     def step_plan(self, plan):
         """Executes the first 0.1 s of a plan. -> reward, terminated (time over included), truncated (never), info. No reset."""
         c, s, m, b, N, dt, dev = self.cfg, self.scene, self.map, self.back, self.N, self.cfg.tick, self.device
@@ -455,6 +458,7 @@ class FarEnv:
             parts['jerk'] -= f * c.w_jerk * (J[:, k, :3] / c.j_ref).square().sum(-1) * dt
             parts['jerk_yaw'] -= f * c.w_jerk_yaw * (J[:, k, 3] / c.j_lim[2]).square() * dt
             parts['time'] -= f * c.w_time * dt
+            self._tick(p, now_ir, got)
             # simulator truth: evaluation only
             hold = b.held()
             self.max_contact = torch.maximum(self.max_contact, b.contact_max * f)
