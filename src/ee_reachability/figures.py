@@ -156,8 +156,36 @@ def paths():
     save(fig, 'paths')
 
 
+def flowing():
+    """Main measure per policy, quality of the evaluators, where the whole body is lost."""
+    import torch
+    R, S = json.load(open(HERE / 'results/flowing.json'))['first_96_starts'], json.load(open(HERE / 'results/sections.json'))
+    E = L('evaluator')
+    fig, a = plt.subplots(1, 3, figsize=(18, 5))
+    n = list(R)
+    x = np.arange(len(n))
+    for i, (k, c, l) in enumerate((('ee_flowing', '#c9c6c0', 'EE alone: grasped without stopping or turning back'), ('whole_body_and_ee_flowing', '#8fd0b8', '+ whole body found'), ('MAIN_and_base_rolls', C['C2'], '+ base keeps rolling (lower bound)'))):
+        a[0].bar_label(a[0].bar(x + .28 * (i - 1), [100 * R[q][k] for q in n], .26, color=c, label=l), fmt='%.0f', fontsize=8)
+    a[0].set_xticks(x, n), a[0].set_ylim(0, 135), a[0].legend(frameon=False, loc='upper left', fontsize=8), a[0].set_title('same 96 starts, share of the episodes [%]')
+    y = E['y']
+    from evaluator import auc
+    for (q, l), c in zip((('F0', 'F0 depth only'), ('F1_light', 'F1 static, light network'), ('F2_sampled', 'F2 joined over time')), ('#8a8a8a', '#2a78d6', C['C2'])):
+        s = E['scores'][q]
+        o = s.argsort(descending=True)
+        a[1].plot(100 * (~y[o]).cumsum(0) / (~y).sum(), 100 * y[o].cumsum(0) / y.sum(), lw=2, color=c, label=f'{l}: AUC {auc(s, y):.2f}')
+    a[1].set(title='does it recognise motions with a whole body? (1,666)', xlabel='said possible, but none found [% of not found]', ylabel='recognised [% of found]'), a[1].legend(frameon=False, loc='lower right')
+    k = ('only_the_way_out_fails', 'grasp_itself_fails')
+    w = ('only the\nway in', 'only the\nway out', 'both', 'neither alone,\nonly together')
+    for i, p in enumerate(('R3', 'D4')):
+        c = S[p]['cuts']
+        v = [100 * c[q] for q in ('only_the_way_in_fails', 'only_the_way_out_fails', 'both_fail', 'both_halves_but_not_together')]
+        a[2].bar_label(a[2].bar(np.arange(4) + .36 * (i - .5), v, .34, color=('#2a78d6', '#eb6834')[i], label=f"{p} ({S[p]['misses']} motions)"), fmt='%.0f', fontsize=8)
+    a[2].set_xticks(np.arange(4), w), a[2].legend(frameon=False), a[2].set_title('motions without a whole body: which piece fails [%]')
+    save(fig, 'flowing')
+
+
 if __name__ == '__main__':
     import sys
-    for f in (workspace, tables, speed, paths):
+    for f in (workspace, tables, speed, paths, flowing):
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
             f()

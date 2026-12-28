@@ -1,0 +1,568 @@
+{
+ "R3": {
+  "misses": 82,
+  "contact_seconds": {
+   "far": 0.01,
+   "prepare": 0.21,
+   "closing": 0.08,
+   "lift": 0.19,
+   "leave": 0.4
+  },
+  "share_of_misses_in_contact": {
+   "far": 0.02,
+   "prepare": 0.38,
+   "closing": 0.35,
+   "lift": 0.61,
+   "leave": 0.79
+  },
+  "part": {
+   "far": {
+    "base": 0.02
+   },
+   "prepare": {
+    "base": 0.32,
+    "lidar": 0.04,
+    "slides": 0.1,
+    "shoulder": 0.05,
+    "upper_arm": 0.3,
+    "elbow": 0.04,
+    "wrist": 0.04,
+    "forearm": 0.05
+   },
+   "closing": {
+    "base": 0.16,
+    "slides": 0.04,
+    "shoulder": 0.01,
+    "upper_arm": 0.32,
+    "elbow": 0.05,
+    "wrist": 0.05,
+    "forearm": 0.02
+   },
+   "lift": {
+    "base": 0.35,
+    "lidar": 0.01,
+    "slides": 0.07,
+    "shoulder": 0.05,
+    "upper_arm": 0.44,
+    "elbow": 0.1,
+    "wrist": 0.06,
+    "forearm": 0.05
+   },
+   "leave": {
+    "base": 0.65,
+    "lidar": 0.1,
+    "slides": 0.22,
+    "shoulder": 0.23,
+    "upper_arm": 0.72,
+    "elbow": 0.17,
+    "wrist": 0.06,
+    "forearm": 0.04
+   }
+  },
+  "face": {
+   "far": {
+    "top": 0.0,
+    "side": 0.0,
+    "underside": 0.0,
+    "leg": 1.0
+   },
+   "prepare": {
+    "top": 0.29,
+    "side": 0.05,
+    "underside": 0.26,
+    "leg": 0.41
+   },
+   "closing": {
+    "top": 0.36,
+    "side": 0.06,
+    "underside": 0.32,
+    "leg": 0.26
+   },
+   "lift": {
+    "top": 0.32,
+    "side": 0.04,
+    "underside": 0.33,
+    "leg": 0.32
+   },
+   "leave": {
+    "top": 0.27,
+    "side": 0.05,
+    "underside": 0.24,
+    "leg": 0.44
+   }
+  },
+  "cuts": {
+   "up_to_the_hold": 0.61,
+   "from_the_beam_on": 0.195,
+   "one_second_around": 0.634,
+   "both_halves_but_not_together": 0.134,
+   "only_the_way_in_fails": 0.061,
+   "only_the_way_out_fails": 0.476,
+   "both_fail": 0.329,
+   "grasp_itself_fails": 0.366
+  },
+  "lanes": {
+   "104": {
+    "up_to_the_hold": true,
+    "from_the_beam_on": false,
+    "one_second_around": true
+   },
+   "993": {
+    "up_to_the_hold": false,
+    "from_the_beam_on": false,
+    "one_second_around": false
+   }
+  },
+  "examples": {
+   "833": {
+    "found": true,
+    "yaw_side": 87,
+    "depth_cm": 16.2,
+    "v_hold": 0.47,
+    "turn": 17.1,
+    "sections": {
+     "far": {
+      "seconds": 3.64,
+      "smallest_distance_mm": {}
+     },
+     "prepare": {
+      "seconds": 1.18,
+      "smallest_distance_mm": {
+       "forearm": 19,
+       "gripper": 12
+      }
+     },
+     "closing": {
+      "seconds": 0.26,
+      "smallest_distance_mm": {
+       "forearm": 22,
+       "gripper": 16
+      }
+     },
+     "lift": {
+      "seconds": 0.5,
+      "smallest_distance_mm": {
+       "forearm": 24,
+       "gripper": 18
+      }
+     },
+     "leave": {
+      "seconds": 2.06,
+      "smallest_distance_mm": {}
+     }
+    }
+   },
+   "104": {
+    "found": false,
+    "yaw_side": 72,
+    "depth_cm": 14.2,
+    "v_hold": 0.41,
+    "turn": 7.7,
+    "sections": {
+     "far": {
+      "seconds": 1.38,
+      "smallest_distance_mm": {}
+     },
+     "prepare": {
+      "seconds": 1.2,
+      "smallest_distance_mm": {
+       "slides": 20,
+       "forearm": 25,
+       "gripper": 17
+      }
+     },
+     "closing": {
+      "seconds": 0.26,
+      "smallest_distance_mm": {
+       "slides": 2,
+       "forearm": 25,
+       "gripper": 19
+      }
+     },
+     "lift": {
+      "seconds": 0.5,
+      "smallest_distance_mm": {
+       "base": 2,
+       "slides": 8,
+       "forearm": 28,
+       "gripper": 22
+      }
+     },
+     "leave": {
+      "seconds": 3.32,
+      "smallest_distance_mm": {
+       "base": -19,
+       "slides": -15,
+       "upper_arm": -21,
+       "elbow": 6,
+       "wrist": 18
+      }
+     }
+    }
+   },
+   "993": {
+    "found": false,
+    "yaw_side": 99,
+    "depth_cm": 42.8,
+    "v_hold": 0.08,
+    "turn": NaN,
+    "sections": {
+     "far": {
+      "seconds": 1.48,
+      "smallest_distance_mm": {
+       "base": -19,
+       "slides": 15,
+       "upper_arm": 6,
+       "elbow": 28,
+       "forearm": 19,
+       "gripper": 15
+      }
+     },
+     "prepare": {
+      "seconds": 1.24,
+      "smallest_distance_mm": {
+       "base": -19,
+       "slides": 15,
+       "shoulder": -19,
+       "upper_arm": -20,
+       "elbow": 19,
+       "wrist": 20,
+       "forearm": 16,
+       "gripper": 12
+      }
+     },
+     "closing": {
+      "seconds": 0.22,
+      "smallest_distance_mm": {
+       "base": -20,
+       "lidar": 2,
+       "shoulder": 10,
+       "upper_arm": -19,
+       "elbow": 13,
+       "wrist": 19,
+       "forearm": 16,
+       "gripper": 11
+      }
+     },
+     "lift": {
+      "seconds": 0.5,
+      "smallest_distance_mm": {
+       "base": 8,
+       "lidar": 13,
+       "upper_arm": -6,
+       "elbow": 15,
+       "wrist": 16,
+       "forearm": 20,
+       "gripper": 14
+      }
+     },
+     "leave": {
+      "seconds": 2.8,
+      "smallest_distance_mm": {
+       "base": 6,
+       "slides": 9,
+       "wrist": 12,
+       "forearm": 25
+      }
+     }
+    }
+   }
+  }
+ },
+ "D4": {
+  "misses": 95,
+  "contact_seconds": {
+   "far": 0.02,
+   "prepare": 0.25,
+   "closing": 0.08,
+   "lift": 0.21,
+   "leave": 0.46
+  },
+  "share_of_misses_in_contact": {
+   "far": 0.05,
+   "prepare": 0.47,
+   "closing": 0.39,
+   "lift": 0.61,
+   "leave": 0.81
+  },
+  "part": {
+   "far": {
+    "base": 0.04,
+    "slides": 0.04
+   },
+   "prepare": {
+    "base": 0.41,
+    "lidar": 0.07,
+    "slides": 0.15,
+    "shoulder": 0.12,
+    "upper_arm": 0.35,
+    "elbow": 0.08,
+    "wrist": 0.05,
+    "forearm": 0.05,
+    "gripper": 0.01
+   },
+   "closing": {
+    "base": 0.16,
+    "slides": 0.01,
+    "shoulder": 0.04,
+    "upper_arm": 0.35,
+    "elbow": 0.04,
+    "wrist": 0.04,
+    "forearm": 0.03
+   },
+   "lift": {
+    "base": 0.41,
+    "lidar": 0.04,
+    "slides": 0.08,
+    "shoulder": 0.11,
+    "upper_arm": 0.49,
+    "elbow": 0.11,
+    "wrist": 0.05,
+    "forearm": 0.04
+   },
+   "leave": {
+    "base": 0.69,
+    "lidar": 0.09,
+    "slides": 0.34,
+    "shoulder": 0.28,
+    "upper_arm": 0.72,
+    "elbow": 0.08,
+    "wrist": 0.06,
+    "forearm": 0.03
+   }
+  },
+  "face": {
+   "far": {
+    "top": 0.0,
+    "side": 0.0,
+    "underside": 0.0,
+    "leg": 1.0
+   },
+   "prepare": {
+    "top": 0.25,
+    "side": 0.05,
+    "underside": 0.23,
+    "leg": 0.47
+   },
+   "closing": {
+    "top": 0.36,
+    "side": 0.04,
+    "underside": 0.34,
+    "leg": 0.26
+   },
+   "lift": {
+    "top": 0.3,
+    "side": 0.03,
+    "underside": 0.31,
+    "leg": 0.36
+   },
+   "leave": {
+    "top": 0.24,
+    "side": 0.05,
+    "underside": 0.24,
+    "leg": 0.47
+   }
+  },
+  "cuts": {
+   "up_to_the_hold": 0.568,
+   "from_the_beam_on": 0.137,
+   "one_second_around": 0.505,
+   "both_halves_but_not_together": 0.063,
+   "only_the_way_in_fails": 0.074,
+   "only_the_way_out_fails": 0.505,
+   "both_fail": 0.358,
+   "grasp_itself_fails": 0.495
+  }
+ },
+ "D3G": {
+  "misses": 113,
+  "contact_seconds": {
+   "far": 0.01,
+   "prepare": 0.28,
+   "closing": 0.1,
+   "lift": 0.26,
+   "leave": 0.42
+  },
+  "share_of_misses_in_contact": {
+   "far": 0.04,
+   "prepare": 0.56,
+   "closing": 0.48,
+   "lift": 0.67,
+   "leave": 0.81
+  },
+  "part": {
+   "far": {
+    "base": 0.04,
+    "slides": 0.01,
+    "shoulder": 0.01,
+    "upper_arm": 0.01
+   },
+   "prepare": {
+    "base": 0.42,
+    "lidar": 0.06,
+    "slides": 0.19,
+    "shoulder": 0.1,
+    "upper_arm": 0.47,
+    "elbow": 0.05,
+    "wrist": 0.03,
+    "forearm": 0.01
+   },
+   "closing": {
+    "base": 0.25,
+    "lidar": 0.03,
+    "slides": 0.04,
+    "shoulder": 0.04,
+    "upper_arm": 0.42,
+    "elbow": 0.03,
+    "wrist": 0.04,
+    "forearm": 0.03
+   },
+   "lift": {
+    "base": 0.49,
+    "lidar": 0.03,
+    "slides": 0.08,
+    "shoulder": 0.12,
+    "upper_arm": 0.52,
+    "elbow": 0.06,
+    "wrist": 0.04,
+    "forearm": 0.03
+   },
+   "leave": {
+    "base": 0.67,
+    "lidar": 0.11,
+    "slides": 0.27,
+    "shoulder": 0.24,
+    "upper_arm": 0.7,
+    "elbow": 0.1,
+    "wrist": 0.05,
+    "forearm": 0.01
+   }
+  },
+  "face": {
+   "far": {
+    "top": 0.05,
+    "side": 0.03,
+    "underside": 0.11,
+    "leg": 0.81
+   },
+   "prepare": {
+    "top": 0.24,
+    "side": 0.06,
+    "underside": 0.21,
+    "leg": 0.49
+   },
+   "closing": {
+    "top": 0.35,
+    "side": 0.05,
+    "underside": 0.3,
+    "leg": 0.3
+   },
+   "lift": {
+    "top": 0.29,
+    "side": 0.04,
+    "underside": 0.28,
+    "leg": 0.39
+   },
+   "leave": {
+    "top": 0.25,
+    "side": 0.04,
+    "underside": 0.24,
+    "leg": 0.47
+   }
+  }
+ },
+ "E3": {
+  "misses": 89,
+  "contact_seconds": {
+   "far": 0.01,
+   "prepare": 0.17,
+   "closing": 0.06,
+   "lift": 0.18,
+   "leave": 0.42
+  },
+  "share_of_misses_in_contact": {
+   "far": 0.03,
+   "prepare": 0.37,
+   "closing": 0.31,
+   "lift": 0.57,
+   "leave": 0.78
+  },
+  "part": {
+   "far": {
+    "base": 0.02,
+    "slides": 0.01,
+    "upper_arm": 0.01
+   },
+   "prepare": {
+    "base": 0.3,
+    "lidar": 0.04,
+    "slides": 0.09,
+    "shoulder": 0.06,
+    "upper_arm": 0.29,
+    "elbow": 0.06,
+    "wrist": 0.04,
+    "forearm": 0.02
+   },
+   "closing": {
+    "base": 0.18,
+    "slides": 0.01,
+    "shoulder": 0.01,
+    "upper_arm": 0.24,
+    "elbow": 0.03,
+    "wrist": 0.03,
+    "forearm": 0.03
+   },
+   "lift": {
+    "base": 0.34,
+    "slides": 0.06,
+    "shoulder": 0.06,
+    "upper_arm": 0.48,
+    "elbow": 0.1,
+    "wrist": 0.07,
+    "forearm": 0.06
+   },
+   "leave": {
+    "base": 0.63,
+    "lidar": 0.11,
+    "slides": 0.28,
+    "shoulder": 0.24,
+    "upper_arm": 0.71,
+    "elbow": 0.15,
+    "wrist": 0.06,
+    "forearm": 0.02
+   }
+  },
+  "face": {
+   "far": {
+    "top": 0.04,
+    "side": 0.02,
+    "underside": 0.04,
+    "leg": 0.9
+   },
+   "prepare": {
+    "top": 0.22,
+    "side": 0.06,
+    "underside": 0.19,
+    "leg": 0.53
+   },
+   "closing": {
+    "top": 0.39,
+    "side": 0.07,
+    "underside": 0.25,
+    "leg": 0.28
+   },
+   "lift": {
+    "top": 0.36,
+    "side": 0.07,
+    "underside": 0.27,
+    "leg": 0.3
+   },
+   "leave": {
+    "top": 0.26,
+    "side": 0.05,
+    "underside": 0.24,
+    "leg": 0.45
+   }
+  }
+ }
+}
