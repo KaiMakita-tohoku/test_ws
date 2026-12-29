@@ -1,0 +1,224 @@
+{
+ "run": {
+  "commit": "942259cafd4d7bc0ee8d6b022e94cdd37e554976",
+  "uncommitted_code": false,
+  "command": "far_eighteen.py signal",
+  "time": "2026-12-29 19:35:04"
+ },
+ "rule": "RULE for `signal`, fixed before its figures were seen. R3 with the noise of the training, critic trained for 4 rollouts, 3 rollouts measured, nothing kept. Outputs of the leaving: direction and speed of the candidate, steps before the beam whose plan runs through the candidate.\n (a) probabilities: |log ratio| before the first step of an update below 0.01 (local and global)\n (b) signal: gradient of the PPO objective for these two outputs (last layer) estimated on two halves of the starts: cosine above that of shuffled advantages (95 %) in S3a-1, and larger than in the structure S1b\n (c) state: the remaining time of the leaving plan can be read from the observation, R2 at least 0.9 on starts left out (linear). If not, it is put into the input `eta` (0 after the hold until now)\n (d) corrections: with the noise of the training the leaving plan ends at most 6 cm from the end planned before the hold (95 %) and its direction changes by at most 10 deg (median)\n (e) outputs without effect are known, step by step (reported); the loop runs",
+ "structures": {
+  "S1b": {
+   "samples": 455649,
+   "log_ratio_before_the_update": {
+    "local": 0.0,
+    "of_global": 9.5367431640625e-07
+   },
+   "value_explained": [
+    0.906,
+    0.758,
+    0.827,
+    0.892,
+    0.922,
+    0.861,
+    0.898
+   ],
+   "deviation_of_the_outputs": {
+    "direction_deg": 30.7,
+    "speed_share_of_v_max": 0.141
+   },
+   "steps_with_a_plan_through_a_candidate": 38102,
+   "of_these_direction_given_by_the_first_decision": 0.208,
+   "last_plans_before_the_beam": 4352,
+   "cosine_of_two_halves": {
+    "direction, all plans through a candidate": {
+     "n": 30186,
+     "cosine": -0.513,
+     "shuffled_95": 0.747,
+     "correlation_of_reward_and_size": 0.7159
+    },
+    "speed, all plans through a candidate": {
+     "n": 38102,
+     "cosine": -0.25,
+     "shuffled_95": 0.564,
+     "correlation_of_reward_and_size": 0.7301
+    },
+    "grasp_yaw, all plans through a candidate": {
+     "n": 30186,
+     "cosine": 0.889,
+     "shuffled_95": 0.887,
+     "correlation_of_reward_and_size": 0.6072
+    },
+    "entry_speed, all plans through a candidate": {
+     "n": 38102,
+     "cosine": 0.919,
+     "shuffled_95": 0.917,
+     "correlation_of_reward_and_size": 0.7197
+    },
+    "direction, the plan that meets the beam": {
+     "n": 3545,
+     "cosine": 0.206,
+     "shuffled_95": 0.574,
+     "correlation_of_reward_and_size": 1.0335
+    },
+    "speed, the plan that meets the beam": {
+     "n": 4352,
+     "cosine": 0.091,
+     "shuffled_95": 0.369,
+     "correlation_of_reward_and_size": 0.9796
+    },
+    "grasp_yaw, the plan that meets the beam": {
+     "n": 3545,
+     "cosine": 0.008,
+     "shuffled_95": 0.346,
+     "correlation_of_reward_and_size": 0.9964
+    },
+    "entry_speed, the plan that meets the beam": {
+     "n": 4352,
+     "cosine": 0.308,
+     "shuffled_95": 0.395,
+     "correlation_of_reward_and_size": 1.0566
+    }
+   },
+   "phases": {
+    "before the beam, plan through the candidate": {
+     "share": 0.0836,
+     "size_of_the_advantage": 1.16
+    },
+    "before the beam, via state": {
+     "share": 0.3396,
+     "size_of_the_advantage": 0.445
+    },
+    "closing": {
+     "share": 0.0238,
+     "size_of_the_advantage": 1.079
+    }
+   }
+  },
+  "S3a1": {
+   "samples": 442459,
+   "log_ratio_before_the_update": {
+    "local": 0.0,
+    "of_global": 9.5367431640625e-07
+   },
+   "value_explained": [
+    0.903,
+    0.727,
+    0.802,
+    0.858,
+    0.931,
+    0.892,
+    0.871
+   ],
+   "deviation_of_the_outputs": {
+    "direction_deg": 30.7,
+    "speed_share_of_v_max": 0.141
+   },
+   "steps_with_a_plan_through_a_candidate": 33139,
+   "of_these_direction_given_by_the_first_decision": 0.202,
+   "last_plans_before_the_beam": 3777,
+   "cosine_of_two_halves": {
+    "direction, all plans through a candidate": {
+     "n": 26446,
+     "cosine": 0.002,
+     "shuffled_95": 0.621,
+     "correlation_of_reward_and_size": 0.4926
+    },
+    "speed, all plans through a candidate": {
+     "n": 33139,
+     "cosine": -0.562,
+     "shuffled_95": 0.736,
+     "correlation_of_reward_and_size": 0.4978
+    },
+    "grasp_yaw, all plans through a candidate": {
+     "n": 26446,
+     "cosine": 0.796,
+     "shuffled_95": 0.644,
+     "correlation_of_reward_and_size": 0.3942
+    },
+    "entry_speed, all plans through a candidate": {
+     "n": 33139,
+     "cosine": 0.896,
+     "shuffled_95": 0.853,
+     "correlation_of_reward_and_size": 0.4884
+    },
+    "direction, the plan that meets the beam": {
+     "n": 3106,
+     "cosine": 0.224,
+     "shuffled_95": 0.532,
+     "correlation_of_reward_and_size": 0.451
+    },
+    "speed, the plan that meets the beam": {
+     "n": 3777,
+     "cosine": -0.071,
+     "shuffled_95": 0.57,
+     "correlation_of_reward_and_size": 0.3285
+    },
+    "grasp_yaw, the plan that meets the beam": {
+     "n": 3106,
+     "cosine": -0.35,
+     "shuffled_95": 0.728,
+     "correlation_of_reward_and_size": 0.3392
+    },
+    "entry_speed, the plan that meets the beam": {
+     "n": 3777,
+     "cosine": 0.254,
+     "shuffled_95": 0.563,
+     "correlation_of_reward_and_size": 0.3322
+    }
+   },
+   "remaining_time_from_the_observation": {
+    "steps": 29382,
+    "r2": 0.9038,
+    "rmse_s": 0.0907
+   },
+   "value_explained_on_the_leaving_plan": 0.659,
+   "corrections": {
+    "end_moved_cm": [
+     1.25,
+     4.56
+    ],
+    "direction_deg": [
+     1.7,
+     6.81
+    ]
+   },
+   "given_up": {
+    "object or drive": 4,
+    "limits": 0,
+    "end of the plan": 3151
+   },
+   "steps_on_the_leaving_plan_share": 0.0664,
+   "of_these_corrected": 0.758,
+   "phases": {
+    "before the beam, plan through the candidate": {
+     "share": 0.0749,
+     "size_of_the_advantage": 1.079
+    },
+    "before the beam, via state": {
+     "share": 0.3228,
+     "size_of_the_advantage": 0.451
+    },
+    "closing": {
+     "share": 0.0208,
+     "size_of_the_advantage": 1.115
+    },
+    "leaving plan, corrected": {
+     "share": 0.0503,
+     "size_of_the_advantage": 1.303
+    },
+    "leaving plan, last 0.3 s or limits": {
+     "share": 0.0161,
+     "size_of_the_advantage": 1.002
+    }
+   }
+  }
+ },
+ "verdict": {
+  "a probabilities": true,
+  "b signal, direction": false,
+  "b signal, speed": false,
+  "c remaining time": true,
+  "d corrections": true
+ },
+ "passed": false
+}

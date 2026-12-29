@@ -36,6 +36,11 @@ Success, whole body and contacts are reported, not judged: the policy has never 
 RULE for `signal`, fixed before its figures were seen. R3 with the noise of the training, critic trained for 4 rollouts, 3 rollouts measured, nothing kept. Outputs of the leaving: direction and speed of the candidate, steps before the beam whose plan runs through the candidate.
  (a) probabilities: |log ratio| before the first step of an update below 0.01 (local and global)
  (b) signal: gradient of the PPO objective for these two outputs (last layer) estimated on two halves of the starts: cosine above that of shuffled advantages (95 %) in S3a-1, and larger than in the structure S1b
+ (b) FAILED in the first run (signal_1.json), and could not tell: the features are nearly one direction, so that only a turn common to all states is seen; the same test did not see the grasp yaw of the plan that meets the beam
+     either (needed as a control). Replaced, before the new figures were seen, by (b2); six rollouts instead of three; (a), (c), (d) unchanged:
+ (b2) dC: cost of F1 of the leaving section of the candidate as drawn, minus that with the mean direction (or speed) and everything else as drawn. Slope of the advantage of PPO [points] on -10 dC [points], for the plan that meets the
+     beam (it is the one that is executed), errors with the starts as units: above 0 by two standard errors in S3a-1 for direction and for speed, and above the slope in the structure S1b by two standard errors. Control: 0 within
+     three standard errors where the direction is given by the first decision and this output has no effect
  (c) state: the remaining time of the leaving plan can be read from the observation, R2 at least 0.9 on starts left out (linear). If not, it is put into the input `eta` (0 after the hold until now)
  (d) corrections: with the noise of the training the leaving plan ends at most 6 cm from the end planned before the hold (95 %) and its direction changes by at most 10 deg (median)
  (e) outputs without effect are known, step by step (reported); the loop runs"""
@@ -230,6 +235,30 @@ def cosine(z, h, group, n=200):
     return float(torch.stack(c).mean())
 
 
+def cost_of(env, a, change=None):
+    """Points of F1 (10 x seconds) of the leaving section of the candidate drawn; change: (output, values) put in its place."""
+    from far_env import decode_candidate
+    from trajectory import poly
+    a = a.clone()
+    if change is not None:
+        a[:, change[0]] = change[1]
+    q, z, s, r = decode_candidate(env.cfg, a[:, 9:16], env.ref[0][:, 3], env.scene), torch.zeros(env.N, device=DEV), env.scene, lambda x: x.repeat_interleave(20, 0)
+    vec = lambda v, h: torch.stack((v * torch.cos(h), v * torch.sin(h), z, z), -1)
+    p1, v1, v2, T = q[:, :4], vec(q[:, 4], q[:, 3]), vec(q[:, 6], q[:, 5]), z + env.cfg.c_exit_time
+    p2 = p1 + (v1 + v2) / 2 * T[:, None] + torch.stack((z, z, env.cfg.c_lift * (a[:, 11].clamp(-1, 1) + 1) / 2, z), -1)
+    P = poly(quintic(p1, v1, 0 * v1, p2, v2, 0 * v1, T), (.05 * torch.arange(1, 21, device=DEV))[None].expand(env.N, 20))[0].reshape(-1, 4)
+    f = env.f1(rot2(-r(s['tyaw']), P[:, :2] - r(s['centre'])), P[:, 3] - r(s['tyaw']), P[:, 2], r(2 * s['half']), r(s['top']))
+    return X.WEIGHT * .05 * ((X.TAU - f) / X.TAU).clamp_min(0).square().view(env.N, 20).sum(1)
+
+
+def slope(y, x, start):
+    """Slope of y on x with its error, starts as units."""
+    x, y = x - x.mean(), y - y.mean()
+    b = (x * y).sum() / x.square().sum().clamp_min(1e-9)
+    u = torch.zeros(int(start.max()) + 1, device=x.device).index_add_(0, start, x * (y - b * x))
+    return [round(float(b), 4), round(float(u.square().sum().sqrt() / x.square().sum().clamp_min(1e-9)), 4)]
+
+
 def signal(_):
     import json
     c = X.settings(0)
@@ -242,16 +271,18 @@ def signal(_):
         with torch.inference_mode():
             G_ = W.Half(env, A, B, c.gamma, c.rollout)
         keep, info0 = [], []
-        for it in range(7):
+        for it in range(10):
             extra = []
             with torch.inference_mode():
                 for _ in range(c.rollout):
                     before = env.grip.state.clone()
                     act = L.act_with(env, env.get_observations(), G_)
                     h = L.actor.h.clone()
+                    mean, own = L.actor.output_distribution_params[0], cost_of(env, act)
+                    dC = {f'd{j}': own - cost_of(env, act, (j, mean[:, j])) for j in (14, 15)}
                     pl = env.make_plan(act)
                     lv = getattr(env, 'leave_on', env.commit & False).clone()
-                    x = dict(h=h, state=before, commit=env.commit.clone(), way=env.way.clone() & (before == 0) & ~env.was_held, via=env.via_used.clone(), leave=lv, small=getattr(env, 'corrected_leave', lv & False).clone(), left=getattr(env, 'leave_T', env.t * 0).clone(), start=torch.arange(env.N, device=DEV) % G_.n, gave=getattr(env, 'gave', before * 0).clone(), ir=env.first_ir >= 0)
+                    x = dict(h=h, state=before, commit=env.commit.clone(), way=env.way.clone() & (before == 0) & ~env.was_held, via=env.via_used.clone(), leave=lv, small=getattr(env, 'corrected_leave', lv & False).clone(), left=getattr(env, 'leave_T', env.t * 0).clone(), start=torch.arange(env.N, device=DEV) % G_.n, gave=getattr(env, 'gave', before * 0).clone(), ir=env.first_ir >= 0, **dC)
                     if st == 'S3a1':                                        # where the plan would have ended without corrections
                         x.update(end=(pl['pe'][:, :2] - env.leave_p[:, :2]).norm(dim=-1), turn=turn_of(env, pl))
                     r, te, _, info = env.step_plan(pl)
@@ -266,7 +297,7 @@ def signal(_):
                 b = L.buf[0]
                 e.update(adv=L.al.clone(), a=b['a'].clone(), par=b['par'].clone(), obs=b['obs']['policy'].clone(), post=b['post'].clone())
                 keep.append({k: v.clone() for k, v in e.items()})
-                if it == 6 and st == 'S3a1':
+                if it == 9 and st == 'S3a1':
                     i6 = L.update()                                         # one real update, thrown away: the loop with this structure
                     info0.append(i6)
                     continue
@@ -278,6 +309,10 @@ def signal(_):
         plan = D['commit'] & (D['state'] == 0) & ~D['ir']
         r = dict(samples=len(adv), log_ratio_before_the_update=dict(local=max(float(i['ratio0_local']) for i in info0), of_global=max(float(i['ratio0_global']) for i in info0)), value_explained=[round(float(i['value_explained']), 3) for i in info0], deviation_of_the_outputs={'direction_deg': round(180 * float(sd[0, 14]), 1), 'speed_share_of_v_max': round(float(sd[0, 15]) / 2, 3)},
                  steps_with_a_plan_through_a_candidate=int(plan.sum()), of_these_direction_given_by_the_first_decision=round(float(D['way'][plan].float().mean()), 3), last_plans_before_the_beam=int((plan & D['beam_now']).sum()))
+        one = D['start']
+        hit = plan & D['beam_now']
+        r['advantage_on_the_cost_of_the_leaving'] = {q: dict(n=int(m.sum()), changed=round(float((D[f'd{j}'][m].abs() > .05).float().mean()), 3), slope=slope(D['adv'][m], -D[f'd{j}'][m], one[m])) for q, j, m in (('direction, the plan that meets the beam', 14, hit & ~D['way']), ('speed, the plan that meets the beam', 15, hit), ('direction, earlier plans', 14, plan & ~D['beam_now'] & ~D['way']), ('speed, earlier plans', 15, plan & ~D['beam_now']),
+                                                                 ('control: direction without effect', 14, plan & D['way']))}
         r['cosine_of_two_halves'] = {}
         for w, m in {'all plans through a candidate': plan, 'the plan that meets the beam': plan & D['beam_now']}.items():
             for q, j in dict(direction=14, speed=15, grasp_yaw=12, entry_speed=13).items():
@@ -308,9 +343,10 @@ def signal(_):
         del env, alg, A, B, L, I, G_, D, keep
         torch.cuda.empty_cache()
     a, b = out['structures']['S3a1'], out['structures']['S1b']
-    w = 'all plans through a candidate'
-    g = lambda r, q: r['cosine_of_two_halves'].get(f'{q}, {w}', dict(cosine=0., shuffled_95=1.))
-    out['verdict'] = {'a probabilities': max(a['log_ratio_before_the_update'].values()) < .01, **{f'b signal, {q}': g(a, q)['cosine'] > g(a, q)['shuffled_95'] and g(a, q)['cosine'] > g(b, q)['cosine'] for q in ('direction', 'speed')},
+    g = lambda r, q: r['advantage_on_the_cost_of_the_leaving'][q if q.startswith('control') else f'{q}, the plan that meets the beam']['slope']
+    more = lambda q: g(a, q)[0] - g(b, q)[0] > 2 * math.hypot(g(a, q)[1], g(b, q)[1])
+    k = g(a, 'control: direction without effect')
+    out['verdict'] = {'a probabilities': max(a['log_ratio_before_the_update'].values()) < .01, **{f'b2 signal, {q}': g(a, q)[0] > 2 * g(a, q)[1] and more(q) for q in ('direction', 'speed')}, 'b2 control': abs(k[0]) <= 3 * k[1],
                       'c remaining time': a['remaining_time_from_the_observation']['r2'] >= .9, 'd corrections': a['corrections']['end_moved_cm'][1] <= 6 and a['corrections']['direction_deg'][0] <= 10}
     out['passed'] = all(out['verdict'].values())
     json.dump(out, open(OUT / 'signal.json', 'w'), indent=1)
