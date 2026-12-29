@@ -21,6 +21,8 @@ among 24 directions x 4 speeds (nearest to the choice of the policy within 0.01 
   python far_eighteen.py record best            # -> motion_V_S3a1best_S1b.pt
   python far_eighteen.py record val | seen      # motions, plans, jumps (physics, no learning) -> ../ee_reachability/cache/motion_{V,E}_<structure>_<policy>.pt
   python ../ee_reachability/stage18.py solve | judge
+  python far_eighteen.py signal                 # before the training: does the learning reach the leaving -> results/stage18/signal.json
+  python far_eighteen.py train                  # approved 2026-12-29: from R3, 8 M, seed 0, S3a-1, rewards of S1b; only if the check passed -> results/stage18/S3a
   python far_eighteen.py film S1b|S3a1 name=lane ..       # EE in Isaac Sim -> results/videos_isaac/stage18
 
 RULE, fixed before the figures were seen (2026-12-29). S3a-1 with the policy S1b (not adapted to the structure), the 512 validation starts of stage 17, seen from the first plan through a candidate:
@@ -29,7 +31,14 @@ RULE, fixed before the figures were seen (2026-12-29). S3a-1 with the policy S1b
  (3) direction of the first 0.5 s after the hold: median error at most half of that of S1b, and smaller start by start (95 %)
  (4) C2: jumps between two plans at most 0.1 mm, 0.1 deg, 1 mm/s, 0.1 deg/s, 0.01 m/s2, 1 deg/s2 (place, yaw and their first two derivatives); squared jerk from 0.3 s before the beam to 0.5 s after the hold at most 1.1 x S1b (translation and yaw)
  (5) steps that break a limit: not more than in S1b
-Success, whole body and contacts are reported, not judged: the policy has never been trained with this structure."""
+Success, whole body and contacts are reported, not judged: the policy has never been trained with this structure.
+
+RULE for `signal`, fixed before its figures were seen. R3 with the noise of the training, critic trained for 4 rollouts, 3 rollouts measured, nothing kept. Outputs of the leaving: direction and speed of the candidate, steps before the beam whose plan runs through the candidate.
+ (a) probabilities: |log ratio| before the first step of an update below 0.01 (local and global)
+ (b) signal: gradient of the PPO objective for these two outputs (last layer) estimated on two halves of the starts: cosine above that of shuffled advantages (95 %) in S3a-1, and larger than in the structure S1b
+ (c) state: the remaining time of the leaving plan can be read from the observation, R2 at least 0.9 on starts left out (linear). If not, it is put into the input `eta` (0 after the hold until now)
+ (d) corrections: with the noise of the training the leaving plan ends at most 6 cm from the end planned before the hold (95 %) and its direction changes by at most 10 deg (median)
+ (e) outputs without effect are known, step by step (reported); the loop runs"""
 import argparse
 import math
 import sys
@@ -45,11 +54,12 @@ import far_g as S
 import far_seventeen as Q
 import far_sixteen as Y
 import gripper as G
-from far_config import run_info
+from far_config import HERE, run_info
 from far_env import unit
 from trajectory import HOLDING, Planner, quintic, rot2, wrap
 
-DEV, CACHE = X.DEV, Q.CACHE
+DEV, CACHE, OUT = X.DEV, Q.CACHE, HERE / 'results/stage18'
+W.REWARD['S3a'] = W.REWARD['S1']
 PLACE, HEIGHT, TURN, SPEED, LIFT, OFF = .05, .02, math.radians(3), .1, .05, .05
 
 
@@ -208,6 +218,120 @@ def record(a):
         torch.cuda.empty_cache()
 
 
+def cosine(z, h, group, n=200):
+    """z [M]: advantage x normalised noise of one output, h [M, F]: features. Halves of the starts drawn n times -> mean cosine of the two gradients."""
+    G = int(group.max()) + 1
+    S_ = torch.zeros(G, h.shape[1] + 1, device=h.device).index_add_(0, group, z[:, None] * torch.cat((h, torch.ones_like(z)[:, None]), 1))
+    g = torch.Generator(device=h.device).manual_seed(0)
+    c = []
+    for _ in range(n):
+        m = torch.rand(G, generator=g, device=h.device) < .5
+        c.append(torch.nn.functional.cosine_similarity(S_[m].sum(0), S_[~m].sum(0), dim=0))
+    return float(torch.stack(c).mean())
+
+
+def signal(_):
+    import json
+    c = X.settings(0)
+    back = FE.backend(c, tiles=S.K)
+    out = dict(run=run_info(), rule=__doc__[__doc__.index('RULE for'):], structures={})
+    for st in ('S1b', 'S3a1'):
+        torch.manual_seed(5)
+        env = env_of(c, back, S.K, st, mix=True)
+        alg, A, B, L, I = X.begin(env, c)
+        with torch.inference_mode():
+            G_ = W.Half(env, A, B, c.gamma, c.rollout)
+        keep, info0 = [], []
+        for it in range(7):
+            extra = []
+            with torch.inference_mode():
+                for _ in range(c.rollout):
+                    before = env.grip.state.clone()
+                    act = L.act_with(env, env.get_observations(), G_)
+                    h = L.actor.h.clone()
+                    pl = env.make_plan(act)
+                    lv = getattr(env, 'leave_on', env.commit & False).clone()
+                    x = dict(h=h, state=before, commit=env.commit.clone(), way=env.way.clone() & (before == 0) & ~env.was_held, via=env.via_used.clone(), leave=lv, small=getattr(env, 'corrected_leave', lv & False).clone(), left=getattr(env, 'leave_T', env.t * 0).clone(), start=torch.arange(env.N, device=DEV) % G_.n, gave=getattr(env, 'gave', before * 0).clone(), ir=env.first_ir >= 0)
+                    if st == 'S3a1':                                        # where the plan would have ended without corrections
+                        x.update(end=(pl['pe'][:, :2] - env.leave_p[:, :2]).norm(dim=-1), turn=turn_of(env, pl))
+                    r, te, _, info = env.step_plan(pl)
+                    m = G_.after(r, te, info)
+                    L.result(r, te, m)
+                    x['beam_now'] = (env.first_ir >= 0) & ~x['ir'] & ~te        # this plan met the beam
+                    extra.append({k: v.clone() for k, v in x.items()} | dict(m=m))
+                L.finish(env)
+            G_.take()
+            if it >= 4:
+                e = {k: torch.cat([x[k] for x in extra])[torch.cat([x['m'] for x in extra])] for k in extra[0]}
+                b = L.buf[0]
+                e.update(adv=L.al.clone(), a=b['a'].clone(), par=b['par'].clone(), obs=b['obs']['policy'].clone(), post=b['post'].clone())
+                keep.append({k: v.clone() for k, v in e.items()})
+                if it == 6 and st == 'S3a1':
+                    i6 = L.update()                                         # one real update, thrown away: the loop with this structure
+                    info0.append(i6)
+                    continue
+            info0.append(X.value_only(L))
+        D = {k: torch.cat([x[k] for x in keep]) for k in keep[0]}
+        mu, sd = D['par'].chunk(2, -1)
+        eps = (D['a'] - mu) / sd
+        adv = (D['adv'] - D['adv'].mean()) / D['adv'].std()
+        plan = D['commit'] & (D['state'] == 0) & ~D['ir']
+        r = dict(samples=len(adv), log_ratio_before_the_update=dict(local=max(float(i['ratio0_local']) for i in info0), of_global=max(float(i['ratio0_global']) for i in info0)), value_explained=[round(float(i['value_explained']), 3) for i in info0], deviation_of_the_outputs={'direction_deg': round(180 * float(sd[0, 14]), 1), 'speed_share_of_v_max': round(float(sd[0, 15]) / 2, 3)},
+                 steps_with_a_plan_through_a_candidate=int(plan.sum()), of_these_direction_given_by_the_first_decision=round(float(D['way'][plan].float().mean()), 3), last_plans_before_the_beam=int((plan & D['beam_now']).sum()))
+        r['cosine_of_two_halves'] = {}
+        for w, m in {'all plans through a candidate': plan, 'the plan that meets the beam': plan & D['beam_now']}.items():
+            for q, j in dict(direction=14, speed=15, grasp_yaw=12, entry_speed=13).items():
+                u = m & (~D['way'] if j in (12, 14) else True)
+                if int(u.sum()) < 500:
+                    continue
+                z, h, s_ = (adv * eps[:, j])[u], D['h'][u], D['start'][u]
+                gen = torch.Generator(device=DEV).manual_seed(1)
+                null = sorted(cosine((adv[u][torch.randperm(int(u.sum()), generator=gen, device=DEV)] * eps[:, j][u]), h, s_, 20) for _ in range(40))
+                r['cosine_of_two_halves'][f'{q}, {w}'] = dict(n=int(u.sum()), cosine=round(cosine(z, h, s_), 3), shuffled_95=round(null[37], 3), correlation_of_reward_and_size=round(float((adv[u] * eps[:, j][u].square()).mean()), 4))
+        if st == 'S3a1':
+            m = D['leave']
+            T = D['left'][m]
+            tr = D['start'][m] % 5 != 0
+            Z = torch.cat((D['obs'][m], torch.ones(int(m.sum()), 1, device=DEV)), 1).double()
+            y = T.double()
+            K = Z[tr].T @ Z[tr] + 1e-3 * len(Z) * torch.eye(Z.shape[1], device=DEV).double() * 1e-3
+            p = Z[~tr] @ torch.linalg.solve(K, Z[tr].T @ y[tr])
+            r['remaining_time_from_the_observation'] = dict(steps=int(m.sum()), r2=round(float(1 - (y[~tr] - p).square().mean() / y[~tr].var()), 4), rmse_s=round(float((y[~tr] - p).square().mean().sqrt()), 4))
+            r['value_explained_on_the_leaving_plan'] = round(float(1 - D['adv'][m].var() / (D['adv'][m] + D['post'][m]).var()), 3)
+            r['corrections'] = dict(end_moved_cm=[round(100 * float(D['end'][m].quantile(v)), 2) for v in (.5, .95)], direction_deg=[round(float(D['turn'][m].quantile(v)), 2) for v in (.5, .95)])
+            r['given_up'] = {q: int((D['gave'] == i).sum()) for i, q in ((1, 'object or drive'), (2, 'limits'), (3, 'end of the plan'))}
+            r['steps_on_the_leaving_plan_share'], r['of_these_corrected'] = round(float(m.float().mean()), 4), round(float(D['small'][m].float().mean()), 3)
+        live = {'before the beam, plan through the candidate': plan, 'before the beam, via state': D['via'], 'closing': D['state'] == 1, 'leaving plan, corrected': D['small'], 'leaving plan, last 0.3 s or limits': D['leave'] & ~D['small']}
+        r['phases'] = {q: dict(share=round(float(m.float().mean()), 4), size_of_the_advantage=round(float(adv[m].abs().mean()), 3)) for q, m in live.items() if bool(m.any())}
+        out['structures'][st] = r
+        print('SIGNAL', st, json.dumps(r, indent=1), flush=True)
+        del env, alg, A, B, L, I, G_, D, keep
+        torch.cuda.empty_cache()
+    a, b = out['structures']['S3a1'], out['structures']['S1b']
+    w = 'all plans through a candidate'
+    g = lambda r, q: r['cosine_of_two_halves'].get(f'{q}, {w}', dict(cosine=0., shuffled_95=1.))
+    out['verdict'] = {'a probabilities': max(a['log_ratio_before_the_update'].values()) < .01, **{f'b signal, {q}': g(a, q)['cosine'] > g(a, q)['shuffled_95'] and g(a, q)['cosine'] > g(b, q)['cosine'] for q in ('direction', 'speed')},
+                      'c remaining time': a['remaining_time_from_the_observation']['r2'] >= .9, 'd corrections': a['corrections']['end_moved_cm'][1] <= 6 and a['corrections']['direction_deg'][0] <= 10}
+    out['passed'] = all(out['verdict'].values())
+    json.dump(out, open(OUT / 'signal.json', 'w'), indent=1)
+    print('VERDICT', json.dumps(out['verdict'], indent=1), out['passed'], flush=True)
+
+
+def turn_of(env, pl):
+    """Angle between the way left to the planned end and that to the end of the present plan (lanes on the leaving plan)."""
+    o = env.ref[0][:, :2]
+    return torch.rad2deg(torch.acos(torch.nn.functional.cosine_similarity(env.leave_p[:, :2] - o, pl['pe'][:, :2] - o, dim=-1).clamp(-1, 1)))
+
+
+def train(_):
+    import json
+    assert json.load(open(OUT / 'signal.json'))['passed'], 'the check has not passed'
+    assert not (OUT / 'S3a').exists() or not any((OUT / 'S3a').iterdir()), 'S3a is not empty'
+    c = X.settings(0)
+    X.OUT, X.env_of = OUT, lambda c, back, tiles, method, mix=False: env_of(c, back, tiles, 'S3a1', mix=mix)      # the loop of stage 15, unchanged
+    X.learn('S3a', c, FE.backend(c, tiles=S.K), 0)
+
+
 def film(a):
     """far_film.py with the structure S3a-1 and the policy S1b (not trained with it); lanes of the common starts."""
     import far_film
@@ -219,7 +343,7 @@ def film(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('what', choices=('record', 'film'))
+    p.add_argument('what', choices=('record', 'signal', 'train', 'film'))
     p.add_argument('which', nargs='?', choices=('val', 'seen', 'best', 'S1b', 'S3a1'), default='val')
     p.add_argument('lanes', nargs='*', help='film: name=episode')
     a = p.parse_args()

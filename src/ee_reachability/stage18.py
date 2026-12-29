@@ -2,6 +2,7 @@
 
   python stage18.py solve     # whole-body motion (C2) -> cache/ahead_<name>.pt; lane 312 of the common starts too
   python stage18.py solve V_S3a1best_S1b; python stage18.py cause      # structure or policy -> results/stage18/cause.json
+  python stage18.py length    # is the leaving plan long enough -> results/stage18/length.json
   python stage18.py judge     # -> ../ee_trajectory_far/results/stage18/before.json, figures/stage18.png"""
 import json
 import sys
@@ -18,6 +19,14 @@ OUT = HERE.parent / 'ee_trajectory_far/results/stage18'
 NAMES = dict(S1b='V_S1b', S3a0='V_S3a0_S1b', S3a1='V_S3a1_S1b', R3='V_R3', S3a1_R3='V_S3a1_R3')
 LIMIT = dict(place_m=1e-4, yaw_rad=1.75e-3, speed=1e-3, yaw_speed=1.75e-3, acceleration=1e-2, yaw_acceleration=1.75e-2)
 H = 2.
+
+
+def outside(p, s):
+    """Distance of places [N, L, 2] to the outline of the table, negative over it."""
+    d = p - s['centre'][:, None]
+    c, q = torch.cos(s['tyaw'])[:, None], torch.sin(s['tyaw'])[:, None]
+    o = torch.stack((c * d[..., 0] + q * d[..., 1], -q * d[..., 0] + c * d[..., 1]), -1).abs() - s['half'][:, None]
+    return o.clamp_min(0).norm(dim=-1) + o.amax(-1).clamp_max(0)
 
 
 def solve(a):
@@ -170,6 +179,43 @@ def cause(_):
     print(json.dumps(out, indent=1))
 
 
+def length(names):
+    """State at the end of the leaving plan, risk behind it, change of the direction there, time until the table is left."""
+    out = dict(note='no learning; whole body: contact or F1 of the motion that followed. near: TCP less than 0.35 m (level) outside of the outline, over the table counts as near; free: cost of F1 stays 0 from then on')
+    for n, f in ({q: q for q in names} or dict(S3a1='V_S3a1_S1b', S3a1_R3='V_S3a1_R3', best='V_S3a1best_S1b')).items():
+        x = load(f, range(N))
+        A, k, m, a = x['A'], x['k'], x['m'], torch.arange(N)
+        th, on = k['t_hold'], A['leaving'] & x['on']
+        u = x['held'] & on.any(1)
+        end = torch.where(on, A['t'], 0.).amax(1)
+        ref, v, T = m['motion']['pref'][x['i']], m['motion']['vref'][x['i']], m['ticks'][x['i']]
+        L = ref.shape[1]
+        g = lambda z, t: z[a, ((t * 100).round().long() - 1).clamp(0, L - 1)]
+        gap = outside(ref[..., :2], {q: w[x['i']] for q, w in m['scene'].items()})                 # [N, L], < 0 over the table
+        tick = (torch.arange(L)[None] + 1) * .01
+        live = tick <= T[:, None] * .01
+        near = (gap < .35) & live
+        left = torch.where(near, tick, 0.).amax(1) - th                     # last moment near the table, seconds after the hold
+        over = torch.where((gap < 0) & live, tick, 0.).amax(1) - th
+        c = x['c']
+        paid = torch.where(c > 1e-4, torch.arange(c.shape[1])[None] * .05, 0.).amax(1) - th
+        at = c[a, (end * 20).round().long().clamp_max(c.shape[1] - 1)]
+        later = x['y'] & (x['when'] > end - th)
+        h = lambda t0, t1: g(ref, t1)[:, :2] - g(ref, t0)[:, :2]
+        ang = lambda p, q: torch.rad2deg(torch.acos(torch.nn.functional.cosine_similarity(p, q, dim=-1).clamp(-1, 1)))
+        fits = u & ((end + 1.) * 100 < T)
+        q = lambda z, w=u: [round(float(z[w].quantile(i)), 3) for i in (.1, .5, .9)]
+        share = lambda z, w=u: round(float(z[w].float().mean()), 3)
+        first = x['y'] & u
+        out[n] = dict(episodes=int(u.sum()), plan_lasts_after_the_hold_s=q(end - th), at_its_end=dict(distance_to_the_outline_m=q(g(gap[..., None], end)[:, 0]), over_the_table=share(g(gap[..., None], end)[:, 0] < 0), near_the_table=share(g(gap[..., None], end)[:, 0] < .35), speed=q(g(v, end)[:, :2].norm(dim=-1)), speed_at_the_hold=q(g(v, th)[:, :2].norm(dim=-1)), cost_of_f1_not_0=share(at > 1e-4)),
+                      behind_it=dict(cost_of_f1_still_to_come=share(paid > end - th + .05), contact_begins_later=share(later), of_all_contacts=round(float((later & u).sum() / first.sum().clamp_min(1)), 3)), direction_change_deg={'0.5 s before - 0.5 s after the end': q(ang(h(end - .5, end), h(end, end + .5)), fits), 'last 0.2 s - 0.5 .. 1.0 s after the end': q(ang(h(end - .2, end), h(end + .5, end + 1.)), fits)},
+                      seconds_after_the_hold=dict(over_the_table_until=q(over), near_the_table_until=q(left), last_cost_of_f1=q(paid, u & (paid > 0)), first_contact=q(x['when'], first)),
+                      covered_by_a_plan_of={f'{s} s after the hold': dict(table_left=share(left <= s), no_cost_behind=share(paid <= s), first_contacts=round(float((x['when'][first] <= s).float().mean()), 3)) for s in (.73, 1., 1.5, 2., 2.5, 3.)})
+    json.dump(out, open(OUT / 'length.json', 'w'), indent=1)
+    import re
+    print(re.sub(r'\n\s+(-?[\d.]+),?(?=\n\s+[-\d\]])', r' \1', json.dumps(out, indent=1)))
+
+
 def figure(E, out):
     import matplotlib
     matplotlib.use('Agg')
@@ -196,4 +242,4 @@ def figure(E, out):
 
 
 if __name__ == '__main__':
-    dict(solve=solve, judge=judge, cause=cause)[sys.argv[1]](sys.argv[2:])
+    dict(solve=solve, judge=judge, cause=cause, length=length)[sys.argv[1]](sys.argv[2:])
