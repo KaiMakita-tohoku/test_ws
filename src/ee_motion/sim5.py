@@ -1,5 +1,5 @@
 """PhysX backend with pitch: ee_trajectory_isaac/sim.py (same drive gains, solver, contact, friction, 200 Hz, self check, one simulator at a time) with the gripper of assets/ee5.usda and poses of five numbers (x, y, z, yaw, pitch).
-A copy, not a change of the old file: number of joints and the definition of a hold (velocity of the object carried by a turning gripper) are the only differences. The pitch drive has the gains of the yaw drive (provisional)."""
+A copy, not a change of the old file: number of joints, the definition of a hold (velocity of the object carried by a turning gripper) and full turns of the yaw joint handled here (far_env did it outside) are the only differences. The pitch drive has the gains of the yaw drive (provisional)."""
 import math
 import os
 
@@ -94,6 +94,7 @@ class PhysicsBackend5:
         self.effort = torch.zeros(N, D + 2, device=self.device)
         self.touch = self.contact_max = torch.zeros(N, device=self.device)
         self.touch_body = torch.zeros(N, 3, device=self.device)                           # base, finger 1, finger 2 on the object
+        self.turns = torch.zeros(N, device=self.device)                                   # full turns taken off the yaw joint (_unwind); p always is the continuous yaw
         for _ in range(4):                      # poses written before the first steps do not reach the GPU broad phase
             self.scene.write_data_to_sim()
             self.sim.step(render=False)
@@ -171,6 +172,7 @@ class PhysicsBackend5:
         r, o = self.robot.data, self.object.data
         jp, jv = r.joint_pos.torch[:, self.jid], r.joint_vel.torch[:, self.jid]
         self.p, self.v, self.q = jp[:, :D].clone(), jv[:, :D].clone(), jp[:, D:].clone()
+        self.p[:, 3] += 2 * math.pi * self.turns
         self.obj_p = o.root_link_pos_w.torch - self.org
         x, y, z, w = o.root_link_quat_w.torch.unbind(-1)                                  # Isaac Lab 3: (x, y, z, w)
         self.obj_axis = torch.stack((2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)), -1)
@@ -199,12 +201,26 @@ class PhysicsBackend5:
         self.q = torch.where(m[:, None], G.TRAVEL * 0.999, self.q)
         self.obj_p = torch.where(m[:, None], s['obj'], self.obj_p)
         self.obj_axis = torch.where(m[:, None], torch.tensor([0., 0., 1.], device=self.device), self.obj_axis)
+        self.turns = self.turns * ~m
         self.contact = self.contact * ~m
         self.touch, self.contact_max = self.touch * ~m, self.contact_max * ~m
         self.touch_body = self.touch_body * ~m[:, None]
 
+    def _unwind(self, p):
+        """far_env._unwind: the yaw joint of PhysX wraps at +-2 pi and throws a gripper that has turned that far off its reference. Beyond 1.4 pi the joint is moved by full turns; the pose stays the same."""
+        y = p[:, 3] - 2 * math.pi * self.turns
+        m = y.abs() > 1.4 * math.pi
+        if bool(m.any()):
+            self.turns = torch.where(m, self.turns + y.sign(), self.turns)
+            q = torch.cat((self.p, self.q), -1)
+            q[:, 3] -= 2 * math.pi * self.turns
+            ids = m.nonzero()[:, 0]
+            self.robot.write_joint_position_to_sim_index(position=q[ids], joint_ids=self.jid, env_ids=ids)
+        return torch.cat((p[:, :3], p[:, 3:4] - 2 * math.pi * self.turns[:, None], p[:, 4:]), -1)
+
     def advance(self, p, v, a, q_cmd):
         n = self.cfg.substeps
+        p = self._unwind(p)
         touch, hit = torch.zeros_like(p[:, 0]), torch.zeros_like(p[:, 0])        # gripper on object / on table: maximum over the tick
         body = [torch.zeros_like(touch) for _ in self.sensors]
         for k in range(n):

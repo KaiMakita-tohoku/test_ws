@@ -53,7 +53,9 @@ def ee(items):
                 m = c2['motion'][k] if k in c2['motion'] else None
                 x = five(m[i2]) if m is not None else torch.zeros(e2, 5)
                 if m is None:                                               # policies: speeds of the reference from its places
-                    y = five(c2['motion']['pref'][i2])
+                    y = five(c2['motion']['pref'][i2]).clone()
+                    w = torch.cat((c2['scene']['p0'][i2, 3:4], y[:, 3])).double()
+                    y[:, 3] = (w[1:] - 2 * math.pi * torch.round(torch.diff(w) / (2 * math.pi)).cumsum(0)).float()
                     g = torch.gradient(y[:e2], spacing=.01, dim=0)[0]
                     x = g if k == 'vref' else torch.gradient(g, spacing=.01, dim=0)[0]
                 L = min(e2, T)

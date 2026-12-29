@@ -402,6 +402,19 @@ def phys(names, replay=None):
     L = int(ticks.max()) + 100
     k = torch.arange(N, device=DEV)
 
+    for c in C:                                                             # policies: speeds and accelerations of the reference from its places, one-sided at the last tick
+        if 'vref' not in c['motion']:
+            y = c['motion']['pref'][..., 3]                                 # recorded within +-180 deg: without the jumps of 360 deg, else the drive turns the gripper once around
+            y = torch.cat((c['scene']['p0'][:, 3:4], y), 1).double()
+            y = y[:, 1:] - 2 * math.pi * torch.round(torch.diff(y, dim=1) / (2 * math.pi)).cumsum(1)
+            c['motion']['pref'] = torch.cat((c['motion']['pref'][..., :3], y[..., None].float()), -1)
+            for q, w in (('vref', 'pref'), ('aref', 'vref')):
+                x, j = c['motion'][w], torch.arange(len(c['ticks']))
+                g, e = torch.zeros_like(x), c['ticks'] - 1
+                g[:, 1:-1], g[:, 0] = (x[:, 2:] - x[:, :-2]) / .02, (x[:, 1] - x[:, 0]) / .01
+                g[j, e] = (x[j, e] - x[j, e - 1]) / .01
+                c['motion'][q] = g
+
     def full(q):
         x = torch.cat([torch.nn.functional.pad(five(c['motion'][q]), (0, 0, 0, max(0, L - c['motion'][q].shape[1])))[:, :L] for c in C]).to(DEV)
         return x
