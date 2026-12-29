@@ -165,7 +165,7 @@ VIA, GRASP, END = 8, 7, 6
 SIZE = 3 * VIA + GRASP + END
 RADIUS, RADIUS_OUT, TOP = (.3, 2.), (.25, 1.2), 1.5                         # m, m, m/s (and 0.9 of the lane)
 PITCH, PITCH_GRASP, FAST = (-30., 30.), (0., 15.), (.2, .75)                # deg, deg (grasp.py), m/s
-SLOWEST = 1.8
+SLOWEST = 1.3
 
 
 def decode(kind, x, start, scene, pitch=True):

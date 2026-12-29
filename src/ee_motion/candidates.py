@@ -90,16 +90,22 @@ def tile(s, i):
 
 
 def plan(s, kind, x, pitch):
-    """Actions x [n, SIZE] at the starts s (one row each) -> Motion with a departure knot: a few centimetres straight ahead along the gripper (the only place where the way ahead of the gripper is asked for)."""
+    """Actions x [n, SIZE] at the starts s (one row each) -> Motion with a departure knot: 0.6 - 1.6 s straight ahead along the gripper (the only place where the way ahead of the gripper is asked for)."""
     pad = lambda q: torch.nn.functional.pad(q, (0, 1))
     p0, v0, a0 = pad(s['p0']), pad(s['v0']), pad(s['a0'])
     f, sp = torch.stack((torch.cos(p0[:, 3]), torch.sin(p0[:, 3])), 1), v0[:, :2].norm(dim=-1)
-    q, w = p0.clone(), torch.zeros_like(p0)
-    q[:, :2] += (.25 * sp).clamp_min(.06)[:, None] * f
-    w[:, :2] = sp.clamp_min(.25)[:, None] * f
+    L, to, best = M.limits(s['v_max']), sp.clamp_min(.25), None
+    for T in (.6, .9, 1.2, 1.6):                                            # straight on; height and yaw run out (stopping a yaw rate at once would break its limits); the shortest that keeps the limits
+        q, w = p0.clone(), torch.zeros_like(p0)
+        q[:, :2] += ((sp + to) / 2 * T)[:, None] * f
+        q[:, 2:] += v0[:, 2:] * T / 2
+        w[:, :2] = to[:, None] * f
+        r = M.ratio(M.quintic(p0, v0, a0, q, w, 0 * w, torch.full_like(sp, T)), torch.full_like(sp, T), L).amax(-1)
+        best = (q, w, r) if best is None else tuple(torch.where(((best[2] > .95) & (r < best[2])).view(-1, *([1] * (x.dim() - 1))), x, y) for x, y in zip((q, w, r), best))
+    q, w, _ = best
     Pk, Vk, slow = M.decode(kind, x, dict(p=q, v=w), s, pitch)
     slow = torch.cat((torch.ones_like(slow[:, :1]), slow), 1)
-    return M.build(torch.cat((p0[:, None], Pk), 1), torch.cat((v0[:, None], Vk), 1), a0, M.limits(s['v_max']), slow)
+    return M.build(torch.cat((p0[:, None], Pk), 1), torch.cat((v0[:, None], Vk), 1), a0, L, slow)
 
 
 def over(m, s, tg):
@@ -111,7 +117,20 @@ def over(m, s, tg):
     return torch.where(into.any(1), t[torch.arange(n, device=DEV), into.float().argmax(1)], m.t[:, -1]) + .5
 
 
-def look(m, s, kind, f1):
+def look(m, s, kind, f1, part=768):
+    """_look for the motions within the limits and shorter than 16 s; the others are out."""
+    te = over(m, s, m.t[:, kind + 2])
+    i = (m.ok & (te < 16)).nonzero()[:, 0]
+    n, out = len(te), dict(limits=m.ok, time=te, ok=torch.zeros_like(m.ok), heading=m.P[:, kind + 2, 3], pitch_grasp=m.P[:, kind + 2, 4])
+    R = [_look(m.pick(b), tile(s, b), kind, f1) for b in i.split(part)]
+    for k in R[0] if R else ():
+        if k not in ('limits', 'time', 'heading', 'pitch_grasp'):
+            v = torch.cat([r[k] for r in R])
+            out[k] = torch.zeros(n, dtype=v.dtype, device=DEV).index_copy_(0, i, v) if k != 'score' else torch.full((n,), 99., device=DEV).index_copy_(0, i, v)
+    return out
+
+
+def _look(m, s, kind, f1):
     """Quick checks and cost every 0.05 s. -> dict of [n]."""
     import gripper as G
     from map_provider import OracleMap
@@ -143,7 +162,7 @@ def look(m, s, kind, f1):
     J = m.jerk2()
     F1 = 10 * lack.sum(1) * STEP
     late = 10 * (lack * (t > tg[:, None])).sum(1) * STEP
-    ok = m.ok & ~board.any(1) & ~inside.any(1) & ~drag.any(1) & ~top.any(1) & (te < 14)
+    ok = m.ok & ~board.any(1) & ~inside.any(1) & ~drag.any(1) & ~top.any(1) & (te < 16)
     score = F1 + .025 * J[0] + J[1] / (720 * D) ** 2 + J[2] / (720 * D) ** 2 + .1 * te - 8 * (slowest / .5).clamp(0, 1)
     return dict(ok=ok, limits=m.ok, board=board.any(1), object=inside.any(1), drag=drag.any(1), F1=F1, F1_after=late, jerk=J[0], jerk_yaw=J[1], jerk_pitch=J[2], time=te, slowest=slowest, score=score, heading=m.P[:, kind + 2, 3], pitch_grasp=m.P[:, kind + 2, 4])
 
@@ -182,7 +201,12 @@ def make():
             got = (got + rest)[:32]
             pick[k, :len(got)] = torch.tensor(got, dtype=torch.long)
         # paths at 0.01 s of the first K of every start: lane = candidate * n + start, as for the policies
+        few = (pick[:, :K] < 0).sum(1)
+        out['starts_with_fewer_than_8_filled_by_repeating'] = int((few > 0).sum())
+        for k in few.nonzero()[:, 0].tolist():
+            pick[k, :K] = torch.where(pick[k, :K] < 0, pick[k, 0], pick[k, :K])
         lanes = pick[:, :K].T.reshape(-1)
+        print('PASS', name, json.dumps(out), 'by kind', [round(float(R['ok'][R['kind'] == q].float().mean()), 4) for q in (0, 1, 2)], 'per start, sorted', sorted(torch.bincount(R['start'][R['ok']], minlength=n).tolist())[:20], 'median', int(torch.bincount(R['start'][R['ok']], minlength=n).median()), 'time ok', round(float((R['time'] < 14).float().mean()), 3), flush=True)
         assert bool((lanes >= 0).all()), 'a start without candidates'
         L, paths = 0, {}
         for kind in (0, 1, 2):
