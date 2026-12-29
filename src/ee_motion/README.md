@@ -1,0 +1,20 @@
+# ee_motion：Pitchを含む一体の軌道（接近・把持・離脱）
+
+学習前の検証用。強化学習はまだ実装・実行していない。計画・基準・結果は `knowledge/tasks/ee_motion_plan.md`、学習方式の設計は `knowledge/tasks/ee_learning_design.md`。
+
+| ファイル | 役割 |
+|---|---|
+| `pose.py` | 姿勢の定義（x, y, z, yaw, pitch、roll用の場所） |
+| `motion.py` | 1つの行動（37個の数）→ 1本の曲線。加速度まで連続、再計画しても同じ曲線 |
+| `sim5.py` `asset.py` | Pitch関節付きグリッパのPhysX。Yawの±360度の折り返しはここで処理 |
+| `judge5.py` | 全方式に共通の物理判定（厳密な成功を含む） |
+| `grasp.py` | Pitch・速度ごとの把持試験 |
+| `whole.py` `pitch_path.py` | 全身の探索（Pitchの許容を変えた比較） |
+| `reach5.py` | Pitch対応のF1と、その独立な検証 |
+| `candidates.py` `evaluate5.py` | 候補の生成・物理・全身・比較 |
+| `rank5.py` | OracleとTop-1、1環境での実時間 |
+| `analysis5.py` | 部位×区間、不成立の原因 |
+| `dataset5.py` | 学習用データ（`data/manifest.json`。本体はGit管理外） |
+| `film5.py` | 動画。`ee` はPhysX、`whole` は運動学の再生（制御・動力学なし） |
+
+S1b64・S3a64（`candidates.py old64`）は実装のみで未実行。IsaacSimを使う `phys`・`ee`・`grasp` は、他のGPU計算と同時に動かさない。

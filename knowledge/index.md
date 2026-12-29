@@ -26,6 +26,9 @@
 | 第16段階（S1b：把持中の減速の解消、報酬の時期の修正） | `tasks/ee_stage16_plan.md` `tasks/ee_stage15_plan.md` |
 | 第17段階（S2：離脱軌道の先読み、事前検証で不合格） | `tasks/ee_stage17_plan.md` `tasks/ee_stage16_plan.md` |
 | 第18段階（S3a：離脱計画を保持後も続ける構造、検証・学習・原因） | `tasks/ee_stage18_plan.md` `tasks/ee_stage17_plan.md` |
+| 第19段階（S3aの離脱計画の長さ・学習信号の訂正、部分修正は保留） | `tasks/ee_stage19_plan.md` `tasks/ee_stage18_plan.md` |
+| Pitchを含む一体の軌道（接近・把持・離脱、src/ee_motion）：検証結果 | `tasks/ee_motion_plan.md` `tasks/ee_reachability.md` |
+| 一体の軌道の学習方式（軌道単位のPPO、候補のActorと評価器） | `tasks/ee_learning_design.md` `tasks/ee_motion_plan.md` |
 | Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
 | A-I・B-IのCUDA Graph実行 | `implementation/performance.md` `evidence/performance.md` |

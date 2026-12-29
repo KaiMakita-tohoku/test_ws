@@ -233,6 +233,8 @@ def look(m, s, kind, f1, part=768):
     te = over(m, s, m.t[:, kind + 2])
     i = (m.ok & (te < 16)).nonzero()[:, 0]
     n, out = len(te), dict(limits=m.ok, time=te, ok=torch.zeros_like(m.ok), heading=m.P[:, kind + 2, 3], pitch_grasp=m.P[:, kind + 2, 4])
+    if not len(i):
+        return dict(out, score=torch.full((n,), 99., device=DEV))
     R = [_look(m.pick(b), tile(s, b), kind, f1) for b in i.split(part)]
     for k in R[0] if R else ():
         if k not in ('limits', 'time', 'heading', 'pitch_grasp'):

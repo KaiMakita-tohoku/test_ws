@@ -1,0 +1,493 @@
+{
+ "rule": "Is there a good motion among the candidates (oracle), and does an evaluator that knows only the plan choose it (top-1)? No simulation, no search; labels: judge5.py (PhysX, once per motion) and the whole-body search.\n\n  python rank5.py rank       -> results/rank.json        python rank5.py latency   -> results/latency.json: one start, real times (nothing else may use the GPU)\n\ngood      true grasp AND whole-body motion found AND the TCP never below 0.2 m/s around the grasp, no turning back.   good_base: and the base never below 0.1 m/s\nChosen by: chance | the quick cost (F1 along the plan, jerk, time, speed) | cost of F1 alone | a small learned evaluator (features of the plan only; five parts of the starts, each judged by a net that has not seen its starts)\nS1b, S3a: their motion exists only after it has been run (closed loop): their ranking is no online choice, it is given for comparison.",
+ "S1b": {
+  "candidates": 8,
+  "starts": 128,
+  "online": false,
+  "good": {
+   "oracle_any": [
+    0.6484,
+    0.083
+   ],
+   "chance": [
+    0.333,
+    0.0573
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.3984,
+     0.0851
+    ],
+    "learned": [
+     0.5938,
+     0.0854
+    ],
+    "learned_grasp_x_whole": [
+     0.2891,
+     0.0788
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.6145,
+    "learned": 0.9157,
+    "learned_grasp_x_whole": 0.4458
+   },
+   "top3": {
+    "cost_of_F1": 0.5781,
+    "learned": 0.6406,
+    "learned_grasp_x_whole": 0.5547
+   },
+   "auc": {
+    "cost_of_F1": 0.662,
+    "learned": 0.93,
+    "learned_grasp_x_whole": 0.676
+   },
+   "learned_minus_quick": null
+  },
+  "good_base": {
+   "oracle_any": [
+    0.4688,
+    0.0868
+   ],
+   "chance": [
+    0.1729,
+    0.0446
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.1719,
+     0.0656
+    ],
+    "learned": [
+     0.2891,
+     0.0788
+    ],
+    "learned_grasp_x_whole": [
+     0.1797,
+     0.0668
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.3667,
+    "learned": 0.6167,
+    "learned_grasp_x_whole": 0.3833
+   },
+   "top3": {
+    "cost_of_F1": 0.3594,
+    "learned": 0.4375,
+    "learned_grasp_x_whole": 0.3203
+   },
+   "auc": {
+    "cost_of_F1": 0.651,
+    "learned": 0.899,
+    "learned_grasp_x_whole": 0.684
+   },
+   "learned_minus_quick": null
+  }
+ },
+ "S3a": {
+  "candidates": 8,
+  "starts": 128,
+  "online": false,
+  "good": {
+   "oracle_any": [
+    0.6641,
+    0.0821
+   ],
+   "chance": [
+    0.3252,
+    0.0576
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.3984,
+     0.0851
+    ],
+    "learned": [
+     0.4688,
+     0.0868
+    ],
+    "learned_grasp_x_whole": [
+     0.2891,
+     0.0788
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.6,
+    "learned": 0.7059,
+    "learned_grasp_x_whole": 0.4353
+   },
+   "top3": {
+    "cost_of_F1": 0.5781,
+    "learned": 0.6094,
+    "learned_grasp_x_whole": 0.5859
+   },
+   "auc": {
+    "cost_of_F1": 0.82,
+    "learned": 0.887,
+    "learned_grasp_x_whole": 0.785
+   },
+   "learned_minus_quick": null
+  },
+  "good_base": {
+   "oracle_any": [
+    0.5,
+    0.087
+   ],
+   "chance": [
+    0.21,
+    0.0495
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.2344,
+     0.0737
+    ],
+    "learned": [
+     0.3281,
+     0.0817
+    ],
+    "learned_grasp_x_whole": [
+     0.2266,
+     0.0728
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.4688,
+    "learned": 0.6562,
+    "learned_grasp_x_whole": 0.4531
+   },
+   "top3": {
+    "cost_of_F1": 0.3828,
+    "learned": 0.4375,
+    "learned_grasp_x_whole": 0.3984
+   },
+   "auc": {
+    "cost_of_F1": 0.774,
+    "learned": 0.856,
+    "learned_grasp_x_whole": 0.765
+   },
+   "learned_minus_quick": null
+  }
+ },
+ "N1": {
+  "candidates": 8,
+  "starts": 128,
+  "online": true,
+  "good": {
+   "oracle_any": [
+    0.9375,
+    0.0421
+   ],
+   "chance": [
+    0.4707,
+    0.044
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.5703,
+     0.0861
+    ],
+    "learned": [
+     0.7188,
+     0.0782
+    ],
+    "learned_grasp_x_whole": [
+     0.7188,
+     0.0782
+    ],
+    "quick_cost": [
+     0.5078,
+     0.087
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.6083,
+    "learned": 0.7667,
+    "learned_grasp_x_whole": 0.7667,
+    "quick_cost": 0.5417
+   },
+   "top3": {
+    "cost_of_F1": 0.8125,
+    "learned": 0.9062,
+    "learned_grasp_x_whole": 0.8984,
+    "quick_cost": 0.7969
+   },
+   "auc": {
+    "cost_of_F1": 0.637,
+    "learned": 0.801,
+    "learned_grasp_x_whole": 0.806,
+    "quick_cost": 0.635
+   },
+   "learned_minus_quick": [
+    0.2109,
+    0.0939
+   ]
+  },
+  "good_base": {
+   "oracle_any": [
+    0.8594,
+    0.0605
+   ],
+   "chance": [
+    0.2617,
+    0.0323
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.3438,
+     0.0826
+    ],
+    "learned": [
+     0.3984,
+     0.0851
+    ],
+    "learned_grasp_x_whole": [
+     0.4062,
+     0.0854
+    ],
+    "quick_cost": [
+     0.3359,
+     0.0821
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.4,
+    "learned": 0.4636,
+    "learned_grasp_x_whole": 0.4727,
+    "quick_cost": 0.3909
+   },
+   "top3": {
+    "cost_of_F1": 0.5625,
+    "learned": 0.6953,
+    "learned_grasp_x_whole": 0.6719,
+    "quick_cost": 0.6172
+   },
+   "auc": {
+    "cost_of_F1": 0.583,
+    "learned": 0.712,
+    "learned_grasp_x_whole": 0.708,
+    "quick_cost": 0.623
+   },
+   "learned_minus_quick": [
+    0.0625,
+    0.0863
+   ]
+  }
+ },
+ "N2": {
+  "candidates": 8,
+  "starts": 128,
+  "online": true,
+  "good": {
+   "oracle_any": [
+    0.8906,
+    0.0543
+   ],
+   "chance": [
+    0.3711,
+    0.0415
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.4688,
+     0.0868
+    ],
+    "learned": [
+     0.5703,
+     0.0861
+    ],
+    "learned_grasp_x_whole": [
+     0.5781,
+     0.0859
+    ],
+    "quick_cost": [
+     0.4062,
+     0.0854
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.5263,
+    "learned": 0.6404,
+    "learned_grasp_x_whole": 0.6491,
+    "quick_cost": 0.4561
+   },
+   "top3": {
+    "cost_of_F1": 0.7656,
+    "learned": 0.8281,
+    "learned_grasp_x_whole": 0.8281,
+    "quick_cost": 0.7266
+   },
+   "auc": {
+    "cost_of_F1": 0.668,
+    "learned": 0.79,
+    "learned_grasp_x_whole": 0.796,
+    "quick_cost": 0.621
+   },
+   "learned_minus_quick": [
+    0.1641,
+    0.0917
+   ]
+  },
+  "good_base": {
+   "oracle_any": [
+    0.75,
+    0.0753
+   ],
+   "chance": [
+    0.1924,
+    0.0296
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.1719,
+     0.0656
+    ],
+    "learned": [
+     0.2812,
+     0.0782
+    ],
+    "learned_grasp_x_whole": [
+     0.25,
+     0.0753
+    ],
+    "quick_cost": [
+     0.1797,
+     0.0668
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.2292,
+    "learned": 0.375,
+    "learned_grasp_x_whole": 0.3333,
+    "quick_cost": 0.2396
+   },
+   "top3": {
+    "cost_of_F1": 0.5,
+    "learned": 0.5625,
+    "learned_grasp_x_whole": 0.5469,
+    "quick_cost": 0.5156
+   },
+   "auc": {
+    "cost_of_F1": 0.626,
+    "learned": 0.726,
+    "learned_grasp_x_whole": 0.722,
+    "quick_cost": 0.613
+   },
+   "learned_minus_quick": [
+    0.1016,
+    0.0865
+   ]
+  }
+ },
+ "N1r": {
+  "candidates": 2,
+  "starts": 128,
+  "online": true,
+  "good": {
+   "oracle_any": [
+    0.0703,
+    0.0445
+   ],
+   "chance": [
+    0.043,
+    0.0288
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.0625,
+     0.0421
+    ],
+    "learned": [
+     0.0625,
+     0.0421
+    ],
+    "learned_grasp_x_whole": [
+     0.0547,
+     0.0395
+    ],
+    "quick_cost": [
+     0.0625,
+     0.0421
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.8889,
+    "learned": 0.8889,
+    "learned_grasp_x_whole": 0.7778,
+    "quick_cost": 0.8889
+   },
+   "top3": {
+    "cost_of_F1": 0.0703,
+    "learned": 0.0703,
+    "learned_grasp_x_whole": 0.0703,
+    "quick_cost": 0.0703
+   },
+   "auc": {
+    "cost_of_F1": 0.942,
+    "learned": 0.909,
+    "learned_grasp_x_whole": 0.896,
+    "quick_cost": 0.97
+   },
+   "learned_minus_quick": [
+    0.0,
+    0.0
+   ]
+  },
+  "good_base": {
+   "oracle_any": [
+    0.0469,
+    0.0368
+   ],
+   "chance": [
+    0.0234,
+    0.0184
+   ],
+   "top1": {
+    "cost_of_F1": [
+     0.0312,
+     0.0303
+    ],
+    "learned": [
+     0.0312,
+     0.0303
+    ],
+    "learned_grasp_x_whole": [
+     0.0391,
+     0.0337
+    ],
+    "quick_cost": [
+     0.0312,
+     0.0303
+    ]
+   },
+   "top1_where_a_good_one_exists": {
+    "cost_of_F1": 0.6667,
+    "learned": 0.6667,
+    "learned_grasp_x_whole": 0.8333,
+    "quick_cost": 0.6667
+   },
+   "top3": {
+    "cost_of_F1": 0.0469,
+    "learned": 0.0469,
+    "learned_grasp_x_whole": 0.0469,
+    "quick_cost": 0.0469
+   },
+   "auc": {
+    "cost_of_F1": 0.933,
+    "learned": 0.926,
+    "learned_grasp_x_whole": 0.921,
+    "quick_cost": 0.967
+   },
+   "learned_minus_quick": [
+    0.0,
+    0.0217
+   ]
+  }
+ },
+ "learned_evaluator": {
+  "motions": 2304,
+  "features": 64,
+  "note": "pilot: 2 layers of 64, trained on N1, N2 (and N1r) of four fifths of the starts"
+ }
+}
