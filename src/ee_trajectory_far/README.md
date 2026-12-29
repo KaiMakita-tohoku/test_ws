@@ -1555,3 +1555,16 @@ cd ../ee_reachability; $PY ahead.py solve; $PY ahead.py judge; $PY ahead.py why 
 ```
 
 把持候補を通る計画は保持の約1.2秒前にでき、離脱を約0.7秒分含む。把持後の全身干渉をAUC 0.84で見分けるが、離脱区間は保持の時点で捨てられ、保持0.5秒後の位置は中央値で21 cmずれる（基準10 cm）。適合率0.47（基準0.5）と312番も不合格。`far_seventeen.py train` は、合格の記録がないので動かない。
+
+## 第18段階：S3a（2026-12-29、把持と離脱の計画を維持する構造。学習なし）
+
+離脱計画を保持で捨てずに続ける。S3a-0はそのまま、S3a-1は終点を小さく補正する。構造、固定した基準、結果、原因の切り分け、学習条件の提案は `knowledge/tasks/ee_stage18_plan.md`。
+
+```bash
+$PY tests/test_eighteen.py; $PY far_eighteen.py record val; $PY far_eighteen.py record seen; $PY far_eighteen.py record best
+cd ../ee_reachability; $PY stage18.py solve; $PY stage18.py judge; $PY stage18.py solve V_S3a1best_S1b; $PY stage18.py cause      # results/stage18/{before,cause}.json, figures/stage18.png
+```
+
+基準5項目に合格（計画と実際の差20.8→6.3 cm、順位相関0.60→0.91、方向の差42→7度、加速度まで段差なし、制約違反0）。学習していない方策では全身成立が74→49%に下がる。
+
+動画（MP4はGit管理外、EEだけ）：`results/videos_isaac/stage18/{S1b,S3a1}`。共通の開始条件の422（改善例：S1bは把持後に全身干渉あり、S3a-1はなし）と627（悪化例：その逆）。

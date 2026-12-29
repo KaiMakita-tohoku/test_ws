@@ -1,6 +1,7 @@
 """Stage 18, structure S3a without any learning, against S1b on the 512 validation starts of stage 17. Rule: ee_trajectory_far/far_eighteen.py (fixed before the figures were seen).
 
   python stage18.py solve     # whole-body motion (C2) -> cache/ahead_<name>.pt; lane 312 of the common starts too
+  python stage18.py solve V_S3a1best_S1b; python stage18.py cause      # structure or policy -> results/stage18/cause.json
   python stage18.py judge     # -> ../ee_trajectory_far/results/stage18/before.json, figures/stage18.png"""
 import json
 import sys
@@ -19,14 +20,14 @@ LIMIT = dict(place_m=1e-4, yaw_rad=1.75e-3, speed=1e-3, yaw_speed=1.75e-3, accel
 H = 2.
 
 
-def solve(_):
+def solve(a):
     import path as P_
     import tables
     from compare import Some
     from nine import cpu
     from stage15 import merge
     P = P_.Path(tables.Reach())
-    for name, lanes in (('E_S3a0_S1b', [312]), ('E_S3a1_S1b', [312]), ('V_S3a1_S1b', list(range(N))), ('V_S3a0_S1b', list(range(N))), ('V_S3a1_R3', list(range(N)))):
+    for name, lanes in [(a[0], list(range(N)))] if a else (('E_S3a0_S1b', [312]), ('E_S3a1_S1b', [312]), ('V_S3a1_S1b', list(range(N))), ('V_S3a0_S1b', list(range(N))), ('V_S3a1_R3', list(range(N)))):
         t0, parts = time.time(), []
         for a in range(0, len(lanes), 128):
             torch.manual_seed(0)
@@ -137,6 +138,38 @@ def judge(_):
     figure(E, out)
 
 
+def cause(_):
+    """Diagnosis after the verdict: the same grasps, the leaving exchanged. Paired with S1b and S3a-1."""
+    X = {n: load(f, range(N)) for n, f in {**{q: NAMES[q] for q in ('S1b', 'S3a1')}, 'best': 'V_S3a1best_S1b'}.items()}
+    E = {n: measure(x) for n, x in X.items()}
+    A, s, i = X['best']['A'], X['best']['first'].clamp_min(0), torch.arange(N)
+    least, own = A['least'][i, s], A['own_cost'][i, s]
+    u = X['best']['held'] & (X['best']['first'] >= 0)
+    out = dict(note='diagnosis, decides nothing; best: leaving exchanged for the one with the least cost of F1, grasps of the policy S1b. No policy, teacher or target', cost_of_the_leaving_s=dict(own=round(float(own[u].mean()), 4), least=round(float(least[u].mean()), 4), own_below_0_02=round(float((own[u] < .02).float().mean()), 3), least_below_0_02=round(float((least[u] < .02).float().mean()), 3)))
+    keys = ('success', 'whole', 'contact_after_hold', 'distance_m', 'direction_deg', 'v_hold', 'ee_flows_01', 'ee_flows_02', 'whole_flows_01', 'whole_flows_02', 'jerk', 'paid', 'depth', 'time')
+    turn = {n: x['k']['turn_grasp'] for n, x in X.items()}
+    out['policies'] = {n: {k: round(float(E[n][k].nanmean()), 4) for k in keys} | dict(turn_of_the_motion_deg=round(float(turn[n].nanmedian()), 1), turns_by_more_than_90=round(float((turn[n] > 90).float().mean()), 3)) for n in E}
+    out['differences'] = {}
+    for b in ('S1b', 'S3a1'):
+        z = {}
+        for k in keys:
+            d = E['best'][k] - E[b][k]
+            d = d[~d.isnan()]
+            z[k] = [round(float(d.mean()), 4), round(float(1.96 * d.std() / len(d) ** .5), 4)]
+        out['differences'][f'best - {b}'] = z
+    # the whole body in S1b: how much of it comes from turning round after the hold
+    w, t = E['S1b']['whole'] > 0, turn['S1b']
+    cut = lambda m: dict(starts=int(m.sum()), **{n: round(float(E[n]['whole'][m].mean()), 3) for n in E})
+    out['whole_body_by_what_S1b_does_after_the_hold'] = {'keeps on (turn below 45 deg)': cut(t < 45), 'turns (45 - 90 deg)': cut((t >= 45) & (t < 90)), 'turns back (above 90 deg)': cut(t >= 90)}
+    x = X['best']
+    end = torch.where(x['A']['leaving'] & x['on'], x['A']['t'], 0.).amax(1) - x['k']['t_hold']
+    y = x['held'] & x['y']
+    before = X['S1b']['k']['t_hold']
+    out['contacts_of_best'] = dict(all=int(y.sum()), begin_within_0_1_s_of_the_hold=int((y & (x['when'] <= .1)).sum()), later_on_the_plan=int((y & (x['when'] > .1) & (x['when'] <= end)).sum()), after_the_plan=int((y & (x['when'] > end)).sum()), on_the_plan_although_least_cost_below_0_02=int((y & (x['when'] <= end) & (least < .02)).sum()))
+    json.dump(out, open(OUT / 'cause.json', 'w'), indent=1)
+    print(json.dumps(out, indent=1))
+
+
 def figure(E, out):
     import matplotlib
     matplotlib.use('Agg')
@@ -163,4 +196,4 @@ def figure(E, out):
 
 
 if __name__ == '__main__':
-    dict(solve=solve, judge=judge)[sys.argv[1]](sys.argv[2:])
+    dict(solve=solve, judge=judge, cause=cause)[sys.argv[1]](sys.argv[2:])

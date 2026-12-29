@@ -15,8 +15,13 @@ Until the beam nothing changes: at 10 Hz the candidate and its leaving are plann
   end of the plan (last 0.1 s)            the 10 Hz head goes on from there
 Not covered: an object that has moved before the beam is not seen by the policy (it knows the first place only, as before).
 
+Diagnosis after the verdict (structure or policy?): S3a1best = S3a-1 with the grasps of the policy, only direction and speed of the leaving exchanged once, when the first plan through a candidate is made, for those with the least cost of F1
+among 24 directions x 4 speeds (nearest to the choice of the policy within 0.01 s). Shows what the structure allows. Never a policy, a teacher or a target.
+
+  python far_eighteen.py record best            # -> motion_V_S3a1best_S1b.pt
   python far_eighteen.py record val | seen      # motions, plans, jumps (physics, no learning) -> ../ee_reachability/cache/motion_{V,E}_<structure>_<policy>.pt
   python ../ee_reachability/stage18.py solve | judge
+  python far_eighteen.py film S1b|S3a1 name=lane ..       # EE in Isaac Sim -> results/videos_isaac/stage18
 
 RULE, fixed before the figures were seen (2026-12-29). S3a-1 with the policy S1b (not adapted to the structure), the 512 validation starts of stage 17, seen from the first plan through a candidate:
  (1) reference 0.5 s after the hold, plan against motion: median at most 10 cm
@@ -107,7 +112,43 @@ def leaving(cls, small):
     return Leaving
 
 
-STRUCTURES = dict(S1b=None, S3a0=False, S3a1=True)
+def exchanged(cls):
+    class Exchanged(cls):
+        def _through_candidate(self, local, a, q):
+            from trajectory import poly
+            N, dev, c = self.N, self.device, self.cfg
+            if not hasattr(self, 'other'):
+                self.other, self.least, self.own_cost = torch.zeros(N, 2, device=dev), torch.zeros(N, device=dev), torch.zeros(N, device=dev)
+            new = ~(self.commit & self.hist_ok) & (self.grip.state == 0)    # until a plan through a candidate exists
+            if bool(new.any()):
+                h = torch.cat((q[:, 5:6], q[:, 5:6] + torch.arange(1, 24, device=dev) * 2 * math.pi / 24), 1)                 # own direction first
+                sp = torch.stack((q[:, 6], *(torch.full((N,), v, device=dev) for v in (.3, .6, .9))), 1)
+                h, sp = h[:, :, None].expand(N, 24, 4).reshape(N, 96), sp[:, None].expand(N, 24, 4).reshape(N, 96)
+                M, z = N * 96, torch.zeros(N * 96, device=dev)
+                r = lambda x: x.repeat_interleave(96, 0)
+                vec = lambda s, g: torch.stack((s * torch.cos(g), s * torch.sin(g), z, z), -1)
+                p1, v1, v2, T = r(torch.cat((q[:, :3], q[:, 3:4]), -1)), vec(r(q[:, 4]), r(q[:, 3])), vec(sp.flatten(), h.flatten()), z + c.c_exit_time
+                p2 = p1 + (v1 + v2) / 2 * T[:, None] + torch.stack((z, z, c.c_lift * (r(a[:, 2]).clamp(-1, 1) + 1) / 2, z), -1)
+                c2 = quintic(p1, v1, 0 * v1, p2, v2, 0 * v1, T)
+                u = .05 * torch.arange(1, 21, device=dev)
+                cost = self.lack(poly(c2, u[None].expand(M, 20))[0].reshape(N, 96 * 20, 4)).reshape(N, 96, 20).sum(-1) * .05
+                cost = torch.where(self.planner.ratio(c2, T).amax(-1).view(N, 96) <= 1., cost, 9.)
+                away = (vec(sp.flatten(), h.flatten()) - r(vec_(q[:, 6], q[:, 5])))[:, :2].norm(dim=-1).view(N, 96)
+                i = torch.where(cost <= cost.amin(1, True) + .01, away, 99.).argmin(1)
+                k = torch.arange(N, device=dev)
+                self.other = torch.where(new[:, None], torch.stack((wrap(h[k, i]), sp[k, i]), -1), self.other)
+                self.least, self.own_cost = torch.where(new, cost.amin(1), self.least), torch.where(new, cost[:, 0], self.own_cost)
+            q = torch.cat((q[:, :5], self.other), -1)
+            self.cand = torch.where((self.grip.state == 0)[:, None], q, self.cand)
+            return super()._through_candidate(local, a, q)
+    return Exchanged
+
+
+def vec_(s, h):
+    return torch.stack((s * torch.cos(h), s * torch.sin(h), 0 * s, 0 * s), -1)
+
+
+STRUCTURES = dict(S1b=None, S3a0=False, S3a1=True, S3a1best=True)
 
 
 def env_of(c, back, tiles, structure='S3a1', record=False, mix=False, look=None):
@@ -121,17 +162,19 @@ def env_of(c, back, tiles, structure='S3a1', record=False, mix=False, look=None)
         cls = leaving(cls, STRUCTURES[structure])
     if look:
         cls = Q.ahead(cls, look)
+    if structure == 'S3a1best':
+        cls = exchanged(cls)
     return cls(replace(c, **w, **(dict(mix=(.2, .2)) if mix else {})), DEV, back, record=record)
 
 
 def record(a):
     """The recorder of stage 17 for other structures; same starts, sizes and seeds."""
     KEEP = ('p', 'v', 'pref', 'ir', 'state', 'obj', 'live', 'a', 'vref', 'aref', 'jref', 'q', 'held')
-    val = a.which == 'val'
+    val = a.which != 'seen'
     n, seed, sizes = (1024, Q.SEED_CHECK, S.SIZES_VAL) if val else (2048, FE.SEED, 0)
     c = D5.settings(n, 1, sizes)
     back = FE.backend(c)
-    for st, name in (('S3a0', 'S1b'), ('S3a1', 'S1b'), ('S3a1', 'R3')) if val else (('S3a0', 'S1b'), ('S3a1', 'S1b')):
+    for st, name in (('S3a1best', 'S1b'),) if a.which == 'best' else (('S3a0', 'S1b'), ('S3a1', 'S1b'), ('S3a1', 'R3')) if val else (('S3a0', 'S1b'), ('S3a1', 'S1b')):
         t0 = time.time()
         env = env_of(c, back, 1, st, record=True, look=2.)
         fn, start, more = S.blocks(env, [(W.load(env, Q.MODELS[name])['B'], 'mode')], {}), {}, []
@@ -144,7 +187,7 @@ def record(a):
 
         def stepped(plan):
             r = step(plan)
-            more.append(dict(jump=env.jump.cpu(), leaving=env.leave_on.cpu().clone(), gave=env.gave.cpu().clone(), small=getattr(env, 'corrected_leave', env.leave_on & False).cpu().clone()))
+            more.append(dict(jump=env.jump.cpu(), leaving=env.leave_on.cpu().clone(), gave=env.gave.cpu().clone(), **({q: getattr(env, q).cpu().clone() for q in ('least', 'own_cost')} if st == 'S3a1best' else {}), small=getattr(env, 'corrected_leave', env.leave_on & False).cpu().clone()))
             return r
         env.step_plan = stepped
         env.gen.manual_seed(seed), torch.manual_seed(0)
@@ -165,10 +208,20 @@ def record(a):
         torch.cuda.empty_cache()
 
 
+def film(a):
+    """far_film.py with the structure S3a-1 and the policy S1b (not trained with it); lanes of the common starts."""
+    import far_film
+    if a.which == 'S3a1':
+        W.env_of = lambda c, back, tiles, **k: env_of(c, back, tiles, 'S3a1', record=True)
+    sys.argv = ['far_film.py', '--run', f'S1b={Q.MODELS["S1b"]}', '--stage7', 'R_B', '--name', f'stage18/{a.which}', '--lanes', *a.lanes]
+    far_film.main()
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('what', choices=('record',))
-    p.add_argument('which', nargs='?', choices=('val', 'seen'), default='val')
+    p.add_argument('what', choices=('record', 'film'))
+    p.add_argument('which', nargs='?', choices=('val', 'seen', 'best', 'S1b', 'S3a1'), default='val')
+    p.add_argument('lanes', nargs='*', help='film: name=episode')
     a = p.parse_args()
     globals()[a.what](a)
     FE.leave()

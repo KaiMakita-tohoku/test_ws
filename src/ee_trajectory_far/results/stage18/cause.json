@@ -1,0 +1,210 @@
+{
+ "note": "diagnosis, decides nothing; best: leaving exchanged for the one with the least cost of F1, grasps of the policy S1b. No policy, teacher or target",
+ "cost_of_the_leaving_s": {
+  "own": 0.1664,
+  "least": 0.0513,
+  "own_below_0_02": 0.501,
+  "least_below_0_02": 0.921
+ },
+ "policies": {
+  "S1b": {
+   "success": 0.9824,
+   "whole": 0.7422,
+   "contact_after_hold": 0.2235,
+   "distance_m": 0.2207,
+   "direction_deg": 58.6104,
+   "v_hold": 0.3349,
+   "ee_flows_01": 0.8262,
+   "ee_flows_02": 0.6055,
+   "whole_flows_01": 0.584,
+   "whole_flows_02": 0.377,
+   "jerk": 38.0329,
+   "paid": 0.1184,
+   "depth": 0.2254,
+   "time": 7.4103,
+   "turn_of_the_motion_deg": 14.2,
+   "turns_by_more_than_90": 0.004
+  },
+  "S3a1": {
+   "success": 0.9844,
+   "whole": 0.4883,
+   "contact_after_hold": 0.4608,
+   "distance_m": 0.076,
+   "direction_deg": 8.627,
+   "v_hold": 0.3452,
+   "ee_flows_01": 0.9727,
+   "ee_flows_02": 0.7637,
+   "whole_flows_01": 0.4727,
+   "whole_flows_02": 0.375,
+   "jerk": 20.8523,
+   "paid": 0.1715,
+   "depth": 0.2655,
+   "time": 8.2273,
+   "turn_of_the_motion_deg": 6.9,
+   "turns_by_more_than_90": 0.004
+  },
+  "best": {
+   "success": 0.9805,
+   "whole": 0.6328,
+   "contact_after_hold": 0.277,
+   "distance_m": 0.0534,
+   "direction_deg": 3.2583,
+   "v_hold": 0.3264,
+   "ee_flows_01": 0.9609,
+   "ee_flows_02": 0.7285,
+   "whole_flows_01": 0.6113,
+   "whole_flows_02": 0.4707,
+   "jerk": 20.9454,
+   "paid": 0.0741,
+   "depth": 0.2556,
+   "time": 8.2647,
+   "turn_of_the_motion_deg": 10.0,
+   "turns_by_more_than_90": 0.008
+  }
+ },
+ "differences": {
+  "best - S1b": {
+   "success": [
+    -0.002,
+    0.0148
+   ],
+   "whole": [
+    -0.1094,
+    0.0405
+   ],
+   "contact_after_hold": [
+    0.053,
+    0.0365
+   ],
+   "distance_m": [
+    -0.1671,
+    0.0098
+   ],
+   "direction_deg": [
+    -55.4306,
+    4.3557
+   ],
+   "v_hold": [
+    -0.0084,
+    0.005
+   ],
+   "ee_flows_01": [
+    0.1348,
+    0.0351
+   ],
+   "ee_flows_02": [
+    0.123,
+    0.0386
+   ],
+   "whole_flows_01": [
+    0.0273,
+    0.0487
+   ],
+   "whole_flows_02": [
+    0.0938,
+    0.0419
+   ],
+   "jerk": [
+    -17.0773,
+    1.0185
+   ],
+   "paid": [
+    -0.0445,
+    0.0109
+   ],
+   "depth": [
+    0.0302,
+    0.0066
+   ],
+   "time": [
+    0.8544,
+    0.0813
+   ]
+  },
+  "best - S3a1": {
+   "success": [
+    -0.0039,
+    0.0133
+   ],
+   "whole": [
+    0.1445,
+    0.0422
+   ],
+   "contact_after_hold": [
+    -0.1847,
+    0.0394
+   ],
+   "distance_m": [
+    -0.0226,
+    0.004
+   ],
+   "direction_deg": [
+    -5.4295,
+    0.6579
+   ],
+   "v_hold": [
+    -0.0186,
+    0.0046
+   ],
+   "ee_flows_01": [
+    -0.0117,
+    0.0171
+   ],
+   "ee_flows_02": [
+    -0.0352,
+    0.028
+   ],
+   "whole_flows_01": [
+    0.1387,
+    0.0425
+   ],
+   "whole_flows_02": [
+    0.0957,
+    0.0372
+   ],
+   "jerk": [
+    0.0873,
+    0.6381
+   ],
+   "paid": [
+    -0.0978,
+    0.0131
+   ],
+   "depth": [
+    -0.0099,
+    0.0046
+   ],
+   "time": [
+    0.0374,
+    0.0706
+   ]
+  }
+ },
+ "whole_body_by_what_S1b_does_after_the_hold": {
+  "keeps on (turn below 45 deg)": {
+   "starts": 481,
+   "S1b": 0.732,
+   "S3a1": 0.476,
+   "best": 0.628
+  },
+  "turns (45 - 90 deg)": {
+   "starts": 23,
+   "S1b": 0.913,
+   "S3a1": 0.739,
+   "best": 0.696
+  },
+  "turns back (above 90 deg)": {
+   "starts": 2,
+   "S1b": 0.5,
+   "S3a1": 0.5,
+   "best": 0.5
+  }
+ },
+ "contacts_of_best": {
+  "all": 141,
+  "begin_within_0_1_s_of_the_hold": 25,
+  "later_on_the_plan": 28,
+  "after_the_plan": 88,
+  "on_the_plan_although_least_cost_below_0_02": 31
+ }
+}

@@ -1,0 +1,1012 @@
+{
+ "rule": ", fixed before the figures were seen (2026-12-29). S3a-1 with the policy S1b (not adapted to the structure), the 512 validation starts of stage 17, seen from the first plan through a candidate:\n (1) reference 0.5 s after the hold, plan against motion: median at most 10 cm\n (2) rank correlation (ties share a rank) of the planned cost of F1 with the cost paid, 2 s, at least 0.7\n (3) direction of the first 0.5 s after the hold: median error at most half of that of S1b, and smaller start by start (95 %)\n (4) C2: jumps between two plans at most 0.1 mm, 0.1 deg, 1 mm/s, 0.1 deg/s, 0.01 m/s2, 1 deg/s2 (place, yaw and their first two derivatives); squared jerk from 0.3 s before the beam to 0.5 s after the hold at most 1.1 x S1b (translation and yaw)\n (5) steps that break a limit: not more than in S1b\nSuccess, whole body and contacts are reported, not judged: the policy has never been trained with this structure.",
+ "note": "no learning: policies S1b and R3 put into the new structure. whole body: kinematic and geometric search, no dynamics. 512 validation starts of stage 17; +-: 95 %, starts as units",
+ "structures": {
+  "S1b": {
+   "success": 0.9824,
+   "whole": 0.7422,
+   "contact_after_hold": 0.2235,
+   "distance_m": 0.2207,
+   "height_m": 0.0377,
+   "yaw_deg": 4.6047,
+   "direction_deg": 58.6104,
+   "planned": 0.1694,
+   "paid": 0.1184,
+   "v_hold": 0.3349,
+   "ee_flows_01": 0.8262,
+   "ee_flows_02": 0.6055,
+   "whole_flows_01": 0.584,
+   "whole_flows_02": 0.377,
+   "jerk": 38.0329,
+   "jerk_yaw": 8.5138,
+   "jerk_step_beam": 9.7833,
+   "jerk_step_hold": 12.3433,
+   "jerk_whole": 172.9112,
+   "jerk_yaw_whole": 58.5455,
+   "steps_beyond_a_limit": 0.0,
+   "largest_ratio": 0.9567,
+   "kept_or_braked": 0.002,
+   "depth": 0.2254,
+   "time": 7.4103,
+   "passed": 0.9961,
+   "spread_10_50_90": {
+    "distance_m": [
+     0.0884,
+     0.2075,
+     0.3705
+    ],
+    "direction_deg": [
+     7.6726,
+     41.9574,
+     137.102
+    ],
+    "height_m": [
+     0.0217,
+     0.0375,
+     0.0549
+    ],
+    "yaw_deg": [
+     0.8855,
+     4.1317,
+     8.8721
+    ],
+    "jerk_step_beam": [
+     2.1777,
+     9.4188,
+     17.6307
+    ],
+    "jerk_step_hold": [
+     5.6282,
+     12.9101,
+     18.2528
+    ]
+   },
+   "compared_at_0_5_s": 503,
+   "rank_correlation": 0.598,
+   "auc_planned": 0.816,
+   "auc_paid": 0.955,
+   "at_the_threshold_of_stage_17": {
+    "recall": 0.628,
+    "precision": 0.507,
+    "flagged": 0.276,
+    "contacts": 0.222,
+    "n": 508
+   },
+   "reasons": {
+    "1": 510,
+    "3": 2
+   }
+  },
+  "S3a0": {
+   "success": 0.9785,
+   "whole": 0.4512,
+   "contact_after_hold": 0.4784,
+   "distance_m": 0.0748,
+   "height_m": 0.032,
+   "yaw_deg": 3.8461,
+   "direction_deg": 8.4975,
+   "planned": 0.1694,
+   "paid": 0.1748,
+   "v_hold": 0.3463,
+   "ee_flows_01": 0.9668,
+   "ee_flows_02": 0.7578,
+   "whole_flows_01": 0.4316,
+   "whole_flows_02": 0.3477,
+   "jerk": 20.1284,
+   "jerk_yaw": 6.7053,
+   "jerk_step_beam": 9.7833,
+   "jerk_step_hold": 0.5496,
+   "jerk_whole": 174.5031,
+   "jerk_yaw_whole": 59.7223,
+   "steps_beyond_a_limit": 0.0,
+   "largest_ratio": 0.9592,
+   "kept_or_braked": 0.002,
+   "depth": 0.2665,
+   "time": 8.2508,
+   "passed": 0.9961,
+   "spread_10_50_90": {
+    "distance_m": [
+     0.001,
+     0.0638,
+     0.1587
+    ],
+    "direction_deg": [
+     0.028,
+     7.071,
+     19.1134
+    ],
+    "height_m": [
+     0.0007,
+     0.0336,
+     0.0544
+    ],
+    "yaw_deg": [
+     0.0,
+     3.5274,
+     8.426
+    ],
+    "jerk_step_beam": [
+     2.1777,
+     9.4188,
+     17.6307
+    ],
+    "jerk_step_hold": [
+     0.1282,
+     0.192,
+     0.3069
+    ]
+   },
+   "compared_at_0_5_s": 503,
+   "rank_correlation": 0.909,
+   "auc_planned": 0.879,
+   "auc_paid": 0.886,
+   "at_the_threshold_of_stage_17": {
+    "recall": 0.539,
+    "precision": 0.936,
+    "flagged": 0.276,
+    "contacts": 0.478,
+    "n": 508
+   },
+   "reasons": {
+    "1": 510,
+    "3": 2
+   }
+  },
+  "S3a1": {
+   "success": 0.9844,
+   "whole": 0.4883,
+   "contact_after_hold": 0.4608,
+   "distance_m": 0.076,
+   "height_m": 0.0321,
+   "yaw_deg": 3.9157,
+   "direction_deg": 8.627,
+   "planned": 0.1694,
+   "paid": 0.1715,
+   "v_hold": 0.3452,
+   "ee_flows_01": 0.9727,
+   "ee_flows_02": 0.7637,
+   "whole_flows_01": 0.4727,
+   "whole_flows_02": 0.375,
+   "jerk": 20.8523,
+   "jerk_yaw": 7.203,
+   "jerk_step_beam": 9.7833,
+   "jerk_step_hold": 1.9439,
+   "jerk_whole": 174.8962,
+   "jerk_yaw_whole": 60.591,
+   "steps_beyond_a_limit": 0.0,
+   "largest_ratio": 0.9586,
+   "kept_or_braked": 0.002,
+   "depth": 0.2655,
+   "time": 8.2273,
+   "passed": 0.9961,
+   "spread_10_50_90": {
+    "distance_m": [
+     0.0087,
+     0.0629,
+     0.1612
+    ],
+    "direction_deg": [
+     0.7571,
+     6.7433,
+     19.5872
+    ],
+    "height_m": [
+     0.001,
+     0.0337,
+     0.0541
+    ],
+    "yaw_deg": [
+     0.1847,
+     3.5475,
+     8.4383
+    ],
+    "jerk_step_beam": [
+     2.1777,
+     9.4188,
+     17.6307
+    ],
+    "jerk_step_hold": [
+     0.9437,
+     1.6354,
+     2.4846
+    ]
+   },
+   "compared_at_0_5_s": 503,
+   "rank_correlation": 0.908,
+   "auc_planned": 0.867,
+   "auc_paid": 0.883,
+   "at_the_threshold_of_stage_17": {
+    "recall": 0.534,
+    "precision": 0.893,
+    "flagged": 0.276,
+    "contacts": 0.461,
+    "n": 508
+   },
+   "reasons": {
+    "1": 510,
+    "3": 2
+   }
+  },
+  "R3": {
+   "success": 0.9824,
+   "whole": 0.7363,
+   "contact_after_hold": 0.2246,
+   "distance_m": 0.2295,
+   "height_m": 0.0383,
+   "yaw_deg": 3.7652,
+   "direction_deg": 64.5332,
+   "planned": 0.2012,
+   "paid": 0.1475,
+   "v_hold": 0.2844,
+   "ee_flows_01": 0.7578,
+   "ee_flows_02": 0.416,
+   "whole_flows_01": 0.5137,
+   "whole_flows_02": 0.2363,
+   "jerk": 40.1559,
+   "jerk_yaw": 7.2012,
+   "jerk_step_beam": 7.5731,
+   "jerk_step_hold": 13.1628,
+   "jerk_whole": 181.9899,
+   "jerk_yaw_whole": 58.8536,
+   "steps_beyond_a_limit": 0.0,
+   "largest_ratio": 0.9562,
+   "kept_or_braked": 0.0039,
+   "depth": 0.2223,
+   "time": 7.7266,
+   "passed": 1.0,
+   "spread_10_50_90": {
+    "distance_m": [
+     0.078,
+     0.2198,
+     0.385
+    ],
+    "direction_deg": [
+     8.4509,
+     54.7599,
+     138.5943
+    ],
+    "height_m": [
+     0.0215,
+     0.0382,
+     0.0563
+    ],
+    "yaw_deg": [
+     0.6774,
+     3.2106,
+     7.7222
+    ],
+    "jerk_step_beam": [
+     0.3511,
+     6.6706,
+     17.4384
+    ],
+    "jerk_step_hold": [
+     6.0198,
+     13.7482,
+     19.2634
+    ]
+   },
+   "compared_at_0_5_s": 502,
+   "rank_correlation": 0.601,
+   "auc_planned": 0.838,
+   "auc_paid": 0.952,
+   "at_the_threshold_of_stage_17": {
+    "recall": 0.687,
+    "precision": 0.541,
+    "flagged": 0.285,
+    "contacts": 0.225,
+    "n": 512
+   },
+   "reasons": {
+    "1": 512
+   }
+  },
+  "S3a1_R3": {
+   "success": 0.9922,
+   "whole": 0.416,
+   "contact_after_hold": 0.5195,
+   "distance_m": 0.0719,
+   "height_m": 0.03,
+   "yaw_deg": 3.18,
+   "direction_deg": 7.5127,
+   "planned": 0.2012,
+   "paid": 0.2135,
+   "v_hold": 0.2958,
+   "ee_flows_01": 0.9141,
+   "ee_flows_02": 0.4805,
+   "whole_flows_01": 0.3789,
+   "whole_flows_02": 0.209,
+   "jerk": 21.8009,
+   "jerk_yaw": 6.3178,
+   "jerk_step_beam": 7.5731,
+   "jerk_step_hold": 2.6784,
+   "jerk_whole": 180.6114,
+   "jerk_yaw_whole": 60.3083,
+   "steps_beyond_a_limit": 0.0,
+   "largest_ratio": 0.9588,
+   "kept_or_braked": 0.0039,
+   "depth": 0.2718,
+   "time": 8.4582,
+   "passed": 1.0,
+   "spread_10_50_90": {
+    "distance_m": [
+     0.0102,
+     0.0619,
+     0.1416
+    ],
+    "direction_deg": [
+     1.0604,
+     5.1861,
+     17.3878
+    ],
+    "height_m": [
+     0.0017,
+     0.0301,
+     0.0537
+    ],
+    "yaw_deg": [
+     0.1293,
+     2.7201,
+     7.1133
+    ],
+    "jerk_step_beam": [
+     0.3511,
+     6.6706,
+     17.4384
+    ],
+    "jerk_step_hold": [
+     0.9025,
+     1.6204,
+     5.9243
+    ]
+   },
+   "compared_at_0_5_s": 502,
+   "rank_correlation": 0.917,
+   "auc_planned": 0.858,
+   "auc_paid": 0.879,
+   "at_the_threshold_of_stage_17": {
+    "recall": 0.492,
+    "precision": 0.897,
+    "flagged": 0.285,
+    "contacts": 0.52,
+    "n": 512
+   },
+   "reasons": {
+    "1": 512
+   }
+  }
+ },
+ "differences": {
+  "S3a0 - S1b": {
+   "success": [
+    -0.0039,
+    0.0143
+   ],
+   "whole": [
+    -0.291,
+    0.0419
+   ],
+   "contact_after_hold": [
+    0.2549,
+    0.0409
+   ],
+   "distance_m": [
+    -0.1459,
+    0.01
+   ],
+   "height_m": [
+    -0.0057,
+    0.001
+   ],
+   "yaw_deg": [
+    -0.7586,
+    0.2055
+   ],
+   "direction_deg": [
+    -50.1129,
+    4.3332
+   ],
+   "planned": [
+    0.0,
+    0.0
+   ],
+   "paid": [
+    0.0565,
+    0.0123
+   ],
+   "v_hold": [
+    0.0114,
+    0.0019
+   ],
+   "ee_flows_01": [
+    0.1406,
+    0.0329
+   ],
+   "ee_flows_02": [
+    0.1523,
+    0.0334
+   ],
+   "whole_flows_01": [
+    -0.1523,
+    0.0454
+   ],
+   "whole_flows_02": [
+    -0.0293,
+    0.0365
+   ],
+   "jerk": [
+    -17.9045,
+    0.807
+   ],
+   "jerk_yaw": [
+    -1.8085,
+    0.1464
+   ],
+   "jerk_step_beam": [
+    0.0,
+    0.0
+   ],
+   "jerk_step_hold": [
+    -11.7937,
+    0.406
+   ],
+   "jerk_whole": [
+    1.5919,
+    2.3305
+   ],
+   "jerk_yaw_whole": [
+    1.1767,
+    0.6534
+   ],
+   "steps_beyond_a_limit": [
+    0.0,
+    0.0
+   ],
+   "largest_ratio": [
+    0.0025,
+    0.0019
+   ],
+   "kept_or_braked": [
+    0.0,
+    0.0
+   ],
+   "depth": [
+    0.0411,
+    0.0073
+   ],
+   "time": [
+    0.8405,
+    0.072
+   ],
+   "passed": [
+    0.0,
+    0.0
+   ]
+  },
+  "S3a1 - S1b": {
+   "success": [
+    0.002,
+    0.0127
+   ],
+   "whole": [
+    -0.2539,
+    0.04
+   ],
+   "contact_after_hold": [
+    0.2373,
+    0.04
+   ],
+   "distance_m": [
+    -0.1446,
+    0.0097
+   ],
+   "height_m": [
+    -0.0056,
+    0.001
+   ],
+   "yaw_deg": [
+    -0.689,
+    0.1868
+   ],
+   "direction_deg": [
+    -49.9834,
+    4.3173
+   ],
+   "planned": [
+    0.0,
+    0.0
+   ],
+   "paid": [
+    0.0532,
+    0.012
+   ],
+   "v_hold": [
+    0.0103,
+    0.0017
+   ],
+   "ee_flows_01": [
+    0.1465,
+    0.033
+   ],
+   "ee_flows_02": [
+    0.1582,
+    0.0334
+   ],
+   "whole_flows_01": [
+    -0.1113,
+    0.0431
+   ],
+   "whole_flows_02": [
+    -0.002,
+    0.0345
+   ],
+   "jerk": [
+    -17.1806,
+    0.8098
+   ],
+   "jerk_yaw": [
+    -1.3107,
+    0.1223
+   ],
+   "jerk_step_beam": [
+    0.0,
+    0.0
+   ],
+   "jerk_step_hold": [
+    -10.3994,
+    0.4001
+   ],
+   "jerk_whole": [
+    1.985,
+    2.2489
+   ],
+   "jerk_yaw_whole": [
+    2.0455,
+    0.6438
+   ],
+   "steps_beyond_a_limit": [
+    0.0,
+    0.0
+   ],
+   "largest_ratio": [
+    0.0019,
+    0.0018
+   ],
+   "kept_or_braked": [
+    0.0,
+    0.0
+   ],
+   "depth": [
+    0.0401,
+    0.0073
+   ],
+   "time": [
+    0.817,
+    0.0694
+   ],
+   "passed": [
+    0.0,
+    0.0
+   ]
+  },
+  "S3a1_R3 - R3": {
+   "success": [
+    0.0098,
+    0.0115
+   ],
+   "whole": [
+    -0.3203,
+    0.0419
+   ],
+   "contact_after_hold": [
+    0.2949,
+    0.0421
+   ],
+   "distance_m": [
+    -0.1576,
+    0.0105
+   ],
+   "height_m": [
+    -0.0083,
+    0.0009
+   ],
+   "yaw_deg": [
+    -0.5852,
+    0.1291
+   ],
+   "direction_deg": [
+    -57.0205,
+    4.4331
+   ],
+   "planned": [
+    0.0,
+    0.0
+   ],
+   "paid": [
+    0.0661,
+    0.014
+   ],
+   "v_hold": [
+    0.0113,
+    0.0018
+   ],
+   "ee_flows_01": [
+    0.1562,
+    0.0324
+   ],
+   "ee_flows_02": [
+    0.0645,
+    0.0226
+   ],
+   "whole_flows_01": [
+    -0.1348,
+    0.0443
+   ],
+   "whole_flows_02": [
+    -0.0273,
+    0.027
+   ],
+   "jerk": [
+    -18.355,
+    0.8482
+   ],
+   "jerk_yaw": [
+    -0.8834,
+    0.099
+   ],
+   "jerk_step_beam": [
+    0.0,
+    0.0
+   ],
+   "jerk_step_hold": [
+    -10.4844,
+    0.4609
+   ],
+   "jerk_whole": [
+    -1.3785,
+    3.7334
+   ],
+   "jerk_yaw_whole": [
+    1.4547,
+    0.546
+   ],
+   "steps_beyond_a_limit": [
+    0.0,
+    0.0
+   ],
+   "largest_ratio": [
+    0.0027,
+    0.0019
+   ],
+   "kept_or_braked": [
+    0.0,
+    0.0
+   ],
+   "depth": [
+    0.0495,
+    0.0077
+   ],
+   "time": [
+    0.7316,
+    0.1058
+   ],
+   "passed": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "leaving": {
+  "S3a0": {
+   "held": 510,
+   "with_the_plan": 508,
+   "plan_lasts_after_the_hold_s": [
+    0.66,
+    0.73,
+    0.8
+   ],
+   "given_up": {
+    "object or drive": 0,
+    "limits": 0,
+    "end of the plan": 508
+   },
+   "steps_with_a_correction_solved": 0.0,
+   "first_contact": {
+    "before the plan ends": 163,
+    "after it": 81
+   },
+   "contacts": 244,
+   "of_these_already_told_by_the_first_plan": 131,
+   "new_against_the_old_structure": 138,
+   "new_told_by_the_first_plan": 60,
+   "new_before_the_plan_ends": 78,
+   "gone_against_the_old_structure": 8,
+   "failures_that_were_successes": 8,
+   "these_by_reason": {
+    "1": 8
+   },
+   "these_on_the_plan": 0,
+   "largest_jumps": {
+    "place_m": 5.33e-07,
+    "yaw_rad": 9.54e-07,
+    "speed": 1.33e-07,
+    "yaw_speed": 1.19e-07,
+    "acceleration": 3.58e-07,
+    "yaw_acceleration": 2.38e-07,
+    "jerk": 25.8,
+    "yaw_jerk": 19.9
+   },
+   "first_leaving_step": 45.3
+  },
+  "S3a1": {
+   "held": 510,
+   "with_the_plan": 508,
+   "plan_lasts_after_the_hold_s": [
+    0.66,
+    0.73,
+    0.8
+   ],
+   "given_up": {
+    "object or drive": 0,
+    "limits": 0,
+    "end of the plan": 508
+   },
+   "steps_with_a_correction_solved": 0.734,
+   "first_contact": {
+    "before the plan ends": 150,
+    "after it": 85
+   },
+   "contacts": 235,
+   "of_these_already_told_by_the_first_plan": 125,
+   "new_against_the_old_structure": 129,
+   "new_told_by_the_first_plan": 55,
+   "new_before_the_plan_ends": 67,
+   "gone_against_the_old_structure": 8,
+   "failures_that_were_successes": 5,
+   "these_by_reason": {
+    "1": 5
+   },
+   "these_on_the_plan": 0,
+   "largest_jumps": {
+    "place_m": 5.33e-07,
+    "yaw_rad": 9.54e-07,
+    "speed": 1.33e-07,
+    "yaw_speed": 1.19e-07,
+    "acceleration": 3.58e-07,
+    "yaw_acceleration": 2.38e-07,
+    "jerk": 25.8,
+    "yaw_jerk": 19.9
+   },
+   "first_leaving_step": 45.3
+  },
+  "S3a1_R3": {
+   "held": 512,
+   "with_the_plan": 512,
+   "plan_lasts_after_the_hold_s": [
+    0.68,
+    0.75,
+    0.82
+   ],
+   "given_up": {
+    "object or drive": 0,
+    "limits": 0,
+    "end of the plan": 512
+   },
+   "steps_with_a_correction_solved": 0.746,
+   "first_contact": {
+    "before the plan ends": 173,
+    "after it": 93
+   },
+   "contacts": 266,
+   "of_these_already_told_by_the_first_plan": 131,
+   "new_against_the_old_structure": 158,
+   "new_told_by_the_first_plan": 55,
+   "new_before_the_plan_ends": 86,
+   "gone_against_the_old_structure": 7,
+   "failures_that_were_successes": 2,
+   "these_by_reason": {
+    "1": 2
+   },
+   "these_on_the_plan": 0,
+   "largest_jumps": {
+    "place_m": 4.77e-07,
+    "yaw_rad": 9.54e-07,
+    "speed": 2.39e-07,
+    "yaw_speed": 2.38e-07,
+    "acceleration": 3.63e-07,
+    "yaw_acceleration": 2.38e-07,
+    "jerk": 25.9,
+    "yaw_jerk": 20.3
+   },
+   "first_leaving_step": 45.8
+  }
+ },
+ "lane_312": {
+  "S1": {
+   "success": 1.0,
+   "whole": 1.0,
+   "contact_after_hold": 0.0,
+   "distance_m": 0.1512,
+   "direction_deg": 15.1467,
+   "planned": 0.0744,
+   "paid": 0.0164,
+   "v_hold": 0.2721
+  },
+  "S1b": {
+   "success": 1.0,
+   "whole": 0.0,
+   "contact_after_hold": 1.0,
+   "distance_m": 0.0944,
+   "direction_deg": 13.6298,
+   "planned": 0.0707,
+   "paid": 0.1938,
+   "v_hold": 0.3933
+  },
+  "S3a0": {
+   "success": 1.0,
+   "whole": 0.0,
+   "contact_after_hold": 1.0,
+   "distance_m": 0.0563,
+   "direction_deg": 1.774,
+   "planned": 0.0707,
+   "paid": 0.1026,
+   "v_hold": 0.3959
+  },
+  "S3a1": {
+   "success": 1.0,
+   "whole": 0.0,
+   "contact_after_hold": 1.0,
+   "distance_m": 0.0549,
+   "direction_deg": 1.6954,
+   "planned": 0.0707,
+   "paid": 0.0876,
+   "v_hold": 0.3977
+  }
+ },
+ "tenth_that_differed_most_in_S1b": {
+  "starts": 52,
+  "S1b": {
+   "distance_m": 0.4391,
+   "direction_deg": 115.8056,
+   "success": 0.9808,
+   "whole": 0.9423,
+   "contact_after_hold": 0.0385
+  },
+  "S3a0": {
+   "distance_m": 0.1261,
+   "direction_deg": 12.3442,
+   "success": 0.9615,
+   "whole": 0.25,
+   "contact_after_hold": 0.6346
+  },
+  "S3a1": {
+   "distance_m": 0.1323,
+   "direction_deg": 12.6773,
+   "success": 0.9615,
+   "whole": 0.3269,
+   "contact_after_hold": 0.5769
+  },
+  "lanes": {
+   "S1b": [
+    {
+     "lane": 108,
+     "distance_m": 0.614,
+     "direction_deg": 142.715,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.008,
+     "paid": 0.0
+    },
+    {
+     "lane": 409,
+     "distance_m": 0.596,
+     "direction_deg": 100.177,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.262,
+     "paid": 0.0
+    },
+    {
+     "lane": 31,
+     "distance_m": 0.551,
+     "direction_deg": 108.425,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.0,
+     "paid": 0.0
+    },
+    {
+     "lane": 169,
+     "distance_m": 0.54,
+     "direction_deg": 100.232,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.304,
+     "paid": 0.0
+    },
+    {
+     "lane": 272,
+     "distance_m": 0.536,
+     "direction_deg": 107.914,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.0,
+     "paid": 0.0
+    },
+    {
+     "lane": 126,
+     "distance_m": 0.534,
+     "direction_deg": 110.054,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.239,
+     "paid": 0.0
+    }
+   ],
+   "S3a1": [
+    {
+     "lane": 108,
+     "distance_m": 0.224,
+     "direction_deg": 7.641,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.008,
+     "paid": 0.0
+    },
+    {
+     "lane": 409,
+     "distance_m": 0.233,
+     "direction_deg": 3.04,
+     "whole": 0.0,
+     "contact_after_hold": 1.0,
+     "planned": 0.262,
+     "paid": 0.054
+    },
+    {
+     "lane": 31,
+     "distance_m": 0.245,
+     "direction_deg": 20.469,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.0,
+     "paid": 0.0
+    },
+    {
+     "lane": 169,
+     "distance_m": 0.16,
+     "direction_deg": 0.53,
+     "whole": 0.0,
+     "contact_after_hold": 1.0,
+     "planned": 0.304,
+     "paid": 0.215
+    },
+    {
+     "lane": 272,
+     "distance_m": 0.119,
+     "direction_deg": 1.157,
+     "whole": 1.0,
+     "contact_after_hold": 0.0,
+     "planned": 0.0,
+     "paid": 0.0
+    },
+    {
+     "lane": 126,
+     "distance_m": 0.145,
+     "direction_deg": 0.406,
+     "whole": 0.0,
+     "contact_after_hold": 1.0,
+     "planned": 0.239,
+     "paid": 0.142
+    }
+   ]
+  }
+ },
+ "verdict": {
+  "1 distance at most 10 cm": true,
+  "2 rank correlation at least 0.7": true,
+  "3 direction": true,
+  "4 C2 and jerk": true,
+  "5 limits": true
+ },
+ "passed": true
+}
