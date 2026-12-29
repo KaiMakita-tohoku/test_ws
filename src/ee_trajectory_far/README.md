@@ -1544,3 +1544,14 @@ cd ../ee_reachability; $PY record.py S1b; $PY stage15.py solve S1b; $PY stage15.
 全身の軌道は運動学・幾何の探索で、動力学的な成功率ではない。±は開始条件を単位とした95%区間。S1bは1 seed。512条件は設計の前に結果を見ている。
 
 動画（MP4はGit管理外）：`results/videos_isaac/stage16/{S1b,S1,R3}`、全身版（計算した姿勢の再生、物理なし）は `../ee_reachability/results/videos_isaac/` のS1bが `stage16`、同じ開始条件のS1・R3が `stage15`。661（典型、3方策とも成立）、312（悪化、S1だけ成立）、594（裏側、R3不成立・S1b成立）。
+
+## 第17段階：S2（2026-12-29、離脱軌道の先読み。事前検証で不合格、学習なし）
+
+方策が作った計画に沿うF1の減点を、ポテンシャルとして早く伝える案。基準・結果・原因は `knowledge/tasks/ee_stage17_plan.md`。
+
+```bash
+$PY tests/test_seventeen.py; $PY far_seventeen.py record val; $PY far_seventeen.py record seen; $PY far_seventeen.py signal      # results/stage17/signal.json
+cd ../ee_reachability; $PY ahead.py solve; $PY ahead.py judge; $PY ahead.py why      # results/stage17/{before,why}.json, figures/stage17.png
+```
+
+把持候補を通る計画は保持の約1.2秒前にでき、離脱を約0.7秒分含む。把持後の全身干渉をAUC 0.84で見分けるが、離脱区間は保持の時点で捨てられ、保持0.5秒後の位置は中央値で21 cmずれる（基準10 cm）。適合率0.47（基準0.5）と312番も不合格。`far_seventeen.py train` は、合格の記録がないので動かない。

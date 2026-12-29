@@ -1,7 +1,8 @@
 """Stage 17, before the training: does the plan that the policy really makes tell the contacts of the way out? Rule: ee_trajectory_far/far_seventeen.py (fixed before the figures were seen).
 
   python ahead.py solve     # whole-body motion (C2) for validation starts 0 - 511 of R3 and S1b, and lane 312 of S1 and S1b on the common starts -> cache/ahead_<name>.pt
-  python ahead.py judge     # -> ../ee_trajectory_far/results/stage17/before.json, figures/stage17_ahead.png
+  python ahead.py why       # after the verdict: where plan and motion part, from the same data -> ../ee_trajectory_far/results/stage17/why.json, figures/stage17.png
+  python ahead.py judge     # -> ../ee_trajectory_far/results/stage17/before.json
 
 Three things are kept apart:  now: cost of F1 at the present pose | plan: cost along the plan of this moment, only as far as it reaches | true: cost along the motion that followed (known only afterwards, for diagnosis)."""
 import json
@@ -205,5 +206,75 @@ def judge(_):
     print(json.dumps({k: v for k, v in out.items() if k != 'rule'}, indent=1), flush=True)
 
 
+def tied(a, b):
+    """Rank correlation, equal values share their mean rank (rank() gives them the order of the list)."""
+    from scipy.stats import spearmanr
+    return round(float(spearmanr(a.numpy(), b.numpy()).statistic), 3)
+
+
+def why(_):
+    names, B = ('R3', 'S1b'), json.load(open(FAR / 'before.json'))
+    H, out, keep = B['horizon_s'], dict(note='diagnosis after the verdict, decides nothing. First plan through a candidate; planned and real reference pose'), {}
+    for n in names:
+        x = load(f'V_{n}', range(N))
+        s, th, a, u = x['first'].clamp_min(0), x['k']['t_hold'], torch.arange(N), x['held'] & (x['first'] >= 0)
+        t = .1 * (s + 1)
+        P, ref, V = x['A']['P'][a, s], x['m']['motion']['pref'][x['i']], x['m']['motion']['vref'][x['i']]
+        T = x['m']['ticks'][x['i']]
+
+        def plan(at):
+            z = ((at - t) / .1 - 1).clamp(0, 18.999)
+            q, w = z.floor().long(), (z - z.floor())[:, None]
+            return P[a, q] * (1 - w) + P[a, (q + 1).clamp_max(19)] * w
+        real = lambda at: ref[a, ((at * 100).round().long() - 1).clamp(0, ref.shape[1] - 1)]
+        u &= (x['A']['on'][a, s].sum(1) * GAP >= th + .5 - t - .026) & ((th + .5) * 100 < T)
+        dp, dr = (f(th + .5)[:, :2] - f(th)[:, :2] for f in (plan, real))
+        lp, lr = dp.norm(dim=-1), dr.norm(dim=-1)
+        turn = torch.rad2deg(torch.acos((torch.nn.functional.cosine_similarity(dp, dr, dim=-1)).clamp(-1, 1)))
+        # the same length as really travelled in the planned direction: what is left is the direction
+        side = (dp / lp[:, None].clamp_min(1e-6) * lr[:, None] - dr).norm(dim=-1)
+        v, tr, y = x['plan'][H][a, s], x['true'][H][a, s], x['y']
+        q = lambda z, m=u: [round(float(z[m].quantile(c)), 3) for c in (.1, .5, .9)]
+        close = u & ((plan(th + .5) - real(th + .5))[:, :2].norm(dim=-1) <= .10)
+        lead = x['k']['t_hold'][:, None] - .1 * (torch.arange(x['A']['commit'].shape[1])[None] + 1)
+        com = x['A']['commit']
+        out[n] = dict(episodes=int(u.sum()), planned_way_in_0_5_s_after_the_hold_m=q(lp), real_m=q(lr), angle_between_them_deg=q(turn), share_above_30_deg=round(float((turn[u] > 30).float().mean()), 3), distance_at_0_5_s_m=q((plan(th + .5) - real(th + .5))[:, :2].norm(dim=-1)), of_it_left_with_the_real_length_m=q(side),
+                      rank_correlation_with_ties=tied(v[x['held']], tr[x['held']]), cost_zero_planned_and_paid=[round(float((z[u] < 1e-4).float().mean()), 3) for z in (v, tr)], contacts_missed=dict(n=int((u & y & (v < B['threshold_s'])).sum()), of=int((u & y).sum())), false_alarms=int((u & ~y & (v >= B['threshold_s'])).sum()),
+                      plan_within_10_cm=dict(share=round(float(close.sum() / u.sum()), 3), auc=round(auc(v[close], y[close]), 3), auc_others=round(auc(v[u & ~close], y[u & ~close]), 3)), plan_through_the_candidate_0_2_s_after_the_hold=round(float((com & (lead < -.15) & (lead > -.25)).any(1)[u].float().mean()), 3), new_via_states_for_the_way_out=round(float((x['k']['g_new_out'][u] > 0).float().mean()), 3))
+        out[n]['contact_begins_within_0_1_s_of_the_hold'] = round(float((x['when'][u & y] <= .1).float().mean()), 3)
+        keep[n] = (lp[u], lr[u], y[u])
+    json.dump(out, open(FAR / 'why.json', 'w'), indent=1)
+    print(json.dumps(out, indent=1))
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.6))
+    L = [l for l in LEADS if -.31 < l <= 1.5]
+    for k, c, w in (('true 2.0', '#6b7280', 'motion that followed, 2 s (known only afterwards)'), ('plan 2.0', '#2a78d6', 'plan of the policy, 2 s'), ('now', '#eb6834', 'present pose')):
+        ax[0].plot([-l for l in L], [B['auc'][f'{l} s before the hold']['together'][k] for l in L], color=c, lw=2, marker='o', ms=5, label=w)
+    ax[0].axhline(.8, color='#9ca3af', lw=1, ls=':')
+    ax[0].axvline(0, color='#9ca3af', lw=1)
+    ax[0].set(title='AUC for contacts after the hold (R3 + S1b)', xlabel='time from the hold [s]', ylabel='AUC', ylim=(.3, 1))
+    ax[0].legend(frameon=False, fontsize=8, loc='lower right')
+    r = B['plan_against_motion']['together']
+    q = [0., .25, .5, .75]
+    for j, c, w in ((0, '#2a78d6', 'median'), (1, '#93b7e8', '90 %')):
+        b = ax[1].bar([i + .4 * (j - .5) for i in range(4)], [r[f'{z} s after the hold']['distance_cm'][j] for z in q], .37, color=c, label=w)
+        ax[1].bar_label(b, fmt='%.0f', fontsize=8)
+    ax[1].axhline(10, color='#9ca3af', lw=1, ls=':')
+    ax[1].set_xticks(range(4), [f'{z} s' for z in q])
+    ax[1].set(title='distance between plan and motion [cm]', xlabel='time after the hold')
+    ax[1].legend(frameon=False, fontsize=8)
+    lp, lr, y = (torch.cat([keep[n][i] for n in names]) for i in range(3))
+    for m, c, w in ((~y, '#2a78d6', 'no contact after the hold'), (y, '#eb6834', 'contact')):
+        ax[2].scatter(100 * lp[m], 100 * lr[m], s=9, color=c, alpha=.5, lw=0, label=w)
+    ax[2].plot([0, 90], [0, 90], color='#9ca3af', lw=1)
+    ax[2].set(title='way in the first 0.5 s after the hold [cm]', xlabel='planned', ylabel='real', xlim=(0, None), ylim=(0, None))
+    ax[2].legend(frameon=False, fontsize=8)
+    for z in ax:
+        z.spines[['top', 'right']].set_visible(False)
+    fig.tight_layout(), fig.savefig(HERE / 'figures/stage17.png', dpi=130)
+
+
 if __name__ == '__main__':
-    dict(solve=solve, judge=judge)[sys.argv[1]](sys.argv[2:])
+    dict(solve=solve, judge=judge, why=why)[sys.argv[1]](sys.argv[2:])

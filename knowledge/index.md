@@ -24,6 +24,7 @@
 | 全身モデルでのEEの到達可能性・机との干渉（src/ee_reachability） | `tasks/ee_reachability.md` |
 | 第15段階の計画（全身の実現可能性を報酬に入れる、S0〜S3） | `tasks/ee_stage15_plan.md` `tasks/ee_reachability.md` |
 | 第16段階（S1b：把持中の減速の解消、報酬の時期の修正） | `tasks/ee_stage16_plan.md` `tasks/ee_stage15_plan.md` |
+| 第17段階（S2：離脱軌道の先読み、事前検証で不合格） | `tasks/ee_stage17_plan.md` `tasks/ee_stage16_plan.md` |
 | Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
 | A-I・B-IのCUDA Graph実行 | `implementation/performance.md` `evidence/performance.md` |
