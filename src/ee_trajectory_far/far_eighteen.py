@@ -60,6 +60,7 @@ import far_d5 as D5
 import far_eval as FE
 import far_fifteen as X
 import far_flow as W
+import far_leave as V
 import far_g as S
 import far_seventeen as Q
 import far_sixteen as Y
@@ -246,19 +247,12 @@ def cosine(z, h, group, n=200):
 def cost_of(env, a, change=None):
     """Points of F1 (10 x seconds) of the leaving section of the candidate drawn; change: (output, values) put in its place."""
     from far_env import decode_candidate
-    from trajectory import poly
-    if env.f1 is None:
-        env.ask(env.ref[0])
     a = a.clone()
     if change is not None:
         a[:, change[0]] = change[1]
-    q, z, s, r = decode_candidate(env.cfg, a[:, 9:16], env.ref[0][:, 3], env.scene), torch.zeros(env.N, device=DEV), env.scene, lambda x: x.repeat_interleave(20, 0)
-    vec = lambda v, h: torch.stack((v * torch.cos(h), v * torch.sin(h), z, z), -1)
-    p1, v1, v2, T = q[:, :4], vec(q[:, 4], q[:, 3]), vec(q[:, 6], q[:, 5]), z + env.cfg.c_exit_time
-    p2 = p1 + (v1 + v2) / 2 * T[:, None] + torch.stack((z, z, env.cfg.c_lift * (a[:, 11].clamp(-1, 1) + 1) / 2, z), -1)
-    P = poly(quintic(p1, v1, 0 * v1, p2, v2, 0 * v1, T), (.05 * torch.arange(1, 21, device=DEV))[None].expand(env.N, 20))[0].reshape(-1, 4)
-    f = env.f1(rot2(-r(s['tyaw']), P[:, :2] - r(s['centre'])), P[:, 3] - r(s['tyaw']), P[:, 2], r(2 * s['half']), r(s['top']))
-    return X.WEIGHT * .05 * ((X.TAU - f) / X.TAU).clamp_min(0).square().view(env.N, 20).sum(1)
+    q = decode_candidate(env.cfg, a[:, 9:16], env.ref[0][:, 3], env.scene)      # until 2026-12-29 this check had its own copy of the section: height from a[:, 11] instead of a[:, 2], not stretched (results/stage18/signal*.json, parts*.json)
+    z = torch.zeros(env.N, device=DEV)
+    return V.cost(env, V.section(env.planner, q[:, :4], V.level(q[:, 4], q[:, 3]), q[:, 5], q[:, 6], V.height(env.cfg, a[:, 2]), z + env.cfg.c_exit_time), z)
 
 
 def slope(y, x, start):
