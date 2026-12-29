@@ -7,6 +7,9 @@
   python candidates.py old [n=128]       -> cache/cand_S1b.pt, cand_S3a.pt, starts.pt                (PhysX)
   python candidates.py make              -> cache/cand_N1.pt, cand_N2.pt
   python candidates.py phys              -> true grasps of N1, N2 (open loop, beam and automatic closing) into the same files   (PhysX)
+  python candidates.py old64             -> S1b64, S3a64: 64 motions per start of the trained policies, the 8 best by the same quick cost and the same rule of difference (what the choice alone gives)   (PhysX)
+  python candidates.py random            -> N1r: 8 of the motions that pass the checks, drawn without the quick cost (what the representation alone gives); then `phys N1r`
+  python candidates.py part              the searches so far, also unfinished ones
   python candidates.py solve NAME ..     -> cache/whole_<NAME>.pt
   python candidates.py report            -> results/candidates.json, figures/candidates.png
 
@@ -64,6 +67,88 @@ def old(n):
         torch.save(dict(name=name, motion=T, ticks=ticks, scene=first, stats=k, starts=n, seconds=time.time() - t0), HERE / f'cache/cand_{name}.pt')
         torch.save({q: v[:n] for q, v in first.items()}, HERE / 'cache/starts.pt')
         print('CANDIDATES', name, 'success', round(float((k['true_success'] > 0).float().mean()), 3), round(time.time() - t0), 's', flush=True)
+    FE.leave()
+
+
+def quick(rec, n, f1):
+    """The quick cost of `_look` for recorded references (pitch 0)."""
+    p, on = rec['pref'][:, 4::5].to(DEV), rec['live'][:, 4::5].to(DEV)
+    v, J, s = rec['v'][:, 4::5, :2].to(DEV).norm(dim=-1), rec['jref'].to(DEV), {k: x.to(DEV) for k, x in rec['scene'].items()}
+    N, L = p.shape[:2]
+    r, q = lambda x: x.repeat_interleave(L, 0), p.reshape(-1, 4)
+    d, co, sn = q[:, :2] - r(s['centre']), torch.cos(r(s['tyaw'])), torch.sin(r(s['tyaw']))
+    f = f1(torch.stack((co * d[:, 0] + sn * d[:, 1], -sn * d[:, 0] + co * d[:, 1]), 1), q[:, 3] - r(s['tyaw']), q[:, 2], r(2 * s['half']), r(s['top']), 0 * q[:, 2]).view(N, L)
+    F = 10 * (((.1 - f) / .1).clamp_min(0).square() * on).sum(1) * .05
+    live = rec['live'].to(DEV)
+    a = lambda c: (J[..., c].square().sum(-1) * live).sum(1) * .01
+    t, tb = torch.arange(L, device=DEV)[None] * .05 + .05, rec['beam'].to(DEV)[:, None] * .01
+    slow = torch.where(on & (t > tb - .5) & (t < tb + .85), v, 9.).amin(1)
+    return dict(F1=F, jerk=a([0, 1, 2]), jerk_yaw=a([3]), slowest=slow, time=live.sum(1) * .01, score=F + .025 * a([0, 1, 2]) + a([3]) / (720 * D) ** 2 + .1 * live.sum(1) * .01 - 8 * (slow / .5).clamp(0, 1))
+
+
+def differ(score, heading, kind, want):
+    """Best first, headings of the grasp 25 deg apart (or another number of via states); filled up with the next best."""
+    got, rest = [], []
+    for a in score.argsort().tolist()[:3000]:
+        near = any(abs(math.remainder(float(heading[a] - heading[b]), 2 * math.pi)) < 25 * D and int(kind[a]) == int(kind[b]) for b in got)
+        (rest if near else got).append(a)
+        if len(got) == want:
+            break
+    return (got + rest)[:want]
+
+
+def old64(n, rounds=8):
+    sys.path.insert(0, str(FAR))
+    os.environ['EE_SIM_EVENTS'] = str(HERE / 'results/sim_events.jsonl')
+    import far_d5 as D5
+    import far_eighteen as E
+    import far_eval as FE
+    import far_flow as W
+    import far_g as S
+    import far_seventeen as Q
+    from reach5 import F1Pitch
+    c = D5.settings(n, K, SIZES)
+    back, f1 = FE.backend(c, tiles=K), F1Pitch()
+    old_ = torch.load(HERE / 'cache/starts.pt')
+    for name, st in (('S1b', 'S1b'), ('S3a', 'S3a1')):
+        t0, keep = time.time(), []
+        for r in range(rounds):
+            env, num = E.env_of(c, back, K, st, record=True), S.numbers(n, 200 + r, K)
+            w, g, first = W.load(env, Q.MODELS[name]), {}, {}
+            fn = S.blocks(env, [(w['B'], ('draw', i, num)) for i in range(K)], g)
+
+            def spy(e, fn=fn, first=first):
+                if not first:
+                    first.update({k: e.scene[k].clone().cpu() for k in ('centre', 'tyaw', 'half', 'top', 'thick', 'obj', 'region', 'edge_n', 'd', 'h', 'm', 'v_max')}, **{q: x.clone().cpu() for q, x in zip(('p0', 'v0', 'a0'), e.ref)})
+                return fn(e)
+            env.gen.manual_seed(SEED), torch.manual_seed(0)
+            with torch.inference_mode():
+                k, rec = FE.rollout(env, spy, keep_frames=True, stop=W.STOP)
+            assert torch.equal(first['obj'][:n], old_['obj']) and torch.equal(first['p0'][:n], old_['p0']), 'other starts'
+            T = {q: torch.stack([f[q].cpu() for _, F_, _ in rec for f in F_], 1) for q in ('p', 'v', 'pref', 'ir', 'state', 'live', 'jref')}
+            T['live'] &= ~torch.stack([d.cpu() for _, _, d in rec], 1).repeat_interleave(len(rec[0][1]), 1)
+            ticks = T['live'].sum(1)
+            T = {q: v[:, :1800].clone() for q, v in T.items()}
+            beam = torch.where(T['ir'].any(1), T['ir'].float().argmax(1), ticks - 1)
+            z = quick(dict(T, scene=first, beam=beam), n, f1)
+            keep.append(dict(T=T, ticks=ticks, k={q: v for q, v in k.items() if v.dim() == 1}, z={q: v.cpu() for q, v in z.items()}, head=T['pref'][torch.arange(len(ticks)), beam.clamp_max(1799), 3], kind=g['g'][:, 0].cpu().round().long(), scene=first))
+            del rec, env
+            torch.cuda.empty_cache()
+        L = max(x['T']['p'].shape[1] for x in keep)
+        cat = lambda f: torch.cat([f(x) for x in keep])
+        score, head, kind = cat(lambda x: x['z']['score']), cat(lambda x: x['head']), cat(lambda x: x['kind'])
+        N = n * K
+        pick = torch.zeros(K, n, dtype=torch.long)
+        for s_ in range(n):
+            i = torch.arange(s_, N * rounds, n)
+            pick[:, s_] = i[torch.tensor(differ(score[i], head[i], kind[i], K))]
+        i = pick.reshape(-1)
+        pad = lambda x: torch.nn.functional.pad(x, (*([0, 0] * (x.dim() - 2)), 0, L - x.shape[1]))
+        take = lambda f: torch.stack([f(keep[a // N])[a % N] for a in i.tolist()])
+        out = dict(name=name + '64', motion={q: torch.stack([pad(keep[a // N]['T'][q][a % N:a % N + 1])[0] for a in i.tolist()]) for q in keep[0]['T']}, ticks=take(lambda x: x['ticks']), scene={q: take(lambda x: x['scene'][q]) for q in keep[0]['scene']}, stats={q: take(lambda x: x['k'][q]) for q in keep[0]['k']}, quick={q: take(lambda x: x['z'][q]) for q in keep[0]['z']}, starts=n, summary=dict(raw=N * rounds, seconds=round(time.time() - t0), success_of_all=round(float(cat(lambda x: x['k']['true_success']).gt(0).float().mean()), 4), F1_of_all=round(float(cat(lambda x: x['z']['F1']).mean()), 3), score_of_all=round(float(score.mean()), 3)))
+        torch.save(out, HERE / f'cache/cand_{name}64.pt')
+        print('CANDIDATES', name + '64', out['summary'], 'chosen: F1', round(float(out['quick']['F1'].mean()), 3), 'success', round(float((out['stats']['true_success'] > 0).float().mean()), 3), flush=True)
+        del keep
     FE.leave()
 
 
@@ -167,11 +252,11 @@ def _look(m, s, kind, f1):
     return dict(ok=ok, limits=m.ok, board=board.any(1), object=inside.any(1), drag=drag.any(1), F1=F1, F1_after=late, jerk=J[0], jerk_yaw=J[1], jerk_pitch=J[2], time=te, slowest=slowest, score=score, heading=m.P[:, kind + 2, 3], pitch_grasp=m.P[:, kind + 2, 4])
 
 
-def make():
+def make(variant=''):
     from reach5 import F1Pitch
     f1, s = F1Pitch(), starts()
     n, t0 = len(s['top']), time.time()
-    for name, pitch in (('N1', False), ('N2', True)):
+    for name, pitch in ((('N1r', False),) if variant else (('N1', False), ('N2', True))):
         g = torch.Generator(device=DEV).manual_seed(4)
         rows, acts = [], []
         for kind, share in ((0, .2), (1, .4), (2, .4)):
@@ -191,10 +276,10 @@ def make():
         pick = -torch.ones(n, 32, dtype=torch.long)
         for k in range(n):
             j = (R['ok'] & (R['start'] == k)).nonzero()[:, 0]
-            j = j[R['score'][j].argsort()]
+            j = j[R['score'][j].argsort()] if not variant else j[torch.randperm(len(j), generator=torch.Generator().manual_seed(k))]
             got, rest = [], []
             for a in j.tolist()[:3000]:
-                near = any(abs(math.remainder(float(R['heading'][a] - R['heading'][b]), 2 * math.pi)) < 25 * D and int(R['kind'][a]) == int(R['kind'][b]) for b in got)
+                near = not variant and any(abs(math.remainder(float(R['heading'][a] - R['heading'][b]), 2 * math.pi)) < 25 * D and int(R['kind'][a]) == int(R['kind'][b]) for b in got)
                 (rest if near else got).append(a)
                 if len(got) == 32:
                     break
@@ -234,13 +319,13 @@ def make():
 
 
 # ------------------------------------------------------------------ PhysX
-def phys():
+def phys(names):
     sys.path.append(str(FAR))
     os.environ['EE_SIM_EVENTS'] = str(HERE / 'results/sim_events.jsonl')
     import gripper as G
     from far_config import LEVELS, make as cfg_of
     import sim5
-    C = [torch.load(HERE / f'cache/cand_{q}.pt', weights_only=False) for q in ('N1', 'N2')]
+    C = [torch.load(HERE / f'cache/cand_{q}.pt', weights_only=False) for q in names or ('N1', 'N2')]
     cat = lambda f: torch.cat([f(c) for c in C]).to(DEV)
     s = {k: cat(lambda c: c['scene'][k]) for k in C[0]['scene']}
     N = len(s['top'])
@@ -295,8 +380,12 @@ if __name__ == '__main__':
     w = sys.argv[1]
     if w == 'old':
         old(n)
-    elif w in ('make', 'phys'):
-        dict(make=make, phys=phys)[w]()
+    elif w == 'old64':
+        old64(n)
+    elif w == 'phys':
+        phys(sys.argv[2:])
+    elif w in ('make', 'random'):
+        make('' if w == 'make' else 'random')
     else:
         import evaluate5
-        dict(solve=evaluate5.solve, report=evaluate5.report)[w]([x for x in sys.argv[2:] if '=' not in x])
+        dict(solve=evaluate5.solve, report=evaluate5.report, part=evaluate5.part)[w]([x for x in sys.argv[2:] if '=' not in x])

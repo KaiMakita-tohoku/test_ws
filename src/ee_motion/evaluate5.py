@@ -11,8 +11,9 @@ import whole as B
 from pose import HERE
 from whole import D, DEV, P_
 
-ORDER = ('S1b', 'S3a', 'N1', 'N2')
+ORDER = ('S1b', 'S3a', 'N1', 'N2', 'S1b64', 'S3a64', 'N1r')
 PART = 128
+PAIRS = (('N1', 'S3a'), ('N1', 'S1b'), ('N2', 'N1'), ('N2', 'S1b'), ('N1', 'S1b64'), ('N1', 'S3a64'), ('N1', 'N1r'), ('N1r', 'S1b'), ('S1b64', 'S1b'))
 
 
 def load(name):
@@ -49,17 +50,23 @@ def solve(names):
                 M.goal, M.fine = M.goal[..., :4], M.fine[..., :4]
             A = P_.solve(P, M, 'C2')
             out.append(dict(measures=B.measures(P.r, M, A), kinds=A['kinds'].cpu(), x=A['x'].cpu(), live=M.live.cpu()))
+            torch.save(dict(parts=out, done=a + len(M.live), of=len(pref), held=held, beam=beam, seconds=time.time() - t0), HERE / f'cache/part_{name}.pt')      # readable at any time: python candidates.py part
             torch.cuda.empty_cache()
         m = {k: torch.cat([o['measures'][k] for o in out]) for k in out[0]['measures']}
         torch.save(dict(measures=m, kinds=torch.cat([o['kinds'] for o in out]), parts=[(o['x'], o['live']) for o in out], held=held, beam=beam, seconds=time.time() - t0), f)
         print('WHOLE', name, 'found', round(float(m['ok'].mean()), 4), 'of', len(m['ok']), round(time.time() - t0), 's', flush=True)
 
 
-def figures(name):
-    """Per candidate [K, n]."""
+def figures(name, W=None):
+    """Per candidate [K, n]. Every motion counts in every share: one without a grasp or without a whole-body motion is a 0, nothing is selected by speed."""
     c, pref, held, beam = load(name)
-    W = torch.load(HERE / f'cache/whole_{name}.pt', weights_only=False)
-    n, N, mo = c['starts'], len(pref), c['motion']
+    W = W or torch.load(HERE / f'cache/whole_{name}.pt', weights_only=False)
+    n, N, mo = c['starts'], len(W['measures']['ok']), c['motion']
+    pref, held, beam = pref[:N], held[:N], beam[:N]
+    if N < len(c['ticks']):                                                 # an unfinished search
+        cut = lambda x: {k: cut(v) if isinstance(v, dict) else v[:N] if torch.is_tensor(v) and v.dim() and len(v) == len(c['ticks']) else v for k, v in x.items()}
+        c = cut({k: v for k, v in c.items() if k not in ('ticks', 'quick32')}) | dict(ticks=c['ticks'][:N])
+        mo = c['motion']
     a, T = torch.arange(N), pref.shape[1]
     if 'phys' in c:
         v, sp = c['motion']['vref'][..., :2], c['phys']['speed']
@@ -90,8 +97,30 @@ def figures(name):
         o[f'ee_flows_{q}'] = flow
         o[f'whole_flows_{q}'] = flow & (whole > 0)
         o[f'whole_base_{q}'] = flow & (whole > 0) & (roll >= q)
-    o['whole_fast'] = (ee > 0) & (whole > 0) & (vh >= .3) & (low >= .2) & (turn <= 90)
+    for q in (.2, .3, .4, .5):                                              # speed at the hold AND whole body AND grasp AND never slower than 0.2 m/s around it, of ALL motions
+        o[f'whole_fast_{q}'] = (ee > 0) & (whole > 0) & (vh >= q) & (low >= .2) & (turn <= 90)
+    for q in ('base', 'lidar', 'slides', 'shoulder', 'upper_arm', 'elbow', 'wrist', 'forearm', 'gripper', 'camera'):
+        o[f'contact_{q}'] = m[f'contact_{q}']
     return {k: by(v) for k, v in o.items()}, c, W
+
+
+def part(_):
+    """What is finished so far (one candidate per start after the other, so that the parts are comparable between the methods)."""
+    X = {}
+    for q in ORDER:
+        f, g = HERE / f'cache/whole_{q}.pt', HERE / f'cache/part_{q}.pt'
+        if not (f.exists() or g.exists()):
+            continue
+        if f.exists():
+            W = torch.load(f, weights_only=False)
+        else:
+            d = torch.load(g, weights_only=False)
+            W = dict(measures={k: torch.cat([o['measures'][k] for o in d['parts']]) for k in d['parts'][0]['measures']}, seconds=d['seconds'])
+        X[q] = figures(q, W)[0]
+    m = min(len(e['ee']) for e in X.values())
+    print('candidates per start compared', m, {q: len(e['ee']) for q, e in X.items()})
+    for k in ('ee', 'whole', 'whole_flows_0.1', 'whole_flows_0.2', 'whole_flows_0.3', 'whole_base_0.1', 'whole_fast_0.3', 'whole_fast_0.5'):
+        print(f'{k:20s}', 'each', *[f'{q} {float(e[k][:m].mean()):.3f}' for q, e in X.items()], '| any', *[f'{q} {float(e[k][:m].amax(0).mean()):.3f}' for q, e in X.items()])
 
 
 def report(_):
@@ -103,15 +132,15 @@ def report(_):
         E, c, W = figures(q)
         X[q] = E
         f = lambda x: round(float(torch.nanmean(x)), 4)
-        flag = ('ee', 'whole', *(f'{p}_{s}' for p in ('ee_flows', 'whole_flows', 'whole_base') for s in (.05, .1, .2, .3)), 'whole_fast')
+        flag = ('ee', 'whole', *(f'{p}_{s}' for p in ('ee_flows', 'whole_flows', 'whole_base') for s in (.05, .1, .2, .3)), *(f'whole_fast_{s}' for s in (.2, .3, .4, .5)))
         r = dict(starts=c['starts'], candidates=len(E['ee']), each={k: f(v) for k, v in E.items()}, first={k: f(E[k][0]) for k in flag}, any={k: f(E[k].amax(0)) for k in flag}, seconds_whole_body=round(W['seconds']))
         for k in ('quick', 'summary'):
             if k in c:
                 r[k] = c[k] if k == 'summary' else {a: round(float(v.float().mean()), 3) for a, v in c[k].items()}
         out['methods'][q] = r
     se = lambda d: [round(float(d.mean()), 4), round(float(1.96 * d.std() / len(d) ** .5), 4)]
-    out['differences_any'] = {f'{a} - {b}': {k: se(X[a][k].amax(0) - X[b][k].amax(0)) for k in ('ee', 'whole', 'whole_flows_0.1', 'whole_flows_0.2', 'whole_flows_0.3', 'whole_base_0.05', 'whole_base_0.1', 'whole_fast')} for a, b in (('N1', 'S3a'), ('N1', 'S1b'), ('N2', 'N1'), ('N2', 'S1b')) if a in X and b in X}
-    out['differences_each'] = {f'{a} - {b}': {k: se(X[a][k].mean(0) - X[b][k].mean(0)) for k in ('ee', 'whole', 'whole_flows_0.2', 'whole_base_0.1', 'whole_fast')} for a, b in (('N1', 'S3a'), ('N1', 'S1b'), ('N2', 'N1'), ('N2', 'S1b')) if a in X and b in X}
+    out['differences_any'] = {f'{a} - {b}': {k: se(X[a][k].amax(0) - X[b][k].amax(0)) for k in ('ee', 'whole', 'whole_flows_0.1', 'whole_flows_0.2', 'whole_flows_0.3', 'whole_base_0.05', 'whole_base_0.1', 'whole_fast_0.3', 'whole_fast_0.5')} for a, b in PAIRS if a in X and b in X}
+    out['differences_each'] = {f'{a} - {b}': {k: se(X[a][k].mean(0) - X[b][k].mean(0)) for k in ('ee', 'whole', 'whole_flows_0.2', 'whole_base_0.1', 'whole_fast_0.3', 'whole_fast_0.5')} for a, b in PAIRS if a in X and b in X}
     json.dump(out, open(HERE / 'results/candidates.json', 'w'), indent=1)
     ks = list(out['methods'][next(iter(out['methods']))]['each'])
     print(' ' * 22, *[f'{q:>7s}' for q in X])
@@ -125,8 +154,9 @@ def report(_):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    K = {'whole': 'whole\nbody', 'whole_flows_0.1': 'whole + EE\n>= 0.1', 'whole_flows_0.2': 'whole + EE\n>= 0.2', 'whole_flows_0.3': 'whole + EE\n>= 0.3', 'whole_base_0.1': 'whole + EE\n+ base >= 0.1', 'whole_fast': 'whole + fast\ngrasp'}
+    K = {'whole': 'whole\nbody', 'whole_flows_0.1': 'whole + EE\n>= 0.1', 'whole_flows_0.2': 'whole + EE\n>= 0.2', 'whole_flows_0.3': 'whole + EE\n>= 0.3', 'whole_base_0.1': 'whole + EE\n+ base >= 0.1', 'whole_fast_0.3': 'whole + hold\n>= 0.3 m/s'}
     col = dict(S1b='#6b7280', S3a='#eb6834', N1='#1baf7a', N2='#2a78d6')
+    X = {q: X[q] for q in col if q in X}
     fig, ax = plt.subplots(1, 2, figsize=(15, 4.6))
     for z, w, t in ((ax[0], 'each', 'mean of all 8 candidates'), (ax[1], 'any', 'at least one of 8 (what can be expressed)')):
         for i, q in enumerate(X):

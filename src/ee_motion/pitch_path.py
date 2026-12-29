@@ -111,11 +111,22 @@ def report(n):
             q[c] = dict(found=round(float(good.float().mean()), 4), union=round(float(uni[c].float().mean()), 4), of_the_failures_of_P0_now_found=round(float((uni[c] & ~base).sum() / (~base).sum().clamp_min(1)), 4), union_minus_P0=[round(float(d.mean()), 4), round(float(1.96 * d.std() / n ** .5), 4)], seconds=round(z[c]['seconds']),
                         conditions_kept={k: round(float(v), 3) for k, v in zip(P_.KINDS, z[c]['kinds'].float().mean(0))}, best_attempt={k: round(float(v.mean()), 4) for k, v in m.items() if k.startswith('contact')}, where_found={k: round(float(v[good].median()), 4) for k, v in m.items() if not k.startswith('contact') and k != 'ok'},
                         base_keeps_rolling_005=round(float((good & (m['base_slowest_in_grasp'] >= .05)).float().mean()), 4))
+        # which part is freed: best attempts of the same motions, with P0 (or P0w where only that found one) against each condition; the difference start by start
+        parts = [k for k in z['P0']['measures'] if k.startswith('contact_') and k[8:] not in ('approach', 'grasp', 'leave')]
+        for c in z:
+            a, b = z['P0']['measures'], z[c]['measures']
+            q[c]['contact_change_by_part'] = {k[8:]: [round(float(a[k].mean()), 4), *(lambda d: [round(float(d.mean()), 4), round(float(1.96 * d.std() / n ** .5), 4)])(b[k] - a[k])] for k in parts + ['contact_approach', 'contact_grasp', 'contact_leave']}
+            r = ok[c] & ~base
+            q[c]['parts_in_contact_with_P0_in_the_motions_freed'] = {k[8:]: int((a[k][r] > 0).sum()) for k in parts} | dict(motions=int(r.sum()))
         out['policies'][p] = q
         print(p)
         for c, r in q.items():
             print(f"  {c:4s} found {r['found']:.3f} union {r['union']:.3f} rescued {r['of_the_failures_of_P0_now_found']:.3f} diff {r['union_minus_P0']} {r['seconds']} s  contact a/g/l", [r['best_attempt'][f'contact_{k}'] for k in ('approach', 'grasp', 'leave')], 'pitch', [r['where_found'].get(f'pitch_largest_{k}_deg') for k in ('approach', 'grasp', 'leave')])
     json.dump(out, open(HERE / 'results/pitch_path.json', 'w'), indent=1)
+    for p, q in out['policies'].items():
+        for c in ('P0w', 'P2r', 'P3r', 'P3g', 'P4'):
+            if c in q:
+                print(p, c, 'contact by part [P0, change, 95 %]', {k: v for k, v in q[c]['contact_change_by_part'].items() if v[0] > .01 or abs(v[1]) > .01}, 'freed', q[c]['parts_in_contact_with_P0_in_the_motions_freed'])
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt

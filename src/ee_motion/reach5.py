@@ -1,7 +1,10 @@
 """F1 with pitch: share of whole-body poses that fit at the table for a TCP pose with a GIVEN pitch (not the best over pitches). The meaning is that of ee_reachability/reward_fit.py: poses with the gripper within +-2.5 deg of the pitch and
 +-5 deg of roll, free of itself, standing; share of them more than 1 cm away from the table (board and legs); times 0 .. 1 where at this height and pitch hardly any pose exists at all. The old F1 has a level gripper built in: it is not used for pitched paths.
 
-  python reach5.py fit       -> cache/f1_pitch.pt, results/f1_pitch.json"""
+  python reach5.py fit       -> cache/f1_pitch.pt, results/f1_pitch.json
+  python reach5.py test      -> results/f1_pitch_test.json: nothing of the fit is used again: other whole-body poses (seeds), pitches and heights between the cells, tables outside of the sizes and heights of the fit, another shape of the legs, and poses
+                                on the candidate motions (starts drawn later). `missed`: places where really hardly anything fits (share below 2 %, or cost of the reward above 0.5) that F1 calls free (cost below 0.05)
+  python reach5.py motions   -> results/f1_pitch_motions.json: cost along whole motions against the whole-body search (candidates.py): infeasible motions that F1 does not see"""
 import json
 import math
 import sys
@@ -141,6 +144,124 @@ def fit(n=100_000):
     print(json.dumps(info, indent=0), flush=True)
 
 
+def exact(F, l, yaw, size, top, z, pitch, seed, column=False, n=1024, chunk=32):
+    """Share x scale at one height and pitch from a fresh set of poses. column: one foot in the middle (0.4 x 0.4 m) instead of four legs."""
+    m = 3 * n + 2500
+    q, s, W, T = B.pitched(F.R.r, m, 'C2', z, pitch - 2.5 * D, pitch + 2.5 * D, seed=seed, roll=5 * D, steps=12)
+    if len(q):
+        o = F.R.own(q, s, W)
+        i = (o > F.R.S.margin).nonzero()[:, 0]
+    if not len(q) or not len(i):
+        return torch.zeros(len(l), device=DEV)
+    y = min(1., len(i) / m / .10)
+    i = i[:n]
+    q, s, W, T = q[i], s[i], W[i], T[i]
+    A = F.R.S.poses(q, s)
+    X = torch.cat([x @ (W @ A[body])[:, :3, :3].transpose(1, 2) + (W @ A[body])[:, None, :3, 3] for _, body, x in F.pts], 1)
+    a = -torch.atan2(T[:, 1, 0], T[:, 0, 0])
+    c_, sn, d = torch.cos(a)[:, None], torch.sin(a)[:, None], X[..., :2] - T[:, None, :2, 3]
+    X = torch.stack((c_ * d[..., 0] - sn * d[..., 1], sn * d[..., 0] + c_ * d[..., 1], X[..., 2]), -1)
+    out = []
+    for i in torch.arange(len(l), device=DEV).split(chunk):
+        co, s_ = torch.cos(yaw[i])[:, None, None], torch.sin(yaw[i])[:, None, None]
+        x, y_ = co * X[None, ..., 0] - s_ * X[None, ..., 1] + l[i, 0, None, None], s_ * X[None, ..., 0] + co * X[None, ..., 1] + l[i, 1, None, None]
+        h, t, w = size[i] / 2, top[i][:, None, None], .03
+        ex, ey, zz = x.abs() - h[:, 0, None, None], y_.abs() - h[:, 1, None, None], X[None, ..., 2]
+        leg = F._box(x.abs() - .2, y_.abs() - .2, zz - t + w) if column else F._box((ex + .05).abs() - .02, (ey + .05).abs() - .02, zz - t + w)
+        out.append((torch.minimum(F._box(ex, ey, (zz - t + w / 2).abs() - w / 2), leg).amin(-1) > F.margin).float().mean(1))
+    return torch.cat(out) * y
+
+
+def judge(true, said):
+    cost = lambda f: ((.1 - f) / .1).clamp_min(0).square()
+    a, b, low = cost(true), cost(said), true < .02
+    r = lambda x: round(float(x), 4)
+    return dict(n=len(true), cost_correlation=r(torch.corrcoef(torch.stack((a, b)))[0, 1]), mean_error_of_the_cost=r((a - b).abs().mean()), bias_of_the_cost=r((b - a).mean()), hardly_anything_fits=r(low.float().mean()), missed_of_these=r((b[low] < .05).float().mean()) if low.any() else None, cost_above_05=r((a > .5).float().mean()), missed_of_these_2=r((b[a > .5] < .05).float().mean()), false_alarms_of_the_free=r((b[a < .05] > .5).float().mean()))
+
+
+def test(cells=36, per=420):
+    F, f1, g = Fast5(n=16), F1Pitch(), torch.Generator(device=DEV).manual_seed(99)
+    u = lambda a, b, *s: a + (b - a) * torch.rand(*s, generator=g, device=DEV)
+    kinds = dict(same_ranges=dict(w=(.4, 2.), d=(.4, 1.6), top=(.60, .95)), larger_tables=dict(w=(2., 2.6), d=(1.6, 2.2), top=(.60, .95)), narrow_tables=dict(w=(.6, 1.6), d=(.25, .4), top=(.60, .95)), lower_and_higher=dict(w=(.4, 2.), d=(.4, 1.6), top=None), one_foot_in_the_middle=dict(w=(.6, 2.), d=(.6, 1.6), top=(.60, .95), column=True))
+    out, t0 = dict(note='fresh whole-body poses, pitch and height drawn freely', cells=cells), time.time()
+    for name, k in kinds.items():
+        T, S_, Pt = [], [], []
+        for c in range(cells):
+            z, p = float(u(.66, 1.10, 1)), float(u(-30, 30, 1)) * D
+            size = torch.stack((u(*k['w'], per), u(*k['d'], per)), 1)
+            lo, hi = k['top'] or ((.52, .60) if c % 2 else (.95, 1.02))
+            top = u(max(lo, z - .45), min(hi, z - .03), per) if z - .03 > max(lo, z - .45) else torch.full((per,), max(lo, z - .45), device=DEV)
+            l, yaw = torch.stack([u(-1, 1, per) * (size[:, i] / 2 + .30) for i in (0, 1)], 1), u(-math.pi, math.pi, per)
+            T.append(exact(F, l, yaw, size, top, z, p, 5000 + c, k.get('column', False)))
+            S_.append(f1(l, yaw, torch.full_like(top, z), size, top, torch.full_like(top, p)))
+            Pt.append(torch.full_like(top, p))
+        T, S_, Pt = torch.cat(T), torch.cat(S_), torch.cat(Pt)
+        out[name] = judge(T, S_)
+        if name == 'same_ranges':
+            out['by_pitch'] = {f'{a} .. {a + 15}': judge(T[m], S_[m]) for a in (-30, -15, 0, 15) for m in [(Pt >= a * D) & (Pt < (a + 15) * D)]}
+        print('TEST', name, out[name], round(time.time() - t0), 's', flush=True)
+    # poses on motions: near the table, S3a, N1, N2 of the 128 new starts
+    for name in ('S3a', 'N1', 'N2'):
+        c = torch.load(HERE / f'cache/cand_{name}.pt', weights_only=False)
+        p, s = c['motion']['pref'], c['scene']
+        p = torch.nn.functional.pad(p, (0, 5 - p.shape[-1]))
+        i = torch.randint(len(p), (400_000,), generator=torch.Generator().manual_seed(3))
+        k = (torch.rand(len(i), generator=torch.Generator().manual_seed(4)) * c['ticks'][i]).long()
+        q = p[i, k].to(DEV)
+        sc = {a: v[i].to(DEV) for a, v in s.items() if a in ('centre', 'tyaw', 'half', 'top')}
+        d, co, sn = q[:, :2] - sc['centre'], torch.cos(sc['tyaw']), torch.sin(sc['tyaw'])
+        l = torch.stack((co * d[:, 0] + sn * d[:, 1], -sn * d[:, 0] + co * d[:, 1]), 1)
+        near = ((l.abs() - sc['half']).clamp_min(0).norm(dim=-1) < .3) & (q[:, 2] > .62) & (q[:, 2] < 1.14)
+        zc, pc = (q[:, 2] / .02).round().long(), (q[:, 4] / (4 * D)).round().long()
+        cell = zc * 100 + pc + 50
+        cell[~near] = -1
+        u_, n_ = cell[near].unique(return_counts=True)
+        T, S_ = [], []
+        for a in u_[n_.argsort(descending=True)][:40 if name == 'N2' else 20].tolist():
+            m = (cell == a).nonzero()[:250, 0]
+            z, pt = (a // 100) * .02, (a % 100 - 50) * 4 * D
+            T.append(exact(F, l[m], q[m, 3] - sc['tyaw'][m], 2 * sc['half'][m], sc['top'][m] + z - q[m, 2], z, pt, 9000 + a))      # the table is shifted by the rest of the height
+            S_.append(f1(l[m], q[m, 3] - sc['tyaw'][m], q[m, 2], 2 * sc['half'][m], sc['top'][m], q[m, 4]))
+        out[f'on_motions_{name}'] = judge(torch.cat(T), torch.cat(S_))
+        print('TEST motions', name, out[f'on_motions_{name}'], flush=True)
+    out['seconds'] = round(time.time() - t0)
+    json.dump(out, open(HERE / 'results/f1_pitch_test.json', 'w'), indent=1)
+
+
+def motions(names=('S1b', 'S3a', 'N1', 'N2')):
+    from evaluator import auc
+    f1, out = F1Pitch(), dict(note='cost: points along the motion, 10 x integral of the lack. Threshold chosen on even starts (largest F-measure for infeasible), judged on odd ones. infeasible: no whole-body motion found by the search (not proved impossible)')
+    Y, C, E, M_ = [], [], [], []
+    for name in names:
+        c, W = torch.load(HERE / f'cache/cand_{name}.pt', weights_only=False), torch.load(HERE / f'cache/whole_{name}.pt', weights_only=False)
+        p, s, n = c['motion']['pref'][:, ::5].to(DEV), {k: v.to(DEV) for k, v in c['scene'].items() if k in ('centre', 'tyaw', 'half', 'top')}, len(c['ticks'])
+        p = torch.nn.functional.pad(p, (0, 5 - p.shape[-1]))
+        L = p.shape[1]
+        r, q = lambda x: x.repeat_interleave(L, 0), p.reshape(-1, 5)
+        d, co, sn = q[:, :2] - r(s['centre']), torch.cos(r(s['tyaw'])), torch.sin(r(s['tyaw']))
+        f = f1(torch.stack((co * d[:, 0] + sn * d[:, 1], -sn * d[:, 0] + co * d[:, 1]), 1), q[:, 3] - r(s['tyaw']), q[:, 2], r(2 * s['half']), r(s['top']), q[:, 4]).view(n, L)
+        on = torch.arange(L, device=DEV)[None] * 5 < c['ticks'].to(DEV)[:, None]
+        cost = (10 * (((.1 - f) / .1).clamp_min(0).square() * on).sum(1) * .05).cpu()
+        bad, even = W['measures']['ok'] == 0, (torch.arange(n) % c['starts']) % 2 == 0
+        out[name] = report_(cost, bad, even, auc)
+        Y.append(bad), C.append(cost), E.append(even)
+    out['together'] = report_(torch.cat(C), torch.cat(Y), torch.cat(E), auc)
+    json.dump(out, open(HERE / 'results/f1_pitch_motions.json', 'w'), indent=1)
+    print(json.dumps(out, indent=1))
+
+
+def report_(cost, bad, even, auc):
+    t = cost[even].unique()
+    t = t[:: max(1, len(t) // 400)]
+    a = cost[even][None] >= t[:, None]
+    tp = (a & bad[even]).sum(1).float()
+    th = float(t[(2 * tp / (a.sum(1) + bad[even].sum()).clamp_min(1)).argmax()])
+    c, b = cost[~even], bad[~even]
+    r = lambda x: round(float(x), 4)
+    f = lambda th: dict(threshold_points=round(th, 3), infeasible_missed=r((c[b] < th).float().mean()), feasible_called_infeasible=r((c[~b] >= th).float().mean()), infeasible_among_those_called_feasible=r(b[c < th].float().mean()))
+    return dict(n=len(c), infeasible=r(b.float().mean()), auc=r(auc(c, b)), chosen=f(th), free_of_cost=f(.05))
+
+
 def scale(Y, z, pitch, full=.10):
     """0 .. 1: do poses exist at all at this height and pitch (linear between the cells; 0 beyond the heights)."""
     y = (Y / full).clamp(0, 1)
@@ -175,4 +296,4 @@ class F1Pitch:
 
 
 if __name__ == '__main__':
-    fit()
+    dict(fit=fit, test=test, motions=motions)[sys.argv[1] if len(sys.argv) > 1 else 'fit']()
