@@ -1,0 +1,166 @@
+"""Stage 18, structure S3a without any learning, against S1b on the 512 validation starts of stage 17. Rule: ee_trajectory_far/far_eighteen.py (fixed before the figures were seen).
+
+  python stage18.py solve     # whole-body motion (C2) -> cache/ahead_<name>.pt; lane 312 of the common starts too
+  python stage18.py judge     # -> ../ee_trajectory_far/results/stage18/before.json, figures/stage18.png"""
+import json
+import sys
+import time
+
+import torch
+
+from ahead import GAP, N, load, pr, tied
+from evaluator import auc
+from flowing import fluent
+from model import HERE
+
+OUT = HERE.parent / 'ee_trajectory_far/results/stage18'
+NAMES = dict(S1b='V_S1b', S3a0='V_S3a0_S1b', S3a1='V_S3a1_S1b', R3='V_R3', S3a1_R3='V_S3a1_R3')
+LIMIT = dict(place_m=1e-4, yaw_rad=1.75e-3, speed=1e-3, yaw_speed=1.75e-3, acceleration=1e-2, yaw_acceleration=1.75e-2)
+H = 2.
+
+
+def solve(_):
+    import path as P_
+    import tables
+    from compare import Some
+    from nine import cpu
+    from stage15 import merge
+    P = P_.Path(tables.Reach())
+    for name, lanes in (('E_S3a0_S1b', [312]), ('E_S3a1_S1b', [312]), ('V_S3a1_S1b', list(range(N))), ('V_S3a0_S1b', list(range(N))), ('V_S3a1_R3', list(range(N)))):
+        t0, parts = time.time(), []
+        for a in range(0, len(lanes), 128):
+            torch.manual_seed(0)
+            M = Some(name, lanes[a:a + 128])
+            parts.append(cpu(dict(name=name, lanes=M.lanes, stats=M.stats, C2=P_.solve(P, M, 'C2'), hold=M.kh, live=M.live)))
+            torch.cuda.empty_cache()
+        D = merge(parts)
+        torch.save(D, HERE / f'cache/ahead_{name}.pt')
+        print('SOLVED', name, 'found', round(float(D['C2']['ok'].float().mean()), 4), round(time.time() - t0), 's', flush=True)
+
+
+def measure(x):
+    """Per episode, seen from the first plan through a candidate."""
+    n, a = len(x['first']), torch.arange(len(x['first']))
+    A, k, m = x['A'], x['k'], x['m']
+    th, ti, s, t = k['t_hold'], k['t_ir'], x['first'].clamp_min(0), .1 * (x['first'].clamp_min(0) + 1)
+    ref, jr, T = m['motion']['pref'][x['i']], m['motion']['jref'][x['i']], m['ticks'][x['i']]
+    L = ref.shape[1]
+
+    def plan(at):
+        z = ((at - t) / .1 - 1).clamp(0, 18.999)
+        q, w = z.floor().long(), (z - z.floor())[:, None]
+        P = A['P'][a, s]
+        return P[a, q] * (1 - w) + P[a, (q + 1).clamp_max(19)] * w
+    real = lambda at: ref[a, ((at * 100).round().long() - 1).clamp(0, L - 1)]
+    held = x['held'] & (x['first'] >= 0)
+    fits = held & (A['on'][a, s].sum(1) * GAP >= th + .5 - t - .026) & ((th + .5) * 100 < T)
+    nan = lambda v, u: torch.where(u, v.float(), torch.nan)
+    dp, dr = (f(th + .5)[:, :2] - f(th)[:, :2] for f in (plan, real))
+    e = plan(th + .5) - real(th + .5)
+    tick = torch.arange(L)[None]
+    on = tick < T[:, None]
+    win = on & (tick >= ((ti - .3) * 100).round()[:, None]) & (tick <= ((th + .5) * 100).round()[:, None])
+    j2 = jr[..., :3].square().sum(-1), jr[..., 3].square()
+    dj = torch.nn.functional.pad((jr[:, 1:, :3] - jr[:, :-1, :3]).norm(dim=-1), (1, 0))
+    near = lambda at, r: on & ((tick * .01 - at[:, None]).abs() <= r)
+    o = dict(success=k['true_success'] > 0, whole=x['found'], contact_after_hold=nan(x['y'], x['held']), distance_m=nan(e[:, :2].norm(dim=-1), fits), height_m=nan(e[:, 2].abs(), fits), yaw_deg=nan(torch.rad2deg(torch.atan2(torch.sin(e[:, 3]), torch.cos(e[:, 3]))).abs(), fits),
+             direction_deg=nan(torch.rad2deg(torch.acos(torch.nn.functional.cosine_similarity(dp, dr, dim=-1).clamp(-1, 1))), fits), planned=nan(x['plan'][H][a, s], held), paid=nan(x['true'][H][a, s], held), v_hold=nan(k['v_at_hold'], x['held']), ee_flows_01=fluent(k, .1), ee_flows_02=fluent(k, .2), whole_flows_01=x['found'] & fluent(k, .1), whole_flows_02=x['found'] & fluent(k, .2),
+             jerk=nan((j2[0] * win).sum(1) * .01, x['held']), jerk_yaw=nan((j2[1] * win).sum(1) * .01, x['held']), jerk_step_beam=nan((dj * near(ti, .15)).amax(1), x['held']), jerk_step_hold=nan((dj * near(th, .15)).amax(1), x['held']), jerk_whole=k['jerk_int'], jerk_yaw_whole=k['jerk_yaw_int'], steps_beyond_a_limit=k['exec_viol'] / k['steps'].clamp_min(1), largest_ratio=k['exec_ratio'], kept_or_braked=(k['kept'] + k['braked']) > 0, depth=k['depth_max'], time=k['time'], passed=k.get('proxy_pass', k['true_success']) > 0)
+    return {q: v.float() for q, v in o.items()}
+
+
+def judge(_):
+    S17 = json.load(open(HERE.parent / 'ee_trajectory_far/results/stage17/before.json'))
+    th17 = S17['threshold_s']
+    X = {n: load(f, range(N)) for n, f in NAMES.items()}
+    E = {n: measure(x) for n, x in X.items()}
+    base = dict(S3a0='S1b', S3a1='S1b', S3a1_R3='R3')
+    out = dict(rule=(HERE.parent / 'ee_trajectory_far/far_eighteen.py').read_text().split('"""')[1].split('RULE')[1], note='no learning: policies S1b and R3 put into the new structure. whole body: kinematic and geometric search, no dynamics. 512 validation starts of stage 17; +-: 95 %, starts as units', structures={}, differences={})
+    q3 = lambda v: [round(float(v[~v.isnan()].quantile(c)), 4) for c in (.1, .5, .9)]
+    for n, e in E.items():
+        u = ~e['planned'].isnan()
+        y = X[n]['y'][u]
+        r = {k: round(float(v.nanmean()), 4) for k, v in e.items()}
+        r['spread_10_50_90'] = {k: q3(e[k]) for k in ('distance_m', 'direction_deg', 'height_m', 'yaw_deg', 'jerk_step_beam', 'jerk_step_hold')}
+        r['compared_at_0_5_s'] = int((~e['distance_m'].isnan()).sum())
+        r['rank_correlation'], r['auc_planned'], r['auc_paid'], r['at_the_threshold_of_stage_17'] = tied(e['planned'][u], e['paid'][u]), round(auc(e['planned'][u], y), 3), round(auc(e['paid'][u], y), 3), pr(e['planned'][u], y, th17)
+        r['reasons'] = {int(c): int((X[n]['k']['reason'] == c).sum()) for c in X[n]['k']['reason'].unique()}
+        out['structures'][n] = r
+    for n, b in base.items():
+        z = {}
+        for k in E[n]:
+            d = E[n][k] - E[b][k]
+            d = d[~d.isnan()]
+            z[k] = [round(float(d.mean()), 4), round(float(1.96 * d.std() / len(d) ** .5), 4)]
+        out['differences'][f'{n} - {b}'] = z
+
+    # what happens on and after the leaving plan
+    out['leaving'] = {}
+    for n in base:
+        x, e, b = X[n], E[n], E[base[n]]
+        A, k = x['A'], x['k']
+        on, t = A['leaving'] & x['on'], A['t']
+        some, th = on.any(1), k['t_hold']
+        end = torch.where(on, t, 0.).amax(1)                                # the 10 Hz head plans anew from here
+        first = torch.where(on.any(1), on.float().argmax(1), 0)
+        gave = {w: int(((A['gave'] == i) & x['on']).any(1).sum()) for i, w in ((1, 'object or drive'), (2, 'limits'), (3, 'end of the plan'))}
+        seen = {'before the plan ends': x['held'] & x['y'] & (x['when'] <= end - th), 'after it': x['held'] & x['y'] & (x['when'] > end - th)}
+        bad, new = x['held'] & x['y'], x['held'] & x['y'] & (b['contact_after_hold'] == 0)
+        fail = (k['true_success'] == 0) & (b['success'] > 0)
+        v = e['planned']
+        J = A['jump'] * x['on'][..., None]
+        out['leaving'][n] = dict(held=int(x['held'].sum()), with_the_plan=int(some[x['held']].sum()), plan_lasts_after_the_hold_s=q3((end - th)[x['held'] & some]), given_up=gave, steps_with_a_correction_solved=round(float((A['small'] & on).sum() / on.sum().clamp_min(1)), 3), first_contact={w: int(z.sum()) for w, z in seen.items()},
+                                 contacts=int(bad.sum()), of_these_already_told_by_the_first_plan=int((bad & (v >= th17)).sum()), new_against_the_old_structure=int(new.sum()), new_told_by_the_first_plan=int((new & (v >= th17)).sum()), new_before_the_plan_ends=int((new & seen['before the plan ends']).sum()), gone_against_the_old_structure=int(((b['contact_after_hold'] == 1) & x['held'] & ~x['y']).sum()),
+                                 failures_that_were_successes=int(fail.sum()), these_by_reason={int(c): int((k['reason'][fail] == c).sum()) for c in k['reason'][fail].unique()}, these_on_the_plan=int((fail & some & (k['time'] <= end + .11)).sum()), largest_jumps={q: float(f'{float(J[..., i].max()):.2e}') for i, q in enumerate([*LIMIT, 'jerk', 'yaw_jerk'])}, first_leaving_step=round(float(first[some].float().mean()), 1))
+
+    # examples: lane 312 (common starts) and the validation starts whose leaving differed most
+    out['lane_312'] = {}
+    for n, f in dict(S1='E_S1', S1b='E_S1b', S3a0='E_S3a0_S1b', S3a1='E_S3a1_S1b').items():
+        x = load(f, [312])
+        e = measure(x)
+        out['lane_312'][n] = {k: round(float(e[k][0]), 4) for k in ('success', 'whole', 'contact_after_hold', 'distance_m', 'direction_deg', 'planned', 'paid', 'v_hold')}
+    d = torch.nan_to_num(E['S1b']['distance_m'], 0.)
+    far = d >= d.quantile(.9)
+    out['tenth_that_differed_most_in_S1b'] = dict(starts=int(far.sum()), **{n: {k: round(float(E[n][k][far].nanmean()), 4) for k in ('distance_m', 'direction_deg', 'success', 'whole', 'contact_after_hold')} for n in ('S1b', 'S3a0', 'S3a1')}, lanes={n: [dict(lane=int(i), **{k: round(float(E[n][k][i]), 3) for k in ('distance_m', 'direction_deg', 'whole', 'contact_after_hold', 'planned', 'paid')}) for i in d.topk(6).indices] for n in ('S1b', 'S3a1')})
+    a, b, z, w = out['structures']['S3a1'], out['structures']['S1b'], out['differences']['S3a1 - S1b'], out['leaving']['S3a1']['largest_jumps']
+    out['verdict'] = {'1 distance at most 10 cm': a['spread_10_50_90']['distance_m'][1] <= .10, '2 rank correlation at least 0.7': a['rank_correlation'] >= .7, '3 direction': a['spread_10_50_90']['direction_deg'][1] <= .5 * b['spread_10_50_90']['direction_deg'][1] and sum(z['direction_deg']) < 0,
+                      '4 C2 and jerk': all(w[q] <= v for q, v in LIMIT.items()) and a['jerk'] <= 1.1 * b['jerk'] and a['jerk_yaw'] <= 1.1 * b['jerk_yaw'], '5 limits': a['steps_beyond_a_limit'] <= b['steps_beyond_a_limit']}
+    out['passed'] = all(out['verdict'].values())
+    OUT.mkdir(parents=True, exist_ok=True)
+    json.dump(out, open(OUT / 'before.json', 'w'), indent=1)
+    keys = [k for k in E['S1b']]
+    for k in keys:
+        print(f'{k:24s}', *[f"{out['structures'][n][k]:9.4f}" for n in NAMES], *[(n, *v[k]) for n, v in out['differences'].items()])
+    for n in NAMES:
+        print(n, {k: out['structures'][n][k] for k in ('spread_10_50_90', 'compared_at_0_5_s', 'rank_correlation', 'auc_planned', 'auc_paid', 'at_the_threshold_of_stage_17', 'reasons')})
+    print(json.dumps({k: out[k] for k in ('leaving', 'lane_312', 'tenth_that_differed_most_in_S1b', 'verdict', 'passed')}, indent=1))
+    figure(E, out)
+
+
+def figure(E, out):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    col, fig, ax = dict(S1b='#6b7280', S3a0='#eb6834', S3a1='#2a78d6'), *plt.subplots(1, 3, figsize=(15, 4.6))
+    for z, k, f, x in ((ax[0], 'distance_m', 100, 'distance plan - motion 0.5 s after the hold [cm]'), (ax[1], 'direction_deg', 1, 'direction of the leaving, plan - motion [deg]')):
+        for n, c in col.items():
+            v = E[n][k]
+            v = (v[~v.isnan()] * f).sort().values
+            z.plot(v, 100 * torch.arange(1, len(v) + 1) / len(v), color=c, lw=2, label=f'{n}, median {float(v.median()):.0f}')
+        z.set(xlabel=x, ylabel='share of the episodes below [%]', xlim=(0, None), ylim=(0, 100))
+        z.legend(frameon=False, loc='lower right')
+    ax[0].axvline(10, color='#9ca3af', lw=1, ls=':')
+    K = dict(success='grasp\nsuccess', whole='whole\nbody', contact_after_hold='contact\nafter hold', whole_flows_01='whole +\nnon-stop 0.1', whole_flows_02='whole +\nnon-stop 0.2')
+    for i, (n, c) in enumerate(col.items()):
+        b = ax[2].bar([j + .27 * (i - 1) for j in range(len(K))], [100 * out['structures'][n][k] for k in K], .25, color=c, label=n)
+        ax[2].bar_label(b, fmt='%.0f', fontsize=8)
+    ax[2].set_xticks(range(len(K)), K.values(), fontsize=8)
+    ax[2].set(ylabel='share of 512 starts [%], not trained with S3a', ylim=(0, 112))
+    ax[2].legend(frameon=False, ncols=3, loc='upper right')
+    for z in ax:
+        z.spines[['top', 'right']].set_visible(False)
+    fig.tight_layout(), fig.savefig(HERE / 'figures/stage18.png', dpi=130)
+
+
+if __name__ == '__main__':
+    dict(solve=solve, judge=judge)[sys.argv[1]](sys.argv[2:])
