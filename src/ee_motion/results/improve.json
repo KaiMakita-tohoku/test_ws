@@ -1,0 +1,846 @@
+{
+ "note": "Stage 1b, last improvement of the evaluator (rules: knowledge/tasks/ee_learning_design.md, 13). Stored motions only: no physics, no whole-body search.\n\n  python improve5.py data      -> data/motions_v3.pt (v2 and the motions of stage 1), data/times_v3.pt: contact by part and broken conditions every 0.4 s around the planned grasp, from the stored whole-body solutions; numbers of chain5.py\n  python improve5.py compare   -> results/improve.json: E1 | + labels in time | + transitions | + both, the same for E2, five seeds, starts not seen by the net\n\nThe labels in time of a motion for which nothing was found come from the best ATTEMPT: where it broke, not where every motion must break. They count half and are only learned beside the rest, never used for a choice.",
+ "starts": 243,
+ "motions": 16638,
+ "chain": {
+  "margin": 0.03,
+  "joint": 0.6,
+  "slip": 0.0
+ },
+ "variants": {
+  "E1": {
+   "steps": 800,
+   "log_loss_by_steps": {
+    "250": 0.5066,
+    "500": 0.4985,
+    "800": 0.4941
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.6765,
+      0.0798
+     ],
+     "within_start_whole": 0.7664,
+     "auc": {
+      "success": 0.851,
+      "whole": 0.8095,
+      "flow": 0.8572,
+      "good": 0.8091,
+      "good_base": 0.7284
+     },
+     "log_loss": 0.5327
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6591,
+      0.0806
+     ],
+     "within_start_whole": 0.7385,
+     "auc": {
+      "success": 0.8969,
+      "whole": 0.7764,
+      "flow": 0.8594,
+      "good": 0.7936,
+      "good_base": 0.733
+     },
+     "log_loss": 0.5273
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.7,
+      0.0749
+     ],
+     "within_start_whole": 0.7427,
+     "auc": {
+      "success": 0.8412,
+      "whole": 0.7886,
+      "flow": 0.8891,
+      "good": 0.7859,
+      "good_base": 0.7483
+     },
+     "log_loss": 0.5608
+    }
+   },
+   "top1": [
+    0.6848,
+    0.0514
+   ],
+   "top1_with_base": [
+    0.3556,
+    0.0523
+   ],
+   "top1_by_seed": [
+    0.6816,
+    0.6648,
+    0.6983,
+    0.676,
+    0.676
+   ],
+   "against_E1": {
+    "top1": [
+     0.0,
+     0.0
+    ],
+    "top1_corrected_for_six": [
+     0.0,
+     0.0
+    ],
+    "within_start_whole": [
+     0.0,
+     0.0
+    ],
+    "with_base": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "E1 + labels in time": {
+   "steps": 800,
+   "log_loss_by_steps": {
+    "250": 0.5074,
+    "500": 0.4993,
+    "800": 0.4939
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.6661,
+      0.0808
+     ],
+     "within_start_whole": 0.766,
+     "auc": {
+      "success": 0.8528,
+      "whole": 0.8096,
+      "flow": 0.854,
+      "good": 0.8085,
+      "good_base": 0.7265
+     },
+     "log_loss": 0.5331
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6626,
+      0.0815
+     ],
+     "within_start_whole": 0.7389,
+     "auc": {
+      "success": 0.8965,
+      "whole": 0.7791,
+      "flow": 0.8624,
+      "good": 0.795,
+      "good_base": 0.7324
+     },
+     "log_loss": 0.5251
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.7016,
+      0.0748
+     ],
+     "within_start_whole": 0.7412,
+     "auc": {
+      "success": 0.8438,
+      "whole": 0.7886,
+      "flow": 0.8889,
+      "good": 0.7848,
+      "good_base": 0.7454
+     },
+     "log_loss": 0.5617
+    }
+   },
+   "top1": [
+    0.684,
+    0.0517
+   ],
+   "top1_with_base": [
+    0.3584,
+    0.0528
+   ],
+   "top1_by_seed": [
+    0.6648,
+    0.6788,
+    0.6927,
+    0.676,
+    0.676
+   ],
+   "against_E1": {
+    "top1": [
+     -0.0008,
+     0.0082
+    ],
+    "top1_corrected_for_six": [
+     -0.0119,
+     0.0103
+    ],
+    "within_start_whole": [
+     -0.0008,
+     0.0028
+    ],
+    "with_base": [
+     0.0029,
+     0.0089
+    ]
+   }
+  },
+  "E1 + transitions": {
+   "steps": 800,
+   "log_loss_by_steps": {
+    "250": 0.4887,
+    "500": 0.4748,
+    "800": 0.4721
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.7043,
+      0.0778
+     ],
+     "within_start_whole": 0.8112,
+     "auc": {
+      "success": 0.8446,
+      "whole": 0.851,
+      "flow": 0.8636,
+      "good": 0.8312,
+      "good_base": 0.7595
+     },
+     "log_loss": 0.5087
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6748,
+      0.0778
+     ],
+     "within_start_whole": 0.79,
+     "auc": {
+      "success": 0.8898,
+      "whole": 0.8265,
+      "flow": 0.8632,
+      "good": 0.8261,
+      "good_base": 0.7621
+     },
+     "log_loss": 0.4943
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.725,
+      0.0704
+     ],
+     "within_start_whole": 0.7991,
+     "auc": {
+      "success": 0.8375,
+      "whole": 0.8218,
+      "flow": 0.898,
+      "good": 0.7969,
+      "good_base": 0.7532
+     },
+     "log_loss": 0.5524
+    }
+   },
+   "top1": [
+    0.7082,
+    0.0481
+   ],
+   "top1_with_base": [
+    0.3975,
+    0.051
+   ],
+   "top1_by_seed": [
+    0.7123,
+    0.6955,
+    0.6955,
+    0.6899,
+    0.7179
+   ],
+   "against_E1": {
+    "top1": [
+     0.0235,
+     0.0304
+    ],
+    "top1_corrected_for_six": [
+     -0.0175,
+     0.0644
+    ],
+    "within_start_whole": [
+     0.0477,
+     0.0174
+    ],
+    "with_base": [
+     0.042,
+     0.0359
+    ]
+   }
+  },
+  "E1 + both": {
+   "steps": 800,
+   "log_loss_by_steps": {
+    "250": 0.4913,
+    "500": 0.4768,
+    "800": 0.4733
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.6974,
+      0.0802
+     ],
+     "within_start_whole": 0.8129,
+     "auc": {
+      "success": 0.8469,
+      "whole": 0.8515,
+      "flow": 0.8605,
+      "good": 0.8316,
+      "good_base": 0.7583
+     },
+     "log_loss": 0.5086
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6817,
+      0.0791
+     ],
+     "within_start_whole": 0.7907,
+     "auc": {
+      "success": 0.8898,
+      "whole": 0.8279,
+      "flow": 0.8635,
+      "good": 0.826,
+      "good_base": 0.7617
+     },
+     "log_loss": 0.4931
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.7172,
+      0.0719
+     ],
+     "within_start_whole": 0.8019,
+     "auc": {
+      "success": 0.8401,
+      "whole": 0.8217,
+      "flow": 0.8986,
+      "good": 0.7975,
+      "good_base": 0.752
+     },
+     "log_loss": 0.5514
+    }
+   },
+   "top1": [
+    0.7041,
+    0.0489
+   ],
+   "top1_with_base": [
+    0.4066,
+    0.0514
+   ],
+   "top1_by_seed": [
+    0.6872,
+    0.7095,
+    0.7039,
+    0.7039,
+    0.6927
+   ],
+   "against_E1": {
+    "top1": [
+     0.0193,
+     0.0312
+    ],
+    "top1_corrected_for_six": [
+     -0.0227,
+     0.0614
+    ],
+    "within_start_whole": [
+     0.0497,
+     0.0172
+    ],
+    "with_base": [
+     0.051,
+     0.0362
+    ]
+   }
+  },
+  "E2": {
+   "steps": 250,
+   "log_loss_by_steps": {
+    "250": 0.4913,
+    "500": 0.5146,
+    "800": 0.5993
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.7217,
+      0.0737
+     ],
+     "within_start_whole": 0.8267,
+     "auc": {
+      "success": 0.8417,
+      "whole": 0.8464,
+      "flow": 0.8923,
+      "good": 0.8311,
+      "good_base": 0.775
+     },
+     "log_loss": 0.5152
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6609,
+      0.0746
+     ],
+     "within_start_whole": 0.792,
+     "auc": {
+      "success": 0.8726,
+      "whole": 0.8135,
+      "flow": 0.8948,
+      "good": 0.8138,
+      "good_base": 0.7732
+     },
+     "log_loss": 0.5224
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.7187,
+      0.0683
+     ],
+     "within_start_whole": 0.7975,
+     "auc": {
+      "success": 0.832,
+      "whole": 0.8247,
+      "flow": 0.8992,
+      "good": 0.8003,
+      "good_base": 0.7745
+     },
+     "log_loss": 0.5598
+    }
+   },
+   "top1": [
+    0.7058,
+    0.0462
+   ],
+   "top1_with_base": [
+    0.4436,
+    0.0488
+   ],
+   "top1_by_seed": [
+    0.7039,
+    0.7039,
+    0.6955,
+    0.6927,
+    0.7095
+   ],
+   "against_E2": {
+    "top1": [
+     0.0,
+     0.0
+    ],
+    "top1_corrected_for_six": [
+     0.0,
+     0.0
+    ],
+    "within_start_whole": [
+     0.0,
+     0.0
+    ],
+    "with_base": [
+     0.0,
+     0.0
+    ]
+   },
+   "against_E1": {
+    "top1": [
+     0.021,
+     0.0414
+    ],
+    "top1_corrected_for_six": [
+     -0.0347,
+     0.0767
+    ],
+    "within_start_whole": [
+     0.0521,
+     0.0178
+    ],
+    "with_base": [
+     0.0881,
+     0.044
+    ]
+   }
+  },
+  "E2 + labels in time": {
+   "steps": 250,
+   "log_loss_by_steps": {
+    "250": 0.4953,
+    "500": 0.5135,
+    "800": 0.6115
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.6922,
+      0.0764
+     ],
+     "within_start_whole": 0.8218,
+     "auc": {
+      "success": 0.8427,
+      "whole": 0.8416,
+      "flow": 0.8915,
+      "good": 0.8268,
+      "good_base": 0.7677
+     },
+     "log_loss": 0.5225
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6487,
+      0.077
+     ],
+     "within_start_whole": 0.7859,
+     "auc": {
+      "success": 0.8735,
+      "whole": 0.8152,
+      "flow": 0.898,
+      "good": 0.8145,
+      "good_base": 0.7787
+     },
+     "log_loss": 0.5227
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.7281,
+      0.0665
+     ],
+     "within_start_whole": 0.8014,
+     "auc": {
+      "success": 0.8305,
+      "whole": 0.8296,
+      "flow": 0.8949,
+      "good": 0.802,
+      "good_base": 0.7768
+     },
+     "log_loss": 0.5572
+    }
+   },
+   "top1": [
+    0.7008,
+    0.0465
+   ],
+   "top1_with_base": [
+    0.4342,
+    0.0486
+   ],
+   "top1_by_seed": [
+    0.6816,
+    0.6872,
+    0.6788,
+    0.7039,
+    0.7039
+   ],
+   "against_E2": {
+    "top1": [
+     -0.0049,
+     0.015
+    ],
+    "top1_corrected_for_six": [
+     -0.0252,
+     0.0153
+    ],
+    "within_start_whole": [
+     -0.0005,
+     0.0051
+    ],
+    "with_base": [
+     -0.0095,
+     0.0176
+    ]
+   },
+   "against_E1": {
+    "top1": [
+     0.016,
+     0.0404
+    ],
+    "top1_corrected_for_six": [
+     -0.0383,
+     0.0704
+    ],
+    "within_start_whole": [
+     0.0516,
+     0.0175
+    ],
+    "with_base": [
+     0.0786,
+     0.0438
+    ]
+   }
+  },
+  "E2 + transitions": {
+   "steps": 250,
+   "log_loss_by_steps": {
+    "250": 0.4618,
+    "500": 0.5019,
+    "800": 0.6056
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.7357,
+      0.0734
+     ],
+     "within_start_whole": 0.8375,
+     "auc": {
+      "success": 0.8335,
+      "whole": 0.874,
+      "flow": 0.8748,
+      "good": 0.8415,
+      "good_base": 0.7833
+     },
+     "log_loss": 0.5027
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6626,
+      0.0744
+     ],
+     "within_start_whole": 0.8146,
+     "auc": {
+      "success": 0.8649,
+      "whole": 0.8412,
+      "flow": 0.887,
+      "good": 0.83,
+      "good_base": 0.7844
+     },
+     "log_loss": 0.4999
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.7234,
+      0.0675
+     ],
+     "within_start_whole": 0.8363,
+     "auc": {
+      "success": 0.8254,
+      "whole": 0.8507,
+      "flow": 0.8944,
+      "good": 0.8158,
+      "good_base": 0.7782
+     },
+     "log_loss": 0.5325
+    }
+   },
+   "top1": [
+    0.7119,
+    0.0457
+   ],
+   "top1_with_base": [
+    0.4407,
+    0.0489
+   ],
+   "top1_by_seed": [
+    0.7263,
+    0.7067,
+    0.6955,
+    0.7123,
+    0.6983
+   ],
+   "against_E2": {
+    "top1": [
+     0.0062,
+     0.0283
+    ],
+    "top1_corrected_for_six": [
+     -0.0319,
+     0.0443
+    ],
+    "within_start_whole": [
+     0.0256,
+     0.0136
+    ],
+    "with_base": [
+     -0.0029,
+     0.0331
+    ]
+   },
+   "against_E1": {
+    "top1": [
+     0.0272,
+     0.041
+    ],
+    "top1_corrected_for_six": [
+     -0.028,
+     0.0824
+    ],
+    "within_start_whole": [
+     0.0776,
+     0.0196
+    ],
+    "with_base": [
+     0.0852,
+     0.046
+    ]
+   }
+  },
+  "E2 + both": {
+   "steps": 250,
+   "log_loss_by_steps": {
+    "250": 0.4595,
+    "500": 0.4992,
+    "800": 0.6097
+   },
+   "sets": {
+    "N1": {
+     "starts": 115,
+     "oracle": 0.9304,
+     "top1": [
+      0.713,
+      0.0742
+     ],
+     "within_start_whole": 0.8399,
+     "auc": {
+      "success": 0.8339,
+      "whole": 0.8759,
+      "flow": 0.8811,
+      "good": 0.8459,
+      "good_base": 0.7856
+     },
+     "log_loss": 0.4949
+    },
+    "N2": {
+     "starts": 115,
+     "oracle": 0.9043,
+     "top1": [
+      0.6765,
+      0.0738
+     ],
+     "within_start_whole": 0.8058,
+     "auc": {
+      "success": 0.8638,
+      "whole": 0.8388,
+      "flow": 0.8861,
+      "good": 0.8267,
+      "good_base": 0.7798
+     },
+     "log_loss": 0.5041
+    },
+    "T_N1": {
+     "starts": 128,
+     "oracle": 0.9453,
+     "top1": [
+      0.7344,
+      0.0661
+     ],
+     "within_start_whole": 0.835,
+     "auc": {
+      "success": 0.8215,
+      "whole": 0.8455,
+      "flow": 0.8944,
+      "good": 0.8085,
+      "good_base": 0.7734
+     },
+     "log_loss": 0.5421
+    }
+   },
+   "top1": [
+    0.7156,
+    0.0455
+   ],
+   "top1_with_base": [
+    0.4613,
+    0.0487
+   ],
+   "top1_by_seed": [
+    0.7095,
+    0.7095,
+    0.7067,
+    0.7011,
+    0.7179
+   ],
+   "against_E2": {
+    "top1": [
+     0.0099,
+     0.0282
+    ],
+    "top1_corrected_for_six": [
+     -0.0282,
+     0.0479
+    ],
+    "within_start_whole": [
+     0.0237,
+     0.0133
+    ],
+    "with_base": [
+     0.0177,
+     0.0323
+    ]
+   },
+   "against_E1": {
+    "top1": [
+     0.0309,
+     0.0403
+    ],
+    "top1_corrected_for_six": [
+     -0.0234,
+     0.0851
+    ],
+    "within_start_whole": [
+     0.0758,
+     0.0198
+    ],
+    "with_base": [
+     0.1058,
+     0.046
+    ]
+   }
+  }
+ },
+ "clear_improvement": {
+  "E1 + labels in time": false,
+  "E1 + transitions": false,
+  "E1 + both": false,
+  "E2": false,
+  "E2 + labels in time": false,
+  "E2 + transitions": false,
+  "E2 + both": false
+ },
+ "seconds": 1351
+}

@@ -1,6 +1,6 @@
 # ee_motion：Pitchを含む一体の軌道（接近・把持・離脱）
 
-学習前の検証と、軌道の評価器（段階1、不合格）。強化学習はまだ実装・実行していない。計画・基準・結果は `knowledge/tasks/ee_motion_plan.md`、学習方式の設計は `knowledge/tasks/ee_learning_design.md`。
+学習前の検証と、軌道の評価器（段階1・1b、基準に届かず終了）。強化学習はまだ実装・実行していない。計画・基準・結果は `knowledge/tasks/ee_motion_plan.md`、学習方式の設計は `knowledge/tasks/ee_learning_design.md`。
 
 | ファイル | 役割 |
 |---|---|
@@ -18,6 +18,9 @@
 | `evaluator5.py` | 計画だけから結果を予測する評価器E1（特徴量）・E2（時系列）。データ、学習、方式の選択 |
 | `stage1.py` | 新しい128条件での最終評価、乱数256本からの選択、1環境の時間 |
 | `diagnose5.py` | 評価器が外す原因、混合の影響、ランキング学習の比較 |
+| `chain5.py` | 全身姿勢の標本の間を移れるかの軽量な近似（保証なし） |
+| `improve5.py` | 段階1b：時刻別ラベルと遷移の入力の比較 |
+| `online5.py` | 重複計算をなくした1回の判断と、その時間 |
 | `film5.py` | 動画。`ee` はPhysX、`whole` は運動学の再生（制御・動力学なし） |
 
 S1b64・S3a64（`candidates.py old64`）は実装のみで未実行。IsaacSimを使う `phys`・`ee`・`grasp` は、他のGPU計算と同時に動かさない。

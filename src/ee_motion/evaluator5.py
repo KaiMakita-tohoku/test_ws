@@ -93,11 +93,12 @@ def rows(name, pref, ticks, s, group, lab, plan):
     return dict(p=p, n=m, Y=Y, sure=~(ok & fl), group=group, plan=torch.full((n,), plan), name=[name] * n, cut=cut, **{q: s[q][:n].float() for q in SCENE}), dict(motions=n, cut=int(cut.sum()), cut_that_succeeded=int((cut & ok).sum()), whole_known=int((~wh.isnan()).sum()))
 
 
-def data():
+def data(more=(), file='motions_v2', report='evaluator_data'):
+    """more: later sets of candidates (stage 1: T_N1 ..)."""
     import evaluate5 as E
     from analysis5 import GROUPS, NAMES
     out, man = [], {}
-    for q in ('S1b', 'S3a', 'N1', 'N2', 'N1_8', 'N1_64', 'N1_256', 'N1r', 'N0'):
+    for q in ('S1b', 'S3a', 'N1', 'N2', 'N1_8', 'N1_64', 'N1_256', 'N1r', 'N0', *more):
         c = torch.load(HERE / f'cache/cand_{q}.pt', weights_only=False)
         j = torch.load(HERE / f'cache/phys_{q}.pt', weights_only=False)['judged']
         n = len(c['ticks'])
@@ -111,7 +112,7 @@ def data():
             lab |= dict(whole=full(fig['whole']), good=full(fig['whole_flows_0.2']), good_base=full(fig['whole_base_0.2'].float() * 0 + ((fig['whole_flows_0.2'] > 0) & (fig['base_slowest'] >= .1)).float()), base_slowest=full(torch.where(fig['whole'] > 0, fig['base_slowest'], torch.nan)))
             for g, parts in GROUPS.items():
                 lab[f'contact_{g}'] = full(torch.stack([fig[f'contact_{p}'] for p in parts]).amax(0))
-        r, i = rows('candidates_' + q, c['motion']['pref'], c['ticks'], c['scene'], 1_000_000 + torch.arange(n) % c['starts'], lab, q[0] == 'N')
+        r, i = rows('candidates_' + q, c['motion']['pref'], c['ticks'], c['scene'], (2_000_000 if q[0] == 'T' else 1_000_000) + torch.arange(n) % c['starts'], lab, q[0] in 'NT')
         out.append(r), man.update({'candidates_' + q: i})
     for f in sorted([*OLD.glob('ahead_[VL]_*.pt'), *OLD.glob('paths15_S*.pt'), OLD / 'paths15_R3.pt']):
         name = f.stem.split('_', 1)[1]
@@ -143,10 +144,10 @@ def data():
     cat = {k: [x for o in out for x in o[k]] if k == 'name' else torch.cat([o[k] for o in out]) for k in out[0]}
     hsh = torch.tensor([int(hashlib.md5(str(int(g)).encode()).hexdigest()[:6], 16) / 16 ** 6 for g in cat['group']])      # the split of dataset5
     cat['split'] = torch.where(hsh < .7, 0, torch.where(hsh < .85, 1, 2))
-    torch.save(cat, HERE / 'data/motions_v2.pt')
+    torch.save(cat, HERE / f'data/{file}.pt')
     known = {q: int((~cat['Y'][:, i].isnan()).sum()) for i, q in enumerate(OUT)}
     man = dict(motions=len(cat['n']), starts=int(cat['group'].unique().numel()), split=torch.bincount(cat['split']).tolist(), labels_known=known, share_or_mean={q: round(float(cat['Y'][:, i].nanmean()), 4) for i, q in enumerate(OUT)}, sets=man, about=__doc__)
-    json.dump(man, open(HERE / 'results/evaluator_data.json', 'w'), indent=1)
+    json.dump(man, open(HERE / f'results/{report}.json', 'w'), indent=1)
     print(json.dumps(man, indent=1))
 
 
