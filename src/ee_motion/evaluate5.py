@@ -45,7 +45,7 @@ def solve(names):
         if f.exists():
             continue
         c, pref, held, beam = load(name)
-        level, most = not name.startswith('N2'), 256 if name == 'N0' else len(pref)      # N0: two per start
+        level, most = not name.startswith('N2'), 256 if name in ('N0', 'N1r') else len(pref)      # N0, N1r (controls): two per start
         P = P_.Path(B.tables.Reach()) if level else B.Path5(B.Reach5(-30 * D, 30 * D))
         t0, out = time.time(), []
         for a in range(0, most, PART):
@@ -67,6 +67,9 @@ def figures(name, W=None):
     """Per candidate [K, n]. Every motion counts in every share: one without a grasp or without a whole-body motion is a 0, nothing is selected by speed."""
     c, pref, held, beam = load(name)
     W = W or torch.load(HERE / f'cache/whole_{name}.pt', weights_only=False)
+    if (f := HERE / f'cache/check_{name}.pt').exists():                     # sections by the beam and hold of the common judgement
+        k_ = torch.load(f, weights_only=False)
+        W = dict(W, measures={k: torch.cat([x['measures'][k] for x in k_]) for k in k_[0]['measures']})
     n, N, mo = c['starts'], len(W['measures']['ok']), c['motion']
     pref, held, beam = pref[:N], held[:N], beam[:N]
     if N < len(c['ticks']):                                                 # an unfinished search
@@ -79,6 +82,8 @@ def figures(name, W=None):
     m, by = W['measures'], lambda x: x.float().view(-1, n)
     whole, roll = m['ok'] * Jd['same'][:N], m['base_slowest_in_grasp']      # a reference that is not the one searched has no whole-body result
     o = dict(ee=ee, whole=whole, contact_leave=m['contact_leave'], contact_grasp=m['contact_grasp'], contact_approach=m['contact_approach'], v_hold=torch.where(vh > 0, vh, torch.nan), slowest=low, turn=turn, jerk=j['jerk'], jerk_yaw=j['jerk_yaw'], jerk_pitch=j['jerk_pitch'], grasp_jerk=j['grasp_jerk'], grasp_jerk_yaw=j['grasp_jerk_yaw'], grasp_jerk_pitch=j['grasp_jerk_pitch'], held_after=j['held_after'], time=c['ticks'] * dt, base_slowest=roll, body_pitch=m['body_pitch_deg'], body_roll=m['body_roll_deg'], clearance=m['clearance'])
+    o['ee_strict'] = j['held_after'].float()                                # success and held without a break until 1 s behind the end
+    o['whole_flows_strict_0.2'] = (j['held_after'] > 0) & (whole > 0) & (low >= .2) & (turn <= 90)
     for q in (.05, .1, .2, .3):
         flow = (ee > 0) & (low >= q) & (turn <= 90)
         o[f'ee_flows_{q}'] = flow
@@ -119,7 +124,7 @@ def report(_):
         E, c, W = figures(q)
         X[q] = E
         f = lambda x: round(float(torch.nanmean(x)), 4)
-        flag = ('ee', 'whole', *(f'{p}_{s}' for p in ('ee_flows', 'whole_flows', 'whole_base') for s in (.05, .1, .2, .3)), *(f'whole_fast_{s}' for s in (.2, .3, .4, .5)))
+        flag = ('ee', 'ee_strict', 'whole', 'whole_flows_strict_0.2', *(f'{p}_{s}' for p in ('ee_flows', 'whole_flows', 'whole_base') for s in (.05, .1, .2, .3)), *(f'whole_fast_{s}' for s in (.2, .3, .4, .5)))
         r = dict(starts=c['starts'], candidates=len(E['ee']), each={k: f(v) for k, v in E.items()}, first={k: f(E[k][0]) for k in flag}, any={k: f(E[k].amax(0)) for k in flag}, seconds_whole_body=round(W['seconds']))
         for k in ('quick', 'summary'):
             if k in c:

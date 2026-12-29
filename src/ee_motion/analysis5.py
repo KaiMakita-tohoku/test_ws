@@ -2,6 +2,7 @@
 
   python analysis5.py pitch     recorded motions, pitch only RELAXED (pitch_path.py): contacts by part and section, motions gained and lost, pitch rates -> results/pitch_detail.json
   python analysis5.py made      motions MADE with pitch (N2) against those made level (N1): the same tables, starts as units -> results/made_detail.json
+  python analysis5.py check     the kept solutions of all candidates again with the common beam and hold (after judge5.py) -> cache/check_<name>.pt, used by candidates.py report
   python analysis5.py why       motions that F1 finds free and that have no whole-body motion: which condition is broken -> results/why_infeasible.json
 
 Sections: approach until 0.3 s before the beam, grasp until 0.3 s after the fingers stand still, leaving. The numbers for motions that were not found are those of the best attempt."""
@@ -79,28 +80,41 @@ def pitch(n=256):
 
 
 def again(name):
-    """The kept solutions of the candidates, checked again at 0.02 s: distances, pitch of the gripper."""
-    W, (c, pref, held, beam) = torch.load(HERE / f'cache/whole_{name}.pt', weights_only=False), E.load(name)
+    """The kept solutions checked again at 0.02 s with the beam and the hold of the common judgement (judge5.py): distances, base speeds and all measures by section. Nothing is searched. -> cache/check_<name>.pt"""
     f = HERE / f'cache/check_{name}.pt'
+    W, (c, pref, held, beam) = torch.load(HERE / f'cache/whole_{name}.pt', weights_only=False), E.load(name)
+    j = torch.load(HERE / f'cache/phys_{name}.pt', weights_only=False)['judged']
+    b2 = torch.where(j['beam'] >= 0, j['beam'], beam)
+    h2 = torch.minimum(torch.where(j['shut'] >= 0, j['shut'], b2 + 34), c['ticks'] - 1)
     if f.exists():
-        return torch.load(f, weights_only=False), W, c, held, beam
+        return torch.load(f, weights_only=False), W, c, h2, b2
     level = not name.startswith('N2')
     P = P_.Path(B.tables.Reach()) if level else B.Path5(B.tables.Reach())
     out, a = [], 0
     for x, live in W['parts']:
         i = slice(a, a + len(x))
         a = i.stop
-        M = B.Given(name, pref[i], c['ticks'][i], held[i], beam[i], {k: v[i] for k, v in c['scene'].items()}, tol=(5 * D, 5 * D))
+        M = B.Given(name, pref[i], c['ticks'][i], h2[i], b2[i], {k: v[i] for k, v in c['scene'].items()}, tol=(5 * D, 5 * D))
         if level:
             M.goal, M.fine = M.goal[..., :4], M.fine[..., :4]
         q, y, e = P.check(x.to(DEV), M.live, M.fine, M.boxes(), torch.full((len(x),), .1, device=DEV))
         N, F = y.shape[:2]
         z = y.reshape(-1, 10)
         ang = torch.cat([torch.stack(B.angles(B.from_g(P.r.stand(u[:, :3], u[:, 3:5].clamp(0, .252))[:, :3, :3] @ P.r.arm(u[:, 5:])[:, :3, :3])), 1) for u in z.split(60_000)])
-        out.append(dict(table=table(e['dist'].cpu(), beam[i], held[i], M.live.cpu()), rates=rates(ang[:, 1].view(N, F).cpu(), M.live.cpu()), kinds=q['kinds'].cpu(), low=e['dist'].amin(-1).cpu()))
+        A = dict(q, fine=y, dist=e['dist'], pitch=ang[:, 1].view(N, F))
+        d = e['dist'].cpu()
+        near = d.view(N, F, -1)
+        t = torch.arange(F)[None] * 2
+        on = torch.arange(F)[None] <= (M.live.cpu().sum(1) - 1)[:, None] * 5
+        gap = {f'clearance_{g}_{s}': torch.where((on & w)[..., None], near[..., [NAMES.index(p) for p in ps]], 9.).amin((1, 2)) for g, ps in GROUPS.items() for s, w in dict(approach=t < b2[i][:, None] - 30, grasp=(t >= b2[i][:, None] - 30) & (t <= h2[i][:, None] + 30), leave=t > h2[i][:, None] + 30).items()}
+        out.append(dict(measures=B.measures(P.r, M, A), gap=gap, table=table(d, b2[i], h2[i], M.live.cpu()), rates=rates(A['pitch'].cpu(), M.live.cpu()), kinds=q['kinds'].cpu(), low=e['dist'].amin(-1).cpu(), moved=(torch.maximum((b2[i] - beam[i]).abs(), (h2[i] - held[i]).abs()))))
         torch.cuda.empty_cache()
+    m = {k: torch.cat([x['measures'][k] for x in out]) for k in out[0]['measures']}
+    old, mv = W['measures'], torch.cat([x['moved'] for x in out])
+    n = len(mv)
+    print('CHECK', name, 'same verdict as the search', r4((m['ok'] == old['ok'][:n]).float().mean()), '| beam or hold moved by more than 1 tick', int((mv > 1).sum()), 'of', n, '| base in the grasp >= 0.1 m/s before', r4((old['base_slowest_in_grasp'][:n] >= .1).float().mean()), 'now', r4((m['base_slowest_in_grasp'] >= .1).float().mean()), flush=True)
     torch.save(out, f)
-    return out, W, c, held, beam
+    return out, W, c, h2, b2
 
 
 def made():
@@ -170,5 +184,11 @@ def why(free=.05):
     json.dump(out, open(HERE / 'results/why_infeasible.json', 'w'), indent=1)
 
 
+def check():
+    for q in ('S1b', 'S3a', 'N1', 'N2', *E.SINGLE, 'N1r'):
+        if (HERE / f'cache/whole_{q}.pt').exists() and (HERE / f'cache/phys_{q}.pt').exists():
+            again(q)
+
+
 if __name__ == '__main__':
-    dict(pitch=pitch, made=made, why=why)[sys.argv[1]]()
+    dict(check=check, pitch=pitch, made=made, why=why)[sys.argv[1]]()

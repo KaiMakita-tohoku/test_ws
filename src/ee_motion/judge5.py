@@ -6,7 +6,7 @@ force gripper - table in the tick, end [N]: ticks of the episode; at least TAIL 
   failure before the end   reference pose of the gripper in the board | object pushed away (beam silent for 0.3 s although the object should be there) | closed on nothing or lost (opening below the diameter) | outside of the work space | time
   true passage             held for 0.5 s without a break, bottom at least 5 cm above the table, object outside of the outline of the table, at most 15 cm from the middle of the exit; ends with the hold: a drop afterwards takes it back
   success                  the passage has lasted 0.5 s at the last tick of the episode, still held, table contact never above 2 N; or it completes within the second behind the end without a break (as in far_eval: the proxies that end an episode see the
-                           passage slightly earlier). `held_after`: still held at the last recorded tick, 1 s behind the end
+                           passage slightly earlier). `held_after` (strict): success and the true hold lasts without a break for the whole second behind the end
   hold                     moment in which HOLDING with a fitting opening has lasted 0.1 s (far_env)
   speeds                   as far_eval.motion: lowest level speed from 0.5 s before the beam to 0.5 s after the fingers stand still (HOLDING); turn: mean velocity over the 0.3 s before the beam against that over the 0.3 s after the fingers stand still;
                            speed at the hold: at the moment of `hold`. jerk: reference, whole episode and 0.3 s before the beam .. 0.5 s after the fingers stand still"""
@@ -77,7 +77,6 @@ def _judge(R, s, c):
     intact = passed | ~behind
     late = (ok & behind & (torch.cumprod(intact.long(), 1) > 0)).any(1) & passed[k, last]
     good = (now | late) & (why == 0)
-    end2 = (R['end'] + TAIL - 1).clamp(0, T - 1)
     sp = R['v'][..., :2].norm(dim=-1)
     shut = first(hold & on)                                                 # as far_eval.motion: the fingers stand still
     both = (beam >= 0) & (shut > 0)
@@ -89,7 +88,7 @@ def _judge(R, s, c):
     J = R['jref'].square()
     near = (t >= (beam - 30)[:, None]) & (t <= (shut + 50)[:, None]) & on & both[:, None]
     g = lambda c_, w: (J[..., c_].sum(-1) * w).sum(1) * dt
-    return dict(success=good, why=why, beam=beam, hold=got, held_once=(ht >= 10).any(1), held_after=true[k, end2] & good, contact=torch.where(on, R['contact'], 0.).amax(1), v_beam=sp[k, beam.clamp_min(0)] * (beam >= 0), v_hold=sp[k, got.clamp_min(0)] * (got >= 0), slowest=low, turn=torch.where(both, turn, 180.), shut=shut, time=R['end'] * dt,
+    return dict(success=good, why=why, beam=beam, hold=got, held_once=(ht >= 10).any(1), held_after=good & (true | ~behind).all(1), contact=torch.where(on, R['contact'], 0.).amax(1), v_beam=sp[k, beam.clamp_min(0)] * (beam >= 0), v_hold=sp[k, got.clamp_min(0)] * (got >= 0), slowest=low, turn=torch.where(both, turn, 180.), shut=shut, time=R['end'] * dt,
                 jerk=g([0, 1, 2], on), jerk_yaw=g([3], on), jerk_pitch=g([4], on), grasp_jerk=g([0, 1, 2], near), grasp_jerk_yaw=g([3], near), grasp_jerk_pitch=g([4], near))
 
 
