@@ -15,13 +15,14 @@ from model import tilt  # noqa: E402
 DEV, D = 'cuda:0', math.pi / 180
 
 
-def pitched(r, n, cond, z, lo, hi, seed, steps=14):
-    """library.poses with roll 0 and a pitch drawn evenly in lo .. hi (rad)."""
+def pitched(r, n, cond, z, lo, hi, seed, steps=14, roll=0.):
+    """library.poses with a pitch drawn evenly in lo .. hi and a roll in -roll .. roll (rad)."""
     g = library.generator(seed, r.device)
     s = library.slides(cond, n, g, r.device, r.dtype)
     q = r.lo + torch.rand(n, 5, generator=g, device=r.device, dtype=r.dtype) * (r.hi - r.lo)
     W = r.stand(torch.zeros(n, 3, device=r.device, dtype=r.dtype), s)
     th = lo + (hi - lo) * torch.rand(n, generator=g, device=r.device, dtype=r.dtype)
+    ph = roll * (2 * torch.rand(n, generator=g, device=r.device, dtype=r.dtype) - 1)
     I = 1e-4 * torch.eye(5, device=r.device, dtype=r.dtype)
     zd = torch.full((n,), z, device=r.device, dtype=r.dtype)
     for _ in range(steps):
@@ -29,7 +30,8 @@ def pitched(r, n, cond, z, lo, hi, seed, steps=14):
         R = W[:, :3, :3]
         x, f = (R @ T[:, :3, 2:3])[..., 0], (R @ T[:, :3, :1])[..., 0]
         yaw = torch.atan2(f[:, 1], f[:, 0])
-        want = -torch.stack((torch.sin(th) * torch.cos(yaw), torch.sin(th) * torch.sin(yaw), torch.cos(th)), -1)      # z axis of G for this pitch, roll 0
+        c, s_, a_, b_ = torch.cos(yaw), torch.sin(yaw), torch.sin(th) * torch.cos(ph), torch.sin(ph)
+        want = -torch.stack((a_ * c + b_ * s_, a_ * s_ - b_ * c, torch.cos(th) * torch.cos(ph)), -1)      # z axis of G for this pitch and roll
         e = torch.linalg.cross(x, want)
         back = (x * want).sum(-1) < 0
         e = torch.where(back[:, None], torch.nn.functional.normalize(e + 1e-6, dim=-1), e)
@@ -43,7 +45,7 @@ def pitched(r, n, cond, z, lo, hi, seed, steps=14):
         q = q.clamp(r.lo, r.hi)
     T = W @ r.arm(q)
     _, p, ro = angles(from_g(T[:, :3, :3]))
-    ok = (p >= lo - .02) & (p <= hi + .02) & (ro.abs() < .02) & r.valid(q) & ((T[:, 2, 3] - z).abs() < 1e-3)
+    ok = (p >= lo - .02) & (p <= hi + .02) & (ro.abs() < roll + .02) & r.valid(q) & ((T[:, 2, 3] - z).abs() < 1e-3)
     return q[ok], s[ok], W[ok], T[ok]
 
 

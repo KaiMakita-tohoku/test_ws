@@ -15,7 +15,7 @@ from stage18 import LIMIT, measure, outside
 
 OUT = HERE.parent / 'ee_trajectory_far/results/stage19'
 NAMES = ('0.73', '1.5', '2.0', 'free')
-RUNS = [f'L_{n}_best' for n in NAMES] + [f'L_{n}' for n in NAMES[1:]]
+RUNS = [f'L_{n}_best' for n in NAMES] + ['L_2.0']                           # own leaving: only 2.0 s searched (recorded: all), time of the GPU
 
 
 def solve(_):

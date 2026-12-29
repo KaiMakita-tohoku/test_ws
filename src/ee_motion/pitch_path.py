@@ -9,6 +9,7 @@ Conditions (limits of the gripper, + 1 deg in the check as before):
   P0w     the same with twice as many whole-body poses to begin with (control: the pitched conditions begin with twice as many too)
   L0      strictly level: pitch 0, roll 0          P1, P2, P3   pitch +-5, +-15, +-30 deg, roll 0
   P2r, P3r   pitch +-15, +-30 deg with roll +-5 deg (what P0 allows for roll): the fair partner of P0
+  P3g     as P3r, but 0 .. +15 deg from 0.3 s before the beam to 0.3 s after the hold: what the physical grasp allows up to 0.5 m/s (grasp.py); added after that test, before any figure of this search beyond P0 was seen
   P4      cone of 30 deg, pitch and roll (diagnosis)"""
 import json
 import sys
@@ -21,7 +22,7 @@ from pose import HERE
 from whole import D, DEV, P_
 
 SOURCE = dict(S1b='V_S1b', S3a='V_S3a1_S3a')
-CONDITIONS = dict(P0=None, P0w=None, L0=(0., 0.), P1=(5., 0.), P2=(15., 0.), P3=(30., 0.), P2r=(15., 5.), P3r=(30., 5.), P4=None)
+CONDITIONS = dict(P0=None, P0w=None, L0=(0., 0.), P1=(5., 0.), P2=(15., 0.), P3=(30., 0.), P2r=(15., 5.), P3r=(30., 5.), P3g=(30., 5., 0., 15.), P4=None)
 PART = 128
 
 
@@ -40,7 +41,7 @@ def search(cond, make, n, name, part=PART):
     for a in range(0, n, part):
         torch.manual_seed(0)
         lanes = list(range(a, min(a + part, n)))
-        M = make(lanes, (0., 0., 0.) if c is None else (-c[0] * D, c[0] * D, c[1] * D))
+        M = make(lanes, (0., 0., 0.) if c is None else (-c[0] * D, c[0] * D, c[1] * D, (c[2] * D, c[3] * D) if len(c) > 2 else None))
         if c is None:
             M.goal, M.fine = M.goal[..., :4], M.fine[..., :4]
         A = P_.solve(P, M, 'C2')
@@ -66,11 +67,11 @@ def run(policy, n, conds):
 
 def warm(policy, n):
     old = [torch.load(HERE / f'cache/pitch_{policy}_{c}_{n}.pt', weights_only=False)['parts'] for c in ('P0', 'P0w')]
-    for cond in ('P2r', 'P3r', 'P4'):
+    for cond in ('P2r', 'P3r', 'P3g', 'P4'):
         c, t0, out = CONDITIONS[cond], time.time(), []
         P = P_.Path(B.tables.Reach(), 30.) if c is None else B.Path5(B.tables.Reach())
         for k, a in enumerate(range(0, n, PART)):
-            M = B.Goal(SOURCE[policy], list(range(a, min(a + PART, n))), *((0., 0., 0.) if c is None else (-c[0] * D, c[0] * D, c[1] * D)))
+            M = B.Goal(SOURCE[policy], list(range(a, min(a + PART, n))), *((0., 0., 0.) if c is None else (-c[0] * D, c[0] * D, c[1] * D, (c[2] * D, c[3] * D) if len(c) > 2 else None)))
             if c is None:
                 M.goal, M.fine = M.goal[..., :4], M.fine[..., :4]
             box, one, best = M.boxes(), torch.full((len(M.live),), .1, device=DEV), None
@@ -89,13 +90,13 @@ def warm(policy, n):
 def report(n):
     R = {p: {c: torch.load(f, weights_only=False) for c in CONDITIONS if (f := HERE / f'cache/pitch_{p}_{c}_{n}.pt').exists()} for p in SOURCE}
     out = dict(rule='knowledge/tasks/ee_motion_plan.md', starts=n, note='kinematic and geometric search; not found is not impossible. Conditions are nested: `union` counts a motion as found if a stricter condition found it', policies={})
-    inside = dict(P0=('L0', 'P1'), P0w=('P0', 'L0', 'P1'), P1=('L0',), P2=('L0', 'P1'), P3=('L0', 'P1', 'P2'), P2r=('L0', 'P1', 'P2'), P3r=('L0', 'P1', 'P2', 'P3', 'P2r'), P4=('P0', 'P0w', 'L0', 'P1', 'P2', 'P3', 'P2r'), L0=())
+    inside = dict(P0=('L0', 'P1'), P0w=('P0', 'L0', 'P1'), P1=('L0',), P2=('L0', 'P1'), P3=('L0', 'P1', 'P2'), P2r=('L0', 'P1', 'P2'), P3g=('L0',), P3r=('L0', 'P1', 'P2', 'P3', 'P2r', 'P3g'), P4=('P0', 'P0w', 'L0', 'P1', 'P2', 'P3', 'P2r'), L0=())
     for p, z in R.items():
         if 'P0' not in z:
             continue
         ok = {c: z[c]['measures']['ok'] > 0 for c in z}
         uni = {c: torch.stack([ok[c], *(ok[k] for k in inside[c] if k in ok)]).any(0) for c in z}
-        for c in ('P2r', 'P3r', 'P4'):
+        for c in ('P2r', 'P3r', 'P3g', 'P4'):
             if (f := HERE / f'cache/pitch_{p}_{c}warm_{n}.pt').exists() and c in uni:
                 w = torch.load(f)
                 for k in uni:
