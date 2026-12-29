@@ -144,7 +144,7 @@ def fit(n=100_000):
     print(json.dumps(info, indent=0), flush=True)
 
 
-def exact(F, l, yaw, size, top, z, pitch, seed, column=False, n=1024, chunk=32):
+def exact(F, l, yaw, size, top, z, pitch, seed, column=False, n=1024, chunk=32, inset=.05):
     """Share x scale at one height and pitch from a fresh set of poses. column: one foot in the middle (0.4 x 0.4 m) instead of four legs."""
     m = 3 * n + 2500
     q, s, W, T = B.pitched(F.R.r, m, 'C2', z, pitch - 2.5 * D, pitch + 2.5 * D, seed=seed, roll=5 * D, steps=12)
@@ -167,7 +167,7 @@ def exact(F, l, yaw, size, top, z, pitch, seed, column=False, n=1024, chunk=32):
         x, y_ = co * X[None, ..., 0] - s_ * X[None, ..., 1] + l[i, 0, None, None], s_ * X[None, ..., 0] + co * X[None, ..., 1] + l[i, 1, None, None]
         h, t, w = size[i] / 2, top[i][:, None, None], .03
         ex, ey, zz = x.abs() - h[:, 0, None, None], y_.abs() - h[:, 1, None, None], X[None, ..., 2]
-        leg = F._box(x.abs() - .2, y_.abs() - .2, zz - t + w) if column else F._box((ex + .05).abs() - .02, (ey + .05).abs() - .02, zz - t + w)
+        leg = F._box(x.abs() - .2, y_.abs() - .2, zz - t + w) if column else F._box((ex + inset).abs() - .02, (ey + inset).abs() - .02, zz - t + w)
         out.append((torch.minimum(F._box(ex, ey, (zz - t + w / 2).abs() - w / 2), leg).amin(-1) > F.margin).float().mean(1))
     return torch.cat(out) * y
 
@@ -182,17 +182,18 @@ def judge(true, said):
 def test(cells=36, per=420):
     F, f1, g = Fast5(n=16), F1Pitch(), torch.Generator(device=DEV).manual_seed(99)
     u = lambda a, b, *s: a + (b - a) * torch.rand(*s, generator=g, device=DEV)
-    kinds = dict(same_ranges=dict(w=(.4, 2.), d=(.4, 1.6), top=(.60, .95)), larger_tables=dict(w=(2., 2.6), d=(1.6, 2.2), top=(.60, .95)), narrow_tables=dict(w=(.6, 1.6), d=(.25, .4), top=(.60, .95)), lower_and_higher=dict(w=(.4, 2.), d=(.4, 1.6), top=None), one_foot_in_the_middle=dict(w=(.6, 2.), d=(.6, 1.6), top=(.60, .95), column=True))
+    kinds = dict(same_ranges=dict(w=(.4, 2.), d=(.4, 1.6), top=(.60, .95)), larger_tables=dict(w=(2., 2.6), d=(1.6, 2.2), top=(.60, .95)), narrow_tables=dict(w=(.6, 1.6), d=(.25, .4), top=(.60, .95)), lower=dict(w=(.4, 2.), d=(.4, 1.6), top=(.52, .60)), higher=dict(w=(.4, 2.), d=(.4, 1.6), top=(.95, 1.02)), legs_20_cm_in=dict(w=(.8, 2.), d=(.8, 1.6), top=(.60, .95), inset=.20), one_foot_in_the_middle=dict(w=(.6, 2.), d=(.6, 1.6), top=(.60, .95), column=True))
     out, t0 = dict(note='fresh whole-body poses, pitch and height drawn freely', cells=cells), time.time()
     for name, k in kinds.items():
         T, S_, Pt = [], [], []
         for c in range(cells):
             z, p = float(u(.66, 1.10, 1)), float(u(-30, 30, 1)) * D
             size = torch.stack((u(*k['w'], per), u(*k['d'], per)), 1)
-            lo, hi = k['top'] or ((.52, .60) if c % 2 else (.95, 1.02))
+            lo, hi = k['top']
+            z = max(z, lo + .04)
             top = u(max(lo, z - .45), min(hi, z - .03), per) if z - .03 > max(lo, z - .45) else torch.full((per,), max(lo, z - .45), device=DEV)
             l, yaw = torch.stack([u(-1, 1, per) * (size[:, i] / 2 + .30) for i in (0, 1)], 1), u(-math.pi, math.pi, per)
-            T.append(exact(F, l, yaw, size, top, z, p, 5000 + c, k.get('column', False)))
+            T.append(exact(F, l, yaw, size, top, z, p, 5000 + c, k.get('column', False), inset=k.get('inset', .05)))
             S_.append(f1(l, yaw, torch.full_like(top, z), size, top, torch.full_like(top, p)))
             Pt.append(torch.full_like(top, p))
         T, S_, Pt = torch.cat(T), torch.cat(S_), torch.cat(Pt)
@@ -228,20 +229,25 @@ def test(cells=36, per=420):
     json.dump(out, open(HERE / 'results/f1_pitch_test.json', 'w'), indent=1)
 
 
+def along(c, f1):
+    """A file of candidates -> cost along every motion [points], f every 0.05 s (1 behind the end)."""
+    p, s, n = c['motion']['pref'][:, ::5].to(DEV), {k: v.to(DEV) for k, v in c['scene'].items() if k in ('centre', 'tyaw', 'half', 'top')}, len(c['ticks'])
+    p = torch.nn.functional.pad(p, (0, 5 - p.shape[-1]))
+    L = p.shape[1]
+    r, q = lambda x: x.repeat_interleave(L, 0), p.reshape(-1, 5)
+    d, co, sn = q[:, :2] - r(s['centre']), torch.cos(r(s['tyaw'])), torch.sin(r(s['tyaw']))
+    f = f1(torch.stack((co * d[:, 0] + sn * d[:, 1], -sn * d[:, 0] + co * d[:, 1]), 1), q[:, 3] - r(s['tyaw']), q[:, 2], r(2 * s['half']), r(s['top']), q[:, 4]).view(n, L)
+    f = torch.where(torch.arange(L, device=DEV)[None] * 5 < c['ticks'].to(DEV)[:, None], f, 1.)
+    return (10 * ((.1 - f) / .1).clamp_min(0).square().sum(1) * .05).cpu(), f.cpu()
+
+
 def motions(names=('S1b', 'S3a', 'N1', 'N2')):
     from evaluator import auc
     f1, out = F1Pitch(), dict(note='cost: points along the motion, 10 x integral of the lack. Threshold chosen on even starts (largest F-measure for infeasible), judged on odd ones. infeasible: no whole-body motion found by the search (not proved impossible)')
     Y, C, E, M_ = [], [], [], []
     for name in names:
         c, W = torch.load(HERE / f'cache/cand_{name}.pt', weights_only=False), torch.load(HERE / f'cache/whole_{name}.pt', weights_only=False)
-        p, s, n = c['motion']['pref'][:, ::5].to(DEV), {k: v.to(DEV) for k, v in c['scene'].items() if k in ('centre', 'tyaw', 'half', 'top')}, len(c['ticks'])
-        p = torch.nn.functional.pad(p, (0, 5 - p.shape[-1]))
-        L = p.shape[1]
-        r, q = lambda x: x.repeat_interleave(L, 0), p.reshape(-1, 5)
-        d, co, sn = q[:, :2] - r(s['centre']), torch.cos(r(s['tyaw'])), torch.sin(r(s['tyaw']))
-        f = f1(torch.stack((co * d[:, 0] + sn * d[:, 1], -sn * d[:, 0] + co * d[:, 1]), 1), q[:, 3] - r(s['tyaw']), q[:, 2], r(2 * s['half']), r(s['top']), q[:, 4]).view(n, L)
-        on = torch.arange(L, device=DEV)[None] * 5 < c['ticks'].to(DEV)[:, None]
-        cost = (10 * (((.1 - f) / .1).clamp_min(0).square() * on).sum(1) * .05).cpu()
+        cost, n = along(c, f1)[0], len(c['ticks'])
         bad, even = W['measures']['ok'] == 0, (torch.arange(n) % c['starts']) % 2 == 0
         out[name] = report_(cost, bad, even, auc)
         Y.append(bad), C.append(cost), E.append(even)
