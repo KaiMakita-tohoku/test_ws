@@ -179,9 +179,9 @@ def old64(n, rounds=8):
 
 
 # ------------------------------------------------------------------ random whole motions
-def starts():
+def starts(file='starts'):
     import gripper as G
-    s = {k: v.to(DEV) for k, v in torch.load(HERE / 'cache/starts.pt').items()}
+    s = {k: v.to(DEV) for k, v in torch.load(HERE / f'cache/{file}.pt').items()}
     X = G.GripperPoints(DEV)
     grid = torch.linspace(-35, 35, 141, device=DEV) * D
     p = torch.zeros(141, 5, device=DEV)
@@ -280,9 +280,9 @@ def _look(m, s, kind, f1):
     return dict(ok=ok, limits=m.ok, board=board.any(1), object=inside.any(1), drag=drag.any(1), F1=F1, F1_after=late, jerk=J[0], jerk_yaw=J[1], jerk_pitch=J[2], time=te, slowest=slowest, score=score, heading=m.P[:, kind + 2, 3], pitch_grasp=m.P[:, kind + 2, 4])
 
 
-def raw(pitch, s, f1):
+def raw(pitch, s, f1, seed=4):
     """RAW random actions per start (always the same numbers) with the quick checks and cost. -> R, X, seconds of the two parts."""
-    n, g, rows, acts, sec = len(s['top']), torch.Generator(device=DEV).manual_seed(4), [], [], [0., 0.]
+    n, g, rows, acts, sec = len(s['top']), torch.Generator(device=DEV).manual_seed(seed), [], [], [0., 0.]
     for kind, share in ((0, .2), (1, .4), (2, .4)):
         i = torch.arange(n, device=DEV).repeat(int(RAW * share))
         x = 2 * torch.rand(len(i), M.SIZE, generator=g, device=DEV) - 1
