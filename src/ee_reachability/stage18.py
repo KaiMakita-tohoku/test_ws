@@ -3,6 +3,7 @@
   python stage18.py solve     # whole-body motion (C2) -> cache/ahead_<name>.pt; lane 312 of the common starts too
   python stage18.py solve V_S3a1best_S1b; python stage18.py cause      # structure or policy -> results/stage18/cause.json
   python stage18.py length    # is the leaving plan long enough -> results/stage18/length.json
+  python stage18.py final     # the trained S3a against R3, S1, S1b on the 512 common starts -> results/stage18.json, figures/stage18_final.png
   python stage18.py judge     # -> ../ee_trajectory_far/results/stage18/before.json, figures/stage18.png"""
 import json
 import sys
@@ -216,6 +217,96 @@ def length(names):
     print(re.sub(r'\n\s+(-?[\d.]+),?(?=\n\s+[-\d\]])', r' \1', json.dumps(out, indent=1)))
 
 
+def final(_):
+    """Targets fixed before the training: knowledge/tasks/ee_stage18_plan.md."""
+    import stage16
+    from stage15 import FROM, episodes, load15
+    names = ('R3', 'S1', 'S1_1', 'S1_2', 'S1b', 'S3a')
+    E = episodes(list(names))
+    assert all(torch.equal(E['R3']['key'], e['key']) for e in E.values()), 'other starts'
+    a = E['R3']['side']
+    ways = dict(all=a > -1, front=a < 45, side=(a >= 45) & (a < 135), behind=a >= 135)
+    C, P, X = {}, {}, {}
+    for q in names:
+        C[q], E[q]['closing_time'], E[q]['slowest_from_beam_to_0.3_s_after'] = stage16.course(q)
+    lanes = range(FROM, FROM + N)
+    for q, f in dict(S1b='E_S1b', S3a='S3a').items():                       # plan against motion; labels: those of the same starts (S1b was recorded again with its plans: 98 % of the lanes within 1 mm)
+        D = load15(q)
+        torch.save(dict(name=f, lanes=D['lanes'], stats=D['stats'], C2=D['C2'], hold=D['hold'], live=D['live']), HERE / f'cache/ahead_{f}.pt.tmp')
+        keep, old = HERE / f'cache/ahead_{f}.pt', None
+        if keep.exists():
+            old = keep.read_bytes()                                         # lane 312 of stage 17 lives there
+        (HERE / f'cache/ahead_{f}.pt.tmp').replace(keep)
+        try:
+            X[q] = load(f, lanes)
+        finally:
+            if old is not None:
+                keep.write_bytes(old)
+        P[q] = measure(X[q])
+        for k in ('distance_m', 'direction_deg', 'planned', 'paid', 'jerk', 'jerk_yaw', 'jerk_step_hold', 'steps_beyond_a_limit'):
+            E[q]['plan_' + k if k in ('distance_m', 'direction_deg') else 'grasp_' + k] = P[q][k]
+    keys = [k for k in E['S3a'] if k not in ('key', 'side')]
+    f = lambda z: round(float(z.nanmean()), 4)
+
+    def diff(x, y, m):
+        d = (x - y)[m]
+        d = d[~d.isnan()]
+        return [round(float(d.mean()), 4), round(float(1.96 * d.std() / len(d) ** .5), 4)]
+    out = dict(starts=[FROM, FROM + N - 1], note='whole body: kinematic and geometric search, no dynamics; S3a one seed; the starts were seen before', policies={q: {w: {k: f(E[q][k][m]) for k in keys if k in E[q]} for w, m in ways.items()} for q in names}, differences={f'S3a - {q}': {w: {k: diff(E['S3a'][k], E[q][k], m) for k in keys if k in E[q]} for w, m in ways.items()} for q in names[:-1]})
+    out['plan_against_motion'] = {}
+    for q in P:
+        u, y = ~P[q]['planned'].isnan(), X[q]['y']
+        med = lambda k: [round(float(P[q][k][~P[q][k].isnan()].quantile(i)), 4) for i in (.1, .5, .9)]
+        out['plan_against_motion'][q] = dict(distance_m=med('distance_m'), direction_deg=med('direction_deg'), compared=int((~P[q]['distance_m'].isnan()).sum()), rank_correlation=tied(P[q]['planned'][u], P[q]['paid'][u]), auc_planned=round(auc(P[q]['planned'][u], y[u]), 3), planned_points=round(10 * float(P[q]['planned'][u].mean()), 2), paid_points=round(10 * float(P[q]['paid'][u].mean()), 2))
+    x = X['S3a']
+    A, k = x['A'], x['k']
+    on = A['leaving'] & x['on']
+    end, u = torch.where(on, A['t'], 0.).amax(1) - k['t_hold'], x['held'] & on.any(1)
+    y = x['held'] & x['y']
+    J = A['jump'] * x['on'][..., None]
+    out['leaving'] = dict(held=int(x['held'].sum()), with_the_plan=int(u.sum()), lasts_after_the_hold_s=[round(float(end[u].quantile(i)), 2) for i in (.1, .5, .9)], given_up={w: int(((A['gave'] == i) & x['on']).any(1).sum()) for i, w in ((1, 'object or drive'), (2, 'limits'), (3, 'end of the plan'))}, contacts=int(y.sum()), begin_within_0_1_s_of_the_hold=int((y & (x['when'] <= .1)).sum()), later_on_the_plan=int((y & (x['when'] > .1) & (x['when'] <= end)).sum()), behind_the_plan=int((y & (x['when'] > end)).sum()),
+                          behind_the_plan_share_of_all=round(float((y & (x['when'] > end))[x['held']].float().mean()), 4), largest_jumps_up_to_the_acceleration=[float(f'{float(J[..., i].max()):.1e}') for i in range(6)])
+    b = X['S1b']
+    yb = b['held'] & b['y']
+    out['contacts_of_S1b_by_time_after_the_hold'], out['contacts_of_S3a_by_time_after_the_hold'] = ({w: int((v & (z['when'] > lo) & (z['when'] <= hi)).sum()) for w, lo, hi in (('0 - 0.1 s', -9., .1), ('0.1 - 0.73 s', .1, .73), ('later', .73, 99.))} for v, z in ((yb, b), (y, x)))
+    s3, s1 = out['policies']['S3a']['all'], out['policies']['S1b']['all']
+    out['targets'] = {'whole body >= 76 %': s3['whole'] >= .76, 'contact after the hold <= 19 %': s3['contact_after_hold'] <= .19, 'whole body and non-stop 0.2 m/s > 41 %': s3['whole_flows_0.2'] > .41, 'speed at the hold >= 0.31': s3['v_hold'] >= .31, 'EE success >= 95 %': s3['ee'] >= .95, 'plan against motion, median <= 10 cm': out['plan_against_motion']['S3a']['distance_m'][1] <= .10}
+    lost, won = (E['S1b']['whole'] > 0) & (E['S3a']['whole'] == 0), (E['S1b']['whole'] == 0) & (E['S3a']['whole'] > 0)
+    out['against_S1b'] = dict(lost=int(lost.sum()), gained=int(won.sum()), cost_change_of_the_lost=f((E['S3a']['cost'] - E['S1b']['cost'])[lost]), lane_312=dict(S1b=bool(E['S1b']['whole'][312 - FROM]), S3a=bool(E['S3a']['whole'][312 - FROM])), lost_examples=[int(i) + FROM for i in torch.where(lost, E['S3a']['cost'] - E['S1b']['cost'], -99.).topk(4).indices], gained_examples=[int(i) + FROM for i in torch.where(won, E['S1b']['cost'] - E['S3a']['cost'], -99.).topk(4).indices])
+    out['course'] = {q: {w: [round(float(v), 3) for v in C[q][m].nanmean(0)] for w, m in ways.items()} for q in names}
+    json.dump(out, open(HERE / 'results/stage18.json', 'w'), indent=1)
+    torch.save(E, HERE / 'cache/stage18_episodes.pt')
+    for w in ways:
+        print(w)
+        for q in keys:
+            print(f'  {q:32s}', *[f"{out['policies'][n][w].get(q, float('nan')):8.3f}" for n in names], out['differences']['S3a - S1b'][w].get(q), out['differences']['S3a - R3'][w].get(q))
+    print(json.dumps({q: out[q] for q in ('plan_against_motion', 'leaving', 'contacts_of_S1b_by_time_after_the_hold', 'contacts_of_S3a_by_time_after_the_hold', 'against_S1b', 'targets')}, indent=1))
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    col, fig, ax = dict(R3='#6b7280', S1b='#eb6834', S3a='#2a78d6'), *plt.subplots(1, 3, figsize=(15, 4.6))
+    tx = [-.5 + .05 * i for i in range(10)] + [.24 * j / 10 for j in range(11)] + [.24 + .05 * j for j in range(1, 21)]
+    for q, c in col.items():
+        ax[0].plot(tx, out['course'][q]['all'], color=c, lw=2, label=q)
+    ax[0].axvspan(0, .24, color='#e5e7eb', zorder=0)
+    ax[0].set(xlabel='time from the beam [s] (closing drawn as 0.24 s)', ylabel='horizontal speed of the TCP [m/s]', ylim=(0, None))
+    K = dict(whole='whole body', contact_after_hold='contact\nafter hold', **{'whole_flows_0.1': 'whole +\nnon-stop 0.1', 'whole_flows_0.2': 'whole +\nnon-stop 0.2', 'whole_flows_base_rolls_0.05': 'base\nrolls too'})
+    for i, (q, c) in enumerate(col.items()):
+        z = ax[1].bar([j + .27 * (i - 1) for j in range(len(K))], [100 * out['policies'][q]['all'][n] for n in K], .25, color=c, label=q)
+        ax[1].bar_label(z, fmt='%.0f', fontsize=8)
+    ax[1].set_xticks(range(len(K)), K.values(), fontsize=8)
+    ax[1].set(ylabel='share of 512 starts [%]', ylim=(0, 100))
+    for q in P:
+        v = 100 * P[q]['distance_m'][~P[q]['distance_m'].isnan()].sort().values
+        ax[2].plot(v, 100 * torch.arange(1, len(v) + 1) / len(v), color=col[q], lw=2, label=f'{q}, median {float(v.median()):.0f} cm')
+    ax[2].axvline(10, color='#9ca3af', lw=1, ls=':')
+    ax[2].set(xlabel='distance plan - motion 0.5 s after the hold [cm]', ylabel='share of the episodes below [%]', xlim=(0, None), ylim=(0, 100))
+    for z in ax:
+        z.legend(frameon=False)
+        z.spines[['top', 'right']].set_visible(False)
+    fig.tight_layout(), fig.savefig(HERE / 'figures/stage18_final.png', dpi=130)
+
+
 def figure(E, out):
     import matplotlib
     matplotlib.use('Agg')
@@ -242,4 +333,4 @@ def figure(E, out):
 
 
 if __name__ == '__main__':
-    dict(solve=solve, judge=judge, cause=cause, length=length)[sys.argv[1]](sys.argv[2:])
+    dict(solve=solve, judge=judge, cause=cause, length=length, final=final)[sys.argv[1]](sys.argv[2:])
