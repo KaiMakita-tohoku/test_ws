@@ -135,7 +135,7 @@ class Path:
 
         def cost_terms(x, w, act, jac):
             X = x.reshape(-1, NX)[on]
-            g = goal.reshape(-1, 4)[on]
+            g = goal.reshape(-1, goal.shape[-1])[on]
             R, J = [], []
             for k in range(0, len(on), chunk):
                 i = slice(k, k + chunk)
