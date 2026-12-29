@@ -1568,3 +1568,13 @@ cd ../ee_reachability; $PY stage18.py solve; $PY stage18.py judge; $PY stage18.p
 基準5項目に合格（計画と実際の差20.8→6.3 cm、順位相関0.60→0.91、方向の差42→7度、加速度まで段差なし、制約違反0）。学習していない方策では全身成立が74→49%に下がる。
 
 動画（MP4はGit管理外、EEだけ）：`results/videos_isaac/stage18/{S1b,S3a1}`。共通の開始条件の422（改善例：S1bは把持後に全身干渉あり、S3a-1はなし）と627（悪化例：その逆）。
+
+### S3a-1の学習（R3から7.9M遷移、seed 0、751秒、S1bの報酬）
+
+```bash
+$PY far_eighteen.py signal; $PY far_eighteen.py train; $PY far_eighteen.py record final      # results/stage18/{signal.json,S3a}
+cd ../ee_reachability; $PY stage15.py solve S3a; $PY stage15.py roll S3a; $PY stage18.py final      # results/stage18.json, figures/stage18_final.png
+$PY ../ee_trajectory_far/far_eighteen.py record after; $PY stage18.py solve V_S3a1_S3a; $PY stage18.py solve V_S3a1best_S3a; $PY stage18.py after
+```
+
+計画と実際の差6.2 cm、保持時0.338 m/s、全身＋非停止0.2 m/s 43.2%、把持成功98.2%は目標を達成。全身成立率52.7%（目標76%）と把持後の干渉41.6%（目標19%）は未達。学習信号の検査の1・2回目（`signal_1.json`、`signal_2.json`）は測り方に誤りがあり、経緯は `far_eighteen.py` の冒頭に残した。

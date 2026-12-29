@@ -4,6 +4,7 @@
   python stage18.py solve V_S3a1best_S1b; python stage18.py cause      # structure or policy -> results/stage18/cause.json
   python stage18.py length    # is the leaving plan long enough -> results/stage18/length.json
   python stage18.py final     # the trained S3a against R3, S1, S1b on the 512 common starts -> results/stage18.json, figures/stage18_final.png
+  python stage18.py after     # why -> results/stage18/after.json
   python stage18.py judge     # -> ../ee_trajectory_far/results/stage18/before.json, figures/stage18.png"""
 import json
 import sys
@@ -217,6 +218,42 @@ def length(names):
     print(re.sub(r'\n\s+(-?[\d.]+),?(?=\n\s+[-\d\]])', r' \1', json.dumps(out, indent=1)))
 
 
+def after(_):
+    """Why does the trained S3a not reach the whole-body share: not learned, traded against other rewards, or behind the plan? Same starts, leaving of the policy against that with the least cost of F1, in whole returns.
+    -> results/stage18/after.json"""
+    F = {'S1b in S3a-1': 'V_S3a1_S1b', 'S1b, best leaving': 'V_S3a1best_S1b', 'S3a': 'V_S3a1_S3a', 'S3a, best leaving': 'V_S3a1best_S3a'}
+    X = {n: load(f, range(N)) for n, f in F.items()}
+    E = {n: measure(x) for n, x in X.items()}
+    old = load('V_S1b', range(N))
+    E['S1b (old structure)'], X['S1b (old structure)'] = measure(old), old
+    G = {}
+    for n, x in X.items():
+        k = x['k']
+        d = {q[2:]: v for q, v in k.items() if q.startswith('d_') and q != 'd_ahead'}      # discounted, S1b reward; `ahead` sums to 0
+        z = lambda *q: sum(d.get(i, 0. * k['time']) for i in q)
+        th = k['t_hold']
+        after_ = 10 * x['after']
+        G[n] = dict(whole_return=sum(d.values()), F1=z('reach'), momentum=z('flow', 'early'), way_to_the_exit=z('exit', 'lift', 'pass'), jerk=z('jerk', 'jerk_yaw'), end=z('success', 'fail'), approach_and_grasp=z('progress', 'grasp', 'empty'), time=z('time'), F1_after_the_hold_points=-after_)
+    out = dict(note='diagnosis; validation starts, no noise; best: direction and speed of the leaving exchanged for the least cost of F1. Points, discounted', policies={}, differences={})
+    for n in X:
+        x, y = X[n], X[n]['held'] & X[n]['y']
+        r = {k: round(float(E[n][k].nanmean()), 4) for k in ('success', 'whole', 'contact_after_hold', 'whole_flows_02', 'v_hold', 'planned', 'paid', 'time')} | {k: round(float(v.mean()), 3) for k, v in G[n].items()} | dict(v_flow=round(float(x['k']['v_flow'].mean()), 3))
+        r['contacts_by_time_after_the_hold'] = {w: int((y & (x['when'] > lo) & (x['when'] <= hi)).sum()) for w, lo, hi in (('0 - 0.1 s', -9., .1), ('0.1 - 0.73 s', .1, .73), ('later', .73, 99.))}
+        if 'least' in x['A']:
+            s, i = x['first'].clamp_min(0), torch.arange(N)
+            r['cost_of_the_leaving_at_the_first_plan_points'] = dict(own=round(10 * float(x['A']['own_cost'][i, s].mean()), 2), least=round(10 * float(x['A']['least'][i, s].mean()), 2))
+        out['policies'][n] = r
+    for a, b in (('S1b, best leaving', 'S1b in S3a-1'), ('S3a, best leaving', 'S3a'), ('S3a', 'S1b in S3a-1'), ('S3a', 'S1b (old structure)')):
+        both = (E[a]['success'] > 0) & (E[b]['success'] > 0)
+        f = lambda d: [round(float(d.mean()), 3), round(float(1.96 * d.std() / len(d) ** .5), 3)]
+        out['differences'][f'{a} - {b}'] = {k: f((G[a][k] - G[b][k])[both]) for k in G[a]} | {k: f((E[a][k] - E[b][k])) for k in ('success', 'whole', 'whole_flows_02')} | dict(v_flow=f(X[a]['k']['v_flow'] - X[b]['k']['v_flow']), returns_of='starts in which both succeed', n=int(both.sum()))
+    json.dump(out, open(OUT / 'after.json', 'w'), indent=1)
+    for n, r in out['policies'].items():
+        print('POLICY', n, json.dumps(r))
+    for n, r in out['differences'].items():
+        print('DIFF', n, json.dumps(r))
+
+
 def final(_):
     """Targets fixed before the training: knowledge/tasks/ee_stage18_plan.md."""
     import stage16
@@ -333,4 +370,4 @@ def figure(E, out):
 
 
 if __name__ == '__main__':
-    dict(solve=solve, judge=judge, cause=cause, length=length, final=final)[sys.argv[1]](sys.argv[2:])
+    dict(solve=solve, judge=judge, cause=cause, length=length, final=final, after=after)[sys.argv[1]](sys.argv[2:])

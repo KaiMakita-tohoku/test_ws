@@ -24,6 +24,7 @@ among 24 directions x 4 speeds (nearest to the choice of the policy within 0.01 
   python far_eighteen.py signal                 # before the training: does the learning reach the leaving -> results/stage18/signal.json
   python far_eighteen.py train                  # approved 2026-12-29: from R3, 8 M, seed 0, S3a-1, rewards of S1b; only if the check passed -> results/stage18/S3a
   python far_eighteen.py record final           # the trained S3a on the common 2,048 starts -> motion_S3a.pt; then ../ee_reachability/stage15.py solve S3a, roll S3a, stage18.py final
+  python far_eighteen.py record after           # diagnosis: the trained S3a on the validation starts, its own leaving and the one with the least cost of F1; then ../ee_reachability/stage18.py solve <name>, after
   python far_eighteen.py film S1b|S3a1 name=lane ..       # EE in Isaac Sim -> results/videos_isaac/stage18
 
 RULE, fixed before the figures were seen (2026-12-29). S3a-1 with the policy S1b (not adapted to the structure), the 512 validation starts of stage 17, seen from the first plan through a candidate:
@@ -194,8 +195,11 @@ def record(a):
     n, seed, sizes = (1024, Q.SEED_CHECK, S.SIZES_VAL) if val else (2048, FE.SEED, 0)
     c = D5.settings(n, 1, sizes)
     back = FE.backend(c)
-    for st, name in (('S3a1best', 'S1b'),) if a.which == 'best' else (('S3a0', 'S1b'), ('S3a1', 'S1b'), ('S3a1', 'R3')) if val else (('S3a1', 'S3a'),) if a.which == 'final' else (('S3a0', 'S1b'), ('S3a1', 'S1b')):
+    LIST = dict(val=(('S3a0', 'S1b'), ('S3a1', 'S1b'), ('S3a1', 'R3')), seen=(('S3a0', 'S1b'), ('S3a1', 'S1b')), best=(('S3a1best', 'S1b'),), final=(('S3a1', 'S3a'),), after=(('S3a1', 'S3a'), ('S3a1best', 'S3a')))
+    for st, name in LIST[a.which]:
         t0 = time.time()
+        to = 'S3a' if a.which == 'final' else f'{"V" if val else "E"}_{st}_{name}'
+        assert not (CACHE / f'motion_{to}.pt').exists(), f'motion_{to}.pt exists: recordings are not overwritten'
         env = env_of(c, back, 1, st, record=True, look=2.)
         fn, start, more = S.blocks(env, [(W.load(env, Q.MODELS[name])['B'], 'mode')], {}), {}, []
 
@@ -219,7 +223,6 @@ def record(a):
         steps = T['live'].sum(1)
         T = {k: v[:, :int(steps.max())].clone() for k, v in T.items()}
         A = {k: torch.stack([x[k] for x in env.trail], 1) for k in env.trail[0]} | {k: torch.stack([x[k] for x in more], 1) for k in more[0]}
-        to = 'S3a' if a.which == 'final' else f'{"V" if val else "E"}_{st}_{name}'
         torch.save(dict(name=to, model=str(Q.MODELS[name]), structure=st, run=run_info(), tick=.01, motion=T, ticks=steps, scene=start, stats={k: v for k, v in K.items() if v.dim() <= 2}, ahead=A, seed=seed), CACHE / f'motion_{to}.pt')
         old = torch.load(CACHE / f'motion_{"V" if val else "E"}_{"S1b" if name == "S3a" else name}.pt', weights_only=False, map_location='cpu')
         assert torch.equal(old['stats']['i_key'], K['i_key']), 'other starts'
@@ -470,7 +473,7 @@ def film(a):
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('what', choices=('record', 'signal', 'parts', 'train', 'film'))
-    p.add_argument('which', nargs='?', choices=('val', 'seen', 'best', 'final', 'S1b', 'S3a1'), default='val')
+    p.add_argument('which', nargs='?', choices=('val', 'seen', 'best', 'final', 'after', 'S1b', 'S3a1'), default='val')
     p.add_argument('lanes', nargs='*', help='film: name=episode')
     a = p.parse_args()
     globals()[a.what](a)
