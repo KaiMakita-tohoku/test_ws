@@ -41,7 +41,10 @@ RULE for `signal`, fixed before its figures were seen. R3 with the noise of the 
  (b2) dC: cost of F1 of the leaving section of the candidate as drawn, minus that with the mean direction (or speed) and everything else as drawn. Slope of the advantage of PPO [points] on -10 dC [points], for the plan that meets the
      beam (it is the one that is executed), errors with the starts as units: above 0 by two standard errors in S3a-1 for direction and for speed, and above the slope in the structure S1b by two standard errors. Control: 0 within
      three standard errors where the direction is given by the first decision and this output has no effect
+     Second run (signal_2.json) failed too, by a mistake of the measurement (parts_1.json: not even the cost paid followed this output): shortly before the grasp a new candidate that cannot be reached in time is refused and the older plan
+     goes on, so that the step that meets the beam is mostly not the one that made the plan. "The plan that meets the beam" is now the step whose plan was TAKEN last before the beam; the rule itself is unchanged
  (c) state: the remaining time of the leaving plan can be read from the observation, R2 at least 0.9 on starts left out (linear). If not, it is put into the input `eta` (0 after the hold until now)
+     (0.904 in the first run, 0.884 in the second: put into `eta` before the training; the check of the structure was made without it, there it can only change the small corrections)
  (d) corrections: with the noise of the training the leaving plan ends at most 6 cm from the end planned before the hold (95 %) and its direction changes by at most 10 deg (median)
  (e) outputs without effect are known, step by step (reported); the loop runs"""
 import argparse
@@ -112,7 +115,7 @@ def leaving(cls, small):
             for k in out:
                 if k in new:
                     out[k] = torch.where(on.view(-1, *([1] * (out[k].dim() - 1))), new[k], out[k])
-            self.commit, self.eta = self.commit | on, torch.where(on, (out['T1'] - dt).clamp_min(0), self.eta)
+            self.commit, self.eta = self.commit | on, torch.where(on, (out['T1'] + out['T2'] - dt).clamp_min(0), self.eta)      # input `eta` after the hold: time left of the leaving plan (it was 0 there; rule (c) of `signal`)
             return out
 
         def step_plan(self, plan):
@@ -239,6 +242,8 @@ def cost_of(env, a, change=None):
     """Points of F1 (10 x seconds) of the leaving section of the candidate drawn; change: (output, values) put in its place."""
     from far_env import decode_candidate
     from trajectory import poly
+    if env.f1 is None:
+        env.ask(env.ref[0])
     a = a.clone()
     if change is not None:
         a[:, change[0]] = change[1]
@@ -282,15 +287,20 @@ def signal(_):
                     dC = {f'd{j}': own - cost_of(env, act, (j, mean[:, j])) for j in (14, 15)}
                     pl = env.make_plan(act)
                     lv = getattr(env, 'leave_on', env.commit & False).clone()
-                    x = dict(h=h, state=before, commit=env.commit.clone(), way=env.way.clone() & (before == 0) & ~env.was_held, via=env.via_used.clone(), leave=lv, small=getattr(env, 'corrected_leave', lv & False).clone(), left=getattr(env, 'leave_T', env.t * 0).clone(), start=torch.arange(env.N, device=DEV) % G_.n, gave=getattr(env, 'gave', before * 0).clone(), ir=env.first_ir >= 0, **dC)
+                    x = dict(h=h, state=before, commit=env.commit.clone(), way=env.way.clone() & (before == 0) & ~env.was_held, via=env.via_used.clone(), leave=lv, small=getattr(env, 'corrected_leave', lv & False).clone(), left=getattr(env, 'leave_T', env.t * 0).clone(), start=torch.arange(env.N, device=DEV) % G_.n, gave=getattr(env, 'gave', before * 0).clone(), ir=env.first_ir >= 0, taken=taken(env, pl), **dC)
                     if st == 'S3a1':                                        # where the plan would have ended without corrections
                         x.update(end=(pl['pe'][:, :2] - env.leave_p[:, :2]).norm(dim=-1), turn=turn_of(env, pl))
                     r, te, _, info = env.step_plan(pl)
                     m = G_.after(r, te, info)
                     L.result(r, te, m)
                     x['beam_now'] = (env.first_ir >= 0) & ~x['ir'] & ~te        # this plan met the beam
-                    extra.append({k: v.clone() for k, v in x.items()} | dict(m=m))
+                    extra.append({k: v.clone() for k, v in x.items()} | dict(m=m, te=te.clone()))
                 L.finish(env)
+                ahead_ = torch.zeros(env.N, dtype=torch.bool, device=DEV)   # from here on the beam reacts before another plan is taken
+                for x in reversed(extra):
+                    ahead_ = (ahead_ & ~x['te']) | x['beam_now']
+                    x['final'] = x['taken'] & ahead_
+                    ahead_ = ahead_ & ~x['taken']
             G_.take()
             if it >= 4:
                 e = {k: torch.cat([x[k] for x in extra])[torch.cat([x['m'] for x in extra])] for k in extra[0]}
@@ -308,11 +318,11 @@ def signal(_):
         adv = (D['adv'] - D['adv'].mean()) / D['adv'].std()
         plan = D['commit'] & (D['state'] == 0) & ~D['ir']
         r = dict(samples=len(adv), log_ratio_before_the_update=dict(local=max(float(i['ratio0_local']) for i in info0), of_global=max(float(i['ratio0_global']) for i in info0)), value_explained=[round(float(i['value_explained']), 3) for i in info0], deviation_of_the_outputs={'direction_deg': round(180 * float(sd[0, 14]), 1), 'speed_share_of_v_max': round(float(sd[0, 15]) / 2, 3)},
-                 steps_with_a_plan_through_a_candidate=int(plan.sum()), of_these_direction_given_by_the_first_decision=round(float(D['way'][plan].float().mean()), 3), last_plans_before_the_beam=int((plan & D['beam_now']).sum()))
+                 steps_with_a_plan_through_a_candidate=int(plan.sum()), of_these_direction_given_by_the_first_decision=round(float(D['way'][plan].float().mean()), 3), of_these_candidate_refused_older_plan_goes_on=round(float((~D['taken'])[plan].float().mean()), 3))
         one = D['start']
-        hit = plan & D['beam_now']
-        r['advantage_on_the_cost_of_the_leaving'] = {q: dict(n=int(m.sum()), changed=round(float((D[f'd{j}'][m].abs() > .05).float().mean()), 3), slope=slope(D['adv'][m], -D[f'd{j}'][m], one[m])) for q, j, m in (('direction, the plan that meets the beam', 14, hit & ~D['way']), ('speed, the plan that meets the beam', 15, hit), ('direction, earlier plans', 14, plan & ~D['beam_now'] & ~D['way']), ('speed, earlier plans', 15, plan & ~D['beam_now']),
-                                                                 ('control: direction without effect', 14, plan & D['way']))}
+        hit = D['final']
+        r['advantage_on_the_cost_of_the_leaving'] = {q: dict(n=int(m.sum()), changed=round(float((D[f'd{j}'][m].abs() > .05).float().mean()), 3), slope=slope(D['adv'][m], -D[f'd{j}'][m], one[m])) for q, j, m in (('direction, the plan that meets the beam', 14, hit & ~D['way']), ('speed, the plan that meets the beam', 15, hit), ('direction, earlier plans', 14, D['taken'] & ~hit & ~D['way']), ('speed, earlier plans', 15, D['taken'] & ~hit),
+                                                                 ('control: direction without effect', 14, plan & D['way']), ('control: direction of refused candidates', 14, plan & ~D['taken'] & ~D['way']))}
         r['cosine_of_two_halves'] = {}
         for w, m in {'all plans through a candidate': plan, 'the plan that meets the beam': plan & D['beam_now']}.items():
             for q, j in dict(direction=14, speed=15, grasp_yaw=12, entry_speed=13).items():
@@ -353,6 +363,81 @@ def signal(_):
     print('VERDICT', json.dumps(out['verdict'], indent=1), out['passed'], flush=True)
 
 
+def parts(_, n=1024):
+    """Diagnosis after (b2) had failed: whole episodes of R3 with the noise of the training, validation starts x 8. What does another direction or speed of the leaving change, reward by reward? The plan asked is the last one taken
+    with open fingers: that one is carried to the grasp, through closing (and in S3a-1 on). Weighted as PPO sees it, (gamma lambda)^k from that step on. -> results/stage18/parts.json"""
+    import json
+    c = D5.settings(n, S.K, S.SIZES_VAL)
+    back = FE.backend(c, tiles=S.K)
+    out = dict(run=run_info(), note='slope of each part [points] on: less cost of F1 of the leaving section [points], only by this output (drawn against mean) | direction +30 deg away from the way of the gripper | speed +0.3 m/s; starts as units, mean of the start taken out', structures={})
+    for st in ('S1b', 'S3a1'):
+        env = env_of(c, back, S.K, st, record=True)
+        w = W.load(env, X.START)['B']
+        A, R, F, step = w['actor'], [], [], env.step_plan
+
+        def spy(plan):
+            r, te, tr, info = step(plan)
+            R.append({k: v.cpu() for k, v in info['parts'].items()})
+            return r, te, tr, info
+
+        def fn(e):
+            o, due = e.get_observations(), S.at_first(e)
+            g = A.global_dist(o).sample(mode=True)
+            if bool(due.any()):
+                g = torch.where(due[:, None], w['first'].global_dist(o).sample(), g)
+            e.set_global(g)
+            o = e.after_decision(o)
+            a = A(o, stochastic_output=True)
+            e.keep_noise(A.drawn)
+            mean, own = A.head_c(A.h), cost_of(e, a)
+            open_ = e.grip.state == 0
+            d = {f'd{j}': own - cost_of(e, a, (j, mean[:, j - 9])) for j in (14, 15)}
+            pl = e.make_plan(a)
+            F.append({k: v.cpu() for k, v in dict(d, own=own, open=taken(e, pl), kept=open_ & e.commit & ~taken(e, pl), t_beam=e.first_ir, way=e.way & open_, turn=wrap(e.cand[:, 5] - e.cand[:, 3]).abs(), speed=e.cand[:, 6].clone()).items()})
+            return pl
+        env.step_plan = spy
+        env.gen.manual_seed(Q.SEED_CHECK), torch.manual_seed(3)
+        with torch.inference_mode():
+            k = {q: v.float() for q, v in FE.rollout(env, fn, stop=W.STOP).items() if v.dim() == 1}
+        T, t, gl = len(R), torch.arange(len(R))[None], env.cfg.gamma * env.cfg.lam
+        R, F = ({q: torch.stack([x[q] for x in Y_], 1) for q in Y_[0]} for Y_ in (R, F))
+        steps = torch.where(k['steps'] > 0, k['steps'], torch.full_like(k['steps'], T)).long()
+        on = t < steps[:, None]
+        m = F['open'] & on
+        last = torch.where(m.any(1), (m * (t + 1)).argmax(1), 0)
+        use = m.any(1) & (k['t_hold'] > 0)
+        at = lambda x: x.gather(1, last[:, None])[:, 0].float()
+        weight = torch.where(on & (t >= last[:, None]), gl ** (t - last[:, None]).clamp_min(0), 0.)
+        G = {q: (x * weight).sum(1) for q, x in R.items()}
+        for q, z in dict(jerk=('jerk', 'jerk_yaw'), momentum=('flow', 'early'), approach_and_grasp=('progress', 'grasp', 'empty'), end=('success', 'fail', 'pass', 'lift')).items():
+            G[q + '_'] = sum(G[v] for v in z if v in G)
+        rows = dict(whole=sum(G[q] for q in R), F1=G['reach'], momentum=G['momentum_'], way_to_the_exit=G['exit'], jerk=G['jerk_'], end=G['end_'], approach_and_grasp=G['approach_and_grasp_'], time=G['time'], F1_paid_without_weights=(R['reach'] * on * (t >= last[:, None])).sum(1))
+        start = torch.arange(env.N) % n
+
+        def inside(v, u):                                                   # mean of the start taken out
+            s_ = torch.zeros(n).index_add_(0, start[u], v[u]) / torch.zeros(n).index_add_(0, start[u], torch.ones(int(u.sum()))).clamp_min(1)
+            return v[u] - s_[start[u]]
+        beam = ((k['t_ir'] * 100).round().long() - 1) // 10
+        q3 = lambda v: [round(float(v[use].float().quantile(i)), 2) for i in (.1, .5, .9)]
+        r = dict(episodes=int(use.sum()), last_plan_taken_before_the_beam_steps=q3(beam - last), before_the_hold_s=q3(k['t_hold'] - .1 * last), plans_taken=q3(m.sum(1)), steps_with_the_older_plan=q3((F['kept'] & on).sum(1)), direction_given_by_the_first_decision=round(float(at(F['way'])[use].mean()), 3), planned_cost_against_paid=slope(inside(rows['F1_paid_without_weights'], use), inside(-at(F['own']), use), start[use]))
+        own = use & ~(at(F['way']) > 0)
+        for q, x, u in (('less F1 by the direction', -at(F['d14']), own), ('less F1 by the speed', -at(F['d15']), use), ('direction +30 deg away', at(F['turn']) / math.radians(30), own), ('speed +0.3 m/s', at(F['speed']) / .3, use), ('control: less F1 by the direction without effect', -at(F['d14']), use & (at(F['way']) > 0))):
+            r[q] = {p_: slope(inside(y, u), inside(x, u), start[u]) for p_, y in rows.items()} | dict(n=int(u.sum()))
+        out['structures'][st] = r
+        print('PARTS', st, flush=True)
+        for q, v in r.items():
+            print('   ', q, json.dumps(v), flush=True)
+        del env, w, R, F
+        torch.cuda.empty_cache()
+    json.dump(out, open(OUT / 'parts.json', 'w'), indent=1)
+
+
+def taken(env, pl):
+    """Lanes whose plan through a candidate is a new one, made with the outputs of this step (else the older plan goes on, or none)."""
+    old = env.last_plan
+    return env.commit & (env.grip.state == 0) & (torch.ones_like(env.commit) if old is None else ~env.hist_ok | (pl['pe'] != old['pe']).any(1))
+
+
 def turn_of(env, pl):
     """Angle between the way left to the planned end and that to the end of the present plan (lanes on the leaving plan)."""
     o = env.ref[0][:, :2]
@@ -379,7 +464,7 @@ def film(a):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('what', choices=('record', 'signal', 'train', 'film'))
+    p.add_argument('what', choices=('record', 'signal', 'parts', 'train', 'film'))
     p.add_argument('which', nargs='?', choices=('val', 'seen', 'best', 'S1b', 'S3a1'), default='val')
     p.add_argument('lanes', nargs='*', help='film: name=episode')
     a = p.parse_args()

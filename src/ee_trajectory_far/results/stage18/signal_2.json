@@ -1,0 +1,315 @@
+{
+ "run": {
+  "commit": "4573ab65f114088590020ad94395b9efbbd16b27",
+  "uncommitted_code": true,
+  "command": "far_eighteen.py signal",
+  "time": "2026-12-29 19:43:28"
+ },
+ "rule": "RULE for `signal`, fixed before its figures were seen. R3 with the noise of the training, critic trained for 4 rollouts, 3 rollouts measured, nothing kept. Outputs of the leaving: direction and speed of the candidate, steps before the beam whose plan runs through the candidate.\n (a) probabilities: |log ratio| before the first step of an update below 0.01 (local and global)\n (b) signal: gradient of the PPO objective for these two outputs (last layer) estimated on two halves of the starts: cosine above that of shuffled advantages (95 %) in S3a-1, and larger than in the structure S1b\n (b) FAILED in the first run (signal_1.json), and could not tell: the features are nearly one direction, so that only a turn common to all states is seen; the same test did not see the grasp yaw of the plan that meets the beam\n     either (needed as a control). Replaced, before the new figures were seen, by (b2); six rollouts instead of three; (a), (c), (d) unchanged:\n (b2) dC: cost of F1 of the leaving section of the candidate as drawn, minus that with the mean direction (or speed) and everything else as drawn. Slope of the advantage of PPO [points] on -10 dC [points], for the plan that meets the\n     beam (it is the one that is executed), errors with the starts as units: above 0 by two standard errors in S3a-1 for direction and for speed, and above the slope in the structure S1b by two standard errors. Control: 0 within\n     three standard errors where the direction is given by the first decision and this output has no effect\n (c) state: the remaining time of the leaving plan can be read from the observation, R2 at least 0.9 on starts left out (linear). If not, it is put into the input `eta` (0 after the hold until now)\n (d) corrections: with the noise of the training the leaving plan ends at most 6 cm from the end planned before the hold (95 %) and its direction changes by at most 10 deg (median)\n (e) outputs without effect are known, step by step (reported); the loop runs",
+ "structures": {
+  "S1b": {
+   "samples": 902853,
+   "log_ratio_before_the_update": {
+    "local": 0.0,
+    "of_global": 9.5367431640625e-07
+   },
+   "value_explained": [
+    0.906,
+    0.758,
+    0.827,
+    0.892,
+    0.922,
+    0.861,
+    0.898,
+    0.917,
+    0.923,
+    0.921
+   ],
+   "deviation_of_the_outputs": {
+    "direction_deg": 30.7,
+    "speed_share_of_v_max": 0.141
+   },
+   "steps_with_a_plan_through_a_candidate": 73527,
+   "of_these_direction_given_by_the_first_decision": 0.211,
+   "last_plans_before_the_beam": 8629,
+   "advantage_on_the_cost_of_the_leaving": {
+    "direction, the plan that meets the beam": {
+     "n": 7028,
+     "changed": 0.594,
+     "slope": [
+      0.1116,
+      0.0273
+     ]
+    },
+    "speed, the plan that meets the beam": {
+     "n": 8629,
+     "changed": 0.492,
+     "slope": [
+      0.0265,
+      0.0583
+     ]
+    },
+    "direction, earlier plans": {
+     "n": 50957,
+     "changed": 0.515,
+     "slope": [
+      0.0246,
+      0.0207
+     ]
+    },
+    "speed, earlier plans": {
+     "n": 64898,
+     "changed": 0.441,
+     "slope": [
+      0.0901,
+      0.0236
+     ]
+    },
+    "control: direction without effect": {
+     "n": 15542,
+     "changed": 0.545,
+     "slope": [
+      0.0645,
+      0.0241
+     ]
+    }
+   },
+   "cosine_of_two_halves": {
+    "direction, all plans through a candidate": {
+     "n": 57985,
+     "cosine": -0.313,
+     "shuffled_95": 0.668,
+     "correlation_of_reward_and_size": 0.685
+    },
+    "speed, all plans through a candidate": {
+     "n": 73527,
+     "cosine": -0.02,
+     "shuffled_95": 0.688,
+     "correlation_of_reward_and_size": 0.7013
+    },
+    "grasp_yaw, all plans through a candidate": {
+     "n": 57985,
+     "cosine": 0.894,
+     "shuffled_95": 0.804,
+     "correlation_of_reward_and_size": 0.5864
+    },
+    "entry_speed, all plans through a candidate": {
+     "n": 73527,
+     "cosine": 0.961,
+     "shuffled_95": 0.96,
+     "correlation_of_reward_and_size": 0.6945
+    },
+    "direction, the plan that meets the beam": {
+     "n": 7028,
+     "cosine": 0.559,
+     "shuffled_95": 0.572,
+     "correlation_of_reward_and_size": 0.964
+    },
+    "speed, the plan that meets the beam": {
+     "n": 8629,
+     "cosine": -0.42,
+     "shuffled_95": 0.33,
+     "correlation_of_reward_and_size": 0.9104
+    },
+    "grasp_yaw, the plan that meets the beam": {
+     "n": 7028,
+     "cosine": -0.038,
+     "shuffled_95": 0.397,
+     "correlation_of_reward_and_size": 0.9177
+    },
+    "entry_speed, the plan that meets the beam": {
+     "n": 8629,
+     "cosine": 0.645,
+     "shuffled_95": 0.683,
+     "correlation_of_reward_and_size": 0.9571
+    }
+   },
+   "phases": {
+    "before the beam, plan through the candidate": {
+     "share": 0.0814,
+     "size_of_the_advantage": 1.157
+    },
+    "before the beam, via state": {
+     "share": 0.3255,
+     "size_of_the_advantage": 0.466
+    },
+    "closing": {
+     "share": 0.024,
+     "size_of_the_advantage": 1.064
+    }
+   }
+  },
+  "S3a1": {
+   "samples": 889474,
+   "log_ratio_before_the_update": {
+    "local": 0.0,
+    "of_global": 9.5367431640625e-07
+   },
+   "value_explained": [
+    0.903,
+    0.726,
+    0.8,
+    0.857,
+    0.928,
+    0.887,
+    0.871,
+    0.896,
+    0.926,
+    0.925
+   ],
+   "deviation_of_the_outputs": {
+    "direction_deg": 30.7,
+    "speed_share_of_v_max": 0.141
+   },
+   "steps_with_a_plan_through_a_candidate": 64164,
+   "of_these_direction_given_by_the_first_decision": 0.212,
+   "last_plans_before_the_beam": 7541,
+   "advantage_on_the_cost_of_the_leaving": {
+    "direction, the plan that meets the beam": {
+     "n": 6124,
+     "changed": 0.593,
+     "slope": [
+      -0.0321,
+      0.0281
+     ]
+    },
+    "speed, the plan that meets the beam": {
+     "n": 7541,
+     "changed": 0.496,
+     "slope": [
+      0.0302,
+      0.0622
+     ]
+    },
+    "direction, earlier plans": {
+     "n": 44453,
+     "changed": 0.514,
+     "slope": [
+      0.0061,
+      0.0213
+     ]
+    },
+    "speed, earlier plans": {
+     "n": 56623,
+     "changed": 0.441,
+     "slope": [
+      0.0418,
+      0.0288
+     ]
+    },
+    "control: direction without effect": {
+     "n": 13587,
+     "changed": 0.54,
+     "slope": [
+      -0.007,
+      0.0293
+     ]
+    }
+   },
+   "cosine_of_two_halves": {
+    "direction, all plans through a candidate": {
+     "n": 50577,
+     "cosine": -0.376,
+     "shuffled_95": 0.662,
+     "correlation_of_reward_and_size": 0.4561
+    },
+    "speed, all plans through a candidate": {
+     "n": 64164,
+     "cosine": 0.484,
+     "shuffled_95": 0.591,
+     "correlation_of_reward_and_size": 0.4563
+    },
+    "grasp_yaw, all plans through a candidate": {
+     "n": 50577,
+     "cosine": 0.798,
+     "shuffled_95": 0.657,
+     "correlation_of_reward_and_size": 0.4101
+    },
+    "entry_speed, all plans through a candidate": {
+     "n": 64164,
+     "cosine": 0.882,
+     "shuffled_95": 0.874,
+     "correlation_of_reward_and_size": 0.4844
+    },
+    "direction, the plan that meets the beam": {
+     "n": 6124,
+     "cosine": 0.21,
+     "shuffled_95": 0.532,
+     "correlation_of_reward_and_size": 0.6691
+    },
+    "speed, the plan that meets the beam": {
+     "n": 7541,
+     "cosine": 0.079,
+     "shuffled_95": 0.542,
+     "correlation_of_reward_and_size": 0.6432
+    },
+    "grasp_yaw, the plan that meets the beam": {
+     "n": 6124,
+     "cosine": -0.293,
+     "shuffled_95": 0.732,
+     "correlation_of_reward_and_size": 0.644
+    },
+    "entry_speed, the plan that meets the beam": {
+     "n": 7541,
+     "cosine": 0.14,
+     "shuffled_95": 0.477,
+     "correlation_of_reward_and_size": 0.6485
+    }
+   },
+   "remaining_time_from_the_observation": {
+    "steps": 64376,
+    "r2": 0.884,
+    "rmse_s": 0.1068
+   },
+   "value_explained_on_the_leaving_plan": 0.667,
+   "corrections": {
+    "end_moved_cm": [
+     1.19,
+     4.51
+    ],
+    "direction_deg": [
+     1.63,
+     6.77
+    ]
+   },
+   "given_up": {
+    "object or drive": 14,
+    "limits": 0,
+    "end of the plan": 7372
+   },
+   "steps_on_the_leaving_plan_share": 0.0724,
+   "of_these_corrected": 0.745,
+   "phases": {
+    "before the beam, plan through the candidate": {
+     "share": 0.0721,
+     "size_of_the_advantage": 1.067
+    },
+    "before the beam, via state": {
+     "share": 0.2946,
+     "size_of_the_advantage": 0.449
+    },
+    "closing": {
+     "share": 0.0213,
+     "size_of_the_advantage": 1.177
+    },
+    "leaving plan, corrected": {
+     "share": 0.0539,
+     "size_of_the_advantage": 1.258
+    },
+    "leaving plan, last 0.3 s or limits": {
+     "share": 0.0185,
+     "size_of_the_advantage": 0.987
+    }
+   }
+  }
+ },
+ "verdict": {
+  "a probabilities": true,
+  "b2 signal, direction": false,
+  "b2 signal, speed": false,
+  "b2 control": true,
+  "c remaining time": false,
+  "d corrections": true
+ },
+ "passed": false
+}
