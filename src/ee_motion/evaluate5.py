@@ -12,6 +12,7 @@ from pose import HERE
 from whole import D, DEV, P_
 
 ORDER = ('S1b', 'S3a', 'N1', 'N2', 'S1b64', 'S3a64', 'N1r')
+SINGLE = tuple(f'{a}_{m}' for a in ('N1', 'N2') for m in (8, 64, 256)) + ('N0',)
 PART = 128
 PAIRS = (('N1', 'S3a'), ('N1', 'S1b'), ('N2', 'N1'), ('N2', 'S1b'), ('N1', 'S1b64'), ('N1', 'S3a64'), ('N1', 'N1r'), ('N1r', 'S1b'), ('S1b64', 'S1b'))
 
@@ -19,7 +20,12 @@ PAIRS = (('N1', 'S3a'), ('N1', 'S1b'), ('N2', 'N1'), ('N2', 'S1b'), ('N1', 'S1b6
 def load(name):
     c = torch.load(HERE / f'cache/cand_{name}.pt', weights_only=False)
     m = c['motion']
-    if 'phys' in c:                                                         # N1, N2
+    if 'stats' not in c and 'phys' not in c:                                # later sets: beam and hold from the common judgement
+        j = torch.load(HERE / f'cache/phys_{name}.pt', weights_only=False)['judged']
+        beam = torch.where(j['beam'] >= 0, j['beam'], (c['t_grasp'] * 100).round().long())
+        held = torch.where(j['shut'] >= 0, j['shut'], beam + 34)
+        pref = m['pref']
+    elif 'phys' in c:                                                       # N1, N2: windows of the search as it was run
         st = c['phys']['state']
         ir = c['phys']['t_ir']
         beam = torch.where(ir > 0, (ir * 100).round().long() - 1, (c['t_grasp'] * 100).round().long())
@@ -39,10 +45,10 @@ def solve(names):
         if f.exists():
             continue
         c, pref, held, beam = load(name)
-        level = name != 'N2'
+        level, most = not name.startswith('N2'), 256 if name == 'N0' else len(pref)      # N0: two per start
         P = P_.Path(B.tables.Reach()) if level else B.Path5(B.Reach5(-30 * D, 30 * D))
         t0, out = time.time(), []
-        for a in range(0, len(pref), PART):
+        for a in range(0, most, PART):
             i = slice(a, a + PART)
             torch.manual_seed(0)
             M = B.Given(name, pref[i], c['ticks'][i], held[i], beam[i], {k: v[i] for k, v in c['scene'].items()}, tol=(5 * D, 5 * D))
@@ -67,31 +73,12 @@ def figures(name, W=None):
         cut = lambda x: {k: cut(v) if isinstance(v, dict) else v[:N] if torch.is_tensor(v) and v.dim() and len(v) == len(c['ticks']) else v for k, v in x.items()}
         c = cut({k: v for k, v in c.items() if k not in ('ticks', 'quick32')}) | dict(ticks=c['ticks'][:N])
         mo = c['motion']
-    a, T = torch.arange(N), pref.shape[1]
-    if 'phys' in c:
-        v, sp = c['motion']['vref'][..., :2], c['phys']['speed']
-        ee, vh = c['phys']['success'].float(), c['phys']['v_hold']
-        J = mo['jref']
-        jp = J[..., 4]
-    else:
-        v = mo['v'][..., :2]
-        sp = v.norm(dim=-1)
-        k = c['stats']
-        ee, vh = (k['true_success'] > 0).float(), k['v_at_hold']
-        J, jp = mo['jref'], 0 * mo['jref'][..., 0]
-    t = torch.arange(T)[None]
-    sp = torch.nn.functional.pad(sp, (0, T - sp.shape[1])) if sp.shape[1] < T else sp[:, :T]
-    live = t < c['ticks'][:, None]
-    win = live & (t >= (beam - 50)[:, None]) & (t <= (held + 60)[:, None])      # 0.5 s before the beam .. 0.5 s after the hold is confirmed (0.1 s after the fingers stand)
-    low = torch.where(win, sp, 9.).amin(1)
-    pos = pref[..., :2]
-    at = lambda q: pos[a, q.clamp(0, T - 1)]
-    d0, d1 = at(beam) - at(beam - 30), at(torch.minimum(held + 40, c['ticks'] - 1)) - at(held + 10)
-    turn = torch.rad2deg(torch.acos(torch.nn.functional.cosine_similarity(d0, d1, dim=-1).clamp(-1, 1)))
+    Jd = torch.load(HERE / f'cache/phys_{name}.pt', weights_only=False)
+    j = {k: v[:N] for k, v in Jd['judged'].items()}
+    ee, vh, low, turn, dt = j['success'].float(), j['v_hold'], j['slowest'], j['turn'], .01
     m, by = W['measures'], lambda x: x.float().view(-1, n)
-    whole, roll = m['ok'], m['base_slowest_in_grasp']
-    dt = .01
-    o = dict(ee=ee, whole=whole, contact_leave=m['contact_leave'], contact_grasp=m['contact_grasp'], contact_approach=m['contact_approach'], v_hold=torch.where(vh > 0, vh, torch.nan), slowest=low, turn=turn, jerk=(J[..., :3].square().sum(-1) * live).sum(1) * dt, jerk_yaw=(J[..., 3].square() * live).sum(1) * dt, jerk_pitch=(jp.square() * live).sum(1) * dt, time=c['ticks'] * dt, base_slowest=roll, body_pitch=m['body_pitch_deg'], body_roll=m['body_roll_deg'], clearance=m['clearance'])
+    whole, roll = m['ok'] * Jd['same'][:N], m['base_slowest_in_grasp']      # a reference that is not the one searched has no whole-body result
+    o = dict(ee=ee, whole=whole, contact_leave=m['contact_leave'], contact_grasp=m['contact_grasp'], contact_approach=m['contact_approach'], v_hold=torch.where(vh > 0, vh, torch.nan), slowest=low, turn=turn, jerk=j['jerk'], jerk_yaw=j['jerk_yaw'], jerk_pitch=j['jerk_pitch'], grasp_jerk=j['grasp_jerk'], grasp_jerk_yaw=j['grasp_jerk_yaw'], grasp_jerk_pitch=j['grasp_jerk_pitch'], held_after=j['held_after'], time=c['ticks'] * dt, base_slowest=roll, body_pitch=m['body_pitch_deg'], body_roll=m['body_roll_deg'], clearance=m['clearance'])
     for q in (.05, .1, .2, .3):
         flow = (ee > 0) & (low >= q) & (turn <= 90)
         o[f'ee_flows_{q}'] = flow
@@ -109,7 +96,7 @@ def part(_):
     X = {}
     for q in ORDER:
         f, g = HERE / f'cache/whole_{q}.pt', HERE / f'cache/part_{q}.pt'
-        if not (f.exists() or g.exists()):
+        if not (f.exists() or g.exists()) or not (HERE / f'cache/phys_{q}.pt').exists():
             continue
         if f.exists():
             W = torch.load(f, weights_only=False)
@@ -127,7 +114,7 @@ def report(_):
     out = dict(note='diagnosis; candidates of untrained random motions (N1, N2) and of trained policies (S1b, S3a). whole body: kinematic and geometric search. first: the candidate ranked first by the quick cost (N) or the first draw (S); any: at least one of 8', methods={})
     X = {}
     for q in ORDER:
-        if not (HERE / f'cache/whole_{q}.pt').exists():
+        if not ((HERE / f'cache/whole_{q}.pt').exists() and (HERE / f'cache/phys_{q}.pt').exists()):
             continue
         E, c, W = figures(q)
         X[q] = E
