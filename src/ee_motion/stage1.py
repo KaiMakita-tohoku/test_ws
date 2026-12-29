@@ -154,5 +154,86 @@ def latency(rounds=40):
     json.dump(out, open(HERE / 'results/stage1_latency.json', 'w'), indent=1)
 
 
+def outcome(name, some):
+    """Judged results of a set of motions [K, 128]; starts without any motion that passes the checks count as failures."""
+    import evaluate5 as E
+    F, c, _ = E.figures(name)
+    m = some.float()[None]
+    good = F['whole_flows_0.2'].float()
+    o = dict(good=good, good_strict=F['whole_flows_strict_0.2'].float(), good_base=(good > 0) & (F['base_slowest'] >= .1), success=F['ee'], strict=F['ee_strict'], whole=F['whole'], flow=(F['slowest'] >= .2) & (F['turn'] <= 90))      # flow: as learned (evaluator5.data), whatever becomes of the grasp
+    return {k: v.float() * m for k, v in o.items()} | {k: F[k].float() for k in ('v_hold', 'slowest', 'base_slowest', 'jerk', 'jerk_yaw', 'grasp_jerk', 'time')}, c
+
+
+def planned(c, f1):
+    """Inputs of the evaluator for a file of candidates."""
+    k = torch.arange(V.S) * 5 + 4
+    p = c['motion']['pref'][:, k[k < c['motion']['pref'].shape[1]]]
+    p = torch.nn.functional.pad(p, (0, 0, 0, V.S - p.shape[1]))
+    return V.describe(p.to(DEV), ((c['ticks'] - 5) // 5 + 1).clamp(2, V.S).to(DEV), {q: c['scene'][q].float().to(DEV) for q in V.SCENE}, f1)
+
+
+def boot(fn, n, rounds=1000):
+    g = torch.Generator().manual_seed(0)
+    v = torch.tensor([fn(torch.randint(n, (n,), generator=g)) for _ in range(rounds)])
+    return [round(float(fn(torch.arange(n))), 4), round(float(v.nanquantile(.025)), 4), round(float(v.nanquantile(.975)), 4)]
+
+
+def report():
+    from reach5 import F1Pitch
+    f1, ci, flags = F1Pitch(), V.ci, ('good', 'good_strict', 'good_base', 'success', 'strict', 'whole', 'flow')
+    c0 = torch.load(HERE / 'cache/cand_T_N1.pt', weights_only=False)
+    some, n = c0['some'], c0['starts']
+    O, c = outcome('T_N1', some)
+    a = planned(c, f1)
+    said, rank = {}, dict(E0=-c['quick']['score'].float().view(8, n))
+    for e in V.NETS:
+        r = V.Evaluator(e)
+        z = r(*a)
+        rank[e], said[e] = z['rank'][r.choice[1]].cpu().view(8, n), {q: z[q].cpu().view(8, n) for q in V.OUT}
+        chosen = r.choice
+    top = {e: v.argmax(0)[None] for e, v in rank.items()}
+    get = {e: {q: O[q].gather(0, i)[0] for q in O} for e, i in top.items()}
+    pool = {e: {q: v[0] for q, v in outcome(f'T_{e}', some)[0].items()} for e in rank}
+    out = dict(note='128 new starts, share with 95 % over the starts. Whole body: kinematic and geometric search. eight: the 8 best of 4,096 by the quick cost (not online); pool: ONE motion chosen out of 256 random ones (online)', chosen_on_the_old_starts=list(chosen), starts_without_a_motion=int((~some).sum()))
+    num = lambda G: {q: ci(G[q]) for q in flags} | {q: round(float(G[q][G['success'] > 0].nanmean()), 3) for q in ('v_hold', 'slowest', 'base_slowest', 'jerk', 'jerk_yaw', 'grasp_jerk', 'time')}
+    out['eight'] = dict(oracle={q: ci(O[q].amax(0)) for q in flags}, chance={q: ci(O[q].mean(0)) for q in flags}, **{e: num(G) for e, G in get.items()})
+    out['pool_256'] = {e: num(G) for e, G in pool.items()} | dict(at_least_one_of_the_three_choices={q: ci(torch.stack([G[q] for G in pool.values()]).amax(0)) for q in flags})
+    pair = (('E1', 'E0'), ('E2', 'E0'), ('E2', 'E1'))
+    out['paired'] = dict(eight={f'{x} - {y}': {q: ci(get[x][q] - get[y][q]) for q in flags} for x, y in pair} | {f'oracle - {x}': {q: ci(O[q].amax(0) - get[x][q]) for q in flags} for x in get}, pool_256={f'{x} - {y}': {q: ci(pool[x][q] - pool[y][q]) for q in flags} for x, y in pair},
+                         pool_minus_eight={e: {q: ci(pool[e][q] - get[e][q]) for q in flags} for e in pool}, pool_E1_minus_quick_cost_of_4096={q: ci(pool['E1'][q] - get['E0'][q]) for q in flags})
+    name = dict(good_base='good_base', good='good', success='success', strict='strict', whole='whole', flow='flow')
+    out['auc'] = {e: {q: boot(lambda i, q=q, e=e: V.auc(said[e][q][:, i].reshape(-1), O[q][:, i].reshape(-1)), n) for q in name} for e in said} | dict(E0=dict(good=boot(lambda i: V.auc(rank['E0'][:, i].reshape(-1), O['good'][:, i].reshape(-1)), n)))
+    out['calibration'] = {e: {q: dict(zip(('error', 'bins'), V.ece(said[e][q].reshape(-1), O[q].reshape(-1)))) for q in ('good', 'success', 'whole')} for e in said}
+    cp = {e: torch.load(HERE / f'cache/cand_T_{e}.pt', weights_only=False)['said'] for e in V.NETS}
+    out['calibration_of_the_choice_from_256'] = {e: {q: dict(said=round(float(cp[e][q].mean()), 4), came_true=round(float(pool[e][q].mean()), 4)) for q in ('good', 'success', 'whole')} for e in cp}
+    out['mean_error_of_the_speeds'] = {e: {q: round(float(((said[e][q] - O[q]).abs()[(O['success'] > 0) & ((O['whole'] > 0) | (q != 'base_slowest'))]).nanmean()), 4) for q in V.REG} for e in said}
+    e = chosen[0]
+    gap, g = out['paired']['eight'][f'oracle - {e}']['good'], out['auc'][e]['success']
+    out['criteria'] = dict(evaluator=e, gap_to_the_oracle=gap, gap_at_most_20_points=gap[0] <= .2, auc_of_the_grasp=g, auc_at_least_085=g[0] >= .85, passed=gap[0] <= .2 and g[0] >= .85)
+    json.dump(out, open(HERE / 'results/stage1.json', 'w'), indent=1)
+    print(json.dumps(out, indent=None))
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    col = dict(E0='#6b7280', E1='#2a78d6', E2='#1baf7a')
+    fig, ax = plt.subplots(1, 3, figsize=(15, 4.4))
+    K = dict(good='grasp + whole body\n+ EE >= 0.2', good_base='+ base >= 0.1', success='grasp', whole='whole body')
+    for z, G, t in ((ax[0], out['eight'], 'one of 8 (chosen from 4,096: not online)'), (ax[1], out['pool_256'], 'one of 256 random motions (online)')):
+        for i, e in enumerate(col):
+            b = z.bar([j + .26 * (i - 1) for j in range(len(K))], [100 * G[e][q][0] for q in K], .24, yerr=[100 * G[e][q][1] for q in K], color=col[e], error_kw=dict(lw=1, ecolor='#374151'), label=e)
+            z.bar_label(b, fmt='%.0f', fontsize=8, label_type='center', color='white')
+        if 'oracle' in G:
+            z.plot(range(len(K)), [100 * G['oracle'][q][0] for q in K], 'k_', ms=34, label='best of the 8 (oracle)')
+        z.set_xticks(range(len(K)), K.values(), fontsize=8), z.set(title=t, ylabel='share of 128 starts [%]', ylim=(0, 125), yticks=range(0, 101, 20)), z.legend(frameon=False, fontsize=8, loc='upper left', ncols=4)
+    ax[2].plot([0, 1], [0, 1], color='#9ca3af', lw=1)
+    for e in said:
+        b = out['calibration'][e]['good']['bins']
+        ax[2].plot([x[0] for x in b], [x[1] for x in b], '-o', color=col[e], label=e)
+    ax[2].set(title='said and came true (all together), 8 per start', xlabel='probability said', ylabel='share that came true', xlim=(0, 1), ylim=(0, 1)), ax[2].legend(frameon=False)
+    for z in ax:
+        z.spines[['top', 'right']].set_visible(False)
+    fig.tight_layout(), fig.savefig(HERE / 'figures/stage1.png', dpi=130)
+
+
 if __name__ == '__main__':
     {k: globals()[k] for k in ('starts', 'make', 'pick', 'latency', 'report') if k in globals()}[sys.argv[1]]()

@@ -2,6 +2,7 @@
 
   python evaluator5.py data    -> data/motions_v2.pt (float32, from the recordings, not in git), results/evaluator_data.json
   python evaluator5.py fit     -> cache/evaluator_E1.pt, cache/evaluator_E2.pt (5 nets each: folds by start), results/evaluator_cv.json
+  python evaluator5.py curve   -> results/evaluator_curve.json: less data
 
 Outputs: probabilities of success, strict success, whole-body motion exists, no stop (TCP >= 0.2 m/s around the grasp, no turning back), contact by part, and of all together (good; good_base: base >= 0.1 m/s too), each with a head of its own;
 speeds: at the hold, slowest around the grasp, slowest of the base in the grasp (of the whole-body motion that was found)."""
@@ -75,6 +76,9 @@ def describe(p, n, s, f1):
 
 
 # ------------------------------------------------------------------ data
+H_ = lambda tag, a: int(hashlib.md5(f'{tag}{int(a)}'.encode()).hexdigest()[:6], 16)      # parts of the starts, always the same
+
+
 def rows(name, pref, ticks, s, group, lab, plan):
     """plan: made as a whole before it was run (N ..). Motions of policies end when they fail: cut ones get no labels."""
     n, k = len(ticks), torch.arange(S) * 5 + 4
@@ -365,5 +369,32 @@ class Evaluator:
         return dict(a, spread=torch.sigmoid(z[..., BIN.index('good')]).std(0), rank={k: v for k, v in scores(o).items()})
 
 
+def curve():
+    """What would help: more starts, more motions, or the motions of the policies? E1, two seeds, held-out starts -> results/evaluator_curve.json."""
+    from reach5 import F1Pitch
+    c=torch.load(HERE / 'data/motions_v2.pt',weights_only=False); X,Q,on,g=tensors(c,F1Pitch()); Y,sure=c['Y'].to(DEV),c['sure'].to(DEV)
+    isn,use=c['plan'],c['split']!=2; H=lambda t,a:int(hashlib.md5(f'{t}{int(a)}'.encode()).hexdigest()[:6],16)
+    fold=torch.tensor([H('fold',a)%5 for a in c['group']]); keep=torch.tensor([H('part',a)%100 for a in c['group']])
+    b=BIN.index('good'); ev=(use&isn).to(DEV)&~Y[:,b].isnan(); out={}
+    idx={q:torch.tensor([i for i,a in enumerate(c['name']) if a=='candidates_'+q]).view(8,128) for q in ('N1','N2')}
+    even = torch.cat([torch.arange(v['motions']) // 128 % 2 == 0 for v in json.load(open(HERE / 'results/evaluator_data.json'))['sets'].values()])      # every second candidate of the same starts
+    def run(tag,sel,kind='E1',steps=500,wn=.5):
+        m=use&sel; w=torch.where(isn,wn/max(int((m&isn).sum()),1),(1-wn)/max(int((m&~isn).sum()),1)).to(DEV)
+        r=[]
+        for seed in range(2):
+            o=torch.full((len(X),len(OUT)),torch.nan,device=DEV)
+            for k in range(5):
+                tr=(m&(fold!=k)).nonzero()[:,0].to(DEV); h=(use&(fold==k)).nonzero()[:,0].to(DEV)
+                o[h]=forward(train(kind,X,Q,on,g,Y,sure,w,tr,steps,10*seed+k),X[h],Q[h],on[h],g[h])
+            p=torch.sigmoid(o[:,b]).cpu(); t=[]
+            for q in idx:
+                i=idx[q]; i=i[:,use[i[0]]]; G=c['Y'][i,b]; t.append(float(G.gather(0,p[i].argmax(0)[None]).mean()))
+            r.append((logloss(p[ev.cpu()],c['Y'][ev.cpu(),b]),auc(p[ev.cpu()],c['Y'][ev.cpu(),b]),sum(t)/2))
+        v=[round(sum(z)/len(r),4) for z in zip(*r)]; out[tag]=dict(starts_with_planned_motions=int(c['group'][m&isn].unique().numel()*.8),motions=int(m.sum()*.8),log_loss=v[0],auc=v[1],top1=v[2]); print('CURVE',tag,out[tag],flush=True)
+    for f in (25,50,75,100): run(f'E1, {f} % of the starts with planned motions, all motions of the policies',(~isn)|(keep<f))
+    run('E1, planned motions only',isn,wn=1.); run('E1, half of the motions per start',even|~isn); run('E1, no pitched motions',torch.tensor(['N2' not in a for a in c['name']]))
+    json.dump(out,open(HERE / 'results/evaluator_curve.json','w'),indent=1)
+
+
 if __name__ == '__main__':
-    dict(data=data, fit=fit)[sys.argv[1]]()
+    dict(data=data, fit=fit, curve=curve)[sys.argv[1]]()

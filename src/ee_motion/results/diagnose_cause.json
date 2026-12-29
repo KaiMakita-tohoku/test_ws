@@ -1,0 +1,609 @@
+{
+ "note": "Why does the evaluator choose a wrong motion although a good one is there? Stored data only, nothing is simulated or searched; the evaluator of stage 1 and its criteria stay as they are.\nAll figures are for starts that the net has not seen (folds by start as in evaluator5.fit), three seeds.\n\n  python diagnose5.py mix      share of the motions of the policies in a batch                                  -> results/diagnose_mix.json\n  python diagnose5.py rank     losses that learn the order within a start                                       -> results/diagnose_rank.json\n  python diagnose5.py cause    which prediction, which kind of failure, which inputs lie behind a wrong choice   -> results/diagnose_cause.json   (`cause` also for the 128 new starts once they are judged)\n  python diagnose5.py new      the comparisons of mix and rank once more on the new starts, after their judgement -> results/diagnose_new.json",
+ "N1": {
+  "motions": 920,
+  "starts": 115,
+  "oracle": 0.9304,
+  "chance": 0.4685,
+  "top1_direct": 0.6696,
+  "top1_product": 0.6609,
+  "top1_product_with_one_truth": {
+   "success": 0.7826,
+   "whole": 0.8087,
+   "flow": 0.687
+  },
+  "top1_product_with_two_truths": {
+   "all but success": 0.8261,
+   "all but whole": 0.8,
+   "all but flow": 0.913
+  },
+  "wrong_choices_although_a_good_one_is_there": 30,
+  "broken_in_them": {
+   "success": 8,
+   "whole": 20,
+   "flow": 8
+  },
+  "only_this_broken": {
+   "success": 5,
+   "whole": 16,
+   "flow": 4
+  },
+  "all_bad_candidates_only_this_broken": {
+   "success": 0.194,
+   "whole": 0.532,
+   "flow": 0.031
+  },
+  "pairs": 1345,
+  "pairs_reversed": 0.2684,
+  "reversed_by_what_the_bad_one_broke": {
+   "success": {
+    "pairs": 297,
+    "reversed": 0.323,
+    "share_of_all_reversed": 0.266
+   },
+   "whole": {
+    "pairs": 781,
+    "reversed": 0.242,
+    "share_of_all_reversed": 0.524
+   },
+   "flow": {
+    "pairs": 47,
+    "reversed": 0.596,
+    "share_of_all_reversed": 0.078
+   },
+   "more than one": {
+    "pairs": 220,
+    "reversed": 0.218,
+    "share_of_all_reversed": 0.133
+   }
+  },
+  "whole_body_failures": {
+   "single_condition_broken": 0.292,
+   "touch_less_than_1_cm_or_not": 0.235,
+   "reversed_when_less_than_1_cm": 0.357,
+   "reversed_when_more": 0.203,
+   "clearance_quantiles_m": [
+    -0.02,
+    -0.02,
+    0.01
+   ],
+   "F1_sees_nothing": {
+    "motions": 144,
+    "reversed": 0.296,
+    "share_of_the_reversed_whole_body_pairs": 0.735
+   },
+   "F1_sees_something": {
+    "motions": 116,
+    "reversed": 0.16,
+    "share_of_the_reversed_whole_body_pairs": 0.265
+   },
+   "by_condition": {
+    "position": {
+     "motions": 43,
+     "reversed": 0.243,
+     "share_of_the_reversed_whole_body_pairs": 0.148
+    },
+    "tilt": {
+     "motions": 153,
+     "reversed": 0.234,
+     "share_of_the_reversed_whole_body_pairs": 0.54
+    },
+    "slip": {
+     "motions": 20,
+     "reversed": 0.179,
+     "share_of_the_reversed_whole_body_pairs": 0.053
+    },
+    "speed": {
+     "motions": 16,
+     "reversed": 0.162,
+     "share_of_the_reversed_whole_body_pairs": 0.032
+    },
+    "acceleration": {
+     "motions": 110,
+     "reversed": 0.218,
+     "share_of_the_reversed_whole_body_pairs": 0.36
+    },
+    "table": {
+     "motions": 215,
+     "reversed": 0.211,
+     "share_of_the_reversed_whole_body_pairs": 0.72
+    },
+    "limits": {
+     "motions": 33,
+     "reversed": 0.215,
+     "share_of_the_reversed_whole_body_pairs": 0.106
+    }
+   },
+   "no_contact_at_all": {
+    "motions": 45,
+    "reversed": 0.387,
+    "share_of_the_reversed_whole_body_pairs": 0.28
+   },
+   "F1_sees_nothing_among_the_good": 0.831
+  },
+  "stopping_failures_slowest_between_015_and_02": 0.067,
+  "inputs_bad_minus_good": {
+   "F1 least leave": {
+    "reversed": 0.47,
+    "right": -0.87,
+    "all_pairs": -0.51
+   },
+   "F1 10 % quantile": {
+    "reversed": 0.42,
+    "right": -0.7,
+    "all_pairs": -0.4
+   },
+   "F1 mean": {
+    "reversed": 0.32,
+    "right": -0.75,
+    "all_pairs": -0.46
+   },
+   "F1 least approach": {
+    "reversed": 0.39,
+    "right": -0.51,
+    "all_pairs": -0.27
+   },
+   "time": {
+    "reversed": -0.43,
+    "right": 0.42,
+    "all_pairs": 0.19
+   },
+   "speed 0.25 s": {
+    "reversed": -0.24,
+    "right": 0.6,
+    "all_pairs": 0.37
+   },
+   "F1 least grasp": {
+    "reversed": 0.28,
+    "right": -0.43,
+    "all_pairs": -0.24
+   },
+   "speed along the gripper": {
+    "reversed": -0.25,
+    "right": 0.44,
+    "all_pairs": 0.25
+   },
+   "speed 0 s": {
+    "reversed": -0.24,
+    "right": 0.44,
+    "all_pairs": 0.26
+   },
+   "along the edge 1.5 s": {
+    "reversed": 0.17,
+    "right": -0.35,
+    "all_pairs": -0.21
+   },
+   "slowest planned": {
+    "reversed": -0.14,
+    "right": 0.38,
+    "all_pairs": 0.24
+   },
+   "along the edge 1 s": {
+    "reversed": 0.18,
+    "right": -0.34,
+    "all_pairs": -0.2
+   }
+  },
+  "auc_all": {
+   "success": 0.8368,
+   "whole": 0.7984,
+   "flow": 0.8062,
+   "good": 0.8
+  },
+  "auc_within_a_start": {
+   "success": 0.7161,
+   "whole": 0.7705,
+   "flow": 0.6958,
+   "good": 0.7316
+  },
+  "correlation_of_the_errors": {
+   "success whole": -0.023,
+   "success flow": 0.196,
+   "whole flow": 0.026
+  }
+ },
+ "N2": {
+  "motions": 920,
+  "starts": 115,
+  "oracle": 0.9043,
+  "chance": 0.3783,
+  "top1_direct": 0.6609,
+  "top1_product": 0.6522,
+  "top1_product_with_one_truth": {
+   "success": 0.6957,
+   "whole": 0.8348,
+   "flow": 0.6783
+  },
+  "top1_product_with_two_truths": {
+   "all but success": 0.8609,
+   "all but whole": 0.7478,
+   "all but flow": 0.8957
+  },
+  "wrong_choices_although_a_good_one_is_there": 28,
+  "broken_in_them": {
+   "success": 7,
+   "whole": 20,
+   "flow": 6
+  },
+  "only_this_broken": {
+   "success": 3,
+   "whole": 18,
+   "flow": 3
+  },
+  "all_bad_candidates_only_this_broken": {
+   "success": 0.17,
+   "whole": 0.524,
+   "flow": 0.035
+  },
+  "pairs": 1304,
+  "pairs_reversed": 0.2653,
+  "reversed_by_what_the_bad_one_broke": {
+   "success": {
+    "pairs": 240,
+    "reversed": 0.325,
+    "share_of_all_reversed": 0.225
+   },
+   "whole": {
+    "pairs": 736,
+    "reversed": 0.277,
+    "share_of_all_reversed": 0.59
+   },
+   "flow": {
+    "pairs": 56,
+    "reversed": 0.304,
+    "share_of_all_reversed": 0.049
+   },
+   "more than one": {
+    "pairs": 272,
+    "reversed": 0.173,
+    "share_of_all_reversed": 0.136
+   }
+  },
+  "whole_body_failures": {
+   "single_condition_broken": 0.297,
+   "touch_less_than_1_cm_or_not": 0.273,
+   "reversed_when_less_than_1_cm": 0.397,
+   "reversed_when_more": 0.223,
+   "clearance_quantiles_m": [
+    -0.02,
+    -0.019,
+    0.017
+   ],
+   "F1_sees_nothing": {
+    "motions": 168,
+    "reversed": 0.328,
+    "share_of_the_reversed_whole_body_pairs": 0.75
+   },
+   "F1_sees_something": {
+    "motions": 132,
+    "reversed": 0.189,
+    "share_of_the_reversed_whole_body_pairs": 0.25
+   },
+   "by_condition": {
+    "position": {
+     "motions": 54,
+     "reversed": 0.283,
+     "share_of_the_reversed_whole_body_pairs": 0.176
+    },
+    "tilt": {
+     "motions": 183,
+     "reversed": 0.213,
+     "share_of_the_reversed_whole_body_pairs": 0.451
+    },
+    "slip": {
+     "motions": 22,
+     "reversed": 0.415,
+     "share_of_the_reversed_whole_body_pairs": 0.108
+    },
+    "acceleration": {
+     "motions": 129,
+     "reversed": 0.227,
+     "share_of_the_reversed_whole_body_pairs": 0.338
+    },
+    "table": {
+     "motions": 232,
+     "reversed": 0.231,
+     "share_of_the_reversed_whole_body_pairs": 0.623
+    },
+    "itself": {
+     "motions": 16,
+     "reversed": 0.25,
+     "share_of_the_reversed_whole_body_pairs": 0.059
+    },
+    "limits": {
+     "motions": 36,
+     "reversed": 0.295,
+     "share_of_the_reversed_whole_body_pairs": 0.137
+    }
+   },
+   "no_contact_at_all": {
+    "motions": 68,
+    "reversed": 0.414,
+    "share_of_the_reversed_whole_body_pairs": 0.377
+   },
+   "F1_sees_nothing_among_the_good": 0.899
+  },
+  "stopping_failures_slowest_between_015_and_02": 0.25,
+  "inputs_bad_minus_good": {
+   "F1 least leave": {
+    "reversed": 0.53,
+    "right": -0.92,
+    "all_pairs": -0.54
+   },
+   "F1 mean": {
+    "reversed": 0.59,
+    "right": -0.85,
+    "all_pairs": -0.47
+   },
+   "F1 10 % quantile": {
+    "reversed": 0.53,
+    "right": -0.83,
+    "all_pairs": -0.47
+   },
+   "F1 least approach": {
+    "reversed": 0.29,
+    "right": -0.61,
+    "all_pairs": -0.37
+   },
+   "F1 least grasp": {
+    "reversed": 0.3,
+    "right": -0.58,
+    "all_pairs": -0.34
+   },
+   "cos yaw to the edge 1.5 s": {
+    "reversed": -0.2,
+    "right": 0.51,
+    "all_pairs": 0.32
+   },
+   "time": {
+    "reversed": -0.38,
+    "right": 0.27,
+    "all_pairs": 0.1
+   },
+   "out of the edge -1 s": {
+    "reversed": 0.11,
+    "right": -0.48,
+    "all_pairs": -0.32
+   },
+   "largest pitch rate": {
+    "reversed": -0.35,
+    "right": 0.2,
+    "all_pairs": 0.05
+   },
+   "cos yaw to the edge 1 s": {
+    "reversed": -0.11,
+    "right": 0.43,
+    "all_pairs": 0.29
+   },
+   "speed 0.25 s": {
+    "reversed": -0.05,
+    "right": 0.47,
+    "all_pairs": 0.33
+   },
+   "pitch 1.5 s": {
+    "reversed": 0.26,
+    "right": -0.25,
+    "all_pairs": -0.11
+   }
+  },
+  "auc_all": {
+   "success": 0.8957,
+   "whole": 0.772,
+   "flow": 0.8354,
+   "good": 0.7913
+  },
+  "auc_within_a_start": {
+   "success": 0.8285,
+   "whole": 0.7459,
+   "flow": 0.7728,
+   "good": 0.7347
+  },
+  "correlation_of_the_errors": {
+   "success whole": -0.023,
+   "success flow": 0.192,
+   "whole flow": 0.03
+  }
+ },
+ "new starts": {
+  "motions": 1016,
+  "starts": 127,
+  "oracle": 0.9528,
+  "chance": 0.4646,
+  "top1_direct": 0.6614,
+  "top1_product": 0.6535,
+  "top1_product_with_one_truth": {
+   "success": 0.7638,
+   "whole": 0.8189,
+   "flow": 0.6614
+  },
+  "top1_product_with_two_truths": {
+   "all but success": 0.8661,
+   "all but whole": 0.7874,
+   "all but flow": 0.9449
+  },
+  "wrong_choices_although_a_good_one_is_there": 37,
+  "broken_in_them": {
+   "success": 8,
+   "whole": 25,
+   "flow": 8
+  },
+  "only_this_broken": {
+   "success": 4,
+   "whole": 24,
+   "flow": 5
+  },
+  "all_bad_candidates_only_this_broken": {
+   "success": 0.195,
+   "whole": 0.533,
+   "flow": 0.046
+  },
+  "pairs": 1520,
+  "pairs_reversed": 0.2711,
+  "reversed_by_what_the_bad_one_broke": {
+   "success": {
+    "pairs": 326,
+    "reversed": 0.242,
+    "share_of_all_reversed": 0.192
+   },
+   "whole": {
+    "pairs": 843,
+    "reversed": 0.284,
+    "share_of_all_reversed": 0.58
+   },
+   "flow": {
+    "pairs": 54,
+    "reversed": 0.593,
+    "share_of_all_reversed": 0.078
+   },
+   "more than one": {
+    "pairs": 297,
+    "reversed": 0.209,
+    "share_of_all_reversed": 0.15
+   }
+  },
+  "whole_body_failures": {
+   "single_condition_broken": 0.428,
+   "touch_less_than_1_cm_or_not": 0.369,
+   "reversed_when_less_than_1_cm": 0.403,
+   "reversed_when_more": 0.22,
+   "clearance_quantiles_m": [
+    -0.021,
+    -0.019,
+    0.016
+   ],
+   "F1_sees_nothing": {
+    "motions": 180,
+    "reversed": 0.323,
+    "share_of_the_reversed_whole_body_pairs": 0.795
+   },
+   "F1_sees_something": {
+    "motions": 110,
+    "reversed": 0.192,
+    "share_of_the_reversed_whole_body_pairs": 0.205
+   },
+   "by_condition": {
+    "position": {
+     "motions": 41,
+     "reversed": 0.353,
+     "share_of_the_reversed_whole_body_pairs": 0.176
+    },
+    "tilt": {
+     "motions": 148,
+     "reversed": 0.268,
+     "share_of_the_reversed_whole_body_pairs": 0.418
+    },
+    "slip": {
+     "motions": 25,
+     "reversed": 0.356,
+     "share_of_the_reversed_whole_body_pairs": 0.109
+    },
+    "speed": {
+     "motions": 11,
+     "reversed": 0.419,
+     "share_of_the_reversed_whole_body_pairs": 0.054
+    },
+    "acceleration": {
+     "motions": 116,
+     "reversed": 0.212,
+     "share_of_the_reversed_whole_body_pairs": 0.301
+    },
+    "table": {
+     "motions": 212,
+     "reversed": 0.225,
+     "share_of_the_reversed_whole_body_pairs": 0.603
+    },
+    "limits": {
+     "motions": 34,
+     "reversed": 0.336,
+     "share_of_the_reversed_whole_body_pairs": 0.151
+    }
+   },
+   "no_contact_at_all": {
+    "motions": 78,
+    "reversed": 0.468,
+    "share_of_the_reversed_whole_body_pairs": 0.397
+   },
+   "F1_sees_nothing_among_the_good": 0.867
+  },
+  "stopping_failures_slowest_between_015_and_02": 0.0,
+  "inputs_bad_minus_good": {
+   "F1 least leave": {
+    "reversed": 0.43,
+    "right": -0.94,
+    "all_pairs": -0.57
+   },
+   "F1 10 % quantile": {
+    "reversed": 0.5,
+    "right": -0.84,
+    "all_pairs": -0.48
+   },
+   "F1 mean": {
+    "reversed": 0.39,
+    "right": -0.86,
+    "all_pairs": -0.52
+   },
+   "F1 least approach": {
+    "reversed": 0.34,
+    "right": -0.62,
+    "all_pairs": -0.36
+   },
+   "time": {
+    "reversed": -0.59,
+    "right": 0.25,
+    "all_pairs": 0.02
+   },
+   "speed 0.25 s": {
+    "reversed": -0.26,
+    "right": 0.48,
+    "all_pairs": 0.28
+   },
+   "F1 least grasp": {
+    "reversed": 0.09,
+    "right": -0.64,
+    "all_pairs": -0.44
+   },
+   "F1 cost leave": {
+    "reversed": -0.14,
+    "right": 0.42,
+    "all_pairs": 0.27
+   },
+   "height 0 s": {
+    "reversed": -0.17,
+    "right": 0.38,
+    "all_pairs": 0.23
+   },
+   "F1 cost": {
+    "reversed": -0.05,
+    "right": 0.44,
+    "all_pairs": 0.31
+   },
+   "slowest planned": {
+    "reversed": -0.09,
+    "right": 0.4,
+    "all_pairs": 0.26
+   },
+   "along the edge 0.5 s": {
+    "reversed": 0.36,
+    "right": -0.09,
+    "all_pairs": 0.03
+   }
+  },
+  "auc_all": {
+   "success": 0.8362,
+   "whole": 0.7748,
+   "flow": 0.8517,
+   "good": 0.768
+  },
+  "auc_within_a_start": {
+   "success": 0.7559,
+   "whole": 0.7452,
+   "flow": 0.7522,
+   "good": 0.7289
+  },
+  "correlation_of_the_errors": {
+   "success whole": 0.006,
+   "success flow": 0.132,
+   "whole flow": -0.007
+  }
+ }
+}
