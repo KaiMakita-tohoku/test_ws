@@ -186,8 +186,10 @@ def ranks():
 
 
 def policy(run, u):
+    """The model; config.py is set to the way ITS numbers are read (curve, leaving ..), so that everything planned afterwards belongs to it."""
     import actor5 as A
     z = torch.load(K.CACHE / f'{run}_u{u}.pt', map_location=DEV, weights_only=False)
+    print('MODEL', run, u, json.dumps(K.restore(z, run)), flush=True)
     a = A.Actor(z['F'], head='gaussian').to(DEV)
     a.load_state_dict(z['net'])
     return a
@@ -202,11 +204,11 @@ def cands(run, u):
         c = G.costs(P, s)
     f = K.OLD_CACHE / f'cand_G_{run}_{u}.pt'
     assert not f.exists(), f
-    torch.save(dict(name=f'G_{run}_{u}', motion={h: v.cpu() for h, v in zip(('pref', 'vref', 'aref', 'jref'), P['R'])}, ticks=P['ticks'].cpu(), t_grasp=P['tg'].cpu(), scene={h: v.cpu() for h, v in s.items() if torch.is_tensor(v) and v.dim() and len(v) == 128}, action=x.cpu(), kind=k.cpu(), some=P['fine'].cpu(), starts=128, geo={h: v.cpu() for h, v in c.items()}), f)
+    torch.save(dict(name=f'G_{run}_{u}', motion={h: v.cpu() for h, v in zip(('pref', 'vref', 'aref', 'jref'), P['R'])}, ticks=P['ticks'].cpu(), t_grasp=P['tg'].cpu(), scene={h: v.cpu() for h, v in s.items() if torch.is_tensor(v) and v.dim() and len(v) == 128}, action=x.cpu(), kind=k.cpu(), some=P['fine'].cpu(), starts=128, form=K.form(), geo={h: v.cpu() for h, v in c.items()}), f)
     print('CANDS', run, u, 'within the limits', r4(P['fine'].float().mean()), 'kinds', torch.bincount(k, minlength=3).tolist(), flush=True)
 
 
-OLD_ONES = ('M25_mode', 'M49_mode', 'M97_mode', 'F25_mode')
+OLD_ONES = ('G_g1_25', 'M25_mode', 'M49_mode', 'M97_mode', 'F25_mode')
 
 
 def measured(name):
@@ -320,7 +322,7 @@ def detail(run, u, *others):
 def why(run='g1', u='25'):
     """After the stop, stored results only: where do the motions fail, does the representation allow to go around, does the geometry still tell found from not found? -> results/<run>/why_<u>.json"""
     import evaluator5 as V
-    names, out, X = {f'G_{run}_{u}': 'new', 'M25_mode': 'old after 25', 'M49_mode': 'old after 49'}, {}, {}
+    names, out, X = {f'G_{run}_{u}': 'new', **({'G_g1_25': 'g1 after 25'} if run != 'g1' else {}), 'M25_mode': 'old after 25', 'M49_mode': 'old after 49'}, {}, {}
     ang = lambda a: torch.rad2deg(torch.atan2(torch.sin(a), torch.cos(a)))
     for q in names:
         b, n, got, kind, sd = measured(q)
@@ -336,10 +338,10 @@ def why(run='g1', u='25'):
         for a, z in dict(all=sd >= 0, **{h: sd == k for k, h in enumerate(SIDES)}).items():
             bad = z & fine & (b['whole'] == 0)
             f = lambda v, y=z & fine: r4(v[y].float().mean())
-            out[names[q]][a] = dict(not_found=int(bad.sum()), of_these_touches={k: f(m[f'contact_{k}'] > 0, bad) for k in ('approach', 'grasp', 'leave')}, only_in_the_leaving=f((m['contact_leave'] > 0) & (m['contact_approach'] == 0) & (m['contact_grasp'] == 0), bad), by_part={k: f(torch.stack([m[f'contact_{p}'] for p in v]).amax(0) > 0, bad) for k, v in PARTS.items()},
+            out[names[q]][a] = dict(not_found=int(bad.sum()), touches_of_all_that_could_be_planned={k: f(m[f'contact_{k}'] > 0) for k in ('approach', 'grasp', 'leave')}, by_part_of_all_that_could_be_planned={k: f(torch.stack([m[f'contact_{p}'] for p in v]).amax(0) > 0) for k, v in PARTS.items()}, of_these_touches={k: f(m[f'contact_{k}'] > 0, bad) for k in ('approach', 'grasp', 'leave')}, only_in_the_leaving=f((m['contact_leave'] > 0) & (m['contact_approach'] == 0) & (m['contact_grasp'] == 0), bad), by_part={k: f(torch.stack([m[f'contact_{p}'] for p in v]).amax(0) > 0, bad) for k, v in PARTS.items()},
                                             cost={k: f(g[k]) for k in ('rear_approach', 'rear_grasp', 'rear_leaving', 'deep_approach', 'deep_grasp', 'deep_leaving', 'back_leaving')}, grasp_heading_from_the_line_start_object_deg=[r4(x) for x in X[q]['dev'][z & fine].quantile(torch.tensor([.25, .5, .75, .95]))], from_straight_in_over_the_nearest_edge_deg=[r4(x) for x in X[q]['edge'][z & fine].quantile(torch.tensor([.25, .5, .75]))],
                                             share_with_more_than_90_deg_from_the_line=f(X[q]['dev'] > 90))
-        if q[0] == 'G':
+        if q == f'G_{run}_{u}':
             x = c['action'][:, T.G0 + 3]
             out['number of the grasp heading at its end (>= 0.95)'] = {a: r4((x[z].abs() >= .95).float().mean()) for a, z in dict(all=sd >= 0, **{h: sd == k for k, h in enumerate(SIDES)}).items()}
             need = ang(edge + math.pi - line).abs()
@@ -357,6 +359,21 @@ def why(run='g1', u='25'):
     json.dump(out, open(K.RESULTS / run / f'why_{u}.json', 'w'), indent=1)
     for k, v in out.items():
         print(k), [print('   ', a, json.dumps(b)) for a, b in v.items()] if isinstance(v, dict) else print('   ', json.dumps(v))
+
+
+def decide(run, u, base='G_g1_25'):
+    """After 25, besides the stop rules of `judge` (rules: section 18 of the task file, fixed before): better than g1 and nothing much worse -> go on (0); else -> exit code 4, wait for a report."""
+    import evaluator5 as V
+    b, n, got, _, sd = measured(f'G_{run}_{u}')
+    b0, n0, got0, _, _ = measured(base)
+    leave = lambda q: (torch.load(K.OLD_CACHE / f'whole_{q}.pt', map_location='cpu', weights_only=False)['measures']['contact_leave'] > 0).float()
+    l, l0, back = leave(f'G_{run}_{u}'), leave(base), sd == 2
+    ci = lambda v: [round(100 * x, 1) for x in V.ci(v)]
+    d = dict(whole=ci(b['whole'] - b0['whole']), touches_in_the_leaving=ci(l - l0), no_stop=ci(b['no_stop'] - b0['no_stop']), grasp_from_behind=ci((b['strict_grasp'] - b0['strict_grasp'])[back]))
+    ok = dict(whole_better=d['whole'][0] > 0, touches_less_in_the_leaving=d['touches_in_the_leaving'][0] < 0, no_stop_not_much_worse=d['no_stop'][0] >= -10, grasp_from_behind_not_much_worse=d['grasp_from_behind'][0] >= -10.5)
+    json.dump(dict(minus=d, rules=ok, go_on=all(ok.values()), base=base), open(K.RESULTS / run / f'decide_{u}.json', 'w'), indent=1)
+    print('DECIDE', d, ok, flush=True)
+    sys.exit(0 if all(ok.values()) else 4)
 
 
 def normals():

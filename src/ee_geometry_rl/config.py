@@ -27,3 +27,21 @@ STARTS, GROUP = 512, 8
 PPO = dict(lr=3e-4, clip=.2, kl_stop=.1, entropy=1e-3, entropy_choice=.02)
 SEED = 0
 CACHE, RESULTS, OLD_CACHE = HERE / 'cache', HERE / 'results', OLD / 'cache'      # OLD_CACHE: starts and stored motions of src/ee_motion (not in git)
+
+
+# ------------------------------------------------------------------ a model belongs to the way its numbers are read
+FORM = ('BETA', 'GRASP', 'STILL', 'LEAVING', 'EXIT', 'OUT', 'SPLINE', 'LONGEST')
+
+
+def form():
+    """What turns numbers into a motion, as it is set now: saved with every model."""
+    return {k: globals()[k] for k in FORM}
+
+
+def restore(z, run):
+    """Sets it as it was for the model z of `run`. Models saved before (check, g1): from results/<run>/config.json; what is missing there did not exist yet: one curve."""
+    import json
+    f = z.get('form') or {'SPLINE': 'one', **{k: v for k, v in json.load(open(RESULTS / run / 'config.json')).items() if k in FORM}}
+    assert set(f) == set(FORM), (run, set(FORM) ^ set(f))
+    globals().update(f)
+    return f
