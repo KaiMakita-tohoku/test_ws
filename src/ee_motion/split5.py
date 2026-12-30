@@ -58,6 +58,8 @@ def train(g):
         actor.load_state_dict(z['net']), opt.load_state_dict(z['opt']), optv.load_state_dict(z['optv']), gen.set_state(z['gen'].cpu())
         u, weight, data = z['update'], z['weight'], z['data']
         assert u == END[g - 1], (u, g)
+        if RUN == 'flow':
+            actor.head.count = z['count']                                     # own random numbers of the flow (KL, entropy) go on where they stopped
     T5.W['whole'] = weight
     log = open(OUT / 'log.jsonl', 'a')
     for s0 in pool:
@@ -88,6 +90,11 @@ def train(g):
         choice = dict(reward_of_the_chosen_kind=m(rk[start, best]), reward_with_the_probabilities=m((prob * rk).sum(1)), reward_of_each_kind_for_all=[m(rk[:, h]) for h in range(3)], good_expected_of_the_chosen_kind=m(good[start, best]), chosen=[m(best == h) for h in range(3)], probability=[m(prob[:, h]) for h in range(3)],
                       expected_error=round(float((w - rk).mean().abs()), 4), correlation_of_the_differences=round(float(torch.corrcoef(torch.stack(((w - w.mean(1, keepdim=True)).flatten(), (rk - rk.mean(1, keepdim=True)).flatten())))[0, 1]), 3), chosen_by_side={q: [m(best == h, side0 == e) for h in range(3)] for e, q in enumerate(SIDES)})
         q = dict(update=u, part=g, motions=len(r), whole_weight=weight, reward_of_all_that_were_run=m(r), by_kind=kinds, choice=choice, std=dict(mean=m(actor.head.log_std.exp()), least=round(float(actor.head.log_std.exp().min()), 3)))
+        if RUN == 'flow':
+            with torch.no_grad():                                             # the numbers before (z) and after (x) the flow, only the used ones
+                z, det = actor.head.through(d, k, x, back=True)
+                w = actor.head.use[k]
+                q['flow'] = {h: dict(moved=m(((x - z).abs() * w).sum(1) / w.sum(1), k == h), log_det=m(det, k == h), log_det_spread=round(float(det[k == h].std()), 4), std_before=[round(v, 3) for v in z[k == h][:, actor.head.use[h]].std(0).tolist()], std_after=[round(v, 3) for v in x[k == h][:, actor.head.use[h]].std(0).tolist()]) for h in range(3)} | dict(count=actor.head.count)
         torch.save(dict(obs=o[::A.GROUP].cpu(), part=c.to(torch.uint8).cpu(), x=x.cpu(), r=r.cpu(), got=got.cpu(), flow=flow.cpu(), p=p.cpu(), side=side0.cpu()), HERE / f'cache/{RUN}_batch_{u}.pt')
         q['update_'] = UPDATE(actor, opt, o, k, c, x, A.advantage_in_kind(b).reshape(-1), clip=SET['clip'], kl_stop=SET['kl_stop'], entropy=SET['entropy'], entropy_choice=SET['entropy_choice'], gen=gen)
         data = data[-(KEEP - 1):] + [(o[::A.GROUP], b)]
@@ -100,7 +107,7 @@ def train(g):
         print('UPDATE', u, 'reward', choice['reward_of_the_chosen_kind'], choice['reward_of_each_kind_for_all'], 'chosen', choice['chosen'], 'grasp', [v['strict_grasp'] for v in kinds.values()], 'no stop', [v['grasp_no_stop'] for v in kinds.values()], 'whole', [v['whole_probability'] for v in kinds.values()], 'kl', q['update_']['kl'], 'steps', q['update_']['steps'], flush=True)
         if u % 5 == 0 or u == END[g]:
             save(u)
-        torch.save(dict(net=actor.state_dict(), opt=opt.state_dict(), optv=optv.state_dict(), gen=gen.get_state(), update=u, weight=weight, data=data), state)
+        torch.save(dict(net=actor.state_dict(), opt=opt.state_dict(), optv=optv.state_dict(), gen=gen.get_state(), update=u, weight=weight, data=data, count=getattr(actor.head, 'count', 0)), state)
     print('PART', g, 'done', round(time.time() - t_all), 's', flush=True)
     sys.stdout.flush()
     os._exit(0)

@@ -270,6 +270,28 @@ def test_step_back_restores_adam():
     assert all(torch.equal(p, q) for p, q in zip(out[0][1], out[1][1])) and all(torch.equal(s[m], t[m]) for s, t in zip(out[0][2], out[1][2]) for m in ('step', 'exp_avg', 'exp_avg_sq'))
 
 
+def test_flow_goes_on_after_a_break():
+    """Two rounds in one go = one round, everything saved and loaded into a new policy, one round. Without `count` the second round would use the random numbers of the first."""
+    obs = make(n=128)[1]
+    o, k, seed, end = obs.repeat_interleave(8, 0), A.allotted(128), lambda i: torch.Generator(device=DEV).manual_seed(i), []
+    for how in ('one go', 'saved', 'count forgotten'):
+        a, g = A.SplitActor(obs.shape[1], head='flow').to(DEV), seed(3)
+        opt = torch.optim.Adam(a.motion_parameters(), 3e-4)
+        for r in range(2):
+            with torch.no_grad():
+                _, c, x = a.draw(o, g, k)
+            i = A.update_in_kind(a, opt, o, k, c, x, A.advantage_in_kind(-x[:, A.G0 + 5].view(-1, 8)).reshape(-1), gen=g)
+            if r == 0 and how != 'one go':
+                w, s, n = {q: v.clone() for q, v in a.state_dict().items()}, opt.state_dict(), a.head.count
+                a = A.SplitActor(obs.shape[1], head='flow').to(DEV)
+                a.load_state_dict(w)
+                opt = torch.optim.Adam(a.motion_parameters(), 3e-4)
+                opt.load_state_dict(s)
+                a.head.count = n if how == 'saved' else 0
+        end.append(torch.cat([p.detach().flatten() for p in a.motion_parameters()]))
+    assert torch.equal(end[0], end[1]) and not torch.equal(end[0], end[2]), i
+
+
 def test_who_left_stands_still():
     """Kind 2 leaves at once: the rows that only it uses do not move afterwards, although Adam has momentum."""
     obs = make(n=128)[1]
