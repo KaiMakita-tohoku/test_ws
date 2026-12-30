@@ -26,8 +26,9 @@ import train5 as T5
 from pose import HERE
 
 DEV, SET, SIDES = A.DEV, M5.SET, M5.SIDES
-RUN = os.environ.get('SPLIT_RUN', 'split')                                    # split: 22, 23.   each: the same training with update_each_kind (24); own files
-LETTER, UPDATE = dict(split='K', each='L')[RUN], dict(split=A.update_in_kind, each=A.update_each_kind)[RUN]
+RUN = os.environ.get('SPLIT_RUN', 'split')                                    # split: 22, 23.   each: the same training with update_each_kind (24); own files.   flow: that of 22 with a flow behind the mixture (25)
+LETTER, UPDATE = dict(split='K', each='L', flow='F')[RUN], A.update_each_kind if RUN == 'each' else A.update_in_kind
+HEAD = 'flow' if RUN == 'flow' else 'mixture'
 END, OUT, KEEP = (25, 49), HERE / f'results/actor/{RUN}', 4                   # KEEP: rounds of motions the expected rewards are fitted to
 SETS = ('mode', 'E1', 'split', 'k0', 'k1', 'k2', 'draw')
 
@@ -41,16 +42,16 @@ def train(g):
     t_all = time.time()
     world = T5.World(tiled({q: v.to(DEV) for q, v in pool[0].items()}))
     f1, e2 = F1Pitch(), V.Evaluator('E2')
-    actor = A.SplitActor(A.observe(T5.ready(pool[0])).shape[1], seed=0).to(DEV)
+    actor = A.SplitActor(A.observe(T5.ready(pool[0])).shape[1], seed=0, head=HEAD).to(DEV)
     opt, optv = torch.optim.Adam(actor.motion_parameters(), SET['lr']), torch.optim.Adam(actor.value.parameters(), 1e-3)
     gen, weight, data = torch.Generator(device=DEV).manual_seed(M5.SEEDS[0]), T5.W['whole'], []
     F = actor.net[0].in_features
-    save = lambda u: torch.save(dict(net=actor.state_dict(), F=F, head='mixture', update=u, motions=u * n * A.GROUP), HERE / f'cache/{RUN}_u{u}.pt')
+    save = lambda u: torch.save(dict(net=actor.state_dict(), F=F, head=HEAD, update=u, motions=u * n * A.GROUP), HERE / f'cache/{RUN}_u{u}.pt')
     if g == 0:
         assert not state.exists() and not (OUT / 'log.jsonl').exists(), 'there is such a training already'
         OUT.mkdir(parents=True, exist_ok=True)
         save(0)
-        json.dump(dict(SET, seed=0, updates=END, starts=n, allotted=A.ALLOT, reward=T5.W, not_allowed=T5.WORST, starts_from='cache/main_starts_0.pt, main_starts_1.pt', head='mixture', components=A.PARTS, pitch='fixed at 0', kl_stop_for=dict(split='the largest of the three kinds', each='each kind for itself, no step above 0.15 for any')[RUN], temperature_of_the_choice=actor.TAU, choice=dict(lr=1e-3, epochs=5, batch_starts=128, rounds_kept=KEEP), parameters=sum(p.numel() for p in actor.parameters())), open(OUT / 'config.json', 'w'), indent=1)
+        json.dump(dict(SET, seed=0, updates=END, starts=n, allotted=A.ALLOT, reward=T5.W, not_allowed=T5.WORST, starts_from='cache/main_starts_0.pt, main_starts_1.pt', head=HEAD, components=A.PARTS, pitch='fixed at 0', kl_stop_for='each kind for itself, no step above 0.15 for any' if RUN == 'each' else 'the largest of the three kinds', temperature_of_the_choice=actor.TAU, choice=dict(lr=1e-3, epochs=5, batch_starts=128, rounds_kept=KEEP), parameters=sum(p.numel() for p in actor.parameters())), open(OUT / 'config.json', 'w'), indent=1)
         u = 0
     else:
         z = torch.load(state, map_location=DEV, weights_only=False)
@@ -188,9 +189,10 @@ def variety(actor, s, o, old=False):
     gen, modes = torch.Generator(device=DEV).manual_seed(9), []
     for h in range(3):
         k = torch.full((n,), h, device=DEV)
-        P, mean = d['part'][:, h].exp(), d['mean'][:, h].reshape(n * A.PARTS, -1)
-        c, x = A.InKind.draw(head, {q: r(v, few) for q, v in d.items()}, r(k, few), gen)
-        modes.append(A.InKind.most_likely(head, d, k)[1])
+        P, mean = d['part'][:, h].exp(), (d['mean'][:, h] if old else head.centres(d, k)).reshape(n * A.PARTS, -1)
+        q_ = A.repeat(d, few), r(k, few), gen
+        c, x = (A.InKind.draw(head, *q_) if old else head.draw(*q_))
+        modes.append((A.InKind.most_likely(head, d, k) if old else head.most_likely(d, k))[1])
         out[f'kind {h}'] = dict(component_probability=[f(P[:, q]) for q in range(A.PARTS)], share_of_the_most_probable_component=f(P.amax(1)), means_of_the_four_components=M5.different(s, r(k, A.PARTS), mean, A.PARTS), eight_drawn=M5.different(s, r(k, few), x, few), eight_drawn_ways=spread(r(k, few), x, few), most_probable_ways=spread(k, modes[-1], 1))
     kk, x = torch.arange(3, device=DEV).repeat(n), torch.stack(modes, 1).flatten(0, 1)
     out['most probable motions of the three kinds'] = M5.different(s, kk, x, 3)
@@ -245,10 +247,14 @@ def judge(u):
         torch.save(z, HERE / f'cache/{RUN}_state.pt')
     why = ['strict grasp of the most probable motion below 85 %'] if sets['mode']['strict_grasp'][0] < .85 else []
     extra = {}
-    if RUN == 'each':
+    if RUN != 'split':
         K = {q: M5.table(f'K{u}_{q}')[1] for q in SETS if q != 'draw'}
         extra = dict(paired_with_the_training_of_22={q: {k: V.ci(O[q][k] - K[q][k]) for k in KEYS} for q in K})
-        if u == END[0]:                                                       # rule of 24, fixed before
+        if RUN == 'flow' and u == END[0]:                                    # rule of 25, fixed before
+            w = V.ci(torch.stack([O[q][k] - K[q][k] for q in ('E1', 'split') for k in ('whole', 'good')]).mean(0))
+            extra |= dict(whole_and_good_of_E1_and_split_minus_mixture=w, signs=dict(candidates=w[0] > 0))
+            why += [] if w[0] > 0 else ['after 102,400 the candidates are not better than those of the mixture']
+        if RUN == 'each' and u == END[0]:                                     # rule of 24, fixed before
             L, L0 = ([json.loads(l) for l in open(HERE / f'results/actor/{q}/log.jsonl')][15:25] for q in ('each', 'split'))
             curve = {f'{k} {h}': V.ci(torch.tensor([a['by_kind'][str(h)][k] - b['by_kind'][str(h)][k] for a, b in zip(L, L0)])) for k in ('reward', 'whole_probability') for h in range(3)}
             w = V.ci(torch.stack([O[f'k{h}']['whole'] - K[f'k{h}']['whole'] for h in range(3)]).mean(0))
@@ -259,7 +265,7 @@ def judge(u):
                paired_by_side={k: {q: {h: V.ci((O[a][h] - B[b][h])[sd == i]) for h in KEYS} for i, q in enumerate(SIDES)} for k, (a, b) in list(pairs.items())[:3]}, sides={q: sides(O[q], sd) for q in SETS}, sides_before={q: sides(v, sd) for q, v in B.items()}, choice=choice(O, sd), E2_says_more_than_the_search_finds=round(gap, 4), whole_weight_halved=halved, variety=json.load(open(OUT / f'variety_{LETTER}{u}.json')), stop=why)
     json.dump(out, open(OUT / f'eval_{u}.json', 'w'), indent=1)
     s = lambda r: {k: r[k][0] for k in KEYS if k in r}
-    print('EVAL', u, {q: s(r) for q, r in sets.items()}, 'before', {q: s(r) for q, r in out['before_sets'].items()}, 'E2 - search', round(gap, 3), 'stop:', why, extra.get('signs'), extra.get('whole_of_the_three_representatives_minus_before'), flush=True)
+    print('EVAL', u, {q: s(r) for q, r in sets.items()}, 'before', {q: s(r) for q, r in out['before_sets'].items()}, 'E2 - search', round(gap, 3), 'stop:', why, extra.get('signs'), extra.get('whole_of_the_three_representatives_minus_before', extra.get('whole_and_good_of_E1_and_split_minus_mixture')), flush=True)
     sys.exit(3 if why else 0)
 
 

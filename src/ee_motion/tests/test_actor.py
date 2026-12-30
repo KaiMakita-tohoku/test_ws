@@ -210,7 +210,7 @@ def test_split_update():
 
 def test_split_learns():
     """Kind 2 is the worst at the start and the best once its motions are learned, and only for a part of the starts: kinds keep learning and the choice follows, for each distribution."""
-    for head in ('mixture', 'gaussian'):
+    for head in ('mixture', 'gaussian', 'flow'):
         torch.manual_seed(0)
         obs = make(n=512)[1]
         a, k = A.SplitActor(obs.shape[1], head=head).to(DEV), A.allotted(512)

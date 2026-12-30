@@ -217,6 +217,10 @@ class InKind(Mixture):
         c = d['part'][i, k].argmax(1)
         return c, d['mean'][i, k, c]
 
+    def centres(self, d, k):
+        """The motion in the middle of each component [n, parts, SIZE]."""
+        return d['mean'][torch.arange(len(k), device=k.device), k]
+
     def log_prob(self, d, k, c, x):
         i = torch.arange(len(k), device=k.device)
         m, s = d['mean'][i, k, c], d['log_std'][i, k, c]
@@ -234,7 +238,91 @@ class InKind(Mixture):
         return (a['part'].exp() * (a['part'] - b['part'] + g)).sum(-1)
 
 
-CONDITIONAL = dict(mixture=InKind, gaussian=lambda *a, **k: InKind(*a, parts=1, **k))      # a flow comes in here
+class Flow(InKind):
+    """x = f(z; start, kind), z from the mixture above: affine coupling layers (RealNVP), the identity at the start, so the first policy IS the mixture. log p(c, x) = log p(c, z) - log |det df/dz|. The component c stays known, f does not see it.
+    Numbers that a kind does not use pass unchanged, are no input of any layer and are in no determinant. dist() holds the weights of the layers as well: a copy of it is the whole old policy, whatever is learned afterwards.
+    most_likely: f(mean of the most probable component). It is NOT the exact mode of this distribution."""
+    LAYERS, WIDE, LIMIT, DRAWS = 6, 64, 1., 8                                # LIMIT: |log scale| of one layer; DRAWS: motions per row for the KL
+
+    def __init__(self, width, *a, **k):
+        super().__init__(width, *a, **k)
+        L, H, F = self.LAYERS, self.WIDE, SIZE + width + KINDS
+        with torch.random.fork_rng(devices=[]):                              # everything else of the policy starts as without the flow
+            torch.manual_seed(12345)
+            half = torch.zeros(L, SIZE, dtype=torch.bool)                    # what a layer reads; the next one reads the other half. Halves of every state, so that each kind has both
+            for l in range(0, L, 2):
+                for at, size in ((0, VIA), (VIA, VIA), (2 * VIA, VIA), (G0, M.GRASP), (E0, SIZE - E0)):
+                    half[l, at + torch.randperm(size)[:size // 2]] = True
+                half[l + 1] = ~half[l]
+            self.flow = nn.ParameterList([nn.Parameter(torch.randn(L, H, F) / F ** .5), nn.Parameter(torch.zeros(L, H)), nn.Parameter(torch.zeros(L, 2 * SIZE, H)), nn.Parameter(torch.zeros(L, 2 * SIZE))])
+        self.register_buffer('reads', half)
+        self.count = 0                                                       # own random numbers: those of the training stay as they are without a flow
+
+    def own(self, dev):
+        self.count += 1
+        return torch.Generator(device=dev).manual_seed(10_000_019 + self.count)
+
+    def dist(self, h):
+        return super().dist(h) | dict(h=h) | {f'flow{i}': p for i, p in enumerate(self.flow)}
+
+    def layer(self, d, l, z, u, K):
+        """log scale and shift of layer l: they read only used numbers of one half and are zero for that half and for unused numbers."""
+        q = nn.functional.silu(torch.cat((z * (self.reads[l] * u), d['h'], K), 1) @ d['flow0'][l].T + d['flow1'][l]) @ d['flow2'][l].T + d['flow3'][l]
+        w = ~self.reads[l] * u
+        return self.LIMIT * torch.tanh(q[:, :SIZE] / self.LIMIT) * w, q[:, SIZE:] * w
+
+    def through(self, d, k, z, back=False):
+        """-> f(z), log |det df/dz|;  back: f^-1(z), log |det df/dz| at that place."""
+        u, K, j = self.use[k].float(), nn.functional.one_hot(k, KINDS).float(), 0.
+        for l in (reversed(range(self.LAYERS)) if back else range(self.LAYERS)):
+            s, t = self.layer(d, l, z, u, K)
+            z, j = (z - t) * torch.exp(-s) if back else z * torch.exp(s) + t, j + s.sum(1)
+        return z, j
+
+    def draw(self, d, k, gen=None):
+        c, z = super().draw(d, k, gen)
+        return c, self.through(d, k, z)[0]
+
+    def most_likely(self, d, k):
+        c, z = super().most_likely(d, k)
+        return c, self.through(d, k, z)[0]
+
+    def centres(self, d, k):
+        n, p = len(k), self.parts
+        return self.through(repeat(d, p), k.repeat_interleave(p), super().centres(d, k).flatten(0, 1))[0].view(n, p, SIZE)
+
+    def log_prob(self, d, k, c, x):
+        z, j = self.through(d, k, x, back=True)
+        return super().log_prob(d, k, c, z) - j
+
+    def entropies(self, d, k, a=None):
+        """Of the policy d itself: component exact; numbers = exact entropy of the mixture part + mean of log |det| at places drawn NOW from d (one per component, weighted by its probability; gradient through the draw). Never from old motions."""
+        hc, hn = super().entropies(d, k)
+        n, p, i = len(k), self.parts, torch.arange(len(k), device=k.device)
+        z = (d['mean'][i, k] + d['log_std'][i, k].exp() * torch.randn(n, p, SIZE, device=k.device, generator=self.own(k.device))).flatten(0, 1)
+        j = self.through(repeat(d, p), k.repeat_interleave(p), z)[1].view(n, p)
+        return hc, hn + (d['part'][i, k].exp() * j).sum(-1)
+
+    def kl(self, a, b, k, _=None):
+        """KL(a || b) of (component, numbers) from DRAWS motions per row, drawn once from the old policy a and kept with it: the same places for every step of a round. Mean of r - 1 - log r (r = b / a): the same expectation as -log r, never negative, less noise."""
+        m = self.DRAWS
+        if 'drawn' not in a:
+            with torch.no_grad():
+                q, K = repeat(a, m), k.repeat_interleave(m)
+                c, x = self.draw(q, K, self.own(k.device))
+                a['drawn'] = K, c, x, self.log_prob(q, K, c, x)
+        K, c, x, l = a['drawn']
+        assert len(K) == m * len(k), 'other rows than before'
+        g = self.log_prob(repeat(b, m), K, c, x) - l
+        return (g.exp() - 1 - g).view(-1, m).mean(1)
+
+
+def repeat(d, m):
+    """Every row of a distribution m times (the weights of a flow belong to no row)."""
+    return {q: v if q.startswith('flow') else v.repeat_interleave(m, 0) for q, v in d.items()}
+
+
+CONDITIONAL = dict(mixture=InKind, gaussian=lambda *a, **k: InKind(*a, parts=1, **k), flow=Flow)
 
 
 class SplitActor(nn.Module):

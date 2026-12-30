@@ -1,6 +1,6 @@
 #!/bin/bash
 # bash split5.sh LOGDIR : training with 3 / 3 / 2 motions of the kinds, 49 updates, two evaluations, then the policy before it made to use the other kinds. Nothing else may use the GPU.
-cd "$(dirname "$0")"; P=/home/makita/test_ws/env/isaaclab_venv/bin/python; R=${SPLIT_RUN:-split}; L=$1/$R; [ $R = each ] && X=L || X=K; END=(25 49)
+cd "$(dirname "$0")"; P=/home/makita/test_ws/env/isaaclab_venv/bin/python; R=${SPLIT_RUN:-split}; L=$1/$R; case $R in split) X=K;; each) X=L;; flow) X=F;; esac; END=(25 49)
 run() { # name, sets run in PhysX, sets searched
   $P candidates.py phys $2 > ${L}_phys_$1.log 2>&1; for q in $2; do [ -f cache/phys_$q.pt ] || { echo "FAILED phys $q"; exit 1; }; done
   $P candidates.py solve $3 > ${L}_solve_$1.log 2>&1 || { echo "FAILED solve $1"; exit 1; }
@@ -14,7 +14,7 @@ for g in 0 1; do
   [ $r -eq 3 ] && { echo "STOPPED BY A RULE at $u"; exit 0; }
   [ $r -ne 0 ] && { echo "FAILED judge $u"; exit 1; }
 done
-[ $R = each ] && { echo "ALL PARTS DONE"; exit 0; }
+[ $R != split ] && { echo "ALL PARTS DONE"; exit 0; }
 $P split5.py old 49 > ${L}_old.log 2>&1 || { echo "FAILED old"; exit 1; }
 run old "O49_split O49_k1 O49_k2" "O49_split O49_k1 O49_k2"
 echo "ALL PARTS DONE"
