@@ -1,0 +1,208 @@
+{
+ "note": "motions run before, judged by judge5; reward of train5.reward. Shares and means per kind of behaviour",
+ "weights": {
+  "grasp": 1.0,
+  "flow": 0.5,
+  "flow_full": 0.5,
+  "whole": 0.5,
+  "time": 0.01,
+  "jerk": 0.1,
+  "jerk_half": 50.0,
+  "yaw": 0.05,
+  "yaw_half": 25.0,
+  "table": 0.3,
+  "pushed": 0.2
+ },
+ "not_allowed": -0.61,
+ "fast, smooth, no stop (hold >= 0.4 m/s, jerk below 60), whole body likely (> 0.8)": {
+  "motions": 482,
+  "mean": 1.731,
+  "least": 1.479,
+  "largest": 1.86,
+  "parts": {
+   "grasp": 1.0,
+   "flow": 0.463,
+   "whole": 0.443,
+   "time": -0.114,
+   "jerk": -0.038,
+   "yaw": -0.023,
+   "table": 0.0,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 11.4
+ },
+ "the same, whole body unlikely (< 0.2)": {
+  "motions": 320,
+  "mean": 1.238,
+  "least": 0.993,
+  "largest": 1.445,
+  "parts": {
+   "grasp": 1.0,
+   "flow": 0.395,
+   "whole": 0.036,
+   "time": -0.125,
+   "jerk": -0.043,
+   "yaw": -0.024,
+   "table": 0.0,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 12.5
+ },
+ "grasp after a stop (slowest below 0.05 m/s)": {
+  "motions": 367,
+  "mean": 1.037,
+  "least": 0.762,
+  "largest": 1.376,
+  "parts": {
+   "grasp": 1.0,
+   "flow": 0.019,
+   "whole": 0.223,
+   "time": -0.11,
+   "jerk": -0.065,
+   "yaw": -0.03,
+   "table": 0.0,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 11.0
+ },
+ "the same, whole body likely (> 0.8)": {
+  "motions": 128,
+  "mean": 1.288,
+  "least": 1.194,
+  "largest": 1.376,
+  "parts": {
+   "grasp": 1.0,
+   "flow": 0.016,
+   "whole": 0.469,
+   "time": -0.087,
+   "jerk": -0.077,
+   "yaw": -0.034,
+   "table": 0.0,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 8.7
+ },
+ "grasp, turning back": {
+  "motions": 386,
+  "mean": 1.009,
+  "least": 0.761,
+  "largest": 1.317,
+  "parts": {
+   "grasp": 1.0,
+   "flow": 0.0,
+   "whole": 0.214,
+   "time": -0.117,
+   "jerk": -0.06,
+   "yaw": -0.028,
+   "table": 0.0,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 11.7
+ },
+ "closed on nothing": {
+  "motions": 528,
+  "mean": -0.193,
+  "least": -0.275,
+  "largest": -0.106,
+  "parts": {
+   "grasp": 0.0,
+   "flow": 0.0,
+   "whole": 0.0,
+   "time": -0.122,
+   "jerk": -0.046,
+   "yaw": -0.024,
+   "table": 0.0,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 12.2
+ },
+ "lost after the hold": {
+  "motions": 196,
+  "mean": -0.213,
+  "least": -0.535,
+  "largest": -0.129,
+  "parts": {
+   "grasp": 0.0,
+   "flow": 0.0,
+   "whole": 0.0,
+   "time": -0.132,
+   "jerk": -0.053,
+   "yaw": -0.027,
+   "table": -0.002,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 13.2
+ },
+ "object pushed away": {
+  "motions": 107,
+  "mean": -0.406,
+  "least": -0.466,
+  "largest": -0.28,
+  "parts": {
+   "grasp": 0.0,
+   "flow": 0.0,
+   "whole": 0.0,
+   "time": -0.127,
+   "jerk": -0.053,
+   "yaw": -0.026,
+   "table": 0.0,
+   "pushed": -0.2,
+   "not_allowed": 0.0
+  },
+  "seconds": 12.7
+ },
+ "table touched": {
+  "motions": 17,
+  "mean": -0.502,
+  "least": -0.55,
+  "largest": -0.468,
+  "parts": {
+   "grasp": 0.0,
+   "flow": 0.0,
+   "whole": 0.0,
+   "time": -0.126,
+   "jerk": -0.051,
+   "yaw": -0.025,
+   "table": -0.3,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 12.6
+ },
+ "outside or no beam": {
+  "motions": 113,
+  "mean": -0.226,
+  "least": -0.545,
+  "largest": -0.064,
+  "parts": {
+   "grasp": 0.0,
+   "flow": 0.0,
+   "whole": 0.0,
+   "time": -0.155,
+   "jerk": -0.042,
+   "yaw": -0.024,
+   "table": -0.005,
+   "pushed": 0.0,
+   "not_allowed": 0.0
+  },
+  "seconds": 15.5
+ },
+ "order": {
+  "largest_of_all_failures": -0.064,
+  "least_of_all_successes": 0.761,
+  "most_that_time_and_jerk_can_cost": 0.31,
+  "least_a_grasp_earns": 1.0,
+  "not_allowed": -0.61,
+  "worst_that_was_run": -0.55,
+  "a_grasp_with_the_worst_costs_and_no_extra": 0.69,
+  "whole_body_can_add_at_most": 0.5,
+  "and_only_with_a_grasp": true
+ }
+}
