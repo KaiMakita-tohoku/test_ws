@@ -1,0 +1,272 @@
+"""python -m ee_geometry_rl.evaluate stored    -> results/stored.json: do the simple costs fit what the whole-body search of the last line found? (stored motions, 128 development starts; no search, no simulator)
+python -m ee_geometry_rl.evaluate times     -> results/times.json: one start -> one motion, real time; a batch of 4,096 (GPU otherwise free)
+python -m ee_geometry_rl.evaluate parallel N, leaving -> parallel.json, leaving.json
+python -m ee_geometry_rl.evaluate figure    -> results/figures/{stored,check}.png"""
+import json
+import math
+import sys
+import time
+
+import torch
+
+from . import config as K
+from . import geometry as G
+from . import trajectory as T
+
+import main5 as M5
+import train5 as T5
+
+DEV, D, SIDES = K.DEV, math.pi / 180, M5.SIDES
+PARTS = dict(upper_arm=('upper_arm', 'shoulder'), elbow=('elbow',), forearm=('forearm', 'wrist'), base=('base', 'lidar', 'slides'), gripper=('gripper', 'camera'))
+r4 = lambda v: round(float(v), 4)
+
+
+def collect():
+    """The 6,717 motions of reward5 / retreat5 (each once), their costs, what the search found and what touched."""
+    X = torch.load(K.OLD_CACHE / 'signal_truth.pt', map_location='cpu', weights_only=False)
+    key = lambda s, k, x: (int(s), int(k), x.numpy().round(4).tobytes())
+    want, out = {(X['set'][i], *key(X['start'][i], X['kind'][i], X['action'][i])): i for i in range(len(X['start']))}, None
+    for q in sorted(set(X['set'])):
+        c, w = (torch.load(K.OLD_CACHE / f'{f}_{q}.pt', map_location='cpu', weights_only=False) for f in ('cand', 'whole'))
+        kind, m = c['kind'] if 'kind' in c else c['quick']['kind'], w['measures']
+        rows = [(n, want.pop((q, *key(n % 128, kind[n], c['action'][n])), None)) for n in range(len(kind))]
+        i, at = (torch.tensor(v) for v in zip(*[r for r in rows if r[1] is not None]))
+        s = {k: v[i].to(DEV).float() for k, v in c['scene'].items()}
+        P = dict(R=[c['motion'][k][i].to(DEV) for k in ('pref', 'vref')], ticks=c['ticks'][i].to(DEV), tg=c['t_grasp'][i].to(DEV))
+        o = G.costs(P, s) | {f'rear near {n}': G.costs(P, s, near=n)['rear'] for n in (.3, .8)} | {f'deep spare {d}': G.costs(P, s, spare=d)['deep'] for d in (0., .10)}
+        o = {k: v.cpu() for k, v in o.items()} | {f'contact_{k}': torch.stack([m[f'contact_{p}'][i] for p in v]).amax(0) > 0 for k, v in PARTS.items()} | dict(row=i, clearance=m['clearance'][i])
+        out = out or {k: torch.zeros(len(X['start']), dtype=v.dtype) for k, v in o.items()}
+        for k, v in o.items():
+            out[k][at] = v
+    assert not want
+    return X, out
+
+
+def less(cost, good, group, m):
+    """Pairs of the same start and kind, one good, one not: how often does the good one cost less (equal: half)? 95 %: starts drawn again."""
+    cost, good, group = cost[m].to(DEV).double(), good[m].to(DEV), group[m].to(DEV)
+    P = (group[:, None] == group[None]) & good[:, None] & ~good[None]
+    a = (cost[:, None] < cost[None]).double() + .5 * (cost[:, None] == cost[None]).double()
+    x = torch.zeros(128, 2, dtype=torch.double, device=DEV)
+    x[:, 0].index_add_(0, group // 3, (a * P).sum(1)), x[:, 1].index_add_(0, group // 3, P.double().sum(1))
+    f = x[torch.randint(128, (4000, 128), device=DEV, generator=torch.Generator(device=DEV).manual_seed(0))].sum(1)
+    q = (f[:, 0] / f[:, 1]).nanquantile(torch.tensor([.025, .975], device=DEV, dtype=torch.double))
+    v = float(x[:, 0].sum() / x[:, 1].sum())
+    return dict(good_costs_less=round(100 * v, 1), interval=[round(100 * float(y), 1) for y in q], pairs=int(x[:, 1].sum()), says='supports' if q[0] > .5 else 'against' if q[1] < .5 else 'cannot tell')
+
+
+def stored():
+    K.RESULTS.mkdir(exist_ok=True), K.CACHE.mkdir(exist_ok=True)
+    X, C = collect()
+    torch.save(dict(C, set=X['set'], start=X['start'], kind=X['kind'], side=X['side'], whole=X['whole'], good=X['good'], got=X['got'], stage=X['stage']), K.CACHE / 'stored.pt')
+    g, W, sat = X['start'] * 3 + X['kind'], K.W, lambda x, k: K.W[k] * x / (x + K.W[k + '_half'])
+    C |= {'all three as in the reward': sum(sat(C[k], k) for k in ('rear', 'deep', 'back')), 'rear + deep as in the reward': sat(C['rear'], 'rear') + sat(C['deep'], 'deep')}
+    C |= {'three, back only before the leaving': C['rear + deep as in the reward'] + sat(C['back_approach'] + C['back_grasp'], 'back')}
+    names = ['rear', 'rear near 0.3', 'rear near 0.8', 'rear_approach', 'rear_grasp', 'rear_leaving', 'deep', 'deep spare 0.0', 'deep spare 0.1', 'deep_approach', 'deep_leaving', 'back', 'back_approach', 'back_grasp', 'back_leaving', 'rear + deep as in the reward', 'all three as in the reward', 'three, back only before the leaving']
+    masks = dict(all=X['side'] >= 0, **{q: X['side'] == i for i, q in enumerate(SIDES)}, untrained=X['stage'] == 0)
+    out = dict(note='pairs of the same start and kind. whole: found by the search of the last line, "not found" is not "impossible"', motions=len(g), near=K.NEAR, spare=K.SPARE, whole={a: {k: less(C[k], X['whole'], g, m) for k in names} for a, m in masks.items()},
+               no_contact_of={p: {k: less(C[k], ~C[f'contact_{p}'], g, masks['all']) for k in ('rear', 'rear_approach', 'rear_leaving', 'deep', 'back', 'back_leaving', 'all three as in the reward')} for p in PARTS}, share_with_contact={p: r4(C[f'contact_{p}'].float().mean()) for p in PARTS})
+    med = lambda v: [r4(x) for x in v.float().quantile(torch.tensor([.25, .5, .75, .95]))] if len(v) else None
+    out['quartiles_and_95'] = {a: {k: dict(found=med(C[k][m & X['whole']]), not_found=med(C[k][m & ~X['whole']])) for k in ('rear', 'deep', 'back', 'back_approach', 'back_leaving', 'rear_leaving', 'depth')} for a, m in masks.items()}
+    # starts behind: does what we want (around the board, whole body found) pay more than what we do not want?
+    b = X['side'] == 2
+    sets = {'behind: not across, whole body found': b & ~C['crossing'] & X['whole'], 'behind: not across, not found': b & ~C['crossing'] & ~X['whole'], 'behind: across the board, found': b & C['crossing'] & X['whole'], 'behind: across the board, not found': b & C['crossing'] & ~X['whole']}
+    out['behind'] = {k: dict(motions=int(m.sum()), **{f'penalty_{c}': med(sat(C[c], c)[m]) for c in ('rear', 'deep', 'back')}, penalty_all=med(C['all three as in the reward'][m])) for k, m in sets.items()}
+    out['crossing'] = {a: dict(share=r4(C['crossing'][m].float().mean()), whole_if_across=r4(X['whole'][m & C['crossing']].float().mean()), whole_if_not=r4(X['whole'][m & ~C['crossing']].float().mean())) for a, m in masks.items()}
+    out['crossing_against_whole'] = {a: less(C['crossing'].float(), X['whole'], g, m) for a, m in masks.items()}
+    # rear and back pull against each other behind the grasp?
+    q = lambda a, b_: round(float(torch.corrcoef(torch.stack((a.argsort().argsort().double(), b_.argsort().argsort().double())))[0, 1]), 3)
+    out['rank_correlation_of_rear_and_back'] = {s: q(C[f'rear_{s}'], C[f'back_{s}']) for s in ('approach', 'leaving')}
+    out['leaving'] = {k: dict(motions=int(m.sum()), whole=r4(X['whole'][m].float().mean())) for k, m in {'backwards (> 0.1 m), rear not over the board (< 0.1 s)': (C['back_leaving'] > .1) & (C['rear_leaving'] < .1), 'backwards, rear over the board': (C['back_leaving'] > .1) & (C['rear_leaving'] >= .1), 'forwards, rear not over the board': (C['back_leaving'] <= .1) & (C['rear_leaving'] < .1), 'forwards, rear over the board': (C['back_leaving'] <= .1) & (C['rear_leaving'] >= .1)}.items()}
+    json.dump(out, open(K.RESULTS / 'stored.json', 'w'), indent=1)
+    for a in out['whole']:
+        print('==', a), [print('  ', k, v) for k, v in out['whole'][a].items()]
+    for k in ('no_contact_of', 'share_with_contact', 'behind', 'crossing', 'crossing_against_whole', 'rank_correlation_of_rear_and_back', 'leaving'):
+        print(k, json.dumps(out[k]))
+    print(json.dumps(out['quartiles_and_95']['all']))
+
+
+def times(rounds=60):
+    """One start -> observation, network, one motion at 0.01 s with its limits checked (what would run online). GPU otherwise free. And a batch of 4,096 with the costs."""
+    import actor5 as A
+    s, out = T5.ready(torch.load(K.OLD_CACHE / 'starts_T.pt', weights_only=False)), {}
+    a = A.Actor(T.observe(s).shape[1], head='gaussian').to(DEV)
+    sync = lambda: (torch.cuda.synchronize(), time.perf_counter())[1]
+    with torch.no_grad():
+        for h in (0, 1, 2):
+            L = []
+            for r in range(rounds + 10):
+                q = T.C.tile(s, torch.tensor([r % 128], device=DEV))
+                t0 = sync()
+                _, _, x = a.most_likely(T.observe(q))
+                T.plans(q, torch.tensor([h], device=DEV), x)
+                L.append(1000 * (sync() - t0))
+            v = torch.tensor(L[10:])
+            out[f'one motion, {h} via'] = dict(median_ms=round(float(v.quantile(.5)), 1), ms_90=round(float(v.quantile(.9)), 1))
+        q = T.C.tile(s, torch.arange(4096, device=DEV) % 128)
+        for r in range(4):
+            t0 = sync()
+            k, _, x = a.draw(T.observe(q))
+            P = T.plans(q, k, x)
+            t1 = sync()
+            G.costs(P, q)
+            t2 = sync()
+        out['4,096 motions'] = dict(plans_s=round(t1 - t0, 3), costs_s=round(t2 - t1, 3))
+    print(out)
+    json.dump(out, open(K.RESULTS / 'times.json', 'w'), indent=1)
+
+
+def parallel(n):
+    """Physics of n motions at once (those of the check, repeated): time, memory, load of the GPU. One process per n."""
+    import subprocess
+    n = int(n)
+    c = torch.load(K.CACHE / 'cand_check_0.pt', weights_only=False)
+    i = torch.arange(n) % len(c['ticks'])
+    s = {k: v[i].to(DEV) for k, v in c['scene'].items()}
+    R = [c['motion'][k][i].to(DEV) for k in ('pref', 'vref', 'aref', 'jref')]
+    w = T5.World(s)
+    p = subprocess.Popen(['nvidia-smi', '--query-gpu=utilization.gpu,memory.used', '--format=csv,noheader,nounits', '-lms', '1000'], stdout=subprocess.PIPE, text=True)
+    t0 = time.time()
+    w.run(s, R, c['ticks'][i].to(DEV))
+    torch.cuda.synchronize()
+    sec = time.time() - t0
+    p.terminate()
+    v = [[float(x) for x in l.split(',')] for l in p.stdout.read().strip().splitlines()]
+    f = K.RESULTS / 'parallel.json'
+    old = json.load(open(f)) if f.exists() else {}
+    old[str(n)] = dict(seconds=round(sec, 1), motions_per_second=round(n / sec, 1), gpu_load_percent=round(sum(x[0] for x in v) / len(v), 1), gpu_memory_used_mb=max(x[1] for x in v))
+    json.dump(old, open(f, 'w'), indent=1)
+    print('PARALLEL', n, old[str(n)], flush=True)
+    sys.stdout.flush()
+    import os
+    os._exit(0)
+
+
+def leaving():
+    """The same draws of a new policy planned with both kinds of yaw behind the grasp, and the plans of the old representation (motion.py): costs only, no physics."""
+    import actor5 as A
+    out, S = {}, torch.load(K.OLD_CACHE / 'main_starts_1.pt', weights_only=False)[0]
+    s = T5.ready(S)
+    s = T.C.tile(s, torch.arange(512, device=DEV).repeat_interleave(8))
+    a, sd = A.Actor(T.observe(s).shape[1], head='gaussian').to(DEV), M5.side_of(s)
+    with torch.no_grad():
+        k, _, x = a.draw(T.observe(s), torch.Generator(device=DEV).manual_seed(3))
+        for name in ('relative', 'free', 'old representation'):
+            if name[0] == 'o':
+                R, ticks, fine = T5.plans(s, k, x)
+                near = (R[0][..., :2] - s['obj'][:, None, :2]).norm(dim=-1)
+                P = dict(R=R, ticks=ticks, fine=fine, tg=torch.where(torch.arange(near.shape[1], device=DEV)[None] < ticks[:, None], near, 99.).argmin(1) * .01 + .01)
+            else:
+                K.LEAVING = name
+                P = T.plans(s, k, x)
+            c, f = G.costs(P, s), P['fine']
+            out[name] = dict(fine=r4(f.float().mean()), seconds=r4(P['ticks'][f].float().mean() * .01), **{q: r4(c[q][f].float().mean()) for q in ('rear', 'rear_approach', 'rear_leaving', 'deep', 'back', 'back_approach', 'back_leaving', 'crossing')}, crossing_behind=r4(c['crossing'][f & (sd == 2)].float().mean()))
+            print(name, out[name])
+    K.LEAVING = 'relative'
+    json.dump(out, open(K.RESULTS / 'leaving.json', 'w'), indent=1)
+
+
+def ranks():
+    """The whole reward on the stored motions: same start, same kind, one with a whole-body motion (or `good`: grasp, no stop, whole body), one without: how often does the right one get more? physics: without any whole-body or geometric part; E2: the reward of the last line."""
+    X, C = torch.load(K.OLD_CACHE / 'signal_truth.pt', map_location='cpu', weights_only=False), torch.load(K.CACHE / 'stored.pt', weights_only=False)
+    g, sat = X['start'] * 3 + X['kind'], lambda x, k, f=1.: f * K.W[k] * x / (x + K.W[k + '_half'])
+    base = X['r0'] - .5 * X['got'].float() * X['p']
+    shape, early = sat(C['rear'], 'rear') + sat(C['deep'], 'deep'), sat(C['back_approach'] + C['back_grasp'], 'back')
+    R = {'physics': base, 'physics + E2 (last line)': X['r0'], 'as proposed': base - shape - sat(C['back'], 'back'), 'as proposed, back not in the leaving': base - shape - early, 'the same, rear and depth twice': base - 2 * shape - early}
+    out = {a: {y: {k: less(-r, X[y], g, m) for k, r in R.items()} for y in ('whole', 'good')} for a, m in dict(all=X['side'] >= 0, behind=X['side'] == 2, untrained=X['stage'] == 0).items()}
+    for a in out:
+        for y in out[a]:
+            print(a, y, {k: (v['good_costs_less'], v['interval']) for k, v in out[a][y].items()})
+    bad = X['got'] == 0
+    out['largest_failure_and_least_grasp'] = {k: [r4(r[bad].max()), r4(r[~bad].min())] for k, r in R.items()}
+    print(out['largest_failure_and_least_grasp'])
+    json.dump(out, open(K.RESULTS / 'ranks.json', 'w'), indent=1)
+
+
+def signal():
+    """The two rounds of the check: what do the differences of the reward inside a start consist of (covariance with the reward / its variance; adds up to 1)? And only among the plans that were run, and only among the grasps."""
+    out = {}
+    for u in (0, 1):
+        c = torch.load(K.CACHE / f'cand_check_{u}.pt', map_location='cpu', weights_only=False)
+        for name, m in {'all': torch.ones(4096, dtype=torch.bool), 'plans that were run': c['fine'], 'grasps': c['fine'] & c['judged']['held_after'].bool()}.items():
+            g, one = torch.arange(4096) // 8, m.float()
+            n = torch.zeros(512).index_add_(0, g, one).clamp_min(1)
+            inside = lambda v: (v - (torch.zeros(512).index_add_(0, g, v * one) / n)[g]) * one
+            R = inside(c['r'])
+            out[f'update {u}, {name}'] = {k: round(float((inside(v) * R).sum() / R.square().sum()), 3) for k, v in c['part'].items()} | dict(spread=round(float(R.square().sum() / one.sum()) ** .5, 3))
+            print(u, name, out[f'update {u}, {name}'])
+    json.dump(out, open(K.RESULTS / 'signal.json', 'w'), indent=1)
+
+
+def show(ax, P, i, s, title):
+    """From above in the frame of the board: path (red where the rear costs), heading every 0.4 s, object, start, exit."""
+    n, p, v = int(P['ticks'][i]), P['motion']['pref'][i], P['motion']['vref'][i]
+    q = {k: x[i:i + 1].float() for k, x in s.items()}
+    l = G.local(p[None, :n, :2], q)[0]
+    d, nrm = G.board(p[None, :n, :2], q)
+    a = p[:n, 3] - q['tyaw'][0]
+    f = torch.stack((torch.cos(a), torch.sin(a)), -1)
+    c = ((1 - d[0].clamp_min(0) / K.NEAR).clamp(0, 1) * (f * nrm[0]).sum(-1).clamp_min(0).square())
+    import matplotlib.pyplot as plt
+    h, o, e = q['half'][0], G.local(q['obj'][:, None, :2], q)[0, 0], G.local(q['region'][:, None], q)[0, 0]
+    ax.add_patch(plt.Rectangle((-h[0], -h[1]), 2 * h[0], 2 * h[1], fc='#e8dcc3', ec='#8a7a55', lw=1))
+    ax.scatter(l[:, 0], l[:, 1], c=c, cmap='coolwarm', vmin=-1, vmax=1, s=5, zorder=3)
+    k = torch.arange(0, n, 40)
+    ax.quiver(l[k, 0], l[k, 1], f[k, 0], f[k, 1], color='#374151', angles='xy', scale_units='xy', scale=5.5, width=.004, zorder=4)
+    ax.plot(*o, 'o', color='#1baf7a', ms=7, zorder=5), ax.plot(*l[0], 's', color='#2a78d6', ms=7, zorder=5), ax.add_patch(plt.Circle(tuple(e.tolist()), .15, fill=False, ec='#6b7280', ls='--'))
+    ax.set_aspect('equal'), ax.set_title(title, fontsize=9), ax.grid(alpha=.2), ax.spines[['top', 'right']].set_visible(False)
+
+
+def figure():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    (K.RESULTS / 'figures').mkdir(parents=True, exist_ok=True)
+    R = json.load(open(K.RESULTS / 'stored.json'))
+    names = {'rear + deep as in the reward': 'rear + depth', 'rear': 'rear', 'rear_approach': 'rear, approach', 'rear_leaving': 'rear, leaving', 'deep': 'depth', 'back_approach': 'backwards, approach', 'back_leaving': 'backwards, leaving', 'back': 'backwards, all', 'all three as in the reward': 'all three as proposed'}
+    fig, ax = plt.subplots(1, 2, figsize=(15, 4.8), width_ratios=(1.5, 1))
+    for j, (a, c) in enumerate((('all', '#2a78d6'), ('behind', '#eb6834'))):
+        v = [R['whole'][a][k] for k in names]
+        x = [i + (j - .5) * .36 for i in range(len(v))]
+        ax[0].bar(x, [q['good_costs_less'] - 50 for q in v], .34, bottom=50, color=c, label=f'{a} starts'), ax[0].errorbar(x, [q['good_costs_less'] for q in v], [[q['good_costs_less'] - q['interval'][0] for q in v], [q['interval'][1] - q['good_costs_less'] for q in v]], fmt='none', ecolor='#374151', elinewidth=1)
+    ax[0].axhline(50, color='#6b7280', lw=1), ax[0].set_xticks(range(len(names)), names.values(), rotation=25, ha='right', fontsize=9), ax[0].set_ylim(25, 90), ax[0].legend(frameon=False), ax[0].set_title('Pairs of the same start: the motion with a whole-body motion costs less [%]  (50 = says nothing)')
+    L = R['leaving']
+    ax[1].barh(range(len(L)), [100 * v['whole'] for v in L.values()], color=['#2a78d6', '#eb6834', '#2a78d6', '#eb6834'])
+    for i, v in enumerate(L.values()):
+        ax[1].text(100 * v['whole'] - 1, i, f"{100 * v['whole']:.0f} %  ({v['motions']})", va='center', ha='right', color='white', fontsize=9)
+    ax[1].set_yticks(range(len(L)), [k.replace(' (> 0.1 m)', '').replace(' (< 0.1 s)', '').replace(', ', ',\n') for k in L], fontsize=9), ax[1].set_title('Leaving: whole body found [%]'), ax[1].invert_yaxis()
+    for z in ax:
+        z.spines[['top', 'right']].set_visible(False)
+    fig.tight_layout(), fig.savefig(K.RESULTS / 'figures/stored.png', dpi=130), plt.close(fig)
+    # paths: stored ones from behind, and the best of each side of the second round of the check
+    X = torch.load(K.CACHE / 'stored.pt', weights_only=False)
+    fig, ax = plt.subplots(2, 3, figsize=(16, 10.5))
+    b, cost = X['side'] == 2, sum(K.W[k] * X[k] / (X[k] + K.W[k + '_half']) for k in ('rear', 'deep'))
+    pick = []
+    for text, m in (('stored, behind: around, whole body found', b & ~X['crossing'] & X['good']), ('stored, behind: around, found, the most punished', b & ~X['crossing'] & X['good']), ('stored, behind: across the board, not found', b & X['crossing'] & ~X['whole'] & X['got'])):
+        i = m.nonzero()[:, 0]
+        o = cost[i].argsort()
+        pick.append((text, int(i[o[-1]] if 'most' in text else i[o[len(o) // 2]])))
+    for z, (text, i) in zip(ax[0], pick):
+        c = torch.load(K.OLD_CACHE / f"cand_{X['set'][i]}.pt", map_location='cpu', weights_only=False)
+        show(z, c, int(X['row'][i]), c['scene'], f"{text}\n{X['set'][i]} {int(X['row'][i])}: rear {float(X['rear'][i]):.2f} s, depth cost {float(X['deep'][i]):.2f} s, back {float(X['back'][i]):.2f} m")
+    c = torch.load(K.CACHE / 'cand_check_1.pt', map_location='cpu', weights_only=False)
+    lanes = []
+    for z, h, n in zip(ax[1], range(3), SIDES):
+        m = (c['side'] == h) & c['fine'] & c['judged']['held_after'].bool()
+        i = int(torch.where(m, c['r'], -9.).argmax())
+        lanes.append(i)
+        show(z, c, i, c['scene'], f"check, almost untrained, best of {int((c['side'] == h).sum())} from {n}: reward {float(c['r'][i]):.2f}\nrear {float(c['geo']['rear'][i]):.2f} s, depth cost {float(c['geo']['deep'][i]):.2f} s, back {float(c['geo']['back'][i]):.2f} m, {int(c['kind'][i])} via")
+    fig.tight_layout(), fig.savefig(K.RESULTS / 'figures/check.png', dpi=120)
+    print('stored', [(X['set'][i], int(X['row'][i])) for _, i in pick], 'check lanes', lanes)
+
+
+def film(*items):
+    """film5.ee (live PhysX, gripper alone) for motions of this directory: check_1=LANE .. -> results/videos/ee/*.mp4 (not in git)."""
+    import film5 as F
+    F.HERE, F.OUT = K.RESULTS.parent, K.RESULTS / 'videos'
+    F.ee(F.pairs(items))
+
+
+if __name__ == '__main__':
+    globals()[sys.argv[1]](*sys.argv[2:])
