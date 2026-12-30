@@ -51,6 +51,10 @@ def test_never_backwards_and_the_rest_unchanged():
             q, w = y.sample(g)[:2]
             k = m.pick(i).P[:, kind + 2]
             assert float((q[:, 0, :3] - k[:, :3]).abs().max()) < 2e-3 and float((torch.cos(q[:, 0, 3] - k[:, 3])).min()) > .99999 and float(w[:, 0, 3].abs().max()) < 5e-3
+            e = y.te[:, None]
+            b, a_ = y.sample(e - 1e-5), y.sample(e + 1e-4)
+            assert max(float((b[o] - a_[o])[..., 3].abs().max()) for o in range(3)) < 3e-3, 'yaw not C2 at the end'
+            assert float(y.finer()[:, 0].max()) < 2e-3
             if name == 'P1':
                 assert (y.sample(t)[0][..., :3] - m.pick(i).sample(t)[0][..., :3]).abs().max() == 0
             print('kind', kind, name, 'possible', len(i), 'of', len(x), 'slowest forwards', round(float(f.min()), 4))
