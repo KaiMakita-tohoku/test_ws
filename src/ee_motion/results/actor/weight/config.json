@@ -1,0 +1,45 @@
+{
+ "lr": 0.0003,
+ "clip": 0.2,
+ "kl_stop": 0.1,
+ "entropy": 0.001,
+ "entropy_choice": 0.02,
+ "seed": 0,
+ "updates": [
+  25
+ ],
+ "starts": 512,
+ "allotted": [
+  3,
+  3,
+  2
+ ],
+ "reward": {
+  "grasp": 1.0,
+  "flow": 0.5,
+  "flow_full": 0.5,
+  "whole": 1.0,
+  "time": 0.01,
+  "jerk": 0.1,
+  "jerk_half": 50.0,
+  "yaw": 0.05,
+  "yaw_half": 25.0,
+  "table": 0.3,
+  "pushed": 0.2
+ },
+ "lack_weighs": 0.0,
+ "not_allowed": -0.61,
+ "starts_from": "cache/main_starts_0.pt, main_starts_1.pt",
+ "head": "flow",
+ "components": 4,
+ "pitch": "fixed at 0",
+ "kl_stop_for": "the largest of the three kinds",
+ "temperature_of_the_choice": 0.05,
+ "choice": {
+  "lr": 0.001,
+  "epochs": 5,
+  "batch_starts": 128,
+  "rounds_kept": 4
+ },
+ "parameters": 333026
+}

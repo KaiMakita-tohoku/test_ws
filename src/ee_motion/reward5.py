@@ -7,6 +7,7 @@
   python reward5.py back    -> results/actor/signal/back.json, cache/signal_{split,flow}.pt: is .5 u in the stored rewards of the training known exactly? (stored actions -> plan -> time and jerk -> what is left)
   python reward5.py truth   -> truth.json: 128 development starts, every stored motion with physics AND search
   python reward5.py why     -> why.json: after the verdict, is it only that the whole body weighs more?
+  python reward5.py trained -> trained.json, figures/actor_rewards.png: the two trainings against R0 (29)
   python reward5.py learn   -> learn.json: the motions of the training, only predictions of E2: what do the differences inside a start consist of"""
 import json
 import math
@@ -273,5 +274,67 @@ def why():
     json.dump(out, open(OUT / 'why.json', 'w'), indent=1)
 
 
+def trained():
+    """After the two trainings (rules 29): R0 = flow after 25 updates (F), RB (B), RW (W). Three ways to take a motion averaged per start, 98.3 % intervals for the three differences."""
+    import split5 as S
+    ways, KEYS = ('mode', 'E1', 'split'), S.KEYS + ('good_and_base_does_not_stop',)
+    names = dict(R0='F', RB='B', RW='W')
+    T = {q: {w: S.table(f'{x}25_{w}') for w in ways + ('k0', 'k1', 'k2', 'draw')} | {'draw after 10': S.table(f'{x}10_draw')} for q, x in names.items()}
+    O, sd = {q: {w: v[1] for w, v in t.items()} for q, t in T.items()}, M5.side_of(torch.load(HERE / 'cache/cand_F25_mode.pt', weights_only=False)['scene'])
+    masks = dict(all=sd >= 0, **{q: sd == i for i, q in enumerate(M5.SIDES)})
+
+    def ci(v, level=.983):
+        q = v[torch.randint(len(v), (20000, len(v)), generator=torch.Generator().manual_seed(0))].mean(1).quantile(torch.tensor([(1 - level) / 2, (1 + level) / 2]))
+        return [round(100 * float(x), 2) for x in (v.mean(), *q)]
+    mean = {q: {k: torch.stack([O[q][w][k] for w in ways]).mean(0) for k in KEYS} for q in names}
+    out = dict(note=trained.__doc__, shares={q: {w: {k: round(100 * float(v[k].mean()), 1) for k in KEYS} for w, v in o.items()} for q, o in O.items()}, behind={q: {w: {k: round(100 * float(v[k][sd == 2].mean()), 1) for k in ('whole', 'good')} for w, v in o.items()} for q, o in O.items()},
+               other={q: {w: {k: v[0][k] for k in ('v_hold', 'slowest', 'jerk', 'jerk_yaw', 'seconds', 'kinds', 'base_does_not_stop_among_the_found')} for w, v in t.items()} for q, t in T.items()}, E2={q: {w: dict(v[0]['E2_wrong_promises_at_05']['all'], said=v[0]['E2_against_the_search']['said'], found=v[0]['E2_against_the_search']['found']) for w, v in t.items()} for q, t in T.items()}, differences={}, rules={})
+    for a, b in (('RB', 'R0'), ('RW', 'R0'), ('RB', 'RW')):
+        out['differences'][f'{a} - {b}'] = {s: dict(mean_of_the_three={k: ci((mean[a][k] - mean[b][k])[m]) for k in KEYS}, **{w: {k: ci((O[a][w][k] - O[b][w][k])[m]) for k in KEYS} for w in (*ways, 'draw', 'draw after 10')}) for s, m in masks.items()}
+        d = out['differences'][f'{a} - {b}']['all']['mean_of_the_three']
+        out['rules'][f'{a} - {b}'] = dict(both_better=d['whole'][0] > 0 and d['good'][0] > 0, one_for_sure=d['whole'][1] > 0 or d['good'][1] > 0, strict_grasp=out['shares'][a]['mode']['strict_grasp'] >= 95)
+    out['improved'] = {k: all(v.values()) for k, v in out['rules'].items()}
+    L = {q: [json.loads(l) for l in open(HERE / f'results/actor/{r}/log.jsonl')][:25] for q, r in dict(R0='flow', RB='lack', RW='weight').items()}
+    now = lambda q, l: l['lack']['reward_as_in_25_by_kind'] if 'lack' in l else [l['by_kind'][str(h)]['reward'] for h in range(3)]
+    out['last_round'] = {q: dict(reward_as_in_R0=now(q, l[-1]), E2=[l[-1]['by_kind'][str(h)]['whole_probability'] for h in range(3)], no_stop=[l[-1]['by_kind'][str(h)]['grasp_no_stop'] for h in range(3)], entropy=[l[-1]['by_kind'][str(h)]['entropy_numbers'] for h in range(3)], lack=l[-1].get('lack'), minutes=round(sum(z['seconds_plans'] + z['seconds_physics'] + z['seconds_rest'] for z in l) / 60, 1)) for q, l in L.items()}
+    out['ways_of_eight'] = {q: {f'kind {h}': {k: json.load(open(HERE / f'results/actor/{r}/variety_{names[q]}25.json'))[f'kind {h}'][w][k] for w, k in (('eight_drawn', 'curve_mean_m'), ('eight_drawn_ways', 'starts_with_both_sides'))} for h in range(3)} for q, r in dict(R0='flow', RB='lack', RW='weight').items()}
+    json.dump(out, open(OUT / 'trained.json', 'w'), indent=1)
+    for k in ('shares', 'behind', 'E2', 'other', 'last_round', 'ways_of_eight'):
+        for q, v in out[k].items():
+            print(k, q, json.dumps(v))
+    for q, v in out['differences'].items():
+        for s in ('all', 'behind'):
+            print(q, s, json.dumps(v[s]['mean_of_the_three']), 'draw', v[s]['draw']['whole'], v[s]['draw']['good'], 'draw 10', v[s]['draw after 10']['whole'], v[s]['draw after 10']['good'])
+    print(out['rules'], out['improved'])
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    C3 = dict(R0='#6b7280', RB='#2a78d6', RW='#eb6834')
+    fig, ax = plt.subplots(2, 3, figsize=(17, 9))
+    n = [4.096 * (i + 1) for i in range(25)]
+    avg = lambda v: sum(a * b for a, b in zip(v, (3, 3, 2))) / 8
+    for z, f, title in ((ax[0, 0], lambda q, l: avg(now(q, l)), 'Training: mean reward in the formula of R0'), (ax[0, 1], lambda q, l: avg([l['by_kind'][str(h)]['whole_probability'] for h in range(3)]), 'Training: whole body exists (E2, PREDICTED)')):
+        for q, l in L.items():
+            z.plot(n, [f(q, x) for x in l], color=C3[q], lw=2, label=q)
+        z.set_title(title), z.set_xlabel('motions learned from [thousand]'), z.set_ylim(0, None), z.legend(frameon=False, loc='lower right')
+    z = ax[0, 2]
+    for q in ('RB', 'RW'):
+        for s, ls in (('all', '-'), ('behind', '--')):
+            z.plot(n, [x['lack'][s]['d_mean'] for x in L[q]], color=C3[q], lw=2, ls=ls, label=f'{q}, {s}')
+    z.set_title('Training: missing for the whole body, d (0 .. 1)'), z.set_xlabel('motions learned from [thousand]'), z.set_ylim(0, 1), z.legend(frameon=False)
+    g_ = ('draw after 10', 'draw', *ways)
+    for z, k, m, title in ((ax[1, 0], 'whole', 'all', 'Whole body FOUND BY THE SEARCH, 128 starts [%]'), (ax[1, 1], 'good', 'all', 'Grasp + no stop + whole body, 128 starts [%]'), (ax[1, 2], 'whole', 'behind', 'Whole body found, 29 starts behind [%]')):
+        for i, q in enumerate(names):
+            v = [V.ci(O[q][w][k][masks[m]]) for w in g_]
+            x = [j + (i - 1) * .27 for j in range(len(g_))]
+            z.bar(x, [a[0] for a in v], .25, color=C3[q], label=q), z.errorbar(x, [a[0] for a in v], [a[1] for a in v], fmt='none', ecolor='#374151', elinewidth=1)
+            for a, b in zip(x, v):
+                z.text(a, .015, f'{100 * b[0]:.0f}', ha='center', fontsize=8, color='white')
+        z.set_xticks(range(len(g_)), ('1 drawn,\n41 k', '1 drawn,\n102 k', 'represent-\native', '8 drawn\n+ E1', '3/3/2\n+ E1'), fontsize=9), z.set_title(title), z.set_ylim(0, 1.08), z.legend(frameon=False, ncol=3, fontsize=8, loc='upper left')
+    for z in ax.flat:
+        z.spines[['top', 'right']].set_visible(False), z.grid(alpha=.25, axis='y'), z.set_axisbelow(True)
+    fig.tight_layout(), fig.savefig(HERE / 'figures/actor_rewards.png', dpi=130)
+
+
 if __name__ == '__main__':
-    dict(back=back, truth=truth, why=why, learn=learn)[sys.argv[1]]()
+    dict(back=back, truth=truth, why=why, trained=trained, learn=learn)[sys.argv[1]]()
