@@ -398,7 +398,9 @@ def physics():
             K.SPLINE = name
             P = T.plans(s, k, x)
             j = world.run(s | dict(region=P['exit']), P['R'], P['ticks'])
-            n, t = P['R'][0].shape[1], (P['tg'] * 100).round().long()
+            n = P['R'][0].shape[1]
+            torch.save(dict(j=j, v=seen['v'][:, :n].cpu(), fine=P['fine'], k=k, x=x), K.CACHE / f'cut_raw_{name}.pt')      # first of all
+            t = (P['tg'] * 100).round().long().clamp(3, n - 3)                # plans that were not run may have any time of the grasp
             i = (t[:, None] + torch.arange(-100, 101, device=DEV)[None]).clamp(0, n - 1)
             at = lambda y: y.gather(1, i[..., None].expand(-1, -1, y.shape[2]))
             on = torch.arange(1, n + 1, device=DEV)[None] <= P['ticks'][:, None]

@@ -1,0 +1,360 @@
+{
+ "note": "16: the same 4,096 actions (policy g1 after 25, 512 starts it has not learned from) as one curve and cut at the grasp, both run. No training. -> results/leaving/physics.json, cache/cut_{one,cut}.pt",
+ "minus": {
+  "could_be_planned": [
+   -0.02,
+   -0.12,
+   0.05
+  ],
+  "strict_grasp": [
+   -1.15,
+   -2.03,
+   -0.29
+  ],
+  "grasp_and_no_stop": [
+   1.39,
+   0.29,
+   2.47
+  ]
+ },
+ "shares": {
+  "all": {
+   "motions": 4096,
+   "one": {
+    "planned": 0.96,
+    "strict_grasp": 0.9246,
+    "no_stop": 0.7559
+   },
+   "cut": {
+    "planned": 0.9597,
+    "strict_grasp": 0.9131,
+    "no_stop": 0.7698
+   }
+  },
+  "front": {
+   "motions": 920,
+   "one": {
+    "planned": 0.938,
+    "strict_grasp": 0.9043,
+    "no_stop": 0.7272
+   },
+   "cut": {
+    "planned": 0.937,
+    "strict_grasp": 0.9054,
+    "no_stop": 0.7565
+   }
+  },
+  "side": {
+   "motions": 2192,
+   "one": {
+    "planned": 0.9735,
+    "strict_grasp": 0.9384,
+    "no_stop": 0.7637
+   },
+   "cut": {
+    "planned": 0.9731,
+    "strict_grasp": 0.9311,
+    "no_stop": 0.7828
+   }
+  },
+  "behind": {
+   "motions": 984,
+   "one": {
+    "planned": 0.9502,
+    "strict_grasp": 0.9126,
+    "no_stop": 0.7652
+   },
+   "cut": {
+    "planned": 0.9512,
+    "strict_grasp": 0.8801,
+    "no_stop": 0.753
+   }
+  },
+  "standing still at the start": {
+   "motions": 128,
+   "one": {
+    "planned": 0.8281,
+    "strict_grasp": 0.8125,
+    "no_stop": 0.625
+   },
+   "cut": {
+    "planned": 0.8281,
+    "strict_grasp": 0.8125,
+    "no_stop": 0.6406
+   }
+  },
+  "0 via": {
+   "motions": 3763,
+   "one": {
+    "planned": 0.9633,
+    "strict_grasp": 0.9277,
+    "no_stop": 0.7619
+   },
+   "cut": {
+    "planned": 0.9628,
+    "strict_grasp": 0.9147,
+    "no_stop": 0.7752
+   }
+  },
+  "1 via": {
+   "motions": 268,
+   "one": {
+    "planned": 0.9515,
+    "strict_grasp": 0.9142,
+    "no_stop": 0.709
+   },
+   "cut": {
+    "planned": 0.9552,
+    "strict_grasp": 0.9254,
+    "no_stop": 0.7463
+   }
+  },
+  "2 via": {
+   "motions": 65,
+   "one": {
+    "planned": 0.8,
+    "strict_grasp": 0.7846,
+    "no_stop": 0.6
+   },
+   "cut": {
+    "planned": 0.8,
+    "strict_grasp": 0.7692,
+    "no_stop": 0.5538
+   }
+  }
+ },
+ "of the 4,096: only one curve / only cut": {
+  "strict_grasp": [
+   119,
+   72
+  ],
+  "no_stop": [
+   167,
+   224
+  ]
+ },
+ "one": {
+  "jerk_of_the_whole_motion": {
+   "level": [
+    29.3256,
+    70.9692,
+    143.6754
+   ],
+   "yaw": [
+    14.841,
+    39.8193,
+    73.4183
+   ]
+  },
+  "largest_jerk_within_01_s_of_the_grasp": {
+   "level": [
+    2.457,
+    6.3533,
+    17.4702
+   ],
+   "yaw_deg": [
+    90.0327,
+    281.4191,
+    568.5551
+   ]
+  },
+  "largest_jerk_elsewhere": {
+   "level": [
+    5.2349,
+    10.4906,
+    17.6823
+   ],
+   "yaw_deg": [
+    233.7684,
+    475.8117,
+    690.9462
+   ]
+  },
+  "jump_of_the_jerk_at_the_grasp": {
+   "level": [
+    0.1288,
+    0.3643,
+    18.1637
+   ],
+   "yaw_deg": [
+    3.806,
+    13.9309,
+    890.8769
+   ]
+  },
+  "largest_share_of_the_limits_speed_acceleration_jerk": [
+   1.0037,
+   0.9604,
+   0.9596
+  ],
+  "seconds": [
+   9.21,
+   13.2155,
+   15.99
+  ],
+  "measured": {
+   "speed_at_the_beam": 0.6674,
+   "speed_at_the_hold": 0.5194,
+   "slowest_around_the_grasp": 0.3987,
+   "median_speed_every_025_s_from_minus_1_to_1": [
+    1.1307,
+    1.0382,
+    0.9119,
+    0.7778,
+    0.6472,
+    0.529,
+    0.5304,
+    0.654,
+    0.7623
+   ],
+   "largest_acceleration_within_1_s": [
+    2.5331,
+    6.0301,
+    11.9652
+   ],
+   "largest_acceleration_within_01_s_of_the_grasp": [
+    2.5012,
+    6.0127,
+    11.0036
+   ],
+   "largest_difference_to_the_plan_within_1_s": [
+    0.0598,
+    0.1857,
+    0.3215
+   ]
+  },
+  "costs": {
+   "rear_approach": 0.0235,
+   "rear_grasp": 0.0967,
+   "rear_leaving": 0.4043,
+   "deep": 0.6796,
+   "back_approach": 0.3993
+  },
+  "crossing_behind": 0.7187,
+  "why_not": {
+   "table": 14,
+   "pushed": 5,
+   "empty": 42,
+   "drop": 3,
+   "outside": 17,
+   "time": 0,
+   "no beam": 0
+  }
+ },
+ "cut": {
+  "jerk_of_the_whole_motion": {
+   "level": [
+    36.7599,
+    82.2004,
+    151.4291
+   ],
+   "yaw": [
+    17.904,
+    45.6537,
+    95.5812
+   ]
+  },
+  "largest_jerk_within_01_s_of_the_grasp": {
+   "level": [
+    5.6258,
+    9.3338,
+    16.5661
+   ],
+   "yaw_deg": [
+    211.3598,
+    413.7132,
+    688.1295
+   ]
+  },
+  "largest_jerk_elsewhere": {
+   "level": [
+    5.7863,
+    10.9071,
+    18.8054
+   ],
+   "yaw_deg": [
+    253.0845,
+    508.9492,
+    690.2908
+   ]
+  },
+  "jump_of_the_jerk_at_the_grasp": {
+   "level": [
+    6.0721,
+    11.8397,
+    20.7596
+   ],
+   "yaw_deg": [
+    182.6085,
+    510.0758,
+    1004.8961
+   ]
+  },
+  "largest_share_of_the_limits_speed_acceleration_jerk": [
+   1.0024,
+   0.9785,
+   0.9587
+  ],
+  "seconds": [
+   9.2,
+   13.2055,
+   15.99
+  ],
+  "measured": {
+   "speed_at_the_beam": 0.644,
+   "speed_at_the_hold": 0.5672,
+   "slowest_around_the_grasp": 0.4101,
+   "median_speed_every_025_s_from_minus_1_to_1": [
+    1.0183,
+    0.8747,
+    0.7489,
+    0.6852,
+    0.6524,
+    0.5887,
+    0.5225,
+    0.6226,
+    0.7705
+   ],
+   "largest_acceleration_within_1_s": [
+    2.2999,
+    6.1642,
+    18.0276
+   ],
+   "largest_acceleration_within_01_s_of_the_grasp": [
+    2.1367,
+    6.0084,
+    13.5668
+   ],
+   "largest_difference_to_the_plan_within_1_s": [
+    0.0694,
+    0.2004,
+    0.5908
+   ]
+  },
+  "costs": {
+   "rear_approach": 0.0228,
+   "rear_grasp": 0.0986,
+   "rear_leaving": 0.4272,
+   "deep": 0.7226,
+   "back_approach": 0.3881
+  },
+  "crossing_behind": 0.7144,
+  "why_not": {
+   "table": 52,
+   "pushed": 0,
+   "empty": 46,
+   "drop": 0,
+   "outside": 28,
+   "time": 0,
+   "no beam": 1
+  }
+ },
+ "rules": {
+  "grasp": true,
+  "no_stop": true,
+  "planned": true,
+  "limits": true,
+  "jerk_at_the_grasp": true
+ },
+ "passed (1 is a unit test)": true
+}
