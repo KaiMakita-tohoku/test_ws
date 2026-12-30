@@ -1,6 +1,7 @@
 """Before a flow is trained (rules and limits: knowledge/tasks/ee_learning_design.md, 25). No physics.
 
-  python flow5.py      -> results/actor/flow/check.json; exit code 3: do not train"""
+  python flow5.py      -> results/actor/flow/check.json; exit code 3: do not train
+  python flow5.py after -> after_check.json: looked at because the check of the shapes failed; changes no verdict"""
 import copy
 import json
 import math
@@ -93,7 +94,7 @@ def old_policy_stays(o, k):
     return dict(ratio_before_the_update=first, old_changed_with_the_weights=kept, new_changed=now, entropy_against_samples=H)
 
 
-def shapes_it_can_have(o):
+def shapes_it_can_have(o, heads=('mixture', 'flow'), begin=None, steps=3000):
     """Maximum likelihood on motions made up here: half pass left, half right; grasp yaw bends with the via place (sine), speed with its square. Same steps for both. Log likelihood on new draws; then what each one draws."""
     n, dev = 4096, DEV
     k = torch.ones(n, dtype=torch.long, device=dev)
@@ -107,8 +108,10 @@ def shapes_it_can_have(o):
         x[:, A0], x[:, B0], x[:, C0], x[:, D0] = .5 * side + e(.08), u, .6 * torch.sin(3 * u) + e(.06), u * u - .5 + e(.06)
         return torch.zeros(n, dtype=torch.long, device=dev), x
     out = {}
-    for head in ('mixture', 'flow'):
+    for head in heads:
         a, g = A.SplitActor(o.shape[1], head=head).to(dev), seed(6)
+        if begin is not None:
+            begin(a, A0)
         opt = torch.optim.Adam(a.motion_parameters(), 1e-3)
         q = lambda i: o[torch.randint(len(o), (n,), device=dev, generator=i)]
 
@@ -116,7 +119,7 @@ def shapes_it_can_have(o):
             _, x = data(i)
             d = a.dist(q(i))
             return torch.logsumexp(torch.stack([a.head.log_prob(d, k, torch.full((n,), c, device=dev), x) for c in range(A.PARTS)]), 0)
-        for _ in range(3000):
+        for _ in range(steps):
             opt.zero_grad(), (-like(g).mean()).backward(), opt.step()
         with torch.no_grad():
             t = [float(like(seed(100 + i)).mean()) for i in range(10)]
@@ -145,7 +148,7 @@ def learns(o):
     return out
 
 
-def real_rounds():
+def real_rounds(heads=('mixture', 'flow'), fresh=False):
     """The training of 22 replayed (split5.check). Before each of its 49 updates an identity flow is put behind its mixture (the policy stays the same, so its motions and rewards are valid) and one update is done with and without it, on 3/4 of the starts, 4 times; gain read on the other 1/4 without clipping. KL measured again with 20 new sets of motions of the old policy."""
     n, k, rows, kls = S.T5.STARTS, A.allotted(S.T5.STARTS), [], []
     actor = A.SplitActor(load(0)['obs'].shape[1], seed=0).to(DEV)
@@ -159,7 +162,7 @@ def real_rounds():
             assert torch.equal(actor.draw(o, gen, k)[2], x), 'not the same training'
         state, row = gen.get_state(), {}
         scale = torch.stack([adv[k == h].std() for h in range(3)])[k]
-        for head in ('mixture', 'flow'):
+        for head in heads:
             G, I = [], []
             for f in range(4):
                 a = A.SplitActor(o.shape[1], head=head).to(DEV)
@@ -169,7 +172,7 @@ def real_rounds():
                 named = {id(p): m for m, p in a.named_parameters()}
                 at = {m: opt.state[p] for m, p in actor.named_parameters() if p in opt.state}
                 for p in P:
-                    if named[id(p)] in at:
+                    if named[id(p)] in at and not fresh:
                         q.state[p] = copy.deepcopy(at[named[id(p)]])
                 g = torch.Generator(device=DEV)
                 g.set_state(state)
@@ -200,11 +203,37 @@ def real_rounds():
         data = data[-(S.KEEP - 1):] + [(b['obs'], b['r'].view(n, A.GROUP))]
         A.update_choice(actor, optv, data, gen=gen)
     T = lambda h, q: torch.tensor([r[h][q] for r in rows])
+    if heads != ('mixture', 'flow'):
+        return dict(gain_on_other_starts={h: three(T(h, 'gain')) for h in heads}, largest_kl={h: T(h, 'kl').amax(0).tolist() for h in heads}, rounds_taken_back={h: int((T(h, 'shrunk') < 1).sum()) for h in heads})
     return dict(gain_on_other_starts={h: three(T(h, 'gain')) for h in ('mixture', 'flow')}, flow_minus_mixture=three(T('flow', 'gain') - T('mixture', 'gain')), gain_on_the_same_starts={h: three(T(h, 'inside')) for h in ('mixture', 'flow')}, largest_kl={h: T(h, 'kl').amax(0).tolist() for h in ('mixture', 'flow')}, steps={h: float(T(h, 'steps').mean()) for h in ('mixture', 'flow')}, rounds_taken_back={h: int((T(h, 'shrunk') < 1).sum()) for h in ('mixture', 'flow')},
                 kl_measured_again=kls, kl_spread=max(max(q['spread']) for q in kls), kl_plain_spread=max(max(q['plain_spread']) for q in kls), kl_against_the_plain_estimate=max(abs(p - m) - 3 * (s * s + t * t) ** .5 / 20 ** .5 for q in kls for p, m, s, t in zip(q['plain'], q['mean'], q['plain_spread'], q['spread'])))
 
 
+def after(o):
+    def sides(a, at):
+        with torch.no_grad():
+            a.head.mean.bias.view(A.PARTS, A.SIZE)[:, at] = torch.tensor([-.5, -.5, .5, .5], device=DEV)
+
+    def other(i):
+        def f(a, at):
+            with torch.no_grad():
+                a.head.mean.bias.copy_(.35 * torch.randn(a.head.mean.bias.shape, device=DEV, generator=seed(500 + i)))
+        return f
+    out = dict(components_begin_left_and_right=shapes_it_can_have(o, begin=sides))
+    print(json.dumps(out), flush=True)
+    out['other_random_places_of_the_components'] = []
+    for i in range(5):
+        out['other_random_places_of_the_components'].append(shapes_it_can_have(o, begin=other(i), steps=1000))
+        print(json.dumps(out['other_random_places_of_the_components'][-1]), flush=True)
+    out['one_update_all_with_a_new_Adam'] = {h: real_rounds((h,), fresh=True) for h in ('mixture', 'flow')}
+    print(json.dumps(out['one_update_all_with_a_new_Adam']), flush=True)
+    json.dump(out, open(OUT / 'after_check.json', 'w'), indent=1)
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['after']:
+        after(load(0)['obs'].repeat_interleave(A.GROUP, 0))
+        sys.exit(0)
     o = load(0)['obs'].repeat_interleave(A.GROUP, 0)
     k = A.allotted(len(o) // A.GROUP)
     r = {}
