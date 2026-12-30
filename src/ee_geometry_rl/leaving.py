@@ -376,5 +376,88 @@ def figure():
     fig.tight_layout(), fig.savefig(K.RESULTS / 'figures/leaving_coupling.png', dpi=110)
 
 
+def physics():
+    """16: the same 4,096 actions (policy g1 after 25, 512 starts it has not learned from) as one curve and cut at the grasp, both run. No training. -> results/leaving/physics.json, cache/cut_{one,cut}.pt"""
+    import os
+
+    import judge5
+
+    from . import train as L
+    pool, a = torch.load(K.OLD_CACHE / 'main_starts_1.pt', weights_only=False), E.policy('g1', '25')
+    s = L.tiled(T5.ready(pool[0]), K.STARTS)
+    seen, old = {}, judge5.judge
+
+    def judge(O, *r):                                                        # keeps the measured speed of the gripper as well
+        seen['v'] = O['v'][..., :3].detach().clone()
+        return old(O, *r)
+    judge5.judge = judge
+    world = T5.World(L.tiled({q: v.to(DEV) for q, v in pool[0].items()}, K.STARTS))
+    with torch.no_grad():
+        k, _, x = a.draw(T.observe(s), torch.Generator(device=DEV).manual_seed(16))
+        for name in ('one', 'cut'):
+            K.SPLINE = name
+            P = T.plans(s, k, x)
+            j = world.run(s | dict(region=P['exit']), P['R'], P['ticks'])
+            n, t = P['R'][0].shape[1], (P['tg'] * 100).round().long()
+            i = (t[:, None] + torch.arange(-100, 101, device=DEV)[None]).clamp(0, n - 1)
+            at = lambda y: y.gather(1, i[..., None].expand(-1, -1, y.shape[2]))
+            on = torch.arange(1, n + 1, device=DEV)[None] <= P['ticks'][:, None]
+            near = on & ((torch.arange(1, n + 1, device=DEV)[None] - t[:, None]).abs() <= 10)
+            J = M.groups(P['R'][3])[..., [0, 2]]                             # level, yaw
+            big = lambda m: torch.where(m[..., None], J, 0.).amax(1)
+            lim = M.limits(s['v_max'])
+            R = [((M.groups(y)[..., :3] / lim[:, o, :3][:, None]).amax(-1) * on).amax(1) for o, y in enumerate(P['R'][1:])]
+            # jerk just before and behind the knot itself (exact, from the samples 0.01 s on both sides)
+            b = P['R'][3][torch.arange(len(t), device=DEV), (t + 1).clamp_max(n - 1)] - P['R'][3][torch.arange(len(t), device=DEV), (t - 2).clamp_min(0)]
+            measured = seen['v'][:, :n]
+            acc = torch.cat((torch.zeros_like(measured[:, :1]), (measured[:, 1:] - measured[:, :-1]) / .01), 1)
+            acc = torch.nn.functional.avg_pool1d(acc.transpose(1, 2), 5, 1, 2).transpose(1, 2)      # mean of 0.05 s
+            torch.save(dict(fine=P['fine'], kind=k, j=j, geo=G.costs(P, s), speed=at(measured)[..., :2].norm(dim=-1), planned=at(P['R'][1])[..., :2].norm(dim=-1), jerk=at(P['R'][3]), acc=at(acc).norm(dim=-1), near=big(near), rest=big(on & ~near), jump=torch.stack((b[:, :3].norm(dim=-1), b[:, 3].abs()), 1), ratio=torch.stack(R, 1), seconds=P['ticks'] * .01, tg=P['tg'], side=M5.side_of(s), still=s['v0'][:, :2].norm(dim=1) < K.STILL), K.CACHE / f'cut_{name}.pt')
+            print('RUN', name, 'fine', r4(P['fine'].float().mean()), 'grasp', r4((P['fine'] & j['held_after'].bool()).float().mean()), flush=True)
+    sys.stdout.flush()
+    os._exit(0)
+
+
+def compare():
+    X = {q: torch.load(K.CACHE / f'cut_{q}.pt', map_location='cpu', weights_only=False) for q in ('one', 'cut')}
+    f = {q: v['fine'] for q, v in X.items()}
+    got = {q: f[q] & v['j']['held_after'].bool() for q, v in X.items()}
+    go = {q: got[q] & (v['j']['slowest'] >= .2) & (v['j']['turn'] <= 90) for q, v in X.items()}
+    draw = torch.randint(512, (4000, 512), generator=torch.Generator().manual_seed(0))
+
+    def ci(d):
+        m = d.float().view(512, 8).mean(1)
+        return [round(100 * float(v), 2) for v in (m.mean(), *m[draw].mean(1).quantile(torch.tensor([.025, .975])))]
+    sets = {'all': torch.ones(4096, dtype=torch.bool), **{h: X['one']['side'] == i for i, h in enumerate(SIDES)}, 'standing still at the start': X['one']['still'], **{f'{h} via': X['one']['kind'] == h for h in range(3)}}
+    out = dict(note=physics.__doc__, minus={h: ci(a['cut'].float() - a['one'].float()) for h, a in dict(could_be_planned=f, strict_grasp=got, grasp_and_no_stop=go).items()}, shares={n: dict(motions=int(m.sum()), **{q: dict(planned=r4(f[q][m].float().mean()), strict_grasp=r4(got[q][m].float().mean()), no_stop=r4(go[q][m].float().mean())) for q in X}) for n, m in sets.items() if m.any()})
+    out['of the 4,096: only one curve / only cut'] = {h: [int((a['one'] & ~a['cut']).sum()), int((~a['one'] & a['cut']).sum())] for h, a in dict(strict_grasp=got, no_stop=go).items()}
+    both, w = f['one'] & f['cut'], got['one'] & got['cut']
+    q5 = lambda v: [r4(z) for z in v.float().quantile(torch.tensor([.5, .95, 1.]))]
+    for q, v in X.items():
+        o = v['speed'][w]
+        out[q] = dict(jerk_of_the_whole_motion=dict(level=q5(v['j']['jerk'][both]), yaw=q5(v['j']['jerk_yaw'][both])), largest_jerk_within_01_s_of_the_grasp=dict(level=q5(v['near'][both][:, 0]), yaw_deg=q5(torch.rad2deg(v['near'][both][:, 1]))), largest_jerk_elsewhere=dict(level=q5(v['rest'][both][:, 0]), yaw_deg=q5(torch.rad2deg(v['rest'][both][:, 1]))), jump_of_the_jerk_at_the_grasp=dict(level=q5(v['jump'][both][:, 0]), yaw_deg=q5(torch.rad2deg(v['jump'][both][:, 1]))), largest_share_of_the_limits_speed_acceleration_jerk=[r4(z) for z in v['ratio'][f[q]].amax(0)],
+                      seconds=q5(v['seconds'][both]), measured=dict(speed_at_the_beam=r4(v['j']['v_beam'][w].mean()), speed_at_the_hold=r4(v['j']['v_hold'][w].mean()), slowest_around_the_grasp=r4(v['j']['slowest'][w].mean()), median_speed_every_025_s_from_minus_1_to_1=[r4(z) for z in o.median(0).values[::25]], largest_acceleration_within_1_s=q5(v['acc'][w].amax(1)), largest_acceleration_within_01_s_of_the_grasp=q5(v['acc'][w][:, 90:111].amax(1)), largest_difference_to_the_plan_within_1_s=q5((v['speed'] - v['planned'])[w].abs().amax(1))), costs={h: r4(v['geo'][h][both].mean()) for h in ('rear_approach', 'rear_grasp', 'rear_leaving', 'deep', 'back_approach')}, crossing_behind=r4(v['geo']['crossing'][both & (v['side'] == 2)].float().mean()),
+                      why_not={h: int((f[q] & (v['j']['why'] == i)).sum()) for i, h in enumerate(('', 'table', 'pushed', 'empty', 'drop', 'outside', 'time', 'no beam')) if i})
+    c, m = out['cut'], out['minus']
+    out['rules'] = dict(grasp=m['strict_grasp'][0] >= -3, no_stop=m['grasp_and_no_stop'][0] >= -3, planned=m['could_be_planned'][0] >= -.5, limits=max(c['largest_share_of_the_limits_speed_acceleration_jerk']) <= 1.01, jerk_at_the_grasp=c['largest_jerk_within_01_s_of_the_grasp']['level'][2] <= 20.2 and c['largest_jerk_within_01_s_of_the_grasp']['yaw_deg'][2] <= 727.2 and all(c['largest_jerk_within_01_s_of_the_grasp'][h][0] <= c['largest_jerk_elsewhere'][h][0] for h in ('level', 'yaw_deg')))
+    out['passed (1 is a unit test)'] = all(out['rules'].values())
+    write('physics', out)
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(1, 3, figsize=(17, 4.6))
+    t, col = torch.arange(-100, 101) * .01, dict(one='#6b7280', cut='#2a78d6')
+    for q, v in X.items():
+        lab = 'one curve (now)' if q == 'one' else 'cut at the grasp'
+        for z, y in ((ax[0], v['speed'][w]), (ax[1], v['jerk'][both][..., :3].norm(dim=-1)), (ax[2], torch.rad2deg(v['jerk'][both][..., 3].abs()))):
+            a = y.quantile(torch.tensor([.25, .5, .75, .95]), 0)
+            z.plot(t, a[1], color=col[q], lw=2, label=lab), z.fill_between(t, a[0], a[2], color=col[q], alpha=.18, lw=0)
+            if z is not ax[0]:
+                z.plot(t, a[3], color=col[q], lw=1, ls='--', label=f'{lab}, 95 %')
+    for z, h in zip(ax, ('Speed measured in the simulator [m/s]', 'Jerk of the plan, translation [m/s³] (limit 20)', 'Jerk of the plan, yaw [deg/s³] (limit 720)')):
+        z.axvline(0, color='#1baf7a', lw=1), z.set_title(h), z.set_xlabel('time from the planned grasp [s]'), z.set_ylim(0, None), z.legend(frameon=False, fontsize=8), z.spines[['top', 'right']].set_visible(False), z.grid(alpha=.25)
+    fig.tight_layout(), fig.savefig(K.RESULTS / 'figures/cut_physics.png', dpi=130)
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]]()

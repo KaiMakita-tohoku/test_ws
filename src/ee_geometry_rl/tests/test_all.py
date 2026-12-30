@@ -105,12 +105,12 @@ def starts(rows=512):
 
 
 def test_curves():
-    s, kept = starts(), (K.LEAVING, K.EXIT)
+    s, kept = starts(), (K.LEAVING, K.EXIT, K.SPLINE)
     n, g = len(s['top']), torch.Generator(device=DEV).manual_seed(0)
     s['v0'], s['a0'], s['p0'] = s['v0'].clone(), s['a0'].clone(), s['p0'].clone()
     s['v0'][:40], s['a0'][:40] = 0., 0.                                      # some stand still
-    for leaving, ex in (('relative', 'task'), ('free', 'task'), ('relative', 'free')):
-        K.LEAVING, K.EXIT = leaving, ex
+    for leaving, ex, spline in (('relative', 'task', 'one'), ('free', 'task', 'one'), ('relative', 'free', 'one'), ('free', 'task', 'cut'), ('free', 'free', 'cut')):
+        K.LEAVING, K.EXIT, K.SPLINE = leaving, ex, spline
         k, x = torch.randint(3, (n,), device=DEV, generator=g), .7 * torch.randn(n, M.SIZE, device=DEV, generator=g)
         for h in range(3):
             for st in (False, True):
@@ -126,6 +126,9 @@ def test_curves():
                     ok = m.ok
                     assert max(float((b[o] - f[o])[ok].abs().max()) for o in range(3)) < 1e-2, 'C2'
                 pg = m.P[:, a]
+                assert float(m.V[:, a, :2].norm(dim=1).min()) > .15, 'it does not stop at the grasp'
+                if spline == 'cut':
+                    assert float(m.A[:, a].abs().max()) == 0.
                 assert float((pg[:, :2] - q['obj'][:, :2]).norm(dim=1).max()) < .05, 'the knot of the grasp is at the object'
                 way = m.V[:, a, :2] / m.V[:, a, :2].norm(dim=1, keepdim=True)
                 assert float((way * T.unit(pg[:, 3])).sum(1).min()) > .9999, 'at the grasp travel = yaw'
@@ -145,12 +148,39 @@ def test_curves():
         far = (P['R'][0][..., :2] - s['obj'][:, None, :2]).norm(dim=-1)
         c = G.costs(P, s)
         assert all(torch.isfinite(v).all() for v in c.values())
-        print(leaving, ex, 'kept within the limits', round(float(f.float().mean()), 3), 'seconds', round(float(P['ticks'][f].float().mean()) / 100, 2), 'back m', round(float(c['back'][f].median()), 3))
+        print(leaving, ex, spline, 'kept within the limits', round(float(f.float().mean()), 3), 'seconds', round(float(P['ticks'][f].float().mean()) / 100, 2), 'back m', round(float(c['back'][f].median()), 3))
         if ex == 'free':
             d, _ = G.board(P['exit'][:, None], s)
             assert float(d[:, 0].min()) > K.OUT - 1e-3
             assert (T.observe(s)[:, 13:16] == 0).all()
-    K.LEAVING, K.EXIT = kept
+    K.LEAVING, K.EXIT, K.SPLINE = kept
+
+
+def test_cut():
+    """With the curve cut at the grasp only the leaving moves when only its numbers change, for moving and for still starts, with 0, 1, 2 via states."""
+    s, kept, g = starts(), K.SPLINE, torch.Generator(device=DEV).manual_seed(3)
+    s['v0'], s['a0'] = s['v0'].clone(), s['a0'].clone()
+    s['v0'][:200], s['a0'][:200] = 0., 0.
+    n, still = len(s['top']), s['v0'][:, :2].norm(dim=-1) < K.STILL
+    leave = [*range(2 * M.VIA, T.G0), *range(T.E0, M.SIZE)]
+    x = .6 * torch.randn(n, M.SIZE, device=DEV, generator=g)
+    y = x.clone()
+    y[:, leave] = (.6 * torch.randn(n, M.SIZE, device=DEV, generator=g))[:, leave]
+    for K.SPLINE in ('one', 'cut'):
+        for h in range(3):
+            k = torch.full((n,), h, device=DEV)
+            P, Q = T.plans(s, k, x), T.plans(s, k, y)
+            for name, m in (('moving', ~still), ('still', still)):
+                f = P['fine'] & Q['fine'] & m
+                T_ = min(P['R'][0].shape[1], Q['R'][0].shape[1])
+                on = torch.arange(1, T_ + 1, device=DEV)[None] * K.DT <= P['tg'][:, None] + 1e-6
+                d = [float((((a[:, :T_] - b[:, :T_]) * on[..., None])[f]).abs().max()) for a, b in zip(P['R'][:3], Q['R'][:3])]
+                assert float((P['tg'] - Q['tg'])[f].abs().max()) < 1e-5 or K.SPLINE == 'one'
+                assert int(f.sum()) > 30
+                if K.SPLINE == 'cut':
+                    assert max(d) < 1e-4, (h, name, d)
+                print(K.SPLINE, h, 'via', name, int(f.sum()), 'largest change before the grasp: place, speed, acceleration', [round(v, 6) for v in d])
+    K.SPLINE = kept
 
 
 def test_numbers():

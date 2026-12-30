@@ -81,13 +81,21 @@ def knots(kind, x, p, v, s):
     return torch.stack(P, 1), torch.stack(V, 1), torch.stack(S, 1), ex
 
 
+def build(P, V, a0, L, S, g):
+    """Curve through the knots; g: knot of the grasp."""
+    if K.SPLINE == 'one':
+        return M.build(P, V, a0, L, S)
+    u, w = M.build(P[:, :g + 1], V[:, :g + 1], a0, L, S[:, :g]), M.build(P[:, g:], V[:, g:], torch.zeros_like(a0), L, S[:, g:])
+    return M.Motion(P, V, torch.cat((u.A, w.A[:, 1:]), 1), torch.cat((u.T, w.T), 1), L)
+
+
 def curve(kind, x, s, still):
     """x: numbers of to_plan, starts s, all moving or all standing still. -> Motion, number of the knot of the grasp, exit."""
     pad = lambda q: torch.nn.functional.pad(q, (0, 1))
     p0, v0, a0 = pad(s['p0']), pad(s['v0']), pad(s['a0'])
     if not still:                                                            # the state as it is
         P, V, S, ex = knots(kind, x, p0, v0, s)
-        return M.build(P, V, a0, M.limits(s['v_max']), S), kind + 1, ex
+        return build(P, V, a0, M.limits(s['v_max']), S, kind + 1), kind + 1, ex
     f, sp, L, best = unit(p0[:, 3]), v0[:, :2].norm(dim=-1), M.limits(s['v_max']), None
     for T in (.3, .45, .6):                                                  # shortest that keeps the limits, to 0.25 m/s straight ahead
         q, w, t = p0.clone(), torch.zeros_like(p0), torch.full_like(sp, T)
@@ -97,7 +105,7 @@ def curve(kind, x, s, still):
         r = M.ratio(M.quintic(p0, v0, a0, q, w, 0 * w, t), t, L).amax(-1)
         best = (q, w, r) if best is None else tuple(torch.where(((best[2] > .95) & (r < best[2])).view(-1, *([1] * (b.dim() - 1))), n, b) for n, b in zip((q, w, r), best))
     P, V, S, ex = knots(kind, x, best[0], best[1], s)
-    return M.build(torch.cat((p0[:, None], P), 1), torch.cat((v0[:, None], V), 1), a0, L, torch.cat((torch.ones_like(S[:, :1]), S), 1)), kind + 2, ex
+    return build(torch.cat((p0[:, None], P), 1), torch.cat((v0[:, None], V), 1), a0, L, torch.cat((torch.ones_like(S[:, :1]), S), 1), kind + 2), kind + 2, ex
 
 
 def plans(s, kind, x):

@@ -11,6 +11,7 @@ GRASP = 90.                                                                  # d
 STILL = .05                                                                  # m/s: slower starts get a short piece straight ahead
 LEAVING = 'free'                                                             # relative: yaw behind the grasp as at the via states.  free: from the yaw of the grasp, as in motion.py
 EXIT = 'task'                                                                # task: the disc given by the task.  free: direction chosen by the policy
+SPLINE = 'one'                                                               # one: accelerations at the knots from the whole curve (jerk continuous).  cut: acceleration 0 at the grasp, approach and leaving are curves of their own that share the state of the grasp (C2; the jerk may jump there)
 OUT = .5                                                                     # m outside of the board, where a free exit is passed
 
 # geometry.py
