@@ -27,6 +27,7 @@
 | `flow5.py` | 混合ガウスを基底とする条件付きFlow（`actor5.py` の `Flow`）の学習前の検証。学習後の分析（`apart`：相関と幅の寄与、`reaches`：全身の報酬が学習に届くか、`times`、`summary`）。学習は `SPLIT_RUN=flow bash split5.sh LOGDIR` |
 | `split5.py` `split5.sh` | 経由点の数ごとに学習データを確保する学習（49回の更新）と、軌道・選択を分けた評価。`check`：更新の方法を物理なしで比べる（保存した行動と報酬から学習を再現） |
 | `reward5.py` | 全身の報酬の入れ方の比較。保存済みの軌道だけを使い、学習・物理・新しい探索なし（設計書27・28章） |
+| `retreat5.py` | EEの後退（向きに対して後ろへ動くこと）の量と、禁止した場合の影響。保存済みの軌道だけ（設計書30・31章） |
 | `film5.py` | 動画。`ee` はPhysX、`whole` は運動学の再生（制御・動力学なし） |
 
 S1b64・S3a64（`candidates.py old64`）は実装のみで未実行。IsaacSimを使う `phys`・`ee`・`grasp` は、他のGPU計算と同時に動かさない。
