@@ -248,6 +248,94 @@ def judge(u):
     sys.exit(3 if why else 0)
 
 
+def worth_of_choosing(L, last=10):
+    """From the saved motions of the last rounds: how much more reward could a choice made per start bring? Two halves of the motions of one start estimate the same true difference between two kinds with independent errors, so their product shows the true spread of it over the starts without the noise. Upper estimate for a normal spread."""
+    rows = []
+    for l in L[-last:]:
+        d = torch.load(HERE / f"cache/split_batch_{l['update']}.pt", weights_only=False)
+        rows.append(d['r'].view(-1, A.GROUP))
+    R = torch.cat(rows)
+    a, b, c = R.split(A.ALLOT, 1)
+    out = {}
+    for q, v in (('one via - none', b), ('two vias - none', c)):
+        x, y = v[:, 0] - a[:, 0], v[:, 1] - a[:, 1]
+        mean = float(v.mean() - a.mean())
+        true = max(float(((x - x.mean()) * (y - y.mean())).mean()), 0.) ** .5
+        z = mean / max(true, 1e-9)
+        gain = true * math.exp(-z * z / 2) / math.sqrt(2 * math.pi) + mean * .5 * (1 + math.erf(z / math.sqrt(2)))
+        out[q] = dict(mean_difference=round(mean, 4), true_spread_over_the_starts=round(true, 4), spread_of_one_pair=round(float(x.std()), 4), starts_where_it_is_better=round(.5 * (1 + math.erf(z / math.sqrt(2))), 3), gain_of_a_perfect_choice_between_the_two=round(gain, 4))
+    f = lambda k: round(sum(k(l) for l in L[-last:]) / last, 4)
+    out['chosen - always none'] = f(lambda l: l['choice']['reward_of_the_chosen_kind'] - l['choice']['reward_of_each_kind_for_all'][0])
+    out['rounds'], out['starts'] = last, len(R)
+    return out
+
+
+def summary():
+    """The evaluations side by side: motions of each kind new / before, the choice, E2, one figure."""
+    L, M = ([json.loads(l) for l in open(HERE / f'results/actor/{q}/log.jsonl')] for q in ('split', 'main'))
+    M = M[:len(L)]
+    names = [f'K{u}_{q}' for u in END for q in SETS if q != 'draw'] + ['M25_mode', 'M25_E1', 'M49_mode', 'M49_E1', 'O49_split', 'O49_k1', 'O49_k2']
+    T = {q: table(q) for q in names}
+    O, sd = {q: v[1] for q, v in T.items()}, M5.side_of(torch.load(HERE / 'cache/cand_K49_mode.pt', weights_only=False)['scene'])
+    masks = dict(all=sd >= 0, **{q: sd == i for i, q in enumerate(SIDES)})
+    d = lambda a, b: {q: {k: V.ci((O[a][k] - O[b][k])[m]) for k in KEYS} for q, m in masks.items()}
+    # the three representatives of each start: taken by E2 (as online), and by the search itself (nobody can)
+    three = {}
+    for q, v in dict(new=('K49_k0', 'K49_k1', 'K49_k2'), before=('M49_mode', 'O49_k1', 'O49_k2')).items():
+        z = [torch.load(HERE / f'cache/cand_{n}.pt', weights_only=False) for n in v]
+        i, G = torch.stack([torch.where(c['some'], c['p_whole'], -1.) for c in z]).argmax(0), {k: torch.stack([O[n][k] for n in v]) for k in KEYS}
+        three[q] = {s: dict(taken_by_E2={k: V.ci(G[k][i, torch.arange(len(i))][m]) for k in KEYS}, best_known_only_after_the_search={k: V.ci(G[k].amax(0)[m]) for k in KEYS}, kinds_taken_by_E2=torch.bincount(i[m], minlength=3).tolist(), taken_by_E2_minus_own_choice={k: V.ci((G[k][i, torch.arange(len(i))] - O['K49_mode' if q == 'new' else 'M49_mode'][k])[m]) for k in KEYS}) for s, m in masks.items()}
+    # the own choice is one of the three representatives, so the same motion went twice through physics and search: how often do they disagree?
+    twice = {}
+    for u in END:
+        k = torch.load(HERE / f'cache/cand_K{u}_mode.pt', weights_only=False)['kind']
+        twice[u] = {q: int((O[f'K{u}_mode'][q] != torch.stack([O[f'K{u}_k{h}'][q] for h in range(3)])[k, torch.arange(len(k))]).sum()) for q in KEYS}
+    # starts where none of the three representatives has a whole-body motion: is one known among the 8 best of 4,096 random ones (stage 1)?
+    import stage1 as S1
+    pool = S1.outcome('T_N1', torch.load(HERE / 'cache/cand_T_N1.pt', weights_only=False)['some'])[0]['whole'].amax(0) > 0
+    none = torch.stack([O[f'K49_k{h}']['whole'] for h in range(3)]).amax(0) == 0
+    run = lambda h: round(sum(l['motions'] * l['kinds'][h] for l in M))
+    out = dict(note='128 development starts, one motion per start, 1 seed, shares with 95 %. whole: kinematic and geometric search, "not found" is not "impossible". before: main5.py after the same number of motions of the same starts. O49: that policy made to use the kind',
+               shares={q: {k: v[0][k] for k in KEYS} for q, v in T.items()}, by_side={q: {s: {k: round(float(v[1][k][m].mean()), 3) for k in KEYS} for s, m in masks.items()} for q, v in T.items()},
+               paired={f'{a} - {b}': d(a, b) for a, b in (('K49_mode', 'M49_mode'), ('K49_E1', 'M49_E1'), ('K49_split', 'O49_split'), ('K49_k0', 'M49_mode'), ('K49_k1', 'O49_k1'), ('K49_k2', 'O49_k2'), ('K49_mode', 'K49_k0'), ('K49_k0', 'K25_k0'), ('K49_k1', 'K25_k1'), ('K49_k2', 'K25_k2'))},
+               three_representatives=three, same_motion_twice_disagrees_of_128=twice, none_of_the_three={q: dict(starts=int((none & m).sum()), known_among_the_8_best_of_4096_random=int((none & m & pool).sum())) for q, m in masks.items()}, E2={q: v[0].get('E2_wrong_promises_at_05') for q, v in T.items()}, E2_said_found={q: (v[0]['E2_against_the_search']['said'], v[0]['E2_against_the_search']['found']) for q, v in T.items()},
+               motions_learned_from=dict(new=[sum(l['motions'] for l in L) * a // A.GROUP for a in A.ALLOT], before=[run(h) for h in range(3)]),
+               steps_per_update=dict(new=round(sum(l['update_']['steps'] for l in L) / len(L), 1), before=round(sum(l['update_']['steps'] for l in M) / len(M), 1)), kl_per_update_of_the_kinds=[round(sum(l['update_']['kl'][h] for l in L) / len(L), 4) for h in range(3)],
+               choice=worth_of_choosing(L), time=dict(training_minutes=round(sum(l['seconds_plans'] + l['seconds_physics'] + l['seconds_rest'] for l in L) / 60, 1), before_minutes=round(sum(l['seconds_plans'] + l['seconds_physics'] + l['seconds_rest'] for l in M) / 60, 1)))
+    json.dump(out, open(OUT / 'summary.json', 'w'), indent=1)
+    print(json.dumps({k: out[k] for k in ('motions_learned_from', 'steps_per_update', 'kl_per_update_of_the_kinds', 'choice', 'time', 'E2', 'E2_said_found')}))
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    C3, N = ('#2a78d6', '#1baf7a', '#eb6834'), '#6b7280'
+    fig, ax = plt.subplots(2, 3, figsize=(16, 8.6))
+    n, lab = [l['motions'] * (i + 1) / 1000 for i, l in enumerate(L)], ('no via', '1 via', '2 vias')
+    for z, k, t in ((ax[0, 0], 'reward', 'Training: mean reward per motion'), (ax[0, 1], 'grasp_no_stop', 'Training: grasp, gripper does not stop'), (ax[0, 2], 'whole_probability', 'Training: whole body exists (E2, predicted)')):
+        for h in range(3):
+            z.plot(n, [l['by_kind'][str(h)][k] for l in L], color=C3[h], lw=2, label=lab[h])
+        z.plot(n, [l[k] for l in M], color=N, lw=1.5, ls='--', label='before: all motions, joint update')
+        z.set_title(t), z.set_xlabel('motions learned from [thousand]'), z.set_ylim(0, None), z.legend(frameon=False, fontsize=8, loc='lower right')
+    ax[0, 2].set_ylim(0, .6), ax[0, 2].legend(frameon=False, fontsize=8, loc='upper left')
+
+    def bars(z, groups, series, k, m, title):
+        w = .8 / len(series)
+        for j, (l_, c_, v) in enumerate(series):
+            y = [V.ci(O[q][k][m]) for q in v]
+            x = [i + (j - (len(series) - 1) / 2) * w for i in range(len(v))]
+            z.bar(x, [a[0] for a in y], w * .92, color=c_, label=l_), z.errorbar(x, [a[0] for a in y], [a[1] for a in y], fmt='none', ecolor='#374151', elinewidth=1)
+            for i, a in zip(x, y):
+                z.text(i, .015, f'{100 * a[0]:.0f}', ha='center', fontsize=8, color='white')
+        z.set_xticks(range(len(groups)), groups, fontsize=8), z.set_title(title), z.set_ylim(0, 1.02), z.legend(frameon=False, fontsize=8, loc='upper right')
+    rows = (('before', N, ('M49_mode', 'O49_k1', 'O49_k2', 'M49_mode', 'M49_E1', 'O49_split')), ('motions allotted to every kind', C3[0], ('K49_k0', 'K49_k1', 'K49_k2', 'K49_mode', 'K49_E1', 'K49_split')))
+    g = ('no via', '1 via', '2 vias', 'own\nchoice', '8 drawn\n+ E1', '3/3/2\n+ E1')
+    bars(ax[1, 0], g, rows, 'whole', masks['all'], 'After 200,704: whole body found, 128 starts [%]')
+    bars(ax[1, 1], g, rows, 'good', masks['all'], 'Grasp + no stop + whole body, 128 starts [%]')
+    bars(ax[1, 2], g, rows, 'whole', masks['behind'], 'Whole body found, 29 starts behind [%]')
+    for z in ax.flat:
+        z.spines[['top', 'right']].set_visible(False), z.grid(alpha=.25, axis='y'), z.set_axisbelow(True)
+    fig.tight_layout(), fig.savefig(HERE / 'figures/actor_split.png', dpi=130)
+
+
 if __name__ == '__main__':
     w = sys.argv[1]
     if w == 'old':
