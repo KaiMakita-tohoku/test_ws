@@ -29,6 +29,7 @@
 | 第19段階（S3aの離脱計画の長さ・学習信号の訂正、部分修正は保留） | `tasks/ee_stage19_plan.md` `tasks/ee_stage18_plan.md` |
 | Pitchを含む一体の軌道（接近・把持・離脱、src/ee_motion）：検証結果 | `tasks/ee_motion_plan.md` `tasks/ee_reachability.md` |
 | 一体の軌道の学習方式（軌道単位のPPO、候補のActorと評価器） | `tasks/ee_learning_design.md` `tasks/ee_motion_plan.md` |
+| EE軌道生成の簡素化（幾何条件と強化学習だけ、src/ee_geometry_rl） | `tasks/ee_geometry_rl.md` `tasks/ee_learning_design.md` |
 | Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
 | A-I・B-IのCUDA Graph実行 | `implementation/performance.md` `evidence/performance.md` |
