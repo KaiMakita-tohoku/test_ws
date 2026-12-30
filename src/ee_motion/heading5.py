@@ -180,7 +180,7 @@ class Follows:
         return p, v, a, j
 
     def finer(self, step=.001, part=64):
-        """[N, 5]: between the times of the check: speed backwards, rate, acceleration, jerk over their limits, jump of place / speed / acceleration at the end."""
+        """[N, 11]: between the times of the check: speed backwards; yaw: rate, acceleration, jerk over their limits, jump of place / speed / acceleration at the end; level and vertical (speed, acceleration, jerk) over their limits: P2 has another curve."""
         out = []
         for i in torch.arange(len(self.te), device=self.te.device).split(part):
             y = self.pick(i)
@@ -189,7 +189,7 @@ class Follows:
             f = -(v[..., 0] * torch.cos(p[..., 3]) + v[..., 1] * torch.sin(p[..., 3]))
             f = f if self.before is None else torch.where(t <= (y.g + self.before)[:, None], f, 0.)
             b, c = y.sample(y.te[:, None] - 1e-5), y.sample(y.te[:, None] + 1e-4)
-            out.append(torch.stack((f.clamp_min(0).amax(1), v[..., 3].abs().amax(1) / M.V_LIM[2], a[..., 3].abs().amax(1) / M.A_LIM[2], j[..., 3].abs().amax(1) / M.J_LIM[2], torch.stack([(x - q)[..., 3].abs().amax(1) for x, q in zip(b[:3], c[:3])]).amax(0)), 1))
+            out.append(torch.stack((f.clamp_min(0).amax(1), v[..., 3].abs().amax(1) / M.V_LIM[2], a[..., 3].abs().amax(1) / M.A_LIM[2], j[..., 3].abs().amax(1) / M.J_LIM[2], torch.stack([(x - q)[..., 3].abs().amax(1) for x, q in zip(b[:3], c[:3])]).amax(0), *[M.groups(x)[..., k].amax(1) / y.L[:, o, k] for k in (0, 1) for o, x in enumerate((v, a, j))]), 1))
         return torch.cat(out)
 
     def pick(self, i):
@@ -265,13 +265,14 @@ def write(name, lanes, kinds, X, s, **extra):
             t = .01 * torch.arange(1, T + 1, device=C.DEV)[None].expand(len(i), T)
             fine, m0 = y.finer(), C.plan(z, kind, X[i].to(C.DEV), False)
             good = y.ok & (fine[:, 0] <= 2e-3) & (fine[:, 1:4].amax(1) <= 1.002) & (fine[:, 4] <= 2e-3)
+            strict = good & (fine[:, 0] <= 1e-3) & (fine[:, 1:4].amax(1) <= 1.001) & (fine[:, 5:].amax(1) <= 1.001)      # the tolerances of the rule
             base = torch.stack((C.over(m0, z, m0.t[:, kind + 2]), m0.t[:, kind + 2]), 1).cpu()
             for a, k in enumerate(i.tolist()):
                 got.setdefault('rows', []).append(k)
-            got.setdefault('part', []).append(([q.cpu() for q in y.sample(t)], (y.te * 100).round().long().cpu(), y.t[:, kind + 2].cpu(), good.cpu(), y.back.cpu(), y.rates.cpu(), torch.stack(y.jerk2()[:2], 1).cpu(), fine.cpu(), y.ok.cpu(), base))
+            got.setdefault('part', []).append(([q.cpu() for q in y.sample(t)], (y.te * 100).round().long().cpu(), y.t[:, kind + 2].cpu(), good.cpu(), y.back.cpu(), y.rates.cpu(), torch.stack(y.jerk2()[:2], 1).cpu(), fine.cpu(), y.ok.cpu(), base, strict.cpu()))
     L, at = max(p[0][0].shape[1] for p in got['part']), torch.tensor(got['rows'])
     F = {q: torch.zeros(len(X), L, 5) for q in ('pref', 'vref', 'aref', 'jref')}
-    a, small = 0, {q: [] for q in ('ticks', 't_grasp', 'valid', 'back', 'rates', 'jerks', 'finer', 'valid_every_001_s', 'time_of_P0')}
+    a, small = 0, {q: [] for q in ('ticks', 't_grasp', 'valid', 'back', 'rates', 'jerks', 'finer', 'valid_every_001_s', 'time_of_P0', 'strict')}
     for P, *rest in got['part']:
         i = at[a:a + len(P[0])]
         a += len(i)
@@ -283,7 +284,7 @@ def write(name, lanes, kinds, X, s, **extra):
     back = at.argsort()
     small = {q: torch.cat(v)[back] for q, v in small.items()}
     torch.save(dict(name=name, motion=F, scene={k: v[(lanes % n).to(v.device)].cpu() for k, v in s.items() if torch.is_tensor(v) and v.dim() and len(v) == n}, kind=kinds, action=X, starts=n, some=small['valid'], **small, **extra), f)
-    print('MADE', name, 'possible', round(float(small['valid'].float().mean()), 4), 'out by the finer check', int((small['valid_every_001_s'] & ~small['valid']).sum()), 'largest of the valid ones every 0.001 s: backwards, rate, acceleration, jerk, jump', [round(float(v), 5) for v in small['finer'][small['valid']].amax(0)], {k: v for k, v in extra.items() if k == 'summary'}, flush=True)
+    print('MADE', name, 'possible', round(float(small['valid'].float().mean()), 4), 'out by the finer check', int((small['valid_every_001_s'] & ~small['valid']).sum()), 'largest of the valid ones every 0.001 s: backwards, rate, acceleration, jerk, jump, level x 3, vertical x 3', [round(float(v), 5) for v in small['finer'][small['valid']].amax(0)], {k: v for k, v in extra.items() if k == 'summary'}, flush=True)
 
 
 def make(names, limit=None):
@@ -333,13 +334,13 @@ def make(names, limit=None):
         write(name, torch.arange(8 * n), R['kind'][lanes], X[lanes], s, summary=dict(out, starts_without_one=(~some).nonzero()[:, 0].tolist()), chosen=some)
 
 
-def outcomes(name):
-    """[8, 128] of every measure; a motion that is not possible in the representation counts as a failure."""
+def outcomes(name, strict=False):
+    """[8, 128] of every measure; a motion that is not possible in the representation counts as a failure. strict: 0.001 m/s and 0.1 % every 0.001 s, the tolerance of the rule; else 0.002 m/s and 0.2 %."""
     import evaluate5 as E
     from pose import HERE
     F, c, _ = E.figures(name)
     j = torch.load(HERE / f'cache/phys_{name}.pt', weights_only=False)['judged']
-    valid = c['valid'].view(8, 128) if 'valid' in c else torch.ones(8, 128, dtype=torch.bool)
+    valid = c['strict' if strict else 'valid'].view(8, 128) if 'valid' in c else torch.ones(8, 128, dtype=torch.bool)
     valid = valid & (c['chosen'] if 'chosen' in c else c['some'] if name == 'T_N1' else torch.ones(128, dtype=torch.bool))[None]
     by = lambda x: x.view(8, 128)
     flow, held, whole = by((j['slowest'] >= .2) & (j['turn'] <= 90)), by(j['held_after'] > 0), F['whole'] > 0
@@ -375,8 +376,20 @@ def report():
             x = out['minus_P0'][q]
             near = lambda d: d[0] >= -5 and d[0] - d[1] >= -10
             y0, y1 = R['T_N1'][1]['jerk_yaw'][R['T_N1'][2]].median(), n['jerk_yaw'][valid].median()
-            r = dict(never_backwards_and_limits=float(n['back_speed'][valid].max()) <= 2e-3 and float(n['largest_yaw_rate_deg'][valid].max()) <= 90.1, oracle=near(x['all']['oracle']['good']), mean=near(x['all']['mean']['whole']) and near(x['all']['mean']['good']), behind=x['behind']['oracle']['good'][0] >= -10, yaw=float(y1) <= float(y0))
+            r = dict(never_backwards_and_limits=float(n['back_speed'][valid].max()) <= 1.05e-3 and float(n['largest_yaw_rate_deg'][valid].max()) <= 90.1, oracle=near(x['all']['oracle']['good']), mean=near(x['all']['mean']['whole']) and near(x['all']['mean']['good']), behind=x['behind']['oracle']['good'][0] >= -10, yaw=float(y1) <= float(y0))
             out['rules'][q] = r | dict(holds=all(r.values()))
+    # how many DIFFERENT motions there are; shares of all 8 places against shares of the different motions that exist; the tolerance of the rule
+    out['fair'] = {}
+    for q, (o, n, valid, c) in R.items():
+        k = (c['kind'] if 'kind' in c else c['quick']['kind']).view(8, 128)
+        x, new = c['action'].view(8, 128, -1), torch.ones(8, 128, dtype=torch.bool)
+        for a in range(1, 8):
+            new[a] = ~((x[:a] - x[a][None]).abs().amax(-1) < 1e-6).logical_and(k[:a] == k[a][None]).any(0)
+        real = new & valid
+        z, zv = outcomes(q, True)[::2]
+        out['fair'][q] = dict(different_motions_that_exist_per_start=dict(mean=round(float(real.sum(0).float().mean()), 2), least=int(real.sum(0).min()), starts_with_all_8=int((real.sum(0) == 8).sum()), starts_with_none=int((real.sum(0) == 0).sum())), copies=int((~new).sum()), not_possible=int((new & ~valid).sum()),
+                              of_all_8_places={h: round(100 * float(v.mean()), 2) for h, v in o.items()}, of_the_different_ones_that_exist={h: round(100 * float(v[real].mean()), 2) for h, v in o.items()}, of_these_behind={h: round(100 * float(v[real & masks['behind'][None]].mean()), 2) for h, v in o.items()},
+                              tolerance_of_the_rule=dict(left=int(zv.sum()), of=int(valid.sum()), mean={h: round(100 * float(v.mean()), 2) for h, v in z.items()}, oracle={h: round(100 * float(v.amax(0).mean()), 2) for h, v in z.items()}))
     # the same places, only another yaw: motion by motion
     for q in ('H1a', 'H1g'):
         if q in R:
@@ -392,6 +405,8 @@ def report():
     for q, s in out['minus_P0'].items():
         for a in ('all', 'behind'):
             print(q, '- P0', a, s[a])
+    for q, s in out['fair'].items():
+        print('FAIR', q, s)
     print(json.dumps(out['H1a_pairs'])), print(out['rules'])
 
 
@@ -443,6 +458,112 @@ def trial():
     sys.exit(3 if bad else 0)
 
 
+def possible(m, te, kind, i, K=KNOTS, step=DT, margin=MARGIN, rate=True, bend=True, start=True, grasp=True):
+    """Linear programme for ONE motion: is there a spline of K coefficients that keeps everything at the times `step`? No iteration to converge: True / False (None: the solver gave up). Parts can be left out: limit of the rate, of acceleration and jerk (bend), what is asked at the start / at the grasp."""
+    import numpy as np
+    from scipy.optimize import linprog
+    T, g = float(te[i]), float(m.t[i, kind + 2])
+    q = m.pick(torch.tensor([i], device=te.device))
+    t = torch.arange(0, T + 1e-9, step, device=te.device)[None].clamp_max(T)
+    lo, hi, s, yg = tube(q, te[i:i + 1], kind, t, margin)
+    u, dt = (t[0].double() / T).cpu(), torch.float64
+    B, rows, up = [basis(u, k, K).numpy() / T ** k for k in range(4)], [], []
+    lo, hi = lo[0].double().cpu().numpy(), hi[0].double().cpu().numpy()
+    w = lo > -1e8
+    if (lo > hi)[w].any():
+        return False
+    rows += [B[0][w], -B[0][w]]
+    up += [hi[w], -lo[w]]
+    for k, l, use in ((1, M.V_LIM[2], rate), (2, M.A_LIM[2], bend), (3, M.J_LIM[2], bend)):
+        if use:
+            rows += [B[k], -B[k]]
+            up += [np.full(len(u), l)] * 2
+    at = lambda x, k: basis(torch.tensor([x / T], dtype=dt).clamp(0, 1), k, K).numpy()[0] / T ** k
+    eq = ([(at(0., k), float(v)) for k, v in enumerate(s)] if start else []) + ([(at(g, 0), float(yg)), (at(g, 1), 0.)] if grasp else []) + [(at(T, 1), 0.), (at(T, 2), 0.)]
+    r = linprog(np.zeros(K), A_ub=np.concatenate(rows), b_ub=np.concatenate(up), A_eq=np.stack([a for a, _ in eq]), b_eq=np.array([b for _, b in eq]), bounds=(None, None), method='highs')
+    return {0: True, 2: False}.get(r.status)
+
+
+def tube(m, te, kind, t, margin):
+    """Bounds of the yaw at the times t: direction of travel +- (90 deg - margin), and what is asked at the start and at the grasp."""
+    p, v, a, _ = m.sample(t)
+    f = (.01 * torch.arange(int(math.ceil(float(te.max()) * 100)) + 1, device=te.device)[None].expand(len(te), -1)).minimum(te[:, None])
+    chi, sure = travel(m.sample(f)[1][..., :2])
+    p0, v0, a0, _ = m.sample(torch.zeros_like(te)[:, None])
+    chi = chi + (2 * math.pi * ((p0[:, 0, 3] - chi[:, 0]) / (2 * math.pi)).round())[:, None]
+    j = (t * 100).round().long().clamp(0, chi.shape[1] - 1)
+    c, ok = chi.gather(1, j), sure.gather(1, j) & (t > 0) & (t < te[:, None] - 1e-6)
+    ig = (m.t[:, kind + 2] * 100).round().long().clamp(0, chi.shape[1] - 1)
+    at, need = chi.gather(1, ig[:, None])[:, 0], m.P[:, kind + 2, 3]
+    w = (90 - margin) * D
+    return torch.where(ok, c - w, -1e9), torch.where(ok, c + w, 1e9), (p0[0, 0, 3], v0[0, 0, 3], a0[0, 0, 3]), need + 2 * math.pi * ((at - need) / (2 * math.pi)).round()
+
+
+def proven(m, te, kind, i):
+    """Proof that NO yaw exists, whatever its form: with 90 deg/s at most, a yaw that starts and grasps as asked cannot stay within 90 deg of the direction of travel (checked every 0.01 s; margin 0). False: not proven."""
+    q = m.pick(torch.tensor([i], device=te.device))
+    t = torch.arange(0, float(te[i]) + 1e-9, .01, device=te.device)[None]
+    lo, hi, s, yg = tube(q, te[i:i + 1], kind, t, 0.)
+    lo, hi, k = lo[0].tolist(), hi[0].tolist(), round(float(m.t[i, kind + 2]) * 100)
+    a = b = float(s[0])
+    for n in range(1, len(lo)):
+        a, b = max(a - M.V_LIM[2] * .01, lo[n]), min(b + M.V_LIM[2] * .01, hi[n])
+        if n == k:
+            a, b = max(a, float(yg) - .02), min(b, float(yg) + .02)          # the grasp lies between two times
+        if a > b + 1e-6:
+            return True
+    return False
+
+
+def why(per_kind=80):
+    """Why does P1 find no yaw? Random actions (as T_N1) and motions of T_N1, those within the limits of motion.py. CPU."""
+    import json
+    from collections import Counter
+
+    import candidates as C
+    import stage1 as S1
+    from pose import HERE
+    if not torch.cuda.is_available():
+        C.DEV, load = 'cpu', torch.load
+        torch.load = lambda *a, **k: load(*a, **{**k, 'map_location': 'cpu'})
+    s, c = C.starts('starts_T'), torch.load(HERE / 'cache/cand_T_N1.pt', map_location='cpu', weights_only=False)
+    g, out = torch.Generator(device='cpu').manual_seed(S1.ACTIONS + 1), dict(note=why.__doc__)
+    for where in ('random', 'T_N1'):
+        for kind in (0, 1, 2):
+            if where == 'random':
+                i = torch.randint(128, (per_kind,), generator=g)
+                x = 2 * torch.rand(per_kind, M.SIZE, generator=g) - 1
+            else:
+                k = (c['quick']['kind'] == kind).nonzero()[:, 0]
+                k = k[torch.randperm(len(k), generator=g)][:3 * per_kind]
+                i, x = k % 128, c['action'][k]
+            z = C.tile(s, i.to(C.DEV))
+            m = C.plan(z, kind, x.to(C.DEV), False)
+            te = (C.over(m, z, m.t[:, kind + 2]) * 100).round() / 100
+            y = Follows(m, te, kind)
+            use = m.ok & (te < 16)
+            n, bad = int(use.sum()), (use & ~y.fits).nonzero()[:, 0].tolist()
+            R, ends = [], []
+            for j in bad:
+                f = lambda **k_: possible(m, te, kind, j, **k_)
+                if f():                                                      # the very problem of the class has a solution
+                    slack = float(y.rates[j].amax()) <= 1.001 and float(y.miss[j].amax()) <= 2e-3
+                    r = 'a spline exists: only between two times it was violated' if slack else 'a spline exists: the iteration did not get there'
+                elif f(K=4 * KNOTS, step=.02, margin=.05):
+                    r = 'a finer spline exists (4 x the coefficients, no margin)'
+                else:
+                    q = dict(K=4 * KNOTS, step=.02, margin=.05)
+                    a, b, u, v = f(**q, rate=False), f(**q, bend=False), f(**q, start=False), f(**q, grasp=False)
+                    proof = ' (proven for every yaw)' if proven(m, te, kind, j) else ''
+                    r = ('rate of the yaw' if a and not b else 'acceleration or jerk of the yaw' if b and not a else 'either rate or acceleration / jerk' if a and b else 'rate together with acceleration and jerk' if f(**q, rate=False, bend=False) else 'asked angles themselves') + proof
+                    ends.append(('would exist without what is asked at the start' if u else '') + (' | ' if u and v else '') + ('would exist without what is asked at the grasp' if v else '') or 'neither start nor grasp alone')
+                R.append(r)
+            out[f'{where}, {kind} via'] = dict(within_the_limits=n, no_yaw_found=len(bad), why=dict(Counter(R)), ends=dict(Counter(ends)))
+            print(where, kind, out[f'{where}, {kind} via'], flush=True)
+    (HERE / 'results/actor/heading').mkdir(parents=True, exist_ok=True)
+    json.dump(out, open(HERE / 'results/actor/heading/why.json', 'w'), indent=1)
+
+
 def latency(device, rounds=40):
     """One start: real time to make 1 or 8 (3 / 3 / 2 of the kinds) motions, sampled every 0.05 s, with all checks of the class. P0: the curve alone. GPU only if nothing else runs on it."""
     import json
@@ -489,8 +610,8 @@ if __name__ == '__main__':
         make(sys.argv[2:] or SETS)
     elif sys.argv[1] == 'search':
         search(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1024)
-    elif sys.argv[1] in ('trial', 'latency'):
-        dict(trial=trial, latency=lambda: latency('cuda' if torch.cuda.is_available() else 'cpu'))[sys.argv[1]]()
+    elif sys.argv[1] in ('trial', 'latency', 'why'):
+        dict(trial=trial, why=why, latency=lambda: latency('cuda' if torch.cuda.is_available() else 'cpu'))[sys.argv[1]]()
     elif sys.argv[1] == 'report':
         report()
     elif sys.argv[1] == 'try':
