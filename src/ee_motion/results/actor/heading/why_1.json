@@ -1,0 +1,41 @@
+{
+ "note": "Why does P1 find no yaw? Random actions (as T_N1) and motions of T_N1, those within the limits of motion.py. CPU.",
+ "random, 1 via": {
+  "within_the_limits": 70,
+  "no_yaw_found": 49,
+  "why": {
+   "either rate or acceleration / jerk": 14,
+   "rate together with acceleration and jerk (proven for every yaw)": 17,
+   "rate of the yaw (proven for every yaw)": 3,
+   "rate together with acceleration and jerk": 5,
+   "acceleration or jerk of the yaw": 7,
+   "rate of the yaw": 2,
+   "a finer spline exists (4 x the coefficients, no margin)": 1
+  },
+  "ends": {
+   "would exist without what is asked at the grasp": 39,
+   "would exist without what is asked at the start": 2,
+   "neither start nor grasp alone": 7
+  }
+ },
+ "T_N1, 1 via": {
+  "within_the_limits": 240,
+  "no_yaw_found": 58,
+  "why": {
+   "rate of the yaw": 5,
+   "rate of the yaw (proven for every yaw)": 7,
+   "acceleration or jerk of the yaw": 4,
+   "either rate or acceleration / jerk": 24,
+   "a finer spline exists (4 x the coefficients, no margin)": 8,
+   "a spline exists: the iteration did not get there": 3,
+   "rate together with acceleration and jerk (proven for every yaw)": 4,
+   "rate together with acceleration and jerk": 3
+  },
+  "ends": {
+   "neither start nor grasp alone": 3,
+   "would exist without what is asked at the grasp": 36,
+   "would exist without what is asked at the start": 6,
+   "would exist without what is asked at the start | would exist without what is asked at the grasp": 2
+  }
+ }
+}

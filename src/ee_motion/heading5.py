@@ -450,8 +450,9 @@ def trial():
         flow = (j['slowest'] >= .2) & (j['turn'] <= 90)
         o = dict(possible=v, strict_grasp=v & (j['held_after'] > 0), no_stop_of_the_gripper=v & (j['held_after'] > 0) & flow, whole=v & ok, good=v & ok & (j['held_after'] > 0) & flow)
         return {k: round(100 * float(x.float().mean()), 1) for k, x in o.items()}
-    out = {q: first(q) for q in ('T_N1', *SETS)}
-    bad = [q for q in ('H1a', 'H1', 'H2') if any(out[q][k] < out['T_N1'][k] - 20 for k in ('strict_grasp', 'whole'))]
+    done = [q for q in SETS if (HERE / f'cache/part_{q}.pt').exists()]
+    out = {q: first(q) for q in ('T_N1', *done)}
+    bad = [q for q in ('H1a', 'H1', 'H2') if q in done and any(out[q][k] < out['T_N1'][k] - 20 for k in ('strict_grasp', 'whole'))]
     (HERE / 'results/actor/heading').mkdir(parents=True, exist_ok=True)
     json.dump(dict(note='first candidate of each of the 128 starts', sets=out, broken=bad), open(HERE / 'results/actor/heading/trial.json', 'w'), indent=1)
     print('TRIAL', out, 'BROKEN', bad, flush=True)
@@ -500,9 +501,11 @@ def tube(m, te, kind, t, margin):
 
 
 def proven(m, te, kind, i):
-    """Proof that NO yaw exists, whatever its form: with 90 deg/s at most, a yaw that starts and grasps as asked cannot stay within 90 deg of the direction of travel (checked every 0.01 s; margin 0). False: not proven."""
+    """Proof that NO yaw exists, whatever its form: with 90 deg/s at most, a yaw that starts and grasps as asked cannot stay within 90 deg of the direction of travel (checked every 0.01 s; margin 0). False: not proven. A path that comes below SLOW on the way counts as not proven: there the direction may have turned either way round."""
     q = m.pick(torch.tensor([i], device=te.device))
     t = torch.arange(0, float(te[i]) + 1e-9, .01, device=te.device)[None]
+    if bool((q.sample(t[:, 1:])[1][..., :2].norm(dim=-1) <= SLOW).any()):
+        return False
     lo, hi, s, yg = tube(q, te[i:i + 1], kind, t, 0.)
     lo, hi, k = lo[0].tolist(), hi[0].tolist(), round(float(m.t[i, kind + 2]) * 100)
     a = b = float(s[0])
@@ -515,7 +518,7 @@ def proven(m, te, kind, i):
     return False
 
 
-def why(per_kind=80):
+def why(kinds=(0, 1, 2), per_kind=80):
     """Why does P1 find no yaw? Random actions (as T_N1) and motions of T_N1, those within the limits of motion.py. CPU."""
     import json
     from collections import Counter
@@ -527,9 +530,10 @@ def why(per_kind=80):
         C.DEV, load = 'cpu', torch.load
         torch.load = lambda *a, **k: load(*a, **{**k, 'map_location': 'cpu'})
     s, c = C.starts('starts_T'), torch.load(HERE / 'cache/cand_T_N1.pt', map_location='cpu', weights_only=False)
-    g, out = torch.Generator(device='cpu').manual_seed(S1.ACTIONS + 1), dict(note=why.__doc__)
+    out = dict(note=why.__doc__)
     for where in ('random', 'T_N1'):
-        for kind in (0, 1, 2):
+        for kind in kinds:
+            g = torch.Generator(device='cpu').manual_seed(S1.ACTIONS + 1 + kind)
             if where == 'random':
                 i = torch.randint(128, (per_kind,), generator=g)
                 x = 2 * torch.rand(per_kind, M.SIZE, generator=g) - 1
@@ -561,7 +565,7 @@ def why(per_kind=80):
             out[f'{where}, {kind} via'] = dict(within_the_limits=n, no_yaw_found=len(bad), why=dict(Counter(R)), ends=dict(Counter(ends)))
             print(where, kind, out[f'{where}, {kind} via'], flush=True)
     (HERE / 'results/actor/heading').mkdir(parents=True, exist_ok=True)
-    json.dump(out, open(HERE / 'results/actor/heading/why.json', 'w'), indent=1)
+    json.dump(out, open(HERE / f'results/actor/heading/why_{"".join(map(str, kinds))}.json', 'w'), indent=1)
 
 
 def latency(device, rounds=40):
@@ -611,7 +615,7 @@ if __name__ == '__main__':
     elif sys.argv[1] == 'search':
         search(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1024)
     elif sys.argv[1] in ('trial', 'latency', 'why'):
-        dict(trial=trial, why=why, latency=lambda: latency('cuda' if torch.cuda.is_available() else 'cpu'))[sys.argv[1]]()
+        dict(trial=trial, why=lambda: why(tuple(int(k) for k in sys.argv[2]) if len(sys.argv) > 2 else (0, 1, 2)), latency=lambda: latency('cuda' if torch.cuda.is_available() else 'cpu'))[sys.argv[1]]()
     elif sys.argv[1] == 'report':
         report()
     elif sys.argv[1] == 'try':
