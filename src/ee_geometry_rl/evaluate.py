@@ -247,6 +247,76 @@ def judge(run, u):
     sys.exit(3 if out['stop'] else 0)
 
 
+def detail(run, u, *others):
+    """Besides `judge` (changes no verdict): across the board among the motions that could be planned (one that could not stands still and counts as not across in `judge`), speed along the whole motion, jerk, and the paths of all starts behind. -> results/<run>/detail_<u>.json, figures/{speed,behind}_<run>_<u>.png"""
+    import evaluator5 as V
+    me, sets = f'G_{run}_{u}', [f'G_{run}_{u}', 'M49_mode', *others]
+    ci, out, keep = lambda v: [round(100 * x, 1) for x in V.ci(v)] if len(v) > 1 else None, dict(note=detail.__doc__, sets={}), {}
+    for q in sets:
+        b, n, got, kind, sd = measured(q)
+        c, j = (torch.load(K.OLD_CACHE / f'{f}_{q}.pt', map_location='cpu', weights_only=False) for f in ('cand', 'phys'))
+        fine = c['some'].bool() if len(c.get('some', ())) == 128 else torch.ones(128, dtype=torch.bool)
+        v, tick, tg = j['speed'], torch.arange(j['speed'].shape[1])[None], (c['t_grasp'] * 100).round().long()[:, None]
+        on = tick < c['ticks'][:, None]
+        sec = dict(approach=on & (tick < tg - 50), grasp=on & (tick >= tg - 50) & (tick <= tg + 80), leaving=on & (tick > tg + 80))
+        S = {k: dict(mean=(v * m).sum(1) / m.sum(1).clamp_min(1), least=torch.where(m, v, 9.).amin(1), below_02=((v < .2) & m).sum(1) / m.sum(1).clamp_min(1)) for k, m in sec.items()}
+        keep[q] = dict(c=c, v=v, on=on, tg=tg[:, 0], fine=fine, sd=sd, b=b, n=n, got=got, kind=kind)
+        out['sets'][q] = {}
+        for a, m in dict(all=sd >= 0, **{h: sd == i for i, h in enumerate(SIDES)}).items():
+            f = m & fine
+            out['sets'][q][a] = dict(starts=int(m.sum()), could_be_planned=int(f.sum()), across_of_all=ci(b['across'][m]), across_of_the_planned=ci(b['across'][f]), around_of_all=ci(b['around'][m]), around_of_the_planned=ci(b['around'][f]), whole_of_the_planned=ci(b['whole'][f]), around_no_stop_whole_of_the_planned=ci(b['around_no_stop_whole'][f]), across_or_no_plan_of_all=ci(((b['across'] > 0) | ~fine)[m].float()),
+                                         around_by_via_states={k: dict(motions=int((f & (kind == k)).sum()), across=int(b['across'][f & (kind == k)].sum())) for k in range(3)},
+                                         speed={k: {h: r4(x[f].median()) for h, x in s.items()} for k, s in S.items()}, median={h: r4(n[h][f].median()) for h in ('jerk', 'jerk_yaw', 'seconds', 'largest_acceleration', 'rear', 'rear_seconds', 'deep', 'weak_normal')}, mean={h: r4(n[h][f].mean()) for h in ('jerk', 'jerk_yaw', 'rear', 'rear_seconds', 'deep', 'weak_normal')})
+            if a in ('all', 'behind'):
+                print(q, a, json.dumps(out['sets'][q][a]), flush=True)
+    A_, B_ = keep[me], keep['M49_mode']
+    out['jerk_of_the_same_starts'] = {h: dict(new_minus_old_median=r4((A_['n'][h] - B_['n'][h])[A_['fine'] & B_['fine']].median()), new_is_less=ci((A_['n'][h] < B_['n'][h])[A_['fine'] & B_['fine']].float())) for h in ('jerk', 'jerk_yaw')}
+    print(out['jerk_of_the_same_starts'])
+    (K.RESULTS / run).mkdir(exist_ok=True)
+    json.dump(out, open(K.RESULTS / run / f'detail_{u}.json', 'w'), indent=1)
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    col = {me: '#2a78d6', 'M49_mode': '#6b7280'}
+    fig, ax = plt.subplots(1, 2, figsize=(15, 4.6), sharey=True)
+    for z, a, m in zip(ax, ('all 128 starts', '29 starts behind'), (0, 1)):
+        for q in (me, 'M49_mode'):
+            k = keep[q]
+            use = k['fine'] & (k['sd'] == 2 if m else k['sd'] >= 0)
+            t_ = torch.arange(-500, 501)
+            at = k['tg'][:, None] + t_[None]
+            ok = (at >= 0) & (at < k['c']['ticks'][:, None]) & use[:, None]
+            x = torch.where(ok, k['v'].gather(1, at.clamp(0, k['v'].shape[1] - 1)), torch.nan)
+            s = ok.sum(0) >= .3 * use.sum()
+            g = [torch.where(s, x.nanquantile(p_, 0), torch.nan) for p_ in (.25, .5, .75)]
+            z.plot(t_ * .01, g[1], color=col[q], lw=2, label='geometry only' if q == me else 'mixture of the last line, 49 updates'), z.fill_between(t_ * .01, g[0], g[2], color=col[q], alpha=.18, lw=0)
+        z.axvline(0, color='#1baf7a', lw=1), z.axhline(.2, color='#eb6834', lw=1, ls=':'), z.set_title(f'Speed of the gripper in the simulator, {a}: median, 25 .. 75 %'), z.set_xlabel('time from the planned grasp [s]'), z.spines[['top', 'right']].set_visible(False), z.grid(alpha=.25), z.set_ylim(0, None)
+    ax[0].set_ylabel('m/s'), ax[0].legend(frameon=False)
+    fig.tight_layout(), fig.savefig(K.RESULTS / f'figures/speed_{run}_{u}.png', dpi=130), plt.close(fig)
+    i = (A_['sd'] == 2).nonzero()[:, 0].tolist()
+    fig, ax = plt.subplots(5, 6, figsize=(20, 17))
+    for z in ax.flat[len(i):]:
+        z.axis('off')
+    for z, r in zip(ax.flat, i):
+        s = {k: x[r:r + 1].float() for k, x in A_['c']['scene'].items()}
+        h, o = s['half'][0], G.local(s['obj'][:, None, :2], s)[0, 0]
+        z.add_patch(plt.Rectangle((-h[0], -h[1]), 2 * h[0], 2 * h[1], fc='#e8dcc3', ec='#8a7a55'))
+        for k, c_ in ((B_, '#9ca3af'), (A_, '#2a78d6')):
+            if bool(k['fine'][r]):
+                n, g = int(k['c']['ticks'][r]), int(k['tg'][r])
+                l, yaw = G.local(k['c']['motion']['pref'][r:r + 1, :n, :2], s)[0], k['c']['motion']['pref'][r, :n, 3] - s['tyaw'][0]
+                z.plot(l[:g, 0], l[:g, 1], color=c_, lw=2.2), z.plot(l[g:, 0], l[g:, 1], color=c_, lw=1, ls='--')
+                if k is A_:
+                    e = torch.arange(0, n, 50)
+                    z.quiver(l[e, 0], l[e, 1], torch.cos(yaw[e]), torch.sin(yaw[e]), color='#1f3a5f', angles='xy', scale_units='xy', scale=4.5, width=.005)
+        z.plot(*o, 'o', color='#1baf7a', ms=6)
+        p0 = G.local(s['p0'][:, None, :2], s)[0, 0]
+        z.plot(*p0, 's', color='#2a78d6', ms=6)
+        w = lambda k: 'no plan' if not bool(k['fine'][r]) else ('across' if k['b']['across'][r] else 'around') + (', whole' if k['b']['whole'][r] else ', not whole') + ('' if k['b']['no_stop'][r] else ', stops' if k['got'][r] else ', no grasp')
+        z.set_title(f"{r}: new {w(A_)} ({int(A_['kind'][r])} via)\nold {w(B_)}", fontsize=8), z.set_aspect('equal'), z.tick_params(labelsize=7), z.grid(alpha=.2)
+    fig.tight_layout(), fig.savefig(K.RESULTS / f'figures/behind_{run}_{u}.png', dpi=95)
+
+
 def normals():
     """Is there a place over the board where the rear costs nothing whatever the gripper does (the blended normal vanishes midway between two edges)? Both normals on the stored motions and on those of the check; and does the penalty for going backwards tell motions apart with the new half value?"""
     X, out = torch.load(K.OLD_CACHE / 'signal_truth.pt', map_location='cpu', weights_only=False), {}
