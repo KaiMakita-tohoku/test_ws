@@ -1,5 +1,7 @@
 """python -m ee_geometry_rl.evaluate stored    -> results/stored.json: do the simple costs fit what the whole-body search of the last line found? (stored motions, 128 development starts; no search, no simulator)
 python -m ee_geometry_rl.evaluate times     -> results/times.json: one start -> one motion, real time; a batch of 4,096 (GPU otherwise free)
+python -m ee_geometry_rl.evaluate cands RUN U, judge RUN U -> cand_G_<RUN>_<U>.pt; results/<RUN>/eval_<U>.json (between them candidates.py phys / solve)
+python -m ee_geometry_rl.evaluate normals, ranks -> normals.json, ranks.json
 python -m ee_geometry_rl.evaluate parallel N, leaving -> parallel.json, leaving.json
 python -m ee_geometry_rl.evaluate figure    -> results/figures/{stored,check}.png"""
 import json
@@ -181,6 +183,112 @@ def ranks():
     out['largest_failure_and_least_grasp'] = {k: [r4(r[bad].max()), r4(r[~bad].min())] for k, r in R.items()}
     print(out['largest_failure_and_least_grasp'])
     json.dump(out, open(K.RESULTS / 'ranks.json', 'w'), indent=1)
+
+
+def policy(run, u):
+    import actor5 as A
+    z = torch.load(K.CACHE / f'{run}_u{u}.pt', map_location=DEV, weights_only=False)
+    a = A.Actor(z['F'], head='gaussian').to(DEV)
+    a.load_state_dict(z['net'])
+    return a
+
+
+def cands(run, u):
+    """ONE motion per start of the 128 development starts: most probable number of via states, mean of its numbers. Written as the sets of the last line, so that candidates.py phys / solve run it: src/ee_motion/cache/cand_G_<run>_<u>.pt."""
+    s = T5.ready(torch.load(K.OLD_CACHE / 'starts_T.pt', weights_only=False))
+    with torch.no_grad():
+        k, _, x = policy(run, u).most_likely(T.observe(s))
+        P = T.plans(s, k, x)
+        c = G.costs(P, s)
+    f = K.OLD_CACHE / f'cand_G_{run}_{u}.pt'
+    assert not f.exists(), f
+    torch.save(dict(name=f'G_{run}_{u}', motion={h: v.cpu() for h, v in zip(('pref', 'vref', 'aref', 'jref'), P['R'])}, ticks=P['ticks'].cpu(), t_grasp=P['tg'].cpu(), scene={h: v.cpu() for h, v in s.items() if torch.is_tensor(v) and v.dim() and len(v) == 128}, action=x.cpu(), kind=k.cpu(), some=P['fine'].cpu(), starts=128, geo={h: v.cpu() for h, v in c.items()}), f)
+    print('CANDS', run, u, 'within the limits', r4(P['fine'].float().mean()), 'kinds', torch.bincount(k, minlength=3).tolist(), flush=True)
+
+
+OLD_ONES = ('M25_mode', 'M49_mode', 'M97_mode', 'F25_mode')
+
+
+def measured(name):
+    """[128] of everything for one set, geometry from the same formulas for all."""
+    c, j, W = (torch.load(K.OLD_CACHE / f'{f}_{name}.pt', map_location='cpu', weights_only=False) for f in ('cand', 'phys', 'whole'))
+    j, m, s = j['judged'], W['measures'], {k: v.to(DEV).float() for k, v in c['scene'].items()}
+    fine = c['some'] if len(c.get('some', ())) == 128 else torch.ones(128, dtype=torch.bool)
+    g = {k: v.cpu() for k, v in G.costs(dict(R=[c['motion'][k].to(DEV) for k in ('pref', 'vref')], ticks=c['ticks'].to(DEV), tg=c['t_grasp'].to(DEV)), s).items()}
+    got, flow, whole = fine & (j['held_after'] > 0), (j['slowest'] >= .2) & (j['turn'] <= 90), fine & (m['ok'] > 0)
+    roll = m['base_slowest_in_grasp'] >= .1
+    a = c['motion']['aref'][..., :2].norm(dim=-1).amax(1)
+    b = dict(strict_grasp=got, no_stop=got & flow, whole=whole, good=got & flow & whole, good_and_base_rolls=got & flow & whole & roll, whole_and_base_rolls=whole & roll, across=g['crossing'], around=got & ~g['crossing'], around_no_stop_whole=got & flow & whole & ~g['crossing'], stops=got & (j['slowest'] < .2), turns_back=got & (j['turn'] > 90))
+    n = dict(v_hold=j['v_hold'], slowest=j['slowest'], seconds=c['ticks'] * .01, rear=g['rear'], rear_seconds=g['rear_seconds'], rear_leaving=g['rear_leaving'], deep=g['deep'], depth=g['depth'], back=g['back'], back_approach=g['back_approach'], back_leaving=g['back_leaving'], back_seconds=g['back_seconds'], back_peak=g['back_peak'], weak_normal=g['weak_normal'], jerk=j['jerk'], jerk_yaw=j['jerk_yaw'], largest_acceleration=a)
+    n |= {f'contact_{k}': (torch.stack([m[f'contact_{p}'] for p in v]).amax(0) > 0).float() for k, v in PARTS.items()}
+    return {k: v.float() for k, v in b.items()}, {k: v.float() for k, v in n.items()}, got, c['kind'], M5.side_of({k: v[:128] for k, v in c['scene'].items() if k in ('p0', 'obj', 'edge_n')})
+
+
+def judge(run, u):
+    """-> results/<run>/eval_<u>.json; exit code 3: a stop rule of section 10 (only after 25)."""
+    import evaluator5 as V
+    u = int(u)
+    X = {q: measured(q) for q in (f'G_{run}_{u}', *OLD_ONES)}
+    sd = X[f'G_{run}_{u}'][4]
+    masks, ci = dict(all=sd >= 0, **{q: sd == i for i, q in enumerate(SIDES)}), lambda v: [round(100 * x, 1) for x in V.ci(v)]
+    out = dict(update=u, motions=u * K.STARTS * K.GROUP, note='one motion per start, 128 development starts, 1 seed, per cent with 95 %. whole: found by the search of the last line, "not found" is not "impossible"', sets={}, minus={})
+    for q, (b, n, got, k, _) in X.items():
+        out['sets'][q] = {a: dict(share={h: ci(v[m]) for h, v in b.items()}, median={h: r4(v[m].median()) for h, v in n.items() if not h.startswith('contact')}, mean={h: r4(v[m].mean()) for h, v in n.items()}, of_the_grasps={h: r4(n[h][m & got].mean()) for h in ('v_hold', 'slowest', 'jerk', 'jerk_yaw', 'seconds')}, kinds=[r4((k[m] == i).float().mean()) for i in range(3)]) for a, m in masks.items()}
+    me = X[f'G_{run}_{u}'][0]
+    out['minus'] = {q: {a: {h: ci((me[h] - X[q][0][h])[m]) for h in me} for a, m in masks.items()} for q in OLD_ONES}
+    s = out['sets'][f'G_{run}_{u}']['all']['share']
+    out['stop'] = [t_ for t_, bad in (('strict grasp below 85 %', s['strict_grasp'][0] < 85), ('whole body below 45 %', s['whole'][0] < 45)) if bad and u == 25]
+    json.dump(out, open(K.RESULTS / run / f'eval_{u}.json', 'w'), indent=1)
+    for q in X:
+        for a in ('all', 'behind'):
+            z = out['sets'][q][a]
+            print('EVAL', q, a, {h: v[0] for h, v in z['share'].items()}, {h: z['mean'][h] for h in ('rear_seconds', 'deep', 'back_approach', 'back_leaving')}, z['of_the_grasps'], z['kinds'], flush=True)
+    print('MINUS M49', {h: v for h, v in out['minus']['M49_mode']['all'].items()}, 'behind', {h: out['minus']['M49_mode']['behind'][h] for h in ('whole', 'good', 'across', 'around', 'around_no_stop_whole')}), print('STOP', out['stop'], flush=True)
+    sys.exit(3 if out['stop'] else 0)
+
+
+def normals():
+    """Is there a place over the board where the rear costs nothing whatever the gripper does (the blended normal vanishes midway between two edges)? Both normals on the stored motions and on those of the check; and does the penalty for going backwards tell motions apart with the new half value?"""
+    X, out = torch.load(K.OLD_CACHE / 'signal_truth.pt', map_location='cpu', weights_only=False), {}
+    g, C, keep = X['start'] * 3 + X['kind'], {}, {}
+
+    def both(P, s):
+        o = {}
+        for n in ('smooth', 'nearest'):
+            K.NORMAL = n
+            o[n] = G.costs(P, s)
+        T_ = torch.arange(P['R'][0].shape[1], device=DEV)[None] < P['ticks'][:, None]
+        K.NORMAL = 'smooth'
+        d, n = G.board(P['R'][0][..., :2], s)
+        o['weak'] = ((n.norm(dim=-1) < .9) & (d < 0) & T_).sum(1) * K.DT
+        o['over'] = ((d < 0) & T_).sum(1) * K.DT
+        return o
+    key = lambda s, k, x: (int(s), int(k), x.numpy().round(4).tobytes())
+    want = {(X['set'][i], *key(X['start'][i], X['kind'][i], X['action'][i])): i for i in range(len(X['start']))}
+    for q in sorted(set(X['set'])):
+        c = torch.load(K.OLD_CACHE / f'cand_{q}.pt', map_location='cpu', weights_only=False)
+        kind = c['kind'] if 'kind' in c else c['quick']['kind']
+        rows = [(n, want.pop((q, *key(n % 128, kind[n], c['action'][n])), None)) for n in range(len(kind))]
+        i, at = (torch.tensor(v) for v in zip(*[r for r in rows if r[1] is not None]))
+        o = both(dict(R=[c['motion'][k][i].to(DEV) for k in ('pref', 'vref')], ticks=c['ticks'][i].to(DEV), tg=c['t_grasp'][i].to(DEV)), {k: v[i].to(DEV).float() for k, v in c['scene'].items()})
+        for k, v in {'smooth': o['smooth']['rear'], 'nearest': o['nearest']['rear'], 'weak': o['weak'], 'over': o['over'], 'deep': o['smooth']['deep'], 'back': o['smooth']['back_approach'] + o['smooth']['back_grasp']}.items():
+            C.setdefault(k, torch.zeros(len(g)))[at] = v.float().cpu()
+    sat = lambda x, k: K.W[k] * x / (x + K.W[k + '_half'])
+    c = torch.load(K.CACHE / 'cand_check_1.pt', map_location='cpu', weights_only=False)
+    o = both(dict(R=[c['motion'][k].to(DEV) for k in ('pref', 'vref')], ticks=c['ticks'].to(DEV), tg=c['t_grasp'].to(DEV)), {k: v.to(DEV) for k, v in c['scene'].items()})
+    f = c['fine']
+    for name, w, v, a, b in (('stored', C['weak'], C['over'], C['smooth'], C['nearest']), ('new policy (check)', o['weak'].cpu()[f], o['over'].cpu()[f], o['smooth']['rear'].cpu()[f], o['nearest']['rear'].cpu()[f])):
+        out[name] = dict(share_of_the_time_over_the_board_with_a_weak_normal=r4(w.sum() / v.sum()), motions_with_more_than_01_s=r4((w > .1).float().mean()), mean_rear_smooth=r4(a.mean()), mean_rear_nearest=r4(b.mean()), motions_punished_by_02_s_less=r4((b - a > .2).float().mean()), rank_correlation=round(float(torch.corrcoef(torch.stack((a.argsort().argsort().double(), b.argsort().argsort().double())))[0, 1]), 4))
+    out['whole body'] = {a: {n: less(C[n], X['whole'], g, m) for n in ('smooth', 'nearest')} | {f'{n} + deep in the reward': less(sat(C[n], 'rear') + sat(C['deep'], 'deep'), X['whole'], g, m) for n in ('smooth', 'nearest')} for a, m in dict(all=X['side'] >= 0, behind=X['side'] == 2).items()}
+    b = C['back']
+    out['penalty for going backwards (approach + grasp), 10 .. 90 % of the motions'] = {f'half {h} m': [r4(x) for x in (.1 * b / (b + h)).quantile(torch.tensor([.1, .25, .5, .75, .9]))] for h in (.1, .5)}
+    base = X['r0'] - .5 * X['got'].float() * X['p'] + (K.W['grasp'] - 1) * X['got'].float()
+    R = {n: base - sat(C[n], 'rear') - sat(C['deep'], 'deep') - sat(b, 'back') for n in ('smooth', 'nearest')}
+    out['reward as it is now'] = {a: {f'{y}, {n}': less(-R[n], X[y], g, m) for y in ('whole', 'good') for n in R} for a, m in dict(all=X['side'] >= 0, behind=X['side'] == 2).items()}
+    bad = X['got'] == 0
+    out['largest_failure_least_grasp'] = {n: [r4(r[bad].max()), r4(r[~bad].min())] for n, r in R.items()}
+    json.dump(out, open(K.RESULTS / 'normals.json', 'w'), indent=1)
+    print(json.dumps(out, indent=1))
 
 
 def signal():

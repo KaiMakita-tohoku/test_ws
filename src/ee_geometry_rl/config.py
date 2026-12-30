@@ -9,15 +9,16 @@ LONGEST = 16.                                                                # s
 BETA = 90.                                                                   # deg: yaw = direction of travel + BETA * number, at via states
 GRASP = 90.                                                                  # deg: yaw of the grasp = direction last place -> object + GRASP * number
 STILL = .05                                                                  # m/s: slower starts get a short piece straight ahead
-LEAVING = 'relative'                                                         # relative: yaw behind the grasp as at the via states.  free: from the yaw of the grasp, as in motion.py
+LEAVING = 'free'                                                             # relative: yaw behind the grasp as at the via states.  free: from the yaw of the grasp, as in motion.py
 EXIT = 'task'                                                                # task: the disc given by the task.  free: direction chosen by the policy
 OUT = .5                                                                     # m outside of the board, where a free exit is passed
 
 # geometry.py
+NORMAL = 'smooth'                                                            # outward normal inside of the board: smooth (blended, vanishes midway between two edges) or nearest (unit normal of the nearest edge)
 NEAR, SPARE, BLEND = .5, .05, .03                                            # m: rear counts closer than this to the board; depth allowed beyond the object; blending of the edges inside of the board
 
 # reward.py
-W = dict(grasp=1., flow=.5, flow_full=.5, rear=.20, rear_half=1., deep=.10, deep_half=1., back=.10, back_half=.1, jerk=.10, jerk_half=50., yaw=.05, yaw_half=25., time=.01, table=.3, pushed=.2)
+W = dict(grasp=1.1, flow=.5, flow_full=.5, rear=.40, rear_half=1., deep=.20, deep_half=1., back=.10, back_half=.5, jerk=.10, jerk_half=50., yaw=.05, yaw_half=25., time=.01, table=.3, pushed=.2)
 WORST = -(W['rear'] + W['deep'] + W['back'] + W['jerk'] + W['yaw'] + W['time'] * LONGEST + W['table'] + W['pushed'])      # a plan outside of the limits: as bad as the worst that can be run
 
 # train.py

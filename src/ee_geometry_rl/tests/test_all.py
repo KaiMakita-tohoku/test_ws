@@ -64,6 +64,28 @@ def test_board_is_smooth():
     assert float(n.norm()) < 1e-3, 'no outside in the middle'
 
 
+def test_nearest_normal():
+    """Over the whole board the gripper that points outwards pays, also in the middle; the smooth normal lets it go there."""
+    s, old = scene(1), K.NORMAL
+    u, v = torch.meshgrid(torch.linspace(-.39, .39, 79, device=DEV), torch.linspace(-.29, .29, 59, device=DEV), indexing='ij')
+    q = torch.stack((u.flatten(), v.flatten()), 1)[None]
+    free = {}
+    for K.NORMAL in ('smooth', 'nearest'):
+        d, n = G.board(q, s)
+        assert torch.isfinite(n).all() and bool((d < 0).all())
+        a = torch.linspace(0, 2 * math.pi, 73, device=DEV)[:-1]
+        worst = (n[0] @ torch.stack((torch.cos(a), torch.sin(a)))).clamp_min(0).square().amax(1)      # cost of the worst heading at each place
+        free[K.NORMAL] = float((worst < .5).float().mean())
+    print('share of the board where even the worst heading pays less than half', free)
+    assert free['nearest'] == 0.
+    K.NORMAL = 'nearest'
+    d, n = G.board(torch.tensor([[[0., 0.], [.1, 0.], [.45, .35], [.4, .1], [.2, .29], [.35, .25]]], device=DEV), s)
+    assert float((n[0].norm(dim=-1) - 1).abs().max()) < 1e-5
+    assert n[0, 0].tolist() == [0., 1.] and n[0, 1].tolist() == [1., 0.] and n[0, 4].tolist() == [0., 1.] and n[0, 3].tolist() == [1., 0.] and n[0, 5].tolist() == [1., 0.] and abs(float(n[0, 2, 0] - n[0, 2, 1])) < 1e-5      # (.1, 0) and (.35, .25): equal distances, x first
+    K.NORMAL = old
+    test_rear()
+
+
 def test_deep_and_back():
     s = scene(1)                                                             # object 5 cm inside
     f = lambda *a, **k: G.costs(at(*a, **k), s)
@@ -83,7 +105,7 @@ def starts(rows=512):
 
 
 def test_curves():
-    s = starts()
+    s, kept = starts(), (K.LEAVING, K.EXIT)
     n, g = len(s['top']), torch.Generator(device=DEV).manual_seed(0)
     s['v0'], s['a0'], s['p0'] = s['v0'].clone(), s['a0'].clone(), s['p0'].clone()
     s['v0'][:40], s['a0'][:40] = 0., 0.                                      # some stand still
@@ -128,14 +150,14 @@ def test_curves():
             d, _ = G.board(P['exit'][:, None], s)
             assert float(d[:, 0].min()) > K.OUT - 1e-3
             assert (T.observe(s)[:, 13:16] == 0).all()
-    K.LEAVING, K.EXIT = 'relative', 'task'
+    K.LEAVING, K.EXIT = kept
 
 
 def test_numbers():
     """Which numbers wrap, which do nothing."""
     x = torch.full((1, M.SIZE), 1.3, device=DEV)
-    y = T.to_plan(x)[0]
-    assert all(abs(float(y[i]) + .7) < 1e-6 for i in T.ANGLES) and all(float(y[i]) == 1. for i in range(M.SIZE) if i not in T.ANGLES)
+    y, full = T.to_plan(x)[0], [*T.ANGLES, *([T.E0 + 2] if K.LEAVING == 'free' else [])]
+    assert all(abs(float(y[i]) + .7) < 1e-6 for i in full) and all(float(y[i]) == 1. for i in range(M.SIZE) if i not in full)
     s, use = starts(), A.used(False)
     n, g = len(s['top']), torch.Generator(device=DEV).manual_seed(1)
     x = .5 * torch.randn(n, M.SIZE, device=DEV, generator=g)
@@ -175,10 +197,13 @@ def test_reward():
     big = torch.full((n,), 1e6, device=DEV)
     z = torch.zeros(n, device=DEV)
     j = dict(held_after=torch.tensor([1, 0, 0, 1], device=DEV).bool(), slowest=torch.tensor([0., 0, 0, .6], device=DEV), turn=z, jerk=torch.tensor([1e6, 0, 1e6, 0], device=DEV), jerk_yaw=torch.tensor([1e6, 0, 1e6, 0], device=DEV), why=torch.tensor([0, 3, 2, 0], device=DEV), contact=torch.tensor([0., 0, 9, 0], device=DEV))
-    geo = {q: torch.tensor([1e6, 0, 1e6, 0], device=DEV) for q in ('rear', 'deep', 'back')}
+    geo = {q: torch.tensor([1e6, 0, 1e6, 0], device=DEV) for q in ('rear', 'deep', 'back_approach', 'back_grasp')}
+    far = geo | dict(back_leaving=torch.full((n,), 1e6, device=DEV), back=torch.full((n,), 1e6, device=DEV))
     plan = dict(ticks=torch.tensor([1600, 1, 1600, 700], device=DEV), fine=torch.ones(n, dtype=torch.bool, device=DEV))
     r, part = R.reward(j, plan, geo)
-    assert float(r[0]) > float(r[1]) + .2, 'worst success against best failure'
+    assert torch.equal(r, R.reward(j, plan, far)[0]), 'going backwards in the leaving is no part of the reward'
+    assert abs(K.WORST + sum(K.W[k] for k in ('rear', 'deep', 'back', 'jerk', 'yaw', 'table', 'pushed')) + K.W['time'] * K.LONGEST) < 1e-9
+    assert float(r[0]) > float(r[1]) + .05, 'worst success against best failure'
     assert abs(float(r[2]) - K.WORST) < 1e-3, (float(r[2]), K.WORST)
     assert abs(float(R.reward(j, plan | dict(fine=~plan['fine']), geo)[0][0]) - K.WORST) < 1e-6
     print('worst success', round(float(r[0]), 3), 'best failure', round(float(r[1]), 3), 'worst', round(float(r[2]), 3), 'best', round(float(r[3]), 3))

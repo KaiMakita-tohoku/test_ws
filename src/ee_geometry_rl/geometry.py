@@ -18,6 +18,11 @@ def board(q, s):
     l, h = local(q, s), s['half'][:, None]
     e = l.abs() - h
     d = e.clamp_min(0).norm(dim=-1) + e.amax(-1).clamp_max(0)
+    if K.NORMAL == 'nearest':                                                # unit normal of the nearest edge inside, from the nearest point outside. Equal distances: the edge across x before that across y, + before -
+        sign, out = torch.where(l >= 0, 1., -1.), e.clamp_min(0)
+        x = (e[..., 0] >= e[..., 1] - 1e-6)[..., None]
+        near = torch.where(torch.cat((x, ~x), -1), sign, 0.)
+        return d, torch.where((d > 1e-6)[..., None], sign * out / out.norm(dim=-1, keepdim=True).clamp_min(1e-6), near)
     a, b = (torch.nn.functional.softplus(x / K.BLEND) for x in (l - h, -l - h))
     m = a - b
     return d, m / torch.maximum(m.norm(dim=-1, keepdim=True), .5 * (a + b).sum(-1, keepdim=True)).clamp_min(1e-30)
@@ -47,5 +52,5 @@ def costs(plan, s, near=None, spare=None):
     o = dict(rear=I(rear), deep=I(deep), back=I(back)) | {f'{k}_{q}': I(x * m) for k, x in dict(rear=rear, deep=deep, back=back).items() for q, m in sec.items()}
     over = (d < 0) & (on > 0)
     step = v[..., :2].norm(dim=-1) * K.DT
-    return o | dict(rear_seconds=I(((d < .1) & (inward > .5)).float() * on), rear_angle=torch.where(on * (d < K.NEAR) > 0, inward, -1.).amax(1).clamp(-1, 1), back_seconds=I((back > 1e-3).float()), back_peak=back.amax(1), depth=((-d).clamp_min(0) * on).amax(1), object_depth=hobj[:, 0],
+    return o | dict(weak_normal=I(((d < 0) & (n.norm(dim=-1) < .9)).float() * on), over=I((d < 0).float() * on), rear_seconds=I(((d < .1) & (inward > .5)).float() * on), rear_angle=torch.where(on * (d < K.NEAR) > 0, inward, -1.).amax(1).clamp(-1, 1), back_seconds=I((back > 1e-3).float()), back_peak=back.amax(1), depth=((-d).clamp_min(0) * on).amax(1), object_depth=hobj[:, 0],
                     over_before=(step * (over & (t <= tg))).sum(1), over_behind=(step * (over & (t > tg))).sum(1), crossing=(step * (over & (t <= tg))).sum(1) > hobj[:, 0] + .15)

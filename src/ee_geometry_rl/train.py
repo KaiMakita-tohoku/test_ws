@@ -53,7 +53,7 @@ def figures(q, actor):
 
     def some(w):
         g, f = w & got, w & fine
-        return dict(motions=int(w.sum()), reward=m(r, w), strict_grasp=m(got, w), grasp_no_stop=m(got & flow, w), stops=m(j['slowest'] < .2, g), turns_back=m(j['turn'] > 90, g), v_hold=m(j['v_hold'], g), slowest=m(j['slowest'], g), rear=m(geo['rear'], f), rear_seconds=m(geo['rear_seconds'], f), deep=m(geo['deep'], f), depth=m(geo['depth'], f),
+        return dict(motions=int(w.sum()), reward=m(r, w), strict_grasp=m(got, w), grasp_no_stop=m(got & flow, w), stops=m(j['slowest'] < .2, g), turns_back=m(j['turn'] > 90, g), v_hold=m(j['v_hold'], g), slowest=m(j['slowest'], g), rear=m(geo['rear'], f), rear_seconds=m(geo['rear_seconds'], f), rear_leaving=m(geo['rear_leaving'], f), weak_normal=m(geo['weak_normal'], f), over=m(geo['over'], f), deep=m(geo['deep'], f), depth=m(geo['depth'], f),
                     back={h: m(geo[h], f) for h in ('back', 'back_approach', 'back_grasp', 'back_leaving')}, back_seconds=m(geo['back_seconds'], f), crossing=m(geo['crossing'], f), around_and_grasped=m(got & ~geo['crossing'], w), kinds=[m(q['k'] == h, w) for h in range(3)])
     return dict(motions=len(r), fine=m(fine), all=some(sd >= 0), by_side={n: some(sd == i) for i, n in enumerate(SIDES)}, parts={h: m(v) for h, v in q['part'].items()}, reward_error=round(float(b.mean(1).std() / len(b) ** .5), 4), success=m(fine & j['success']), jerk=m(j['jerk'], fine), jerk_yaw=m(j['jerk_yaw'], fine), seconds=m(q['plan']['ticks'] * K.DT, fine),
                 why={h: m(fine & (j['why'] == i)) for i, h in enumerate(('', 'table', 'pushed', 'empty', 'drop', 'outside', 'time', 'no beam')) if i}, table_contact=m(fine & (j['contact'] > 2.)), entropy_choice=m(hc), entropy_numbers=m(hn), std=dict(mean=m(std), least=round(float(std.min()), 3)), outside_of_the_range=m((q['x'].abs() > 1)[actor.use[q['k']]]),
@@ -86,7 +86,11 @@ def learn(name, g=0, updates=None, keep=False):
         l = dict(update=u, **figures(q, actor))
         t1 = time.time()
         l['update_'] = {h: round(v, 5) for h, v in A.update(actor, opt, q['o'], q['k'], q['c'], q['x'], A.advantage(q['r'].view(n, K.GROUP)).reshape(-1), gen=gen, **{h: v for h, v in K.PPO.items() if h != 'lr'}).items()}
-        assert all(bool(torch.isfinite(w).all()) for w in actor.parameters()), 'weights not finite'
+        assert all(bool(torch.isfinite(w).all()) for w in actor.parameters()) and bool(torch.isfinite(q['r']).all()), 'weights or rewards not finite'
+        # limits of the motions that were run, seen on the samples: a wrong plan would show here
+        lim = T.M.limits(s['v_max'])                                         # [N, 3, 4]: speed, acceleration, jerk of level, vertical, yaw, pitch
+        l['largest_share_of_the_limits'] = [round(float(((T.M.groups(z)[..., :3].amax(1) / lim[:, i, :3]).amax(1) * q['plan']['fine']).max()), 3) for i, z in enumerate(q['plan']['R'][1:])]
+        assert max(l['largest_share_of_the_limits']) < 1.1, l['largest_share_of_the_limits']
         l |= {f'seconds_{h}': round(v, 2) for h, v in q['seconds'].items()} | dict(seconds_ppo=round(time.time() - t1, 2), seconds_all=round(time.time() - t0, 2), motions_per_second=round(len(q['r']) / (time.time() - t0), 1), memory_gb=round(torch.cuda.max_memory_reserved() / 2 ** 30, 1))
         if keep:
             P = q['plan']
