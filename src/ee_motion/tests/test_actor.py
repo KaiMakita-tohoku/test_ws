@@ -150,6 +150,86 @@ def test_learns():
     assert r[-1] > r[0] + .2, r
 
 
+def split(n=512, head='mixture', noise=.05):
+    obs = make(n=n)[1]
+    a = A.SplitActor(obs.shape[1], head=head).to(DEV)
+    with torch.no_grad():
+        for p in a.parameters():
+            p.add_(noise * torch.randn_like(p))
+    return a, obs
+
+
+def test_split_is_the_conditional():
+    """Same start from the same seed as the joint policy; joint log pi = log pi(kind) + conditional log pi; KL and entropy of each kind against samples."""
+    obs = make()[1]
+    j, a = A.Actor(obs.shape[1]).to(DEV), A.SplitActor(obs.shape[1]).to(DEV)
+    k, c, x = j.draw(obs)
+    d, e, i = j.dist(obs), a.dist(obs), torch.arange(len(k), device=DEV)
+    assert 'kind' not in e and all(torch.equal(d[q], e[q]) for q in e)
+    assert (j.log_prob(d, k, c, x) - d['kind'][i, k] - a.head.log_prob(e, k, c, x)).abs().max() < 1e-4
+    a, b = split(4)[0], split(4)[0]
+    with torch.no_grad():
+        for p in b.parameters():                                             # the constructor sets the seed: both would be the same
+            p.add_(.03 * torch.randn_like(p))
+        for h in range(3):
+            k = torch.full((400_000,), h, device=DEV)
+            wide = lambda q: {n: v.expand(len(k), *v.shape[1:]) for n, v in q.dist(obs[:1]).items()}
+            da, db = wide(a), wide(b)
+            c, x = a.head.draw(da, k)
+            la, lb = a.head.log_prob(da, k, c, x), b.head.log_prob(db, k, c, x)
+            assert abs(float((la - lb).mean() / a.head.kl(da, db, k)[0]) - 1) < .02 and abs(float(-la.mean() - sum(a.head.entropies(da, k))[0])) < .05
+
+
+def test_split_advantage():
+    """Only motions of the same kind are compared: what a kind is worth as a whole cannot enter."""
+    R = torch.randn(1000, 8, device=DEV)
+    k = A.allotted(1)
+    assert k.tolist() == [0, 0, 0, 1, 1, 1, 2, 2]
+    a = A.advantage_in_kind(R)
+    assert (a[:, 0] - (R[:, 0] - R[:, 1:3].mean(1))).abs().max() < 1e-5 and (a[:, 7] - (R[:, 7] - R[:, 6])).abs().max() < 1e-5
+    assert (A.advantage_in_kind(R + torch.tensor([0., 5., -3.], device=DEV)[k]) - a).abs().max() < 1e-4
+
+
+def test_split_update():
+    """The choice of the kind has no influence on the update of the motions and is not changed by it; no kind passes the KL; equal weight although kind 2 has fewer motions."""
+    obs = make(n=256)[1]
+    o, k, w = obs.repeat_interleave(8, 0), A.allotted(256), []
+    for shift in (0., 9.):
+        a = A.SplitActor(obs.shape[1]).to(DEV)
+        with torch.no_grad():
+            a.value[2].bias[0] += shift
+            before = [p.clone() for p in a.value.parameters()]
+            _, c, x = a.draw(o, torch.Generator(device=DEV).manual_seed(3), k)
+        R = -(A.to_plan(x)[:, A.G0 + 5] - .5).square() * torch.tensor([.1, 1., 10.], device=DEV)[k]
+        i = A.update_in_kind(a, torch.optim.Adam(a.motion_parameters(), 1e-3), o, k, c, x, A.advantage_in_kind(R.view(-1, 8)).reshape(-1), gen=torch.Generator(device=DEV).manual_seed(4))
+        assert all(torch.equal(p, q) for p, q in zip(before, a.value.parameters())) and max(i['kl']) <= .1501, i
+        assert max(i['surrogate']) < 3 * min(i['surrogate']), i                 # rewards 100 times larger do not take the update for themselves
+        w.append(torch.cat([p.detach().flatten() for p in a.motion_parameters()]))
+    assert torch.equal(*w)
+
+
+def test_split_learns():
+    """Kind 2 is the worst at the start and the best once its motions are learned, and only for a part of the starts: kinds keep learning and the choice follows, for each distribution."""
+    for head in ('mixture', 'gaussian'):
+        torch.manual_seed(0)
+        obs = make(n=512)[1]
+        a, k = A.SplitActor(obs.shape[1], head=head).to(DEV), A.allotted(512)
+        om, ov, data, first = torch.optim.Adam(a.motion_parameters(), 1e-3), torch.optim.Adam(a.value.parameters(), 1e-3), [], None
+        o, far = obs.repeat_interleave(8, 0), obs[:, 0] > obs[:, 0].median()
+        for n in range(60):
+            with torch.no_grad():
+                _, c, x = a.draw(o, None, k)
+            y = A.to_plan(x)[:, A.G0 + 5]
+            R = torch.where(k == 2, 1.5 * torch.exp(-((y - .8) / .3).square()) * far.repeat_interleave(8), torch.where(k == 0, .5, .2)) + .3 * torch.randn(len(k), device=DEV)
+            if first is None:
+                first = [float(R[k == h].mean()) for h in range(3)]
+            A.update_in_kind(a, om, o, k, c, x, A.advantage_in_kind(R.view(-1, 8)).reshape(-1))
+            data = data[-3:] + [(obs, R.view(-1, 8))]
+            A.update_choice(a, ov, data)
+        m = a.most_likely(obs)[0]
+        assert first[2] < first[0] and float((m[far] == 2).float().mean()) > .9 and float((m[~far] == 0).float().mean()) > .9, (head, first, m.bincount())
+
+
 if __name__ == '__main__':
     for n, f in list(globals().items()):
         if n.startswith('test_'):

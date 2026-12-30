@@ -189,3 +189,146 @@ def update(actor, opt, obs, k, c, x, adv, clip=.2, epochs=20, batch=1024, kl_sto
     d, kl, ch = kl_now()
     r = (actor.log_prob(d, k, c, x) - lp0).exp().detach()
     return dict(epochs=e + 1, steps=steps, step_shrunk_to=shrink, kl=float(kl.mean()), kl_largest=float(kl.max()), kl_choices=float(ch.mean()), ratio_mean=float(r.mean()), clipped=float(((r - 1).abs() > clip).float().mean()), gradient=float(g), surrogate=float((r * a).mean()), log_prob_error_before=first)
+
+
+# ------------------------------------------------------------------ every kind keeps learning: eight motions per start, 3 / 3 / 2 of the kinds 0 / 1 / 2 (rules: ee_learning_design.md, 22)
+ALLOT = (3, 3, 2)
+
+
+class InKind(Mixture):
+    """pi(component, numbers | start, kind): the kind is GIVEN, its probability is nowhere in here. Exchangeable (CONDITIONAL); what another one has to offer, one row = one motion with its kind k:
+      dist(h), draw(d, k, gen) -> component, x     most_likely(d, k) -> the same     log_prob(d, k, c, x)     entropies(d, k, a) -> of the component, of the numbers [n]     kl(old, new, k, a) [n]      a = (c, x), drawn from the old policy, for those that can only estimate"""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        del self.kind                                                        # after its random numbers were drawn: from the same seed the rest starts as in the training before
+
+    def dist(self, h):
+        n, p = len(h), self.parts
+        return dict(part=torch.log_softmax(self.part(h).view(n, KINDS, p), -1), mean=self.mean(h).view(n, 1, p, SIZE) + self.shift(h).view(n, KINDS, 1, SIZE), log_std=self.log_std.clamp(math.log(.05), math.log(1.))[None, None].expand(n, KINDS, p, SIZE))
+
+    def draw(self, d, k, gen=None):
+        i = torch.arange(len(k), device=k.device)
+        c = torch.multinomial(d['part'][i, k].exp(), 1, generator=gen)[:, 0]
+        return c, d['mean'][i, k, c] + d['log_std'][i, k, c].exp() * torch.randn(len(k), SIZE, device=k.device, generator=gen)
+
+    def most_likely(self, d, k):
+        i = torch.arange(len(k), device=k.device)
+        c = d['part'][i, k].argmax(1)
+        return c, d['mean'][i, k, c]
+
+    def log_prob(self, d, k, c, x):
+        i = torch.arange(len(k), device=k.device)
+        m, s = d['mean'][i, k, c], d['log_std'][i, k, c]
+        return d['part'][i, k, c] + ((-.5 * ((x - m) / s.exp()).square() - s - .5 * math.log(2 * math.pi)) * self.use[k]).sum(-1)
+
+    def entropies(self, d, k, a=None):
+        i = torch.arange(len(k), device=k.device)
+        l, g = d['part'][i, k], ((d['log_std'][i, k] + .5 * math.log(2 * math.pi * math.e)) * self.use[k][:, None]).sum(-1)
+        return -(l.exp() * l).sum(-1), (l.exp() * g).sum(-1)
+
+    def kl(self, a, b, k, _=None):
+        i = torch.arange(len(k), device=k.device)
+        a, b = ({q: v[i, k] for q, v in d.items()} for d in (a, b))
+        g = ((b['log_std'] - a['log_std'] + ((2 * a['log_std']).exp() + (a['mean'] - b['mean']).square()) / (2 * (2 * b['log_std']).exp()) - .5) * self.use[k][:, None]).sum(-1)
+        return (a['part'].exp() * (a['part'] - b['part'] + g)).sum(-1)
+
+
+CONDITIONAL = dict(mixture=InKind, gaussian=lambda *a, **k: InKind(*a, parts=1, **k))      # a flow comes in here
+
+
+class SplitActor(nn.Module):
+    """Shared features -> (1) motions of each kind, (2) which kind to take. (2) learns the expected reward of each kind; pi(kind | start) = softmax(expected reward / TAU) maximises expected reward + TAU * entropy. It reads the features but does not change them."""
+    TAU = .05                                                                # in units of the reward: 0.15 more reward is taken 20 times as often
+
+    def __init__(self, F, pitch=False, width=256, std=.5, seed=0, head='mixture'):
+        super().__init__()
+        torch.manual_seed(seed)
+        self.net = nn.Sequential(nn.Linear(F, width), nn.LayerNorm(width), nn.SiLU(), nn.Linear(width, width), nn.LayerNorm(width), nn.SiLU())
+        self.head = CONDITIONAL[head](width, pitch, std)
+        self.value = nn.Sequential(nn.Linear(width + F, 128), nn.SiLU(), nn.Linear(128, KINDS))
+        nn.init.orthogonal_(self.value[2].weight, .01), nn.init.zeros_(self.value[2].bias)
+
+    use = property(lambda self: self.head.use)
+
+    def motion_parameters(self):
+        return [*self.net.parameters(), *self.head.parameters()]
+
+    def dist(self, obs):
+        return self.head.dist(self.net(obs))
+
+    def worth(self, obs):
+        """Expected reward of each kind [n, kinds]."""
+        return self.value(torch.cat((self.net(obs).detach(), obs), 1))
+
+    def draw(self, obs, gen=None, k=None):
+        """k None: the policy takes the kind itself."""
+        if k is None:
+            k = torch.multinomial(torch.softmax(self.worth(obs) / self.TAU, 1), 1, generator=gen)[:, 0]
+        return (k, *self.head.draw(self.dist(obs), k, gen))
+
+    def most_likely(self, obs, k=None):
+        k = self.worth(obs).argmax(1) if k is None else k
+        return (k, *self.head.most_likely(self.dist(obs), k))
+
+
+def allotted(n, dev=DEV):
+    """Kinds of the n * GROUP motions."""
+    return torch.repeat_interleave(torch.arange(KINDS, device=dev), torch.tensor(ALLOT, device=dev)).repeat(n)
+
+
+def advantage_in_kind(R):
+    """R [starts, GROUP], ordered as ALLOT -> reward minus the mean of the OTHER motions of the same start and the same kind."""
+    return torch.cat([advantage(q) for q in R.split(ALLOT, 1)], 1)
+
+
+def update_in_kind(actor, opt, obs, k, c, x, adv, clip=.2, epochs=20, batch=1024, kl_stop=.1, entropy=1e-3, entropy_choice=.02, gen=None):
+    """PPO for pi(component, numbers | start, kind) only. Each kind: its own scale of the advantage, its own mean of the loss, 1/3 of the whole. Stops as soon as the KL of ANY kind passes kl_stop. opt holds motion_parameters() only."""
+    kinds, P = range(KINDS), actor.motion_parameters()
+    by = lambda v, k_: torch.stack([v[k_ == h].mean() for h in kinds])
+    with torch.no_grad():
+        old = {q: v.clone() for q, v in actor.dist(obs).items()}
+        lp0 = actor.head.log_prob(old, k, c, x)
+    scale = torch.stack([adv[k == h].std() for h in kinds]).clamp_min(1e-6)
+    a, n, w0, steps, stop = adv / scale[k], len(obs), [p.detach().clone() for p in P], 0, False
+
+    def kl_now():
+        with torch.no_grad():
+            d = actor.dist(obs)
+            return d, actor.head.kl(old, d, k, (c, x))
+    for e in range(epochs):
+        for i in torch.randperm(n, device=obs.device, generator=gen).split(batch):
+            d = actor.dist(obs[i])
+            r = (actor.head.log_prob(d, k[i], c[i], x[i]) - lp0[i]).exp()
+            hc, hn = actor.head.entropies(d, k[i], (c[i], x[i]))
+            l = by(-torch.minimum(r * a[i], r.clamp(1 - clip, 1 + clip) * a[i]) - entropy_choice * hc - entropy * hn, k[i]).mean()
+            opt.zero_grad(), l.backward()
+            g = nn.utils.clip_grad_norm_(P, 1.)
+            opt.step()
+            steps += 1
+            if float(by(kl_now()[1], k).max()) > kl_stop:
+                stop = True
+                break
+        if stop:
+            break
+    shrink = 1.
+    while float(by(kl_now()[1], k).max()) > 1.5 * kl_stop and shrink > 1e-3:
+        shrink /= 2
+        with torch.no_grad():
+            for p, q in zip(P, w0):
+                p.copy_(q + (p - q) / 2)
+    d, kl = kl_now()
+    r = (actor.head.log_prob(d, k, c, x) - lp0).exp().detach()
+    f = lambda v: [round(float(q), 5) for q in v]
+    return dict(epochs=e + 1, steps=steps, step_shrunk_to=shrink, gradient=round(float(g), 4), kl=f(by(kl, k)), kl_largest=f([kl[k == h].max() for h in kinds]), clipped=f(by(((r - 1).abs() > clip).float(), k)), ratio_mean=f(by(r, k)), surrogate=f(by(r * a, k)), scale_of_the_advantage=f(scale))
+
+
+def update_choice(actor, opt, data, epochs=5, batch=128, gen=None):
+    """Expected reward of each kind from the motions that were run: data = list of (obs [starts, F], R [starts, GROUP] ordered as ALLOT). All kinds were run at every start, so nothing has to be corrected for the choice."""
+    o, R = (torch.cat(v) for v in zip(*data))
+    k = allotted(1, o.device)
+    for _ in range(epochs):
+        for i in torch.randperm(len(o), device=o.device, generator=gen).split(batch):
+            l = (actor.worth(o[i])[:, k] - R[i]).square().mean()
+            opt.zero_grad(), l.backward(), opt.step()
+    return float(l)
