@@ -1,6 +1,6 @@
 """Is it the way the leaving is described, the exit that is given, or the signal of the learning? (rules, fixed before: knowledge/tasks/ee_geometry_rl.md, 13). Plans and stored motions only: no training, no simulator, no whole-body search; nothing that exists is changed.
 
-  python -m ee_geometry_rl.leaving knots | exits | states | signal     -> results/leaving/<name>.json"""
+  python -m ee_geometry_rl.leaving knots | exits | states | signal | shape | apart     -> results/leaving/<name>.json"""
 import json
 import sys
 
@@ -146,7 +146,7 @@ def states(grasps=16, leaves=64):
             best = U.mean(1).argmin(1)
             hit = U.gather(2, best[:, None, None].expand(-1, grasps, 1))[..., 0]
             yaw = torch.rad2deg(torch.stack(W, 2)[..., 0])
-            out[f'exit {ex}'] = dict(share_of_the_spread={q: r4(v / tot) for q, v in parts.items()}, mean_cost=dict(drawn_evenly=r4(mean.mean()), best_common_leaving_of_the_start=r4(common.mean()), best_leaving_for_each_grasp=r4(own.mean())), grasps_with_a_cost_below_002=dict(common=r4(good(hit)), own=r4(good(U.amin(2)))), spread_of_the_grasp_heading_within_a_start_deg=r4((yaw - yaw.mean(1, keepdim=True)).square().mean().sqrt()),
+            out[f'exit {ex}'] = dict(share_of_the_spread={q: r4(v / tot) for q, v in parts.items()}, mean_cost=dict(drawn_evenly=r4(mean.mean()), best_common_leaving_of_the_start=r4(common.mean()), best_leaving_for_each_grasp=r4(own.mean())), grasps_with_a_cost_below_002=dict(common=r4(good(hit)), own=r4(good(U.amin(2)))), spread_of_the_grasp_heading_within_a_start_deg=r4(torch.rad2deg((-2 * torch.log(torch.stack((torch.cos(torch.deg2rad(yaw)), torch.sin(torch.deg2rad(yaw))), -1).mean(1).norm(dim=-1).clamp(1e-6, 1))).sqrt()).median()),
                                      by_side={h: dict(common=r4(common[sd == j].mean()), own=r4(own[sd == j].mean()), drawn=r4(mean[sd == j].mean())) for j, h in enumerate(SIDES)})
         K.EXIT = 'task'
         # what the policy does now: its own leaving behind its own grasps
@@ -225,6 +225,14 @@ def signal(halves=200):
             null.append(float(grad(z.view(512, 8).gather(1, p).view(-1), every).norm()))
         null = torch.tensor(null)
         out[name] = dict(gradient=r4(real * 1e3), shuffled_median_and_95=[r4(null.median() * 1e3), r4(null.quantile(.95) * 1e3)], share_of_shuffles_at_least_as_large=r4((null >= real).float().mean()), spread_of_the_term=r4(z.std()))
+    # which part of the reward makes this gradient? size against shuffled, and does it point to lower costs of the leaving. First line: the costs of the leaving themselves from these 4,096 motions, the best that can be expected from so few
+    G0_ = grad(Z['S0 one reward for all'], every)
+    terms = {'costs of the leaving alone (best possible here)': other(late('rear') + late('deep')), 'limits broken': other(part['not_allowed']), 'object held at all': other(1.1 * held.float()), 'kept to the end, of those': among(part['grasp']), 'no stop, of those': among(part['flow']), 'no stop, all': other(part['flow']), 'costs of the approach and grasp (rear, deep, back)': other(part['rear'] + part['deep'] + part['back'] - late('rear') - late('deep')), 'jerk and time': other(part['jerk'] + part['yaw'] + part['time'])}
+    out['parts of the gradient'] = {}
+    for name, z in terms.items():
+        v = grad(z, every)
+        null = torch.tensor([float(grad(z.view(512, 8).gather(1, torch.rand(512, 8, device=DEV, generator=g).argsort(1)).view(-1), every).norm()) for _ in range(halves)])
+        out['parts of the gradient'][name] = dict(size=r4(v.norm() * 1e3), shuffled_median=r4(null.median() * 1e3), share_of_shuffles_at_least_as_large=r4((null >= v.norm().cpu()).float().mean()), share_of_S0=r4(float(v @ G0_ / G0_.square().sum())), cos_with_what_lowers_the_costs_of_the_leaving=r4(cos(v, gt)))
     # single numbers: does the leaving move the physical result of these motions at all? (rank correlation inside the starts, among those that held)
     names = ['via distance', 'via angle', 'via height', 'via speed', 'via direction', 'via yaw', 'via pitch', 'via slowness', 'exit speed', 'exit direction', 'exit yaw', 'exit pitch', 'exit height', 'exit slowness']
     inside = lambda v: among(v)[held & (n > 1)]
@@ -234,6 +242,138 @@ def signal(halves=200):
     out['motions in these correlations, 95 % of chance below'] = [int((held & (n > 1)).sum()), r4(1.96 / float((held & (n > 1)).sum()) ** .5)]
     K.LEAVING = 'free'
     write('signal', out)
+
+
+def shape(draws=2048):
+    """Added after the results of 1 .. 3: is the leaving, as it is described now, something one Gaussian can learn? For every start (grasp of the policy after 25 kept): how much of the cost of the leaving a straight line / a parabola in its numbers explains, and whether the good leavings lie together or apart."""
+    s, sd = starts()
+    a, out = E.policy('g1', '25'), {}
+    cols = [c for c in LEAVE if c not in (2 * M.VIA + 6, T.E0 + 3)]               # without pitch
+    with torch.no_grad():
+        k, _, x = a.most_likely(T.observe(s))
+        for how in ('even', 'policy'):
+            g, X_, Y_, F_, H_ = torch.Generator(device=DEV).manual_seed(6), [], [], [], []
+            for _ in range(draws // 32):
+                i = torch.arange(128, device=DEV).repeat(32)
+                y, std = x[i].clone(), a.head.log_std[0].exp()
+                new = 2 * torch.rand(len(i), M.SIZE, device=DEV, generator=g) - 1 if how == 'even' else x[i] + std * torch.randn(len(i), M.SIZE, device=DEV, generator=g)
+                y[:, LEAVE] = new[:, LEAVE]
+                q = T.C.tile(s, i)
+                P = T.plans(q, k[i], y)
+                n = ((P['tg'] + .8) * 100).long().clamp_max(P['ticks'] - 1)
+                r, h = torch.arange(len(i), device=DEV), P['R'][0]
+                # where it goes 0.8 s behind the grasp, seen from the heading of the grasp: ahead 0, left +90, back 180
+                to = h[r, n, :2] - P['grasp'][:, :2]
+                H_.append((T.wrap(T.angle(to) - P['grasp'][:, 3])).view(32, 128))
+                X_.append(y[:, cols].view(32, 128, -1)), Y_.append(C1(G.costs(P, q)).view(32, 128)), F_.append(P['fine'].view(32, 128))
+            X, Y, F, H = (torch.cat(v).double() for v in (X_, Y_, F_, H_))
+            lin, quad, inter = [], [], []
+            for i in range(128):
+                f = F[:, i] > 0
+                if int(f.sum()) < 400:
+                    continue
+                z, v = X[f, i], Y[f, i] - Y[f, i].mean()
+                z = (z - z.mean(0)) / z.std(0)
+                m = z.shape[1]
+                iu = torch.triu_indices(m, m, device=DEV)
+                full = torch.cat((z, z[:, iu[0]] * z[:, iu[1]]), 1)
+                for B, L in ((z, lin), (torch.cat((z, z.square()), 1), quad), (full, inter)):
+                    B = torch.cat((B, torch.ones_like(B[:, :1])), 1)
+                    h = len(B) // 2                                            # fitted on one half, judged on the other
+                    w = torch.linalg.lstsq(B[:h], v[:h, None], driver='gelsd' if B.device.type == 'cpu' else None).solution[:, 0]
+                    L.append(1 - float((v[h:] - B[h:] @ w).square().sum() / (v[h:] - v[h:].mean()).square().sum()))
+            # the best 5 % of each start: do they go the same way?
+            Yf = torch.where(F > 0, Y, 9.)
+            top = Yf.argsort(0)[:draws // 20]
+            hs = H.gather(0, top)
+            R1, R2 = (torch.stack((torch.cos(c * hs), torch.sin(c * hs)), -1).mean(0).norm(dim=-1) for c in (1, 2))
+            xs = X.gather(0, top[..., None].expand(-1, -1, X.shape[2]))
+            side = lambda v: r4(v.float().mean())
+            left, right, back, ahead = ((hs > .785) & (hs < 2.356)).double().mean(0), ((hs < -.785) & (hs > -2.356)).double().mean(0), (hs.abs() >= 2.356).double().mean(0), (hs.abs() <= .785).double().mean(0)
+            C_ = {q: torch.where(m & (F > 0), Y, torch.nan).nanmean(0) for q, m in dict(ahead=H.abs() <= .785, left=(H > .785) & (H < 2.356), right=(H < -.785) & (H > -2.356), back=H.abs() >= 2.356).items()}
+            out[f'leaving drawn {how}'] = dict(explained_by_a_line=q3(torch.tensor(lin)), by_a_parabola_of_each_number=q3(torch.tensor(quad)), by_all_pairs_too=q3(torch.tensor(inter)), all_draws_go={q: side(m) for q, m in dict(ahead=H.abs() <= .785, left=(H > .785) & (H < 2.356), right=(H < -.785) & (H > -2.356), back=H.abs() >= 2.356).items()}, best_5_percent_go=dict(ahead=side(ahead), left=side(left), right=side(right), back=side(back)),
+                                              best_5_percent_of_a_start_go_one_way_length_1_is_the_same=q3(R1), starts_whose_best_go_both_left_and_right=side((left > .15) & (right > .15)), mean_cost_by_way={q: r4(v.nanmean()) for q, v in C_.items()},
+                                              spread_of_the_best_5_percent_against_all_draws={n_: r4((xs[..., j].std(0) / X[..., j].std(0)).mean()) for j, n_ in enumerate(('via distance', 'via angle', 'via height', 'via speed', 'via direction', 'via yaw', 'via slowness', 'exit speed', 'exit direction', 'exit yaw', 'exit height', 'exit slowness'))}, starts_in_the_fits=len(lin))
+        P = T.plans(s, k, x)
+        c = C1(G.costs(P, s))
+        out['the mean motion of the policy'] = dict(cost=r4(c[P['fine']].mean()))
+    write('shape', out)
+
+
+def two_pieces(kind, x, s, still=False):
+    """The same knots, but the acceleration at the grasp is 0 instead of the one for which the jerk of the whole curve is continuous: the approach is a curve of its own, the leaving begins from the state of the grasp. C2 at the grasp (place, velocity, acceleration), the jerk may jump there. Starts that move only."""
+    pad = lambda q: torch.nn.functional.pad(q, (0, 1))
+    p0, v0, a0 = pad(s['p0']), pad(s['v0']), pad(s['a0'])
+    P, V, S, ex = T.knots(kind, x, p0, v0, s)
+    L, g = M.limits(s['v_max']), kind + 1
+    u, w = M.build(P[:, :g + 1], V[:, :g + 1], a0, L, S[:, :g]), M.build(P[:, g:], V[:, g:], 0 * a0, L, S[:, g:])
+    return M.Motion(P, V, torch.cat((u.A, w.A[:, 1:]), 1), torch.cat((u.T, w.T), 1), L), g, ex
+
+
+def apart():
+    """Added after 1: what would it cost to cut the curve at the grasp? Random actions and those of the policy after 25, plans only: limits kept, jerk, time, costs; how far the approach moves when only the leaving changes."""
+    s, sd = starts()
+    a, out, was = E.policy('g1', '25'), {}, T.curve
+    move = s['v0'][:, :2].norm(dim=1) >= K.STILL
+    s = T.C.tile(s, move.nonzero()[:, 0])
+    N = len(s['top'])
+    cut = lambda k, x, q, st: two_pieces(k, x, q)
+    with torch.no_grad():
+        d = a.dist(T.observe(s))
+        for how in ('even', 'policy'):
+            for h in range(3):
+                g = torch.Generator(device=DEV).manual_seed(7)
+                i = torch.arange(N, device=DEV).repeat(32)
+                k, q = torch.full((len(i),), h, device=DEV), T.C.tile(s, i)
+                mean, std = d['mean'][i, k, 0], a.head.log_std[0].exp()
+                draw = lambda: 2 * torch.rand(len(i), M.SIZE, device=DEV, generator=g) - 1 if how == 'even' else mean + std * torch.randn(len(i), M.SIZE, device=DEV, generator=g)
+                x, y = draw(), draw()
+                z = x.clone()
+                z[:, LEAVE] = y[:, LEAVE]
+                for name, fn in (('one curve (now)', was), ('cut at the grasp', cut)):
+                    T.curve = fn
+                    P, Q = T.plans(q, k, x), T.plans(q, k, z)
+                    T.curve = was
+                    c, f = G.costs(P, q), P['fine']
+                    n = min(P['R'][0].shape[1], Q['R'][0].shape[1])
+                    both = f & Q['fine']
+                    on = torch.arange(n, device=DEV)[None] < (P['tg'] * 100).long()[:, None]
+                    far = 1000 * ((P['R'][0][:, :n, :3] - Q['R'][0][:, :n, :3]).norm(dim=-1) * on).amax(1)[both]
+                    t = torch.arange(P['R'][3].shape[1], device=DEV)[None] < P['ticks'][:, None]
+                    J = [(P['R'][3][..., w].square().sum(-1) * t).sum(1) * .01 for w in (slice(0, 3), slice(3, 4))]
+                    out[f'{how}, {h} via, {name}'] = dict(within_the_limits=r4(f.float().mean()), approach_moves_when_only_the_leaving_changes_mm=q3(far), jerk_level=q3(J[0][f])[0], jerk_yaw=q3(J[1][f])[0], seconds=r4(P['ticks'][f].float().median() / 100), rear_approach=r4((c['rear_approach'] + c['rear_grasp'])[f].mean()), rear_leaving=r4(c['rear_leaving'][f].mean()), deep=r4(c['deep'][f].mean()), across_from_behind=r4(c['crossing'][f & (sd[move][i] == 2)].float().mean()), good_leaving=r4(((c['rear_leaving'] < .1) & (c['deep_leaving'] < .1) & f).float().mean()))
+    write('apart', out)
+
+
+def figure():
+    """Three starts, the approach and the grasp of the policy after 25, 14 leavings from the policy: one curve against two."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    s, sd = starts()
+    a, was = E.policy('g1', '25'), T.curve
+    pick = [int(((sd == j) & (s['v0'][:, :2].norm(dim=1) >= K.STILL)).nonzero()[2, 0]) for j in range(3)]
+    fig, ax = plt.subplots(2, 3, figsize=(15, 9.5))
+    with torch.no_grad():
+        for c, i in enumerate(pick):
+            q = T.C.tile(s, torch.full((14,), i, device=DEV))
+            k, _, x = a.most_likely(T.observe(q))
+            y = x.clone()
+            y[:, LEAVE] = (x + a.head.log_std[0].exp() * torch.randn(x.shape, device=DEV, generator=torch.Generator(device=DEV).manual_seed(1)))[:, LEAVE]
+            for r, fn in enumerate((was, lambda k_, x_, q_, st: two_pieces(k_, x_, q_))):
+                T.curve = fn
+                P = T.plans(q, k, y)
+                T.curve = was
+                z, l = ax[r, c], G.local(P['R'][0][..., :2], q).cpu()
+                h, o = s['half'][i].cpu(), G.local(q['obj'][:, None, :2], q)[0, 0].cpu()
+                z.add_patch(plt.Rectangle((-h[0], -h[1]), 2 * h[0], 2 * h[1], fc='#e8dcc3', ec='#8a7a55'))
+                for n in range(14):
+                    if bool(P['fine'][n]):
+                        g, e = int(P['tg'][n] * 100), int(P['ticks'][n])
+                        z.plot(l[n, :g, 0], l[n, :g, 1], color='#2a78d6', lw=1.6, alpha=.8), z.plot(l[n, g:e, 0], l[n, g:e, 1], color='#9ca3af', lw=.9, ls='--')
+                z.plot(*o, 'o', color='#1baf7a', ms=7), z.set_aspect('equal'), z.grid(alpha=.2), z.spines[['top', 'right']].set_visible(False)
+                z.set_title(f"{('one curve (now)', 'cut at the grasp')[r]}, start {i} ({SIDES[c]}): only the leaving differs", fontsize=9)
+    fig.tight_layout(), fig.savefig(K.RESULTS / 'figures/leaving_coupling.png', dpi=110)
 
 
 if __name__ == '__main__':

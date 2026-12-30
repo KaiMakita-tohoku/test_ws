@@ -10,6 +10,7 @@
 | `reward.py` | 物理の結果と幾何費用の合計 |
 | `train.py` | 軌道単位PPO。`check`（最大2回の更新）、`main RUN G`（承認後） |
 | `evaluate.py` | 保存済みデータでの検証、時間、並列数、図、動画 |
+| `leaving.py` | 離脱の検証：スプラインの結合、離脱先、把持状態との関係、学習信号（学習・物理なし） |
 | `tests/test_all.py` | 単体試験 |
 
 `src/` から `python -m ee_geometry_rl.train check` の形で実行する（シミュレータ側に同じ名前のモジュールがあるため、パッケージにした）。スプライン、物理、把持の判定、観測、PPOは `src/ee_motion` のものを使う。学習済みの重みは使わない。
