@@ -5,6 +5,7 @@
   python main5.py train G          -> results/actor/main/log.jsonl, cache/main_state.pt (weights, optimiser, random numbers), cache/main_u<n>.pt every 5 updates
   python main5.py cands N          -> cand_M<N>_{mode,E1,draw}.pt on the 128 fixed starts (then candidates.py phys / solve)
   python main5.py judge N          -> results/actor/main/eval_<N>.json; exit code 3: a rule for stopping is met
+  python main5.py latency N        -> results/actor/main/latency.json: time from the observation to the motion, one start
   python main5.py summary          -> results/actor/main/summary.json, figures/actor_main.png, best model"""
 import json
 import math
@@ -294,9 +295,114 @@ def judge(u):
     sys.exit(3 if why else 0)
 
 
+def latency(u, rounds=60):
+    """One start, nothing else on the GPU: observation -> one motion (mode), or eight drawn, checked and one taken by E1. Median and 90 % in ms, the first 10 rounds left out."""
+    from reach5 import F1Pitch
+    from stage1 import inputs, paths
+    actor, f1, e1, out = policy(int(u)), F1Pitch(), V.Evaluator('E1'), {}
+    S = T5.ready(torch.load(HERE / 'cache/starts_T.pt', weights_only=False))
+
+    def mode(s):
+        k, _, x = actor.most_likely(A.observe(s))
+        return T5.plans(s, k, x)
+
+    def eight(s):
+        q = C.tile(s, torch.zeros(8, dtype=torch.long, device=DEV))
+        k, _, x = actor.draw(A.observe(q), None)
+        rank = torch.full((8,), -1., device=DEV)
+        for h in range(3):
+            b = (k == h).nonzero()[:, 0]
+            if len(b):
+                z = C.tile(q, b)
+                m, cnt, _ = paths(z, h, A.to_plan(x[b]))
+                rank[b] = torch.where(C.look(m, z, h, f1)['ok'], e1(*inputs(m, cnt, z, f1))['rank']['joint'], -1.)
+        return T5.plans(s, k[rank.argmax()][None], x[rank.argmax()][None])
+
+    with torch.no_grad():
+        for name, fn in dict(mode=mode, E1=eight).items():
+            T = []
+            for r in range(rounds):
+                s = C.tile(S, torch.tensor([r % 128], device=DEV))
+                torch.cuda.synchronize()
+                t = time.time()
+                fn(s)
+                torch.cuda.synchronize()
+                T.append(1000 * (time.time() - t))
+            out[name] = [round(float(torch.tensor(T[10:]).quantile(q)), 1) for q in (.5, .9)]
+    print('LATENCY', out, flush=True)
+    json.dump(out, open(OUT / 'latency.json', 'w'), indent=1)
+
+
+def summary():
+    """All evaluations of the main training side by side, best model, figure. Files of the short check are only read (its first policy has the same weights as this one: checked here)."""
+    U = [end_of(g) for g in range(4)]
+    o = A.observe(T5.ready(torch.load(HERE / 'cache/starts_T.pt', weights_only=False)))
+    z = torch.load(HERE / 'cache/actor_short_first.pt', map_location=DEV, weights_only=False)
+    with torch.no_grad():                                                    # the names of the weights changed in between, so the distributions are compared
+        x, y = policy(0).dist(o), A.Actor(o.shape[1]).to(DEV).load(z['net'] if 'net' in z else z).dist(o)
+    same = {k: float((x[k] - y[k]).abs().max()) for k in x}
+    ev = {u: json.load(open(OUT / f'eval_{u}.json')) for u in U}
+    L = [json.loads(l) for l in open(OUT / 'log.jsonl')]
+    best = max(U, key=lambda u: (ev[u]['sets']['mode']['good'][0], ev[u]['sets']['E1']['good'][0]))
+    T = {u: {q: table(f'M{u}_{q}') for q in ('mode', 'E1', 'draw')} for u in U}
+    first, (_, R) = {q: table(f'A_first_{q}') for q in ('mode', 'E1')}, random256()
+    O = {u: {q: v[1] for q, v in t.items()} for u, t in T.items()}
+    d = lambda x, y: {k: V.ci(x[k] - y[k]) for k in x if k in y}
+    out = dict(note='development starts (128), one motion per start, share with 95 %. whole: kinematic and geometric search, "not found" is not "impossible". best: chosen among the four by these same starts, so its value is a little too high',
+               best=dict(update=best, model=f'cache/main_u{best}.pt'), largest_difference_of_the_first_policy_to_that_of_the_short_check=same, first={q: v[0] for q, v in first.items()}, draw_of_the_last=T[U[-1]]['draw'][0],
+               paired={f'best {q} - first {q}': d(O[best][q], first[q][1]) for q in ('mode', 'E1')} | {f'best {q} - random 256 + E1': d(O[best][q], R) for q in ('mode', 'E1')} | {'best E1 - best mode': d(O[best]['E1'], O[best]['mode'])}
+               | {f'{y} - {x} {q}': d(O[y][q], O[x][q]) for q in ('mode', 'E1') for x, y in zip(U, U[1:])})
+    # starts where the most probable motion has no whole-body motion: does the search know another motion there?
+    import stage1 as S1
+    c = torch.load(HERE / 'cache/cand_T_N1.pt', weights_only=False)
+    pool = S1.outcome('T_N1', c['some'])[0]
+    sd, w = side_of(c['scene'])[:128], O[best]['mode']['whole'] == 0
+    any_, kinds = pool['whole'].amax(0) > 0, torch.load(HERE / 'cache/cand_T_E1.pt', weights_only=False)
+    out['not_found_for_the_most_probable_motion'] = {q: dict(starts=int(m.sum()), found_for_8_drawn_and_E1=int((O[best]['E1']['whole'][m] > 0).sum()), found_for_random_256_and_E1=int((R['whole'][m] > 0).sum()), found_for_one_of_the_8_best_of_4096_random=int(any_[m].sum())) for q, m in dict(all=w, **{h: w & (sd == i) for i, h in enumerate(SIDES)}).items()}
+    out['time'] = dict(updates=len(L), motions=sum(l['motions'] for l in L), training_minutes=round(sum(l['seconds_plans'] + l['seconds_physics'] + l['seconds_rest'] for l in L) / 60, 1), physics_share=round(sum(l['seconds_physics'] for l in L) / sum(l['seconds_plans'] + l['seconds_physics'] + l['seconds_rest'] for l in L), 3), motions_per_second=round(sum(l['motions_per_second'] for l in L) / len(L), 1), memory_gb=max(l['memory_gb'] for l in L),
+                       online_ms_median_and_90=json.load(open(OUT / 'latency.json')) if (OUT / 'latency.json').exists() else None)
+    json.dump(out, open(OUT / 'summary.json', 'w'), indent=1)
+    print(json.dumps(out))
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    B, G, O_, N, K = '#2a78d6', '#1baf7a', '#eb6834', '#6b7280', '#4a3aa7'
+    fig, ax = plt.subplots(2, 3, figsize=(16, 8.4))
+    n, m = [l['motions'] * i / 1000 for i, l in enumerate(L)], [0] + [u * 4.096 for u in U]
+    z = ax[0, 0]
+    z.plot(n, [l['reward'] for l in L], color=B, lw=2), z.set_title('Training: mean reward per motion')
+    z = ax[0, 1]
+    for k, t, c_ in (('strict_grasp', 'strict grasp', B), ('grasp_no_stop', 'grasp, gripper does not stop', G), ('whole_probability', 'whole body exists (E2, predicted)', O_)):
+        z.plot(n, [l[k] for l in L], color=c_, lw=2, label=t)
+    z.set_title('Training: motions drawn from the policy')
+    z = ax[0, 2]
+    P = [max(l['components']) for l in L]
+    z.plot(n, P, color=K, lw=2, label='share of the most used of 4 components')
+    z.plot(n, [l['kinds'][0] for l in L], color=N, lw=2, label='share of motions without a via point')
+    z.set_title('Training: what the policy chooses')
+    for z, q, t in ((ax[1, 0], 'mode', 'Evaluation: most probable motion'), (ax[1, 1], 'E1', 'Evaluation: 8 drawn, E1 takes one')):
+        for k, l_, c_ in (('strict_grasp', 'strict grasp', B), ('no_stop_of_the_gripper', 'grasp, gripper does not stop', G), ('whole', 'whole body found (search)', O_), ('whole_and_base_does_not_stop', 'whole body found and base >= 0.1 m/s', N), ('good', 'grasp + no stop + whole body', K)):
+            v = [first[q][0][k]] + [T[u][q][0][k] for u in U]
+            z.errorbar(m, [x[0] for x in v], [x[1] for x in v], color=c_, lw=2, marker='o', ms=5, elinewidth=1, label=l_)
+        z.axhline(R['good'].mean(), color=K, lw=1, ls='--'), z.text(-4, float(R['good'].mean()) + .012, '256 random + E1: 62.5 %', ha='left', fontsize=8, color='#374151')
+        z.set_title(t)
+    z = ax[1, 2]
+    va = [ev[u]['variety'] for u in U]
+    for k, l_, c_ in (('means_of_the_four_components', 'means of the 4 components', K), ('four_drawn_from_one_component', '4 drawn from one component', G), ('four_drawn_from_the_policy', '4 drawn from the policy', B), ('four_random_actions', '4 random actions', N)):
+        z.plot(m[1:], [v[k]['curve_mean_m'] for v in va], color=c_, lw=2, marker='o', ms=5, label=l_)
+    z.set_title('Mean distance between motions of one start [m]'), z.set_ylim(0, .8)
+    for z in ax.flat:
+        z.set_xlabel('motions learned from [thousand]'), z.set_xlim(-8, 410), z.spines[['top', 'right']].set_visible(False), z.grid(alpha=.25)
+        if z is not ax[0, 0]:
+            z.legend(frameon=False, fontsize=8, loc='lower right' if z is not ax[1, 2] else 'lower left')
+        if z not in (ax[0, 0], ax[1, 2]):
+            z.set_ylim(0, 1.02)
+    fig.tight_layout(), fig.savefig(HERE / 'figures/actor_main.png', dpi=130)
+
+
 if __name__ == '__main__':
     w = sys.argv[1]
     if w == 'cands':
         cands(int(sys.argv[2]))
     else:
-        {k: globals()[k] for k in ('starts', 'train', 'judge', 'summary') if k in globals()}[w](*sys.argv[2:])
+        {k: globals()[k] for k in ('starts', 'train', 'judge', 'latency', 'summary') if k in globals()}[w](*sys.argv[2:])

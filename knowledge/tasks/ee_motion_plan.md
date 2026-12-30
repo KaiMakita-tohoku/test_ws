@@ -1,7 +1,7 @@
 # 第19段階（改）：Pitchを含む5次元のEE軌道と、接近・把持・離脱を一体とした行動
 
 Updated: 2026-12-30
-Status: 学習前の検証は完了（2026-12-30）。本学習は未承認。学習方式は [ee_learning_design.md](ee_learning_design.md)
+Status: 学習前の検証は完了（2026-12-30）。本学習は1回実行し目標は未達。学習方式と結果は [ee_learning_design.md](ee_learning_design.md)
 
 前の段階：[ee_stage18_plan.md](ee_stage18_plan.md)。S3aの部分修正（[ee_stage19_plan.md](ee_stage19_plan.md)）は、長さの比較と学習信号の訂正だけを使い、離脱専用ネットワーク（`far_decide.py`、未実行）は保留。新しいコードは `src/ee_motion/`。
 

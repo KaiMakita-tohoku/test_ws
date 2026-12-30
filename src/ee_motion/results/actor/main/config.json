@@ -1,0 +1,46 @@
+{
+ "lr": 0.0003,
+ "clip": 0.2,
+ "kl_stop": 0.1,
+ "entropy": 0.001,
+ "entropy_choice": 0.02,
+ "seed": 0,
+ "updates": [
+  25,
+  24,
+  24,
+  24
+ ],
+ "starts": 512,
+ "group": 8,
+ "reward": {
+  "grasp": 1.0,
+  "flow": 0.5,
+  "flow_full": 0.5,
+  "whole": 0.5,
+  "time": 0.01,
+  "jerk": 0.1,
+  "jerk_half": 50.0,
+  "yaw": 0.05,
+  "yaw_half": 25.0,
+  "table": 0.3,
+  "pushed": 0.2
+ },
+ "not_allowed": -0.61,
+ "sizes": [
+  71,
+  72,
+  73,
+  74
+ ],
+ "start_seeds": [
+  440077,
+  441077,
+  442077,
+  443077
+ ],
+ "head": "mixture",
+ "components": 4,
+ "pitch": "fixed at 0",
+ "parameters": 150950
+}
