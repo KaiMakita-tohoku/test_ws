@@ -332,3 +332,75 @@ def update_choice(actor, opt, data, epochs=5, batch=128, gen=None):
             l = (actor.worth(o[i])[:, k] - R[i]).square().mean()
             opt.zero_grad(), l.backward(), opt.step()
     return float(l)
+
+
+# ------------------------------------------------------------------ a kind that reached its KL limit leaves the loss, the others go on (rules: ee_learning_design.md, 24)
+def update_each_kind(actor, opt, obs, k, c, x, adv, clip=.2, epochs=20, batch=1024, kl_stop=.1, kl_never=.15, entropy=1e-3, entropy_choice=.02, gen=None):
+    """update_in_kind with one difference: a kind whose KL passes kl_stop leaves the loss for the rest of this round, the others go on to their own limit. The weights are shared, so the KL of ALL kinds is measured after every step; a step that brings any of them above kl_never is taken back (weights and the state of Adam) and ends the round.
+    A number of the weights that gets no gradient any more (it belongs to the kinds that left) stands still: without that the momentum of Adam would carry it on."""
+    kinds, P = range(KINDS), actor.motion_parameters()
+    by = lambda v, k_: torch.stack([v[k_ == h].mean() for h in kinds])
+    f = lambda v: [round(float(q), 5) for q in v]
+    with torch.no_grad():
+        old = {q: v.clone() for q, v in actor.dist(obs).items()}
+        lp0 = actor.head.log_prob(old, k, c, x)
+    scale = torch.stack([adv[k == h].std() for h in kinds]).clamp_min(1e-6)
+    a, n = adv / scale[k], len(obs)
+    on, steps, tried, why, g = [True] * KINDS, [0] * KINDS, 0, 'all epochs', 0.
+    left, at = [None] * KINDS, [None] * KINDS                                # step and distribution at which a kind left
+
+    def kl_to(ref):
+        with torch.no_grad():
+            d = actor.dist(obs)
+            return d, by(actor.head.kl(ref, d, k, (c, x)), k)
+
+    def save():
+        return [p.detach().clone() for p in P], [{q: v.clone() if torch.is_tensor(v) else v for q, v in opt.state.get(p, {}).items()} for p in P]
+
+    def back(z):
+        with torch.no_grad():
+            for p, w, s in zip(P, *z):
+                p.copy_(w)
+                if s:
+                    opt.state[p].update(s)
+                else:
+                    opt.state.pop(p, None)
+    for e in range(epochs):
+        for i in torch.randperm(n, device=obs.device, generator=gen).split(batch):
+            d = actor.dist(obs[i])
+            r = (actor.head.log_prob(d, k[i], c[i], x[i]) - lp0[i]).exp()
+            hc, hn = actor.head.entropies(d, k[i], (c[i], x[i]))
+            l = by(-torch.minimum(r * a[i], r.clamp(1 - clip, 1 + clip) * a[i]) - entropy_choice * hc - entropy * hn, k[i])
+            l = sum(l[h] for h in kinds if on[h]) / KINDS
+            opt.zero_grad(set_to_none=False), l.backward()
+            g = float(nn.utils.clip_grad_norm_(P, 1.))
+            z = save()
+            opt.step()
+            if not all(on):
+                with torch.no_grad():
+                    for p, w, s in zip(P, *z):
+                        q = p.grad == 0
+                        p.copy_(torch.where(q, w, p))
+                        for m in ('exp_avg', 'exp_avg_sq'):
+                            if s:
+                                opt.state[p][m].copy_(torch.where(q, s[m], opt.state[p][m]))
+            tried += 1
+            d, kl = kl_to(old)
+            if float(kl.max()) > kl_never:
+                back(z)
+                why = f'kind {int(kl.argmax())} above the limit, ' + ('had left' if not on[int(kl.argmax())] else 'still learning')
+                break
+            for h in kinds:
+                steps[h] += on[h]
+                if on[h] and float(kl[h]) > kl_stop:
+                    on[h], left[h], at[h] = False, tried, d
+            if not any(on):
+                why = 'every kind at its own limit'
+                break
+        else:
+            continue
+        break
+    d, kl = kl_to(old)
+    r = (actor.head.log_prob(d, k, c, x) - lp0).exp().detach()
+    return dict(epochs=e + 1, steps=max(steps), steps_of_the_kinds=steps, tried=tried, ended_by=why, left_at=left, moved_after_leaving=[None if at[h] is None else round(float(kl_to(at[h])[1][h]), 5) for h in kinds], gradient=round(g, 4), kl=f(kl), kl_largest=f([actor.head.kl(old, d, k, (c, x))[k == h].max() for h in kinds]),
+                clipped=f(by(((r - 1).abs() > clip).float(), k)), ratio_mean=f(by(r, k)), surrogate=f(by(r * a, k)), objective=f(by(torch.minimum(r * a, r.clamp(1 - clip, 1 + clip) * a), k)), scale_of_the_advantage=f(scale))

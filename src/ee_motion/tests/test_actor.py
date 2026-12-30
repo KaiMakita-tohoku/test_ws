@@ -230,6 +230,65 @@ def test_split_learns():
         assert first[2] < first[0] and float((m[far] == 2).float().mean()) > .9 and float((m[~far] == 0).float().mean()) > .9, (head, first, m.bincount())
 
 
+def test_each_kind_has_its_own_limit():
+    """The first step equals the one before; then a kind at its limit leaves, the others go on; nothing ends above kl_never; what only the kinds that left use stands still."""
+    obs = make(n=256)[1]
+    o, k, seed = obs.repeat_interleave(8, 0), A.allotted(256), lambda i: torch.Generator(device=DEV).manual_seed(i)
+    got = {}
+    for how, kw in ((A.update_in_kind, {}), (A.update_each_kind, {}), (A.update_each_kind, dict(kl_never=1e9)), (A.update_each_kind, dict(kl_stop=1e9, kl_never=1e9, epochs=2)), (A.update_in_kind, dict(kl_stop=1e9, epochs=2))):
+        a = A.SplitActor(obs.shape[1]).to(DEV)
+        with torch.no_grad():
+            _, c, x = a.draw(o, seed(3), k)
+        y = A.to_plan(x)
+        R = torch.where(k == 2, -y[:, A.VIA:A.VIA + 6].square().sum(1), -(y[:, A.G0 + 5] - .5).square())      # kind 2 learns from numbers of its own
+        i = how(a, torch.optim.Adam(a.motion_parameters(), 1e-4), o, k, c, x, A.advantage_in_kind(R.view(-1, 8)).reshape(-1), gen=seed(4), **kw)
+        got[len(got)] = i, torch.cat([p.detach().flatten() for p in a.motion_parameters()])
+    old, new = got[0][0], got[1][0]
+    assert torch.allclose(got[3][1], got[4][1], atol=1e-6)                      # nobody leaves: the same update as before
+    assert max(new['kl']) <= .15 and max(new['steps_of_the_kinds']) >= old['steps'] and len(set(got[2][0]['steps_of_the_kinds'])) > 1, (old, new, got[2][0])
+
+
+def test_step_back_restores_adam():
+    """One allowed step, then one that is far too large: weights AND the state of Adam are those after the first."""
+    obs = make(n=128)[1]
+    o, k, seed = obs.repeat_interleave(8, 0), A.allotted(128), lambda i: torch.Generator(device=DEV).manual_seed(i)
+    out = []
+    for stop in (1, 2):
+        a = A.SplitActor(obs.shape[1]).to(DEV)
+        opt, real, n = torch.optim.Adam(a.motion_parameters(), 1e-4), torch.optim.Adam.step, [0]
+        with torch.no_grad():
+            _, c, x = a.draw(o, seed(3), k)
+
+        def step():
+            n[0] += 1
+            opt.param_groups[0]['lr'] = 1e-4 if n[0] == 1 else 1.
+            real(opt)
+        opt.step = step
+        i = A.update_each_kind(a, opt, o, k, c, x, A.advantage_in_kind(torch.randn(128, 8, device=DEV, generator=seed(5))).reshape(-1), epochs=stop, gen=seed(4))
+        out.append((i, [p.detach().clone() for p in a.motion_parameters()], [opt.state[p] for p in a.motion_parameters()]))
+    assert out[1][0]['steps'] == 1 and out[1][0]['tried'] == 2 and 'above the limit' in out[1][0]['ended_by'], out[1][0]
+    assert all(torch.equal(p, q) for p, q in zip(out[0][1], out[1][1])) and all(torch.equal(s[m], t[m]) for s, t in zip(out[0][2], out[1][2]) for m in ('step', 'exp_avg', 'exp_avg_sq'))
+
+
+def test_who_left_stands_still():
+    """Kind 2 leaves at once: the rows that only it uses do not move afterwards, although Adam has momentum."""
+    obs = make(n=128)[1]
+    o, k, seed = obs.repeat_interleave(8, 0), A.allotted(128), lambda i: torch.Generator(device=DEV).manual_seed(i)
+    a = A.SplitActor(obs.shape[1]).to(DEV)
+    with torch.no_grad():
+        _, c, x = a.draw(o, seed(3), k)
+    adv, w = A.advantage_in_kind(torch.randn(128, 8, device=DEV, generator=seed(5))).reshape(-1), []
+    adv = torch.where(k == 2, adv, adv * 1e-9)
+    kl, real = a.head.kl, []
+    a.head.kl = lambda p, q, k_, z=None: torch.where(k_ == 2, .12, .001)        # as if kind 2 had reached its limit after the first step
+    opt = torch.optim.Adam(a.motion_parameters(), 1e-3)
+    step = opt.step
+    opt.step = lambda: (w.append([a.head.shift.bias[2 * A.SIZE:].detach().clone(), a.head.part.weight[2 * A.PARTS:].detach().clone(), a.head.shift.bias[:A.SIZE].detach().clone()]), step())
+    i = A.update_each_kind(a, opt, o, k, c, x, adv, epochs=6, gen=seed(4))
+    assert i['steps_of_the_kinds'] == [6, 6, 1], i
+    assert not torch.equal(w[0][0], w[1][0]) and torch.equal(w[1][0], w[5][0]) and torch.equal(w[1][1], w[5][1]) and not torch.equal(w[1][2], w[5][2])
+
+
 if __name__ == '__main__':
     for n, f in list(globals().items()):
         if n.startswith('test_'):

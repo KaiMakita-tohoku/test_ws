@@ -5,6 +5,8 @@
   python split5.py cands N          -> cand_K<N>_{mode,E1,split,k0,k1,k2,draw}.pt on the 128 fixed starts, variety_<N>.json    (then candidates.py phys / solve)
   python split5.py old N            -> cand_O<N>_{split,k1,k2}.pt: the joint policy of main5.py after N updates, made to use the other kinds (its k0 is its mode)
   python split5.py judge N          -> results/actor/split/eval_<N>.json; exit code 3: strict grasp of the policy's own motion below 85 %
+  SPLIT_RUN=each python split5.py check   -> results/actor/each/check.json: both updates from every state of the training of 22, no physics; exit code 3: do not train
+  SPLIT_RUN=each bash split5.sh LOGDIR    the training with update_each_kind (24): cache/each_*, sets L<N>_*, results/actor/each
   python split5.py summary          -> results/actor/split/summary.json, figures/actor_split.png
 
 mode: ONE motion, the kind with the largest expected reward, its most probable component, the mean of that. E1: eight drawn from the policy (kind too), E1 of stage 1 takes one. split: 3 / 3 / 2 drawn of the kinds, E1 takes one. k0, k1, k2: the most probable motion of each kind."""
@@ -24,13 +26,15 @@ import train5 as T5
 from pose import HERE
 
 DEV, SET, SIDES = A.DEV, M5.SET, M5.SIDES
-END, OUT, KEEP = (25, 49), HERE / 'results/actor/split', 4                   # KEEP: rounds of motions the expected rewards are fitted to
+RUN = os.environ.get('SPLIT_RUN', 'split')                                    # split: 22, 23.   each: the same training with update_each_kind (24); own files
+LETTER, UPDATE = dict(split='K', each='L')[RUN], dict(split=A.update_in_kind, each=A.update_each_kind)[RUN]
+END, OUT, KEEP = (25, 49), HERE / f'results/actor/{RUN}', 4                   # KEEP: rounds of motions the expected rewards are fitted to
 SETS = ('mode', 'E1', 'split', 'k0', 'k1', 'k2', 'draw')
 
 
 def train(g):
     from reach5 import F1Pitch
-    g, n, state = int(g), T5.STARTS, HERE / 'cache/split_state.pt'
+    g, n, state = int(g), T5.STARTS, HERE / f'cache/{RUN}_state.pt'
     pool = torch.load(HERE / f'cache/main_starts_{g}.pt', weights_only=False)
     row, k = torch.arange(n, device=DEV).repeat_interleave(A.GROUP), A.allotted(n)
     tiled = lambda s: {q: v[row] if torch.is_tensor(v) and v.dim() and len(v) == n else v for q, v in s.items()}
@@ -41,12 +45,12 @@ def train(g):
     opt, optv = torch.optim.Adam(actor.motion_parameters(), SET['lr']), torch.optim.Adam(actor.value.parameters(), 1e-3)
     gen, weight, data = torch.Generator(device=DEV).manual_seed(M5.SEEDS[0]), T5.W['whole'], []
     F = actor.net[0].in_features
-    save = lambda u: torch.save(dict(net=actor.state_dict(), F=F, head='mixture', update=u, motions=u * n * A.GROUP), HERE / f'cache/split_u{u}.pt')
+    save = lambda u: torch.save(dict(net=actor.state_dict(), F=F, head='mixture', update=u, motions=u * n * A.GROUP), HERE / f'cache/{RUN}_u{u}.pt')
     if g == 0:
-        assert not state.exists() and not OUT.exists(), 'there is such a training already'
-        OUT.mkdir(parents=True)
+        assert not state.exists() and not (OUT / 'log.jsonl').exists(), 'there is such a training already'
+        OUT.mkdir(parents=True, exist_ok=True)
         save(0)
-        json.dump(dict(SET, seed=0, updates=END, starts=n, allotted=A.ALLOT, reward=T5.W, not_allowed=T5.WORST, starts_from='cache/main_starts_0.pt, main_starts_1.pt', head='mixture', components=A.PARTS, pitch='fixed at 0', kl_stop_for='the largest of the three kinds', temperature_of_the_choice=actor.TAU, choice=dict(lr=1e-3, epochs=5, batch_starts=128, rounds_kept=KEEP), parameters=sum(p.numel() for p in actor.parameters())), open(OUT / 'config.json', 'w'), indent=1)
+        json.dump(dict(SET, seed=0, updates=END, starts=n, allotted=A.ALLOT, reward=T5.W, not_allowed=T5.WORST, starts_from='cache/main_starts_0.pt, main_starts_1.pt', head='mixture', components=A.PARTS, pitch='fixed at 0', kl_stop_for=dict(split='the largest of the three kinds', each='each kind for itself, no step above 0.15 for any')[RUN], temperature_of_the_choice=actor.TAU, choice=dict(lr=1e-3, epochs=5, batch_starts=128, rounds_kept=KEEP), parameters=sum(p.numel() for p in actor.parameters())), open(OUT / 'config.json', 'w'), indent=1)
         u = 0
     else:
         z = torch.load(state, map_location=DEV, weights_only=False)
@@ -83,8 +87,8 @@ def train(g):
         choice = dict(reward_of_the_chosen_kind=m(rk[start, best]), reward_with_the_probabilities=m((prob * rk).sum(1)), reward_of_each_kind_for_all=[m(rk[:, h]) for h in range(3)], good_expected_of_the_chosen_kind=m(good[start, best]), chosen=[m(best == h) for h in range(3)], probability=[m(prob[:, h]) for h in range(3)],
                       expected_error=round(float((w - rk).mean().abs()), 4), correlation_of_the_differences=round(float(torch.corrcoef(torch.stack(((w - w.mean(1, keepdim=True)).flatten(), (rk - rk.mean(1, keepdim=True)).flatten())))[0, 1]), 3), chosen_by_side={q: [m(best == h, side0 == e) for h in range(3)] for e, q in enumerate(SIDES)})
         q = dict(update=u, part=g, motions=len(r), whole_weight=weight, reward_of_all_that_were_run=m(r), by_kind=kinds, choice=choice, std=dict(mean=m(actor.head.log_std.exp()), least=round(float(actor.head.log_std.exp().min()), 3)))
-        torch.save(dict(obs=o[::A.GROUP].cpu(), part=c.to(torch.uint8).cpu(), x=x.cpu(), r=r.cpu(), got=got.cpu(), flow=flow.cpu(), p=p.cpu(), side=side0.cpu()), HERE / f'cache/split_batch_{u}.pt')
-        q['update_'] = A.update_in_kind(actor, opt, o, k, c, x, A.advantage_in_kind(b).reshape(-1), clip=SET['clip'], kl_stop=SET['kl_stop'], entropy=SET['entropy'], entropy_choice=SET['entropy_choice'], gen=gen)
+        torch.save(dict(obs=o[::A.GROUP].cpu(), part=c.to(torch.uint8).cpu(), x=x.cpu(), r=r.cpu(), got=got.cpu(), flow=flow.cpu(), p=p.cpu(), side=side0.cpu()), HERE / f'cache/{RUN}_batch_{u}.pt')
+        q['update_'] = UPDATE(actor, opt, o, k, c, x, A.advantage_in_kind(b).reshape(-1), clip=SET['clip'], kl_stop=SET['kl_stop'], entropy=SET['entropy'], entropy_choice=SET['entropy_choice'], gen=gen)
         data = data[-(KEEP - 1):] + [(o[::A.GROUP], b)]
         q['choice']['loss'] = round(A.update_choice(actor, optv, data, gen=gen), 4)
         assert all(bool(torch.isfinite(v).all()) for v in actor.parameters()), 'weights not finite'
@@ -103,7 +107,7 @@ def train(g):
 
 # ------------------------------------------------------------------ evaluation
 def policy(u):
-    d = torch.load(HERE / f'cache/split_u{u}.pt', map_location=DEV, weights_only=False)
+    d = torch.load(HERE / f'cache/{RUN}_u{u}.pt', map_location=DEV, weights_only=False)
     a = A.SplitActor(d['F'], head=d['head']).to(DEV)
     a.load_state_dict(d['net'])
     return a
@@ -151,7 +155,7 @@ def write(name, s, k, c, x, some, f1, e2):
 
 def cands(u, old=False):
     from reach5 import F1Pitch
-    actor, f1, e1, e2, name = Old(int(u)) if old else policy(int(u)), F1Pitch(), V.Evaluator('E1'), V.Evaluator('E2'), ('O' if old else 'K') + str(u)
+    actor, f1, e1, e2, name = Old(int(u)) if old else policy(int(u)), F1Pitch(), V.Evaluator('E1'), V.Evaluator('E2'), ('O' if old else LETTER) + str(u)
     s = T5.ready(torch.load(HERE / 'cache/starts_T.pt', weights_only=False))
     n, o = len(s['top']), A.observe(s)
     gen = lambda i: torch.Generator(device=DEV).manual_seed(i)
@@ -227,32 +231,105 @@ def judge(u):
     u = int(u)
     sets, O = {}, {}
     for q in SETS:
-        sets[q], O[q] = table(f'K{u}_{q}')
-    sd = M5.side_of(torch.load(HERE / f'cache/cand_K{u}_mode.pt', weights_only=False)['scene'])
+        sets[q], O[q] = table(f'{LETTER}{u}_{q}')
+    sd = M5.side_of(torch.load(HERE / f'cache/cand_{LETTER}{u}_mode.pt', weights_only=False)['scene'])
     B = {q: M5.table(f'M{u}_{q}')[1] for q in ('mode', 'E1')} | {'random 256 + E1': M5.random256()[1]}
     diff = lambda a, b: {k: V.ci(a[k] - b[k]) for k in KEYS if k in a and k in b}
     pairs = {'mode - before': ('mode', 'mode'), 'E1 - before': ('E1', 'E1'), 'split - before E1': ('split', 'E1'), 'mode - random 256 + E1': ('mode', 'random 256 + E1'), 'E1 - random 256 + E1': ('E1', 'random 256 + E1'), 'split - random 256 + E1': ('split', 'random 256 + E1')}
     e = [sets[q]['E2_against_the_search'] for q in ('mode', 'E1')]
     gap = sum((x['said'] - x['found']) * x['motions'] for x in e) / sum(x['motions'] for x in e)
-    z = torch.load(HERE / 'cache/split_state.pt', map_location='cpu', weights_only=False)
+    z = torch.load(HERE / f'cache/{RUN}_state.pt', map_location='cpu', weights_only=False)
     halved = gap > .10 and z['update'] == u
     if halved:
         z['weight'] /= 2
-        torch.save(z, HERE / 'cache/split_state.pt')
+        torch.save(z, HERE / f'cache/{RUN}_state.pt')
     why = ['strict grasp of the most probable motion below 85 %'] if sets['mode']['strict_grasp'][0] < .85 else []
-    out = dict(update=u, motions=u * 4096, before='joint policy of main5.py after the same number of motions of the same starts', sets=sets, before_sets={q: {k: V.ci(v[k]) for k in KEYS if k in v} for q, v in B.items()}, paired={k: diff(O[a], B[b]) for k, (a, b) in pairs.items()} | {'split - E1': diff(O['split'], O['E1'])},
-               paired_by_side={k: {q: {h: V.ci((O[a][h] - B[b][h])[sd == i]) for h in KEYS} for i, q in enumerate(SIDES)} for k, (a, b) in list(pairs.items())[:3]}, sides={q: sides(O[q], sd) for q in SETS}, sides_before={q: sides(v, sd) for q, v in B.items()}, choice=choice(O, sd), E2_says_more_than_the_search_finds=round(gap, 4), whole_weight_halved=halved, variety=json.load(open(OUT / f'variety_K{u}.json')), stop=why)
+    extra = {}
+    if RUN == 'each':
+        K = {q: M5.table(f'K{u}_{q}')[1] for q in SETS if q != 'draw'}
+        extra = dict(paired_with_the_training_of_22={q: {k: V.ci(O[q][k] - K[q][k]) for k in KEYS} for q in K})
+        if u == END[0]:                                                       # rule of 24, fixed before
+            L, L0 = ([json.loads(l) for l in open(HERE / f'results/actor/{q}/log.jsonl')][15:25] for q in ('each', 'split'))
+            curve = {f'{k} {h}': V.ci(torch.tensor([a['by_kind'][str(h)][k] - b['by_kind'][str(h)][k] for a, b in zip(L, L0)])) for k in ('reward', 'whole_probability') for h in range(3)}
+            w = V.ci(torch.stack([O[f'k{h}']['whole'] - K[f'k{h}']['whole'] for h in range(3)]).mean(0))
+            signs = dict(curves=all(curve[f'reward {h}'][0] > curve[f'reward {h}'][1] for h in (0, 1)), whole=w[0] > 0)
+            extra |= dict(rounds_16_to_25_minus_before=curve, whole_of_the_three_representatives_minus_before=w, signs=signs)
+            why += [] if all(signs.values()) else ['no sign of an improvement after 102,400: ' + str(signs)]
+    out = dict(extra, update=u, motions=u * 4096, before='joint policy of main5.py after the same number of motions of the same starts', sets=sets, before_sets={q: {k: V.ci(v[k]) for k in KEYS if k in v} for q, v in B.items()}, paired={k: diff(O[a], B[b]) for k, (a, b) in pairs.items()} | {'split - E1': diff(O['split'], O['E1'])},
+               paired_by_side={k: {q: {h: V.ci((O[a][h] - B[b][h])[sd == i]) for h in KEYS} for i, q in enumerate(SIDES)} for k, (a, b) in list(pairs.items())[:3]}, sides={q: sides(O[q], sd) for q in SETS}, sides_before={q: sides(v, sd) for q, v in B.items()}, choice=choice(O, sd), E2_says_more_than_the_search_finds=round(gap, 4), whole_weight_halved=halved, variety=json.load(open(OUT / f'variety_{LETTER}{u}.json')), stop=why)
     json.dump(out, open(OUT / f'eval_{u}.json', 'w'), indent=1)
     s = lambda r: {k: r[k][0] for k in KEYS if k in r}
-    print('EVAL', u, {q: s(r) for q, r in sets.items()}, 'before', {q: s(r) for q, r in out['before_sets'].items()}, 'E2 - search', round(gap, 3), 'stop:', why, flush=True)
+    print('EVAL', u, {q: s(r) for q, r in sets.items()}, 'before', {q: s(r) for q, r in out['before_sets'].items()}, 'E2 - search', round(gap, 3), 'stop:', why, extra.get('signs'), extra.get('whole_of_the_three_representatives_minus_before'), flush=True)
     sys.exit(3 if why else 0)
+
+
+def check():
+    """No physics (rules: 24). The training of 22 once more from its saved motions and rewards: same weights at the start, same random numbers, so weights AND state of Adam before each of its 49 updates come back (proof: the drawn numbers and the saved checkpoints agree). From each of these states both updates are tried on the same motions, once on all starts, once on 3/4 of them with the objective read on the other 1/4."""
+    import copy
+    n, k, end, out = T5.STARTS, A.allotted(T5.STARTS), END[1], []
+    z = lambda u: torch.load(HERE / f'cache/split_batch_{u}.pt', map_location=DEV, weights_only=False)
+    actor = A.SplitActor(z(0)['obs'].shape[1], seed=0).to(DEV)
+    opt, optv = torch.optim.Adam(actor.motion_parameters(), SET['lr']), torch.optim.Adam(actor.value.parameters(), 1e-3)
+    gen, data, kw = torch.Generator(device=DEV).manual_seed(M5.SEEDS[0]), [], dict(clip=SET['clip'], kl_stop=SET['kl_stop'], entropy=SET['entropy'], entropy_choice=SET['entropy_choice'])
+    held = (torch.arange(n, device=DEV) % 4 == 3).repeat_interleave(A.GROUP)
+    drawn = 0.
+
+    def tried(how, sel, state):
+        a = copy.deepcopy(actor)
+        o_ = torch.optim.Adam(a.motion_parameters(), SET['lr'])
+        o_.load_state_dict(copy.deepcopy(opt.state_dict()))
+        g = torch.Generator(device=DEV)
+        g.set_state(state)
+        i = how(a, o_, o[sel], k[sel], c[sel], x[sel], adv[sel], gen=g, **kw)
+        rest = ~sel if not bool(sel.all()) else sel
+        with torch.no_grad():
+            e = (a.head.log_prob(a.dist(o[rest]), k[rest], c[rest], x[rest]) - a.head.log_prob(actor.dist(o[rest]), k[rest], c[rest], x[rest])).exp()
+        s = torch.stack([adv[k == h].std() for h in range(3)])[k[rest]]
+        v = adv[rest] / s
+        q = torch.minimum(e * v, e.clamp(1 - SET['clip'], 1 + SET['clip']) * v) - v
+        return i, [float(q[k[rest] == h].mean()) for h in range(3)]
+    for u in range(end):
+        b = z(u)
+        o, x, c, adv = b['obs'].repeat_interleave(A.GROUP, 0), b['x'], b['part'].long(), A.advantage_in_kind(b['r'].view(n, A.GROUP)).reshape(-1)
+        with torch.no_grad():
+            _, c1, x1 = actor.draw(o, gen, k)
+        assert torch.equal(c1, c), ('not the same training', u)
+        drawn = max(drawn, float((x1 - x).abs().max()))
+        state, row = gen.get_state(), dict(update=u)
+        for q, how in (('before', A.update_in_kind), ('new', A.update_each_kind)):
+            i, _ = tried(how, torch.ones_like(held), state)
+            j, v = tried(how, ~held, state)
+            row[q] = dict(steps=i.get('steps_of_the_kinds', [i['steps']] * 3), kl=i['kl'], ended_by=i.get('ended_by'), left_at=i.get('left_at'), moved_after_leaving=i.get('moved_after_leaving'), surrogate=i['surrogate'], objective_on_held_out_starts=v, kl_of_the_run_on_three_quarters=j['kl'])
+        out.append(row)
+        A.update_in_kind(actor, opt, o, k, c, x, adv, gen=gen, **kw)
+        data = data[-(KEEP - 1):] + [(b['obs'], b['r'].view(n, A.GROUP))]
+        A.update_choice(actor, optv, data, gen=gen)
+        if (HERE / f'cache/split_u{u + 1}.pt').exists():
+            w = torch.load(HERE / f'cache/split_u{u + 1}.pt', map_location=DEV, weights_only=False)['net']
+            print('CHECKPOINT', u + 1, 'largest difference of a weight', max(float((w[q] - v).abs().max()) for q, v in actor.state_dict().items()), flush=True)
+    T = lambda q, f: torch.tensor([[float(f(r[q])[h]) for h in range(3)] for r in out])
+    three = lambda v: [[round(y, 4) for y in V.ci(v[:, h])] for h in range(3)]
+    S, H = {q: T(q, lambda r: r['steps']) for q in ('before', 'new')}, {q: T(q, lambda r: r['objective_on_held_out_starts']) for q in ('before', 'new')}
+    kl = T('new', lambda r: r['kl'])
+    moved = [[r['new']['moved_after_leaving'][h] for r in out if r['new']['moved_after_leaving'][h] is not None] for h in range(3)]
+    ends = {}
+    for r in out:
+        ends[r['new']['ended_by']] = ends.get(r['new']['ended_by'], 0) + 1
+    gain, dh = S['new'].mean(0) / S['before'].mean(0), three(H['new'] - H['before'])
+    rules = dict(steps_of_kinds_0_and_1_at_least_1_5_times=bool((gain[:2] >= 1.5).all()), a_kind_that_left_moves_less_than_0_05=all(sum(m) / len(m) <= .05 for m in moved if m), objective_on_held_out_starts_better_for_0_and_1=all(dh[h][0] > dh[h][1] for h in (0, 1)) and dh[2][0] > -dh[2][1], kl_never_above_0_15=bool(kl.max() <= .15))
+    r = dict(note='the training of 22 replayed without physics; one update from the same state, 49 rounds', largest_difference_of_the_drawn_numbers=drawn, steps={q: v.mean(0).tolist() for q, v in S.items()}, steps_ratio=gain.tolist(), rounds_without_a_step=int((S['new'].amax(1) == 0).sum()), kl={q: T(q, lambda r: r['kl']).mean(0).tolist() for q in S}, kl_largest=kl.amax(0).tolist(), moved_after_leaving=[dict(rounds=len(m), mean=round(sum(m) / max(len(m), 1), 4), largest=max(m, default=None)) for m in moved], ended_by=ends,
+             surrogate={q: three(T(q, lambda r: r['surrogate'])) for q in S}, objective_on_held_out_starts={q: three(v) for q, v in H.items()}, objective_new_minus_before=dh, rules=rules, passed=all(rules.values()), rounds=out)
+    OUT.mkdir(parents=True, exist_ok=True)
+    json.dump(r, open(OUT / 'check.json', 'w'), indent=1)
+    print(json.dumps({q: v for q, v in r.items() if q != 'rounds'}, indent=1))
+    sys.exit(0 if r['passed'] else 3)
 
 
 def worth_of_choosing(L, last=10):
     """From the saved motions of the last rounds: how much more reward could a choice made per start bring? Two halves of the motions of one start estimate the same true difference between two kinds with independent errors, so their product shows the true spread of it over the starts without the noise. Upper estimate for a normal spread."""
     rows = []
     for l in L[-last:]:
-        d = torch.load(HERE / f"cache/split_batch_{l['update']}.pt", weights_only=False)
+        d = torch.load(HERE / f"cache/{RUN}_batch_{l['update']}.pt", weights_only=False)
         rows.append(d['r'].view(-1, A.GROUP))
     R = torch.cat(rows)
     a, b, c = R.split(A.ALLOT, 1)
@@ -341,4 +418,4 @@ if __name__ == '__main__':
     if w == 'old':
         cands(int(sys.argv[2]), old=True)
     else:
-        {k: globals()[k] for k in ('train', 'cands', 'judge', 'summary') if k in globals()}[w](*sys.argv[2:])
+        {k: globals()[k] for k in ('train', 'cands', 'judge', 'check', 'summary') if k in globals()}[w](*sys.argv[2:])
