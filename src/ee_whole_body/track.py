@@ -1,6 +1,7 @@
 """64 motions of the kinematic search followed by the whole robot in PhysX (rules: knowledge/tasks/ee_whole_body.md, 2).
 
   python -m ee_whole_body.track run      -> cache/track.pt: A (wheels get the speeds of the search) and B (with the usual correction of place and heading), side by side
+  python -m ee_whole_body.track soft     -> cache/track_soft.pt: C, a diagnosis added after the result: is it the motions or the way the wheels are driven?
   python -m ee_whole_body.track report   -> results/track.json, results/figures/track.png
   python -m ee_whole_body.track film N ..-> results/videos/track_<N>_{oblique,top}.mp4 (B)"""
 import json
@@ -41,13 +42,32 @@ def beam(W, st, scene, q):
     return G.segment_cylinder(a[0], a[1], px, axis, scene['d'] / 2, scene['h']) | G.segment_board(a[0], a[1], m), px
 
 
-def run(items=None, camera=None):
-    """items: numbers of the 64 (film: B only)."""
+def forces(r, x, last, t):
+    """Wheel torques [N, 2] that the motion of the search needs, robot as one body on a plane: M (dv - x w^2) forwards, Iz dw + M x (v w + x dw) about the axle; x: centre of mass before the axle (it lies behind: x < 0, so a turn wants to tighten itself)."""
+    h = .05
+    a, b = P.at(x, last, (t - h).clamp_min(0)), P.at(x, last, (t + h).minimum(last.float() * P.H))
+    y, _, _ = P.at(x, last, t)
+    fw = lambda z: z[1][:, 0] * torch.cos(z[0][:, 2]) + z[1][:, 1] * torch.sin(z[0][:, 2])
+    dv, dw, v, w = (fw(b) - fw(a)) / (2 * h), (b[1][:, 2] - a[1][:, 2]) / (2 * h), (fw(a) + fw(b)) / 2, (a[1][:, 2] + b[1][:, 2]) / 2
+    s = y[:, 3:5].clamp(0, .252)
+    W = r.stand(0 * y[:, :3], s)
+    L = r.link_poses(y[:, 5:], s)
+    m = torch.tensor([q[0] for q in r.inertial.values()], device=y.device)
+    c = torch.stack([(W[:, :3, :3] @ (L[l][:, :3, :3] @ q[1] + L[l][:, :3, 3])[..., None])[..., 0] + W[:, :3, 3] for l, q in r.inertial.items()], 1)
+    M, com = float(m.sum()), (c * m[None, :, None]).sum(1) / m.sum()
+    Iz = (m[None] * (c[..., :2] - com[:, None, :2]).square().sum(-1)).sum(1)
+    F, N_ = M * (dv - com[:, 0] * w * w), Iz * dw + M * com[:, 0] * (v * w + com[:, 0] * dw)
+    k = float(r.axle0[0, 1])
+    return torch.stack((F / 2 - N_ / (2 * k), F / 2 + N_ / (2 * k)), 1) * float(r.wheel_r)
+
+
+def run(items=None, camera=None, soft=False):
+    """items: numbers of the 64 (film: with correction only). soft: C, added after the result of A and B: the correction of B, wheel drive with gain 3 instead of 20 and the torque the motion needs known beforehand (`forces`)."""
     d = torch.load(HERE / 'cache/chosen.pt', map_location=DEV, weights_only=False)
     film_ = items is not None
-    i = torch.tensor(items, device=DEV) if film_ else torch.arange(len(d['last']), device=DEV).repeat(2)
+    i = torch.tensor(items, device=DEV) if film_ else torch.arange(len(d['last']), device=DEV).repeat(1 if soft else 2)
     N = len(i)
-    mode = torch.ones(N, dtype=torch.bool, device=DEV) if film_ else torch.arange(N, device=DEV) >= N // 2       # True: B
+    mode = torch.ones(N, dtype=torch.bool, device=DEV) if film_ or soft else torch.arange(N, device=DEV) >= N // 2       # True: B
     x, last, scene = d['x'][i], d['last'][i], {k: v[i] for k, v in d['scene'].items()}
     W = R.World(N, scenes=scene, camera=camera)
     import gripper as G
@@ -56,6 +76,9 @@ def run(items=None, camera=None):
     grip = G.GripperControl(cfg, N, DEV)
     f = lambda t: P.at(x, last, torch.full((N,), t, device=DEV))
     y, dy, _ = f(0.)
+    if soft:
+        W.soft_wheels(3.)
+        W.model.centre_of_mass(y[:, 5:], y[:, 3:5])
     W.begin(y, dy)
     Tmax, L = float(last.max()) * P.H + .5, []
     end = last.float() * P.H
@@ -69,6 +92,7 @@ def run(items=None, camera=None):
         ir, op = beam(W, st, scene, fq)
         cmd = grip.tick(ir, fq)
         big = torch.zeros(N, 9, device=DEV)
+        tw = forces(W.model, x, last, torch.minimum(torch.full((N,), t0 + .005, device=DEV), end)) * (t0 < end)[:, None] if soft else None
         for k in range(R.SUB):
             t = torch.minimum(torch.full((N,), t0 + (k + 1) * R.DT, device=DEV), end)
             y, dy, _ = P.at(x, last, t)
@@ -78,19 +102,19 @@ def run(items=None, camera=None):
             y[:, :2] += torch.where(stop[:, None], dy[:, :2] * (t0 + (k + 1) * R.DT - end)[:, None], 0.)
             now = W.state()['base'] if k else st['base']
             v, w = steer(y[:, :3], dy[:, :3], now, mode)
-            ask, got = W.drive(v, w, y[:, 3:5].clamp(0, .252), dy[:, 3:5], y[:, 5:], dy[:, 5:], cmd)
+            ask, got = W.drive(v, w, y[:, 3:5].clamp(0, .252), dy[:, 3:5], y[:, 5:], dy[:, 5:], cmd, tw)
             big = torch.maximum(big, ask.abs())
         s2 = W.state()
         roll = (s2['qd'][:, W.jw] * W.sign * W.radius)
         L.append(dict(base=s2['base'], v=s2['v'], side=s2['side'], w=s2['w'], tcp=s2['tcp'], tcp_yaw=s2['tcp_yaw'], tcp_v=s2['tcp_v'], up=s2['up'], arm=s2['arm'], slides=s2['slides'], ref=y, dref=dy, ask=big, got=got, wheels=roll, obj=op, ir=ir, state=grip.state.clone(), finger=fq, tilt=torch.rad2deg(torch.acos((-s2['H'][:, 2, 2]).clamp(-1, 1)))))
         if camera and n % 4 == 0:
-            shots.append(W.camera(W, s2, L[-1], n))
+            shots.append(camera(W, s2, L[-1], n, end))
         if n % 300 == 0:
             print('t', t0, 'upright', int((s2['up'] > .8).sum()), 'of', N, flush=True)
     out = {k: torch.stack([l[k] for l in L], 1).cpu() for k in L[0]}
     if film_:
         return out, shots
-    torch.save(dict(out, item=i.cpu(), B=mode.cpu()), HERE / 'cache/track.pt')
+    torch.save(dict(out, item=i.cpu(), B=mode.cpu()), HERE / ('cache/track_soft.pt' if soft else 'cache/track.pt'))
     print('DONE', flush=True)
 
 
@@ -102,6 +126,8 @@ def finish():
 if __name__ == '__main__':
     if sys.argv[1] == 'run':
         run(), finish()
+    elif sys.argv[1] == 'soft':
+        run(soft=True), finish()
     elif sys.argv[1] == 'report':
         from .report import report
         report()

@@ -27,6 +27,13 @@ def to_plan(x):
     return y.clamp(-1, 1)
 
 
+def to_plan_free(x):
+    """to_plan for a leaving with a free yaw, whatever config.LEAVING says (event.py)."""
+    y, full = x.clone(), [*ANGLES, E0 + 2]
+    y[:, full] = torch.remainder(x[:, full] + 1, 2) - 1
+    return y.clamp(-1, 1)
+
+
 def ray(s, a, grow=0.):
     """Distance from the object to the outline of the board, made larger by `grow` on every side, in the direction a [N]."""
     w = a - s['tyaw']

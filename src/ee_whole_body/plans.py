@@ -141,5 +141,63 @@ def load():
     print(json.dumps(out, indent=1))
 
 
+def grip():
+    """How much friction do the two driven wheels need for these motions? The caster slides freely, so every horizontal force on the robot comes from the two wheels. Load of each wheel from the point where the ground carries the robot; the force and the moment about the axle shared by the wheels (sideways: by load, which is the best case).
+    -> results/grip.json: needed friction (0.1 s mean), against 0.8; and when, in the run C, the base first leaves its place by 5 cm"""
+    from model import Robot
+    r = Robot(DEV)
+    d = torch.load(HERE / 'cache/chosen.pt', map_location=DEV, weights_only=False)
+    T = d['last'].float() * H
+    t = (torch.arange(5, 1600, 2, device=DEV) * .01)[None].expand(len(T), -1)
+    on = t < T[:, None] - .05
+    t = torch.minimum(t, T[:, None] - .05)
+    z, m, _, a = carried(r, d['x'], d['last'], t)
+    p, v, w = at(d['x'], d['last'], t)
+    e = .04
+    _, v1, _ = at(d['x'], d['last'], (t - e).clamp_min(0))
+    _, v2, _ = at(d['x'], d['last'], t + e)
+    N, S = t.shape
+    y = p.reshape(-1, 10)
+    s = y[:, 3:5].clamp(0, .252)
+    W = r.stand(0 * y[:, :3], s)
+    L = r.link_poses(y[:, 5:], s)
+    if not hasattr(r, 'inertial'):
+        r.centre_of_mass(y[:1, 5:], s[:1])
+    ms = torch.tensor([q[0] for q in r.inertial.values()], device=DEV)
+    c = torch.stack([(W[:, :3, :3] @ (L[l][:, :3, :3] @ q[1] + L[l][:, :3, 3])[..., None])[..., 0] + W[:, :3, 3] for l, q in r.inertial.items()], 1)
+    M, com = float(ms.sum()), (c * ms[None, :, None]).sum(1) / ms.sum()
+    Iz = (ms[None] * (c[..., :2] - com[:, None, :2]).square().sum(-1)).sum(1).view(N, S)
+    com = com.view(N, S, 3)
+    cw = ((W[:, :3, :3] @ r.caster.to(W)[:, None])[..., 0] + W[:, :3, 3])[:, 0].view(N, S)
+    h = float(r.axle0[0, 1])
+    F = M * (9.81 + a[..., 2])
+    front = (F * (z[..., 0] - cw) / (-cw)).clamp_min(1.)                      # carried by the axle, the rest by the caster
+    share = ((h + z[..., 1] / ((z[..., 0] - cw) / (-cw)).clamp_min(.05)) / (2 * h)).clamp(0, 1)       # of the left wheel
+    co, si = torch.cos(p[..., 2]), torch.sin(p[..., 2])
+    ax, ay = co * a[..., 0] + si * a[..., 1], -si * a[..., 0] + co * a[..., 1]
+    dw = (v2[..., 2] - v1[..., 2]) / (2 * e)
+    couple = (Iz * dw + M * (com[..., 0] * ay - com[..., 1] * ax)) / (2 * h)   # moment about the middle of the axle, made by the difference of the wheels
+    fl, fr = M * ax / 2 - couple, M * ax / 2 + couple
+    nl, nr = front * share, front * (1 - share)
+    sl, sr = M * ay * share, M * ay * (1 - share)
+    mean = lambda q: torch.nn.functional.avg_pool1d(torch.where(on, q, 0.)[:, None], 5, 1, 2)[:, 0]
+    need = torch.maximum((mean(fl) ** 2 + mean(sl) ** 2).sqrt() / mean(nl).clamp_min(5.), (mean(fr) ** 2 + mean(sr) ** 2).sqrt() / mean(nr).clamp_min(5.)) * on
+    big = need.amax(1)
+    first = lambda q, lim: torch.where((q > lim).any(1), (q > lim).float().argmax(1) * .02 + .05, 99.)
+    q5 = lambda x: [round(float(b), 3) for b in x.float().quantile(torch.tensor([0., .25, .5, .75, 1.], device=x.device))]
+    out = dict(note=grip.__doc__, available=.8, largest_needed_friction=q5(big), motions_that_need_more_than=dict((str(k), int((big > k).sum())) for k in (.4, .6, .8, 1., 1.5)), share_of_the_time_above_08=q5((need > .8).float().sum(1) / on.sum(1)), by_side={k: int(((big > .8) & (d['side'] == j)).sum()) for j, k in enumerate(SIDES)}, load_of_the_axle_least_N=q5(torch.where(on, front, 999.).amin(1)))
+    f = HERE / 'cache/track_soft.pt'
+    if f.exists():
+        X = torch.load(f, map_location=DEV, weights_only=False)
+        eb = (X['base'][..., :2] - X['ref'][..., :2]).norm(dim=-1)
+        off = torch.where((eb > .05).any(1), (eb > .05).float().argmax(1) * .01, 99.)
+        n8 = first(need, .8)
+        never = off > T
+        out['run C'] = dict(base_never_off_by_5_cm=int(never.sum()), of_these_need_over_08=int((big > .8)[never].sum()), off=int((~never).sum()), of_these_need_over_08_before_or_within_03_s=int((n8 <= off + .3)[~never].sum()), median_time_from_need_to_off_s=round(float((off - n8)[(~never) & (n8 < 90)].median()), 2), largest_need_of_those_never_off=q5(big[never]), of_those_off=q5(big[~never]))
+        torch.save(dict(need=big.cpu(), first=n8.cpu(), off=off.cpu()), HERE / 'cache/grip.pt')
+    json.dump(out, open(HERE / 'results/grip.json', 'w'), indent=1)
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]]()

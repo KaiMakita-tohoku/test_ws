@@ -83,10 +83,12 @@ class World:
             c.table = RigidObjectCfg(prim_path='{ENV_REGEX_NS}/Table', spawn=su.CuboidCfg(size=(1., 1., 1.), rigid_props=su.RigidBodyPropertiesCfg(kinematic_enabled=True), collision_props=cp, physics_material=mat(.8), visual_material=su.PreviewSurfaceCfg(diffuse_color=(.6, .45, .3))), init_state=RigidObjectCfg.InitialStateCfg(pos=(0, 0, .5)))
             c.object = RigidObjectCfg(prim_path='{ENV_REGEX_NS}/Object', spawn=su.CylinderCfg(radius=.5, height=1., activate_contact_sensors=True, mass_props=su.MassPropertiesCfg(mass=.1), collision_props=cp, physics_material=mat(.8),
                                       rigid_props=su.RigidBodyPropertiesCfg(solver_position_iteration_count=16, solver_velocity_iteration_count=2, max_depenetration_velocity=1., sleep_threshold=0., stabilization_threshold=0.), visual_material=su.PreviewSurfaceCfg(diffuse_color=(.1, .5, .9))), init_state=RigidObjectCfg.InitialStateCfg(pos=(0, 0, 1.2)))
+        if camera:
+            from isaaclab.sensors import TiledCameraCfg
+            c.eye = TiledCameraCfg(prim_path='{ENV_REGEX_NS}/Eye', update_period=0., height=540, width=960, data_types=['rgb'], spawn=su.PinholeCameraCfg(focal_length=20., clipping_range=(.1, 60.)), offset=TiledCameraCfg.OffsetCfg(pos=(0., 0., 5.), convention='world'))
         self.scene = InteractiveScene(c)
         self._stage(su)
-        if scenes is not None:
-            self.camera = camera(self) if camera else None
+        self.camera = camera
         self.sim.reset()
         self.rob, self.org = self.scene['robot'], self.scene.env_origins
         self.names, self.links = list(self.rob.joint_names), list(self.rob.body_names)
@@ -95,6 +97,7 @@ class World:
         self.jw, self.js, self.ja, self.jm, self.jf, self.jc = J(WHEELS), J(SLIDES), J(ARM), J(MOTORS), J(FINGERS), J(CASTER)
         self.elbow = [self.j['Elbow_Bend'], self.j['Elbow_Twist']]
         self.sign = torch.tensor([float(self.model.joints[n]['axis'][1]) for n in WHEELS], device=DEV)       # a turn about +y rolls forwards
+        self.kw = S['wheel']['kd']
         self.half_track, self.radius = float(self.model.axle0[0, 1]), float(self.model.wheel_r)
         self.g, self.b = self.links.index('Gripper_Base_Link'), self.links.index('base_link')
         self.tcp = torch.tensor(self.model.set['tcp']['xyz'], device=DEV)
@@ -199,10 +202,15 @@ class World:
         tcp = (H[:, :3, :3] @ self.tcp) + H[:, :3, 3]
         gl, ga = d.body_link_lin_vel_w.torch[:, self.g], d.body_link_ang_vel_w.torch[:, self.g]
         tv = gl + torch.linalg.cross(ga, tcp - H[:, :3, 3])
-        return dict(base=torch.stack((at[:, 0], at[:, 1], yaw), 1), v=fw, side=side, w=av[:, 2], B=B, H=H, tcp=tcp, tcp_v=tv, tcp_w=ga, tcp_yaw=torch.atan2(H[:, 1, 0], H[:, 0, 0]), slides=s.clone(), arm=q[:, self.ja].clone(), q=q.clone(), qd=v.clone(), up=B[:, 2, 2])
+        return dict(base=torch.stack((at[:, 0], at[:, 1], yaw), 1), v=fw, side=side, w=av[:, 2].clone(), B=B, H=H, tcp=tcp, tcp_v=tv, tcp_w=ga, tcp_yaw=torch.atan2(H[:, 1, 0], H[:, 0, 0]), slides=s.clone(), arm=q[:, self.ja].clone(), q=q.clone(), qd=v.clone(), up=B[:, 2, 2])
 
     # ------------------------------------------------------------------ one physics step
-    def drive(self, v, w, slides, dslides, arm, darm, finger):
+    def soft_wheels(self, kd):
+        """Gain of the wheel drive (a setting of the controller, not of the motor; the limit of the torque stays)."""
+        self.kw = kd
+        self.rob.write_joint_damping_to_sim_index(damping=torch.full((self.N, 2), float(kd), device=DEV), joint_ids=[int(i) for i in self.jw])
+
+    def drive(self, v, w, slides, dslides, arm, darm, finger, wheel_torque=None):
         """Targets: base speed and turning (wheels only), slides, arm, fingers. Gravity of arm and slides goes into the position target, so that the limit holds for all of the torque. -> torques asked for, before the limit, and after it."""
         S, N = SPEC, self.N
         tq = torch.zeros(N, len(self.names), device=DEV)
@@ -214,7 +222,7 @@ class World:
         pos, vel = self.q0.clone(), torch.zeros_like(tq)
         pos[:, self.ja], vel[:, self.ja] = arm + ga / kp, darm
         pos[:, self.js], vel[:, self.js] = slides + gs / S['slide']['kp'], dslides
-        vel[:, self.jw] = self.wheel(v, w)
+        vel[:, self.jw] = self.wheel(v, w) + (0. if wheel_torque is None else wheel_torque * self.sign / self.kw)
         pos[:, self.jm] = torch.stack((q[:, self.ja[2]] + q[:, self.ja[3]], q[:, self.ja[2]] - q[:, self.ja[3]]), 1)      # rotors go with the elbow
         vel[:, self.jm] = torch.stack((qd[:, self.ja[2]] + qd[:, self.ja[3]], qd[:, self.ja[2]] - qd[:, self.ja[3]]), 1)
         pos[:, self.jf] = finger[:, None]
@@ -224,7 +232,7 @@ class World:
         self.rob.set_joint_position_target_index(target=pos), self.rob.set_joint_velocity_target_index(target=vel)
         self.scene.write_data_to_sim(), self.sim.step(render=False), self.scene.update(DT)
         q, qd = self.rob.data.joint_pos.torch, self.rob.data.joint_vel.torch
-        ask = torch.cat((S['wheel']['kd'] * (vel[:, self.jw] - qd[:, self.jw]), S['slide']['kp'] * (pos[:, self.js] - q[:, self.js]) + S['slide']['kd'] * (vel[:, self.js] - qd[:, self.js]), kp * (pos[:, self.ja] - q[:, self.ja]) + kd * (vel[:, self.ja] - qd[:, self.ja])), 1)
+        ask = torch.cat((self.kw * (vel[:, self.jw] - qd[:, self.jw]), S['slide']['kp'] * (pos[:, self.js] - q[:, self.js]) + S['slide']['kd'] * (vel[:, self.js] - qd[:, self.js]), kp * (pos[:, self.ja] - q[:, self.ja]) + kd * (vel[:, self.ja] - qd[:, self.ja])), 1)
         top = torch.cat((torch.full((N, 2), S['wheel']['limit'], device=DEV), torch.full((N, 2), S['slide']['limit'], device=DEV), torch.full((N, 2), S['shoulder']['limit'], device=DEV), lim, torch.full((N, 1), S['wrist']['limit'], device=DEV)), 1)
         got = ask.clamp(-top, top)
         self.last = got[:, 6:8]

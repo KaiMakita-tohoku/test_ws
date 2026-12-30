@@ -1,0 +1,2228 @@
+{
+ "note": "64 motions the kinematic search had already solved: tracking of solved motions, NOT a success rate over all starts",
+ "way": {
+  "A wheels only": {
+   "all": {
+    "motions": 64,
+    "success": 0,
+    "upright": 57,
+    "good_tcp": 0,
+    "grasped": 2,
+    "no_stop": 33,
+    "beam_seen": 4,
+    "touches_table": 19,
+    "touches_itself": 0
+   },
+   "front": {
+    "motions": 18,
+    "success": 0,
+    "upright": 16,
+    "good_tcp": 0,
+    "grasped": 1,
+    "no_stop": 7,
+    "beam_seen": 1,
+    "touches_table": 7,
+    "touches_itself": 0
+   },
+   "side": {
+    "motions": 24,
+    "success": 0,
+    "upright": 22,
+    "good_tcp": 0,
+    "grasped": 0,
+    "no_stop": 14,
+    "beam_seen": 2,
+    "touches_table": 5,
+    "touches_itself": 0
+   },
+   "behind": {
+    "motions": 22,
+    "success": 0,
+    "upright": 19,
+    "good_tcp": 0,
+    "grasped": 1,
+    "no_stop": 12,
+    "beam_seen": 1,
+    "touches_table": 7,
+    "touches_itself": 0
+   },
+   "g2 from behind": {
+    "motions": 8,
+    "success": 0,
+    "upright": 7,
+    "good_tcp": 0,
+    "grasped": 0,
+    "no_stop": 7,
+    "beam_seen": 0,
+    "touches_table": 4,
+    "touches_itself": 0
+   },
+   "ground carries it in the plan": {
+    "motions": 26,
+    "success": 0,
+    "upright": 25,
+    "good_tcp": 0,
+    "grasped": 1,
+    "no_stop": 15,
+    "beam_seen": 3,
+    "touches_table": 8,
+    "touches_itself": 0
+   },
+   "plan leaves the supports over 0.1 s": {
+    "motions": 38,
+    "success": 0,
+    "upright": 32,
+    "good_tcp": 0,
+    "grasped": 1,
+    "no_stop": 18,
+    "beam_seen": 1,
+    "touches_table": 11,
+    "touches_itself": 0
+   },
+   "upright ones, 50 / 90 / 100 %": {
+    "tcp_grasp": [
+     0.4071,
+     2.82,
+     7.4366
+    ],
+    "yaw_grasp": [
+     11.7471,
+     91.0064,
+     179.8515
+    ],
+    "tcp_mean": [
+     0.5317,
+     2.0379,
+     5.5348
+    ],
+    "tcp_largest": [
+     1.8051,
+     4.5955,
+     11.4738
+    ],
+    "base_grasp": [
+     0.3453,
+     2.6969,
+     6.7328
+    ],
+    "base_largest": [
+     1.6896,
+     5.0197,
+     11.0779
+    ],
+    "heading_largest": [
+     50.479,
+     179.2603,
+     179.9441
+    ],
+    "arm_grasp": [
+     0.008,
+     0.0265,
+     0.1404
+    ],
+    "arm_largest": [
+     0.0212,
+     0.0711,
+     0.2647
+    ],
+    "slide_largest": [
+     0.0127,
+     0.0194,
+     0.2368
+    ],
+    "tilt": [
+     5.5215,
+     6.2889,
+     29.9202
+    ],
+    "base_slowest": [
+     0.3426,
+     0.5387,
+     0.7686
+    ],
+    "ee_slowest": [
+     0.4077,
+     0.6411,
+     0.7998
+    ],
+    "slip": [
+     0.4866,
+     1.2747,
+     3.2504
+    ],
+    "slip_share": [
+     0.2237,
+     0.4494,
+     0.5038
+    ],
+    "speed": [
+     1.5719,
+     1.87,
+     2.2387
+    ],
+    "sideways": [
+     1.5662,
+     2.6495,
+     6.6574
+    ]
+   },
+   "share of the time at the torque limit, mean over all": {
+    "left wheel": 0.0176,
+    "right wheel": 0.0142,
+    "left slide": 0.0182,
+    "right slide": 0.0117,
+    "Shoulder_Revolve": 0.0212,
+    "Shoulder_Bend": 0.0054,
+    "Elbow_Bend": 0.0017,
+    "Elbow_Twist": 0.0012,
+    "Wrist_Twist": 0.0072
+   },
+   "motions that reach a torque limit": {
+    "left wheel": 43,
+    "right wheel": 47,
+    "left slide": 7,
+    "right slide": 13,
+    "Shoulder_Revolve": 21,
+    "Shoulder_Bend": 19,
+    "Elbow_Bend": 12,
+    "Elbow_Twist": 12,
+    "Wrist_Twist": 34
+   },
+   "first reason of the failures": {
+    "place at the grasp: base off by more than 1 cm": {
+     "motions": 57,
+     "items": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39,
+      40,
+      41,
+      42,
+      43,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      62,
+      63
+     ]
+    },
+    "fell": {
+     "motions": 7,
+     "items": [
+      3,
+      15,
+      31,
+      38,
+      44,
+      51,
+      61
+     ]
+    }
+   }
+  },
+  "B with correction of the base": {
+   "all": {
+    "motions": 64,
+    "success": 1,
+    "upright": 51,
+    "good_tcp": 3,
+    "grasped": 23,
+    "no_stop": 32,
+    "beam_seen": 30,
+    "touches_table": 21,
+    "touches_itself": 1
+   },
+   "front": {
+    "motions": 18,
+    "success": 0,
+    "upright": 16,
+    "good_tcp": 1,
+    "grasped": 6,
+    "no_stop": 8,
+    "beam_seen": 10,
+    "touches_table": 4,
+    "touches_itself": 0
+   },
+   "side": {
+    "motions": 24,
+    "success": 1,
+    "upright": 21,
+    "good_tcp": 2,
+    "grasped": 9,
+    "no_stop": 14,
+    "beam_seen": 11,
+    "touches_table": 7,
+    "touches_itself": 0
+   },
+   "behind": {
+    "motions": 22,
+    "success": 0,
+    "upright": 14,
+    "good_tcp": 0,
+    "grasped": 8,
+    "no_stop": 10,
+    "beam_seen": 9,
+    "touches_table": 10,
+    "touches_itself": 1
+   },
+   "g2 from behind": {
+    "motions": 8,
+    "success": 0,
+    "upright": 7,
+    "good_tcp": 0,
+    "grasped": 4,
+    "no_stop": 6,
+    "beam_seen": 4,
+    "touches_table": 3,
+    "touches_itself": 0
+   },
+   "ground carries it in the plan": {
+    "motions": 26,
+    "success": 1,
+    "upright": 25,
+    "good_tcp": 3,
+    "grasped": 14,
+    "no_stop": 16,
+    "beam_seen": 17,
+    "touches_table": 7,
+    "touches_itself": 0
+   },
+   "plan leaves the supports over 0.1 s": {
+    "motions": 38,
+    "success": 0,
+    "upright": 26,
+    "good_tcp": 0,
+    "grasped": 9,
+    "no_stop": 16,
+    "beam_seen": 13,
+    "touches_table": 14,
+    "touches_itself": 1
+   },
+   "upright ones, 50 / 90 / 100 %": {
+    "tcp_grasp": [
+     0.061,
+     0.4951,
+     1.0653
+    ],
+    "yaw_grasp": [
+     4.0699,
+     38.9885,
+     56.103
+    ],
+    "tcp_mean": [
+     0.0651,
+     0.3798,
+     0.8073
+    ],
+    "tcp_largest": [
+     0.2805,
+     1.7723,
+     3.997
+    ],
+    "base_grasp": [
+     0.033,
+     0.4458,
+     0.6103
+    ],
+    "base_largest": [
+     0.2477,
+     1.5358,
+     2.8656
+    ],
+    "heading_largest": [
+     27.1082,
+     107.6522,
+     179.6863
+    ],
+    "arm_grasp": [
+     0.0091,
+     0.0255,
+     0.1052
+    ],
+    "arm_largest": [
+     0.0257,
+     0.1031,
+     1.2162
+    ],
+    "slide_largest": [
+     0.0141,
+     0.0206,
+     0.1431
+    ],
+    "tilt": [
+     5.5054,
+     6.0126,
+     7.5774
+    ],
+    "base_slowest": [
+     0.3249,
+     0.5338,
+     0.8062
+    ],
+    "ee_slowest": [
+     0.3485,
+     0.5673,
+     0.6783
+    ],
+    "slip": [
+     1.0073,
+     5.4915,
+     10.1215
+    ],
+    "slip_share": [
+     0.3308,
+     0.6591,
+     0.9966
+    ],
+    "speed": [
+     1.8023,
+     2.3536,
+     3.3016
+    ],
+    "sideways": [
+     2.2333,
+     7.173,
+     19.2451
+    ]
+   },
+   "share of the time at the torque limit, mean over all": {
+    "left wheel": 0.0391,
+    "right wheel": 0.0318,
+    "left slide": 0.0048,
+    "right slide": 0.0074,
+    "Shoulder_Revolve": 0.0313,
+    "Shoulder_Bend": 0.0212,
+    "Elbow_Bend": 0.0029,
+    "Elbow_Twist": 0.0035,
+    "Wrist_Twist": 0.0073
+   },
+   "motions that reach a torque limit": {
+    "left wheel": 54,
+    "right wheel": 51,
+    "left slide": 8,
+    "right slide": 12,
+    "Shoulder_Revolve": 29,
+    "Shoulder_Bend": 30,
+    "Elbow_Bend": 19,
+    "Elbow_Twist": 20,
+    "Wrist_Twist": 37
+   },
+   "first reason of the failures": {
+    "place at the grasp: base off by more than 1 cm": {
+     "motions": 45,
+     "items": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11,
+      13,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      40,
+      41,
+      43,
+      45,
+      47,
+      48,
+      49,
+      53,
+      56,
+      57,
+      58,
+      59,
+      60,
+      62
+     ]
+    },
+    "fell": {
+     "motions": 13,
+     "items": [
+      3,
+      14,
+      24,
+      37,
+      38,
+      44,
+      46,
+      50,
+      51,
+      54,
+      55,
+      61,
+      63
+     ]
+    },
+    "place at the grasp: arm or slides": {
+     "motions": 3,
+     "items": [
+      10,
+      42,
+      52
+     ]
+    },
+    "stopped": {
+     "motions": 2,
+     "items": [
+      12,
+      39
+     ]
+    }
+   }
+  },
+  "C gentle wheels, torque known beforehand (diagnosis)": {
+   "all": {
+    "motions": 64,
+    "success": 1,
+    "upright": 50,
+    "good_tcp": 3,
+    "grasped": 20,
+    "no_stop": 32,
+    "beam_seen": 29,
+    "touches_table": 20,
+    "touches_itself": 3
+   },
+   "front": {
+    "motions": 18,
+    "success": 0,
+    "upright": 15,
+    "good_tcp": 1,
+    "grasped": 7,
+    "no_stop": 7,
+    "beam_seen": 9,
+    "touches_table": 4,
+    "touches_itself": 0
+   },
+   "side": {
+    "motions": 24,
+    "success": 1,
+    "upright": 20,
+    "good_tcp": 1,
+    "grasped": 7,
+    "no_stop": 14,
+    "beam_seen": 12,
+    "touches_table": 7,
+    "touches_itself": 1
+   },
+   "behind": {
+    "motions": 22,
+    "success": 0,
+    "upright": 15,
+    "good_tcp": 1,
+    "grasped": 6,
+    "no_stop": 11,
+    "beam_seen": 8,
+    "touches_table": 9,
+    "touches_itself": 2
+   },
+   "g2 from behind": {
+    "motions": 8,
+    "success": 0,
+    "upright": 8,
+    "good_tcp": 0,
+    "grasped": 3,
+    "no_stop": 7,
+    "beam_seen": 4,
+    "touches_table": 1,
+    "touches_itself": 0
+   },
+   "ground carries it in the plan": {
+    "motions": 26,
+    "success": 1,
+    "upright": 25,
+    "good_tcp": 1,
+    "grasped": 14,
+    "no_stop": 16,
+    "beam_seen": 17,
+    "touches_table": 6,
+    "touches_itself": 1
+   },
+   "plan leaves the supports over 0.1 s": {
+    "motions": 38,
+    "success": 0,
+    "upright": 25,
+    "good_tcp": 2,
+    "grasped": 6,
+    "no_stop": 16,
+    "beam_seen": 12,
+    "touches_table": 14,
+    "touches_itself": 2
+   },
+   "upright ones, 50 / 90 / 100 %": {
+    "tcp_grasp": [
+     0.0562,
+     0.5187,
+     2.0974
+    ],
+    "yaw_grasp": [
+     4.0546,
+     51.5272,
+     90.3955
+    ],
+    "tcp_mean": [
+     0.0797,
+     0.438,
+     1.6359
+    ],
+    "tcp_largest": [
+     0.3467,
+     2.0749,
+     3.8349
+    ],
+    "base_grasp": [
+     0.0293,
+     0.4929,
+     2.2751
+    ],
+    "base_largest": [
+     0.2839,
+     1.8391,
+     4.0078
+    ],
+    "heading_largest": [
+     29.3988,
+     119.6201,
+     163.7555
+    ],
+    "arm_grasp": [
+     0.0087,
+     0.0214,
+     0.1257
+    ],
+    "arm_largest": [
+     0.021,
+     0.0747,
+     0.6802
+    ],
+    "slide_largest": [
+     0.0129,
+     0.0201,
+     0.0348
+    ],
+    "tilt": [
+     5.4517,
+     6.0254,
+     9.1373
+    ],
+    "base_slowest": [
+     0.3641,
+     0.6101,
+     0.8126
+    ],
+    "ee_slowest": [
+     0.3714,
+     0.5806,
+     0.6627
+    ],
+    "slip": [
+     1.1208,
+     5.2094,
+     11.7061
+    ],
+    "slip_share": [
+     0.3232,
+     0.7608,
+     0.9983
+    ],
+    "speed": [
+     1.7906,
+     2.6192,
+     3.3096
+    ],
+    "sideways": [
+     2.5899,
+     7.2572,
+     14.5799
+    ]
+   },
+   "share of the time at the torque limit, mean over all": {
+    "left wheel": 0.0331,
+    "right wheel": 0.0382,
+    "left slide": 0.0006,
+    "right slide": 0.0024,
+    "Shoulder_Revolve": 0.0355,
+    "Shoulder_Bend": 0.0288,
+    "Elbow_Bend": 0.0019,
+    "Elbow_Twist": 0.0022,
+    "Wrist_Twist": 0.0105
+   },
+   "motions that reach a torque limit": {
+    "left wheel": 34,
+    "right wheel": 31,
+    "left slide": 5,
+    "right slide": 10,
+    "Shoulder_Revolve": 29,
+    "Shoulder_Bend": 26,
+    "Elbow_Bend": 23,
+    "Elbow_Twist": 18,
+    "Wrist_Twist": 34
+   },
+   "first reason of the failures": {
+    "fell": {
+     "motions": 14,
+     "items": [
+      0,
+      3,
+      14,
+      24,
+      27,
+      37,
+      38,
+      45,
+      46,
+      50,
+      51,
+      55,
+      61,
+      63
+     ]
+    },
+    "place at the grasp: base off by more than 1 cm": {
+     "motions": 44,
+     "items": [
+      1,
+      2,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      47,
+      49,
+      53,
+      54,
+      56,
+      58,
+      59,
+      60,
+      62
+     ]
+    },
+    "stopped": {
+     "motions": 2,
+     "items": [
+      5,
+      48
+     ]
+    },
+    "place at the grasp: arm or slides": {
+     "motions": 3,
+     "items": [
+      12,
+      52,
+      57
+     ]
+    }
+   }
+  }
+ },
+ "passed": false,
+ "C, one by one": [
+  {
+   "item": 0,
+   "side": "front",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 2438.4,
+   "base_grasp_mm": 734.9,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 1,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 91.3,
+   "base_grasp_mm": 32.9,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 2,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 1768.6,
+   "base_grasp_mm": 2275.1,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 3,
+   "side": "front",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 2612.1,
+   "base_grasp_mm": 904.9,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 4,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 56.1,
+   "base_grasp_mm": 28.7,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 5,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 13.4,
+   "base_grasp_mm": 8.4,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 6,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 22.2,
+   "base_grasp_mm": 29.9,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 7,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 37.6,
+   "base_grasp_mm": 11.3,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 8,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 27.2,
+   "base_grasp_mm": 25.9,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 9,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 56.3,
+   "base_grasp_mm": 20.0,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 10,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 32.4,
+   "base_grasp_mm": 14.0,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 11,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 481.1,
+   "base_grasp_mm": 583.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 12,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 16.8,
+   "base_grasp_mm": 7.0,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 13,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 92.9,
+   "base_grasp_mm": 100.0,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 14,
+   "side": "front",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 5546.2,
+   "base_grasp_mm": 4512.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 15,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 291.4,
+   "base_grasp_mm": 99.4,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 16,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 96.5,
+   "base_grasp_mm": 108.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 17,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 194.6,
+   "base_grasp_mm": 91.5,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 18,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 15.3,
+   "base_grasp_mm": 12.5,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 19,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 31.2,
+   "base_grasp_mm": 11.3,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 20,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 29.5,
+   "base_grasp_mm": 14.1,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 21,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 161.3,
+   "base_grasp_mm": 98.7,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 22,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 231.3,
+   "base_grasp_mm": 135.9,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 23,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 52.8,
+   "base_grasp_mm": 30.5,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 24,
+   "side": "side",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 235.3,
+   "base_grasp_mm": 95.3,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 25,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 56.0,
+   "base_grasp_mm": 68.5,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 26,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 268.1,
+   "base_grasp_mm": 125.2,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 27,
+   "side": "side",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 17.7,
+   "base_grasp_mm": 12.4,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 28,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 857.3,
+   "base_grasp_mm": 220.8,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 29,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 26.7,
+   "base_grasp_mm": 18.0,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 30,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 62.7,
+   "base_grasp_mm": 71.7,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 31,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 85.3,
+   "base_grasp_mm": 111.9,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 32,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 1373.8,
+   "base_grasp_mm": 797.1,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 33,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 23.7,
+   "base_grasp_mm": 12.3,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 34,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 28.2,
+   "base_grasp_mm": 16.1,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 35,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 28.9,
+   "base_grasp_mm": 21.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 36,
+   "side": "side",
+   "success": true,
+   "upright": true,
+   "tcp_grasp_mm": 14.0,
+   "base_grasp_mm": 15.7,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 37,
+   "side": "side",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 3084.3,
+   "base_grasp_mm": 2482.7,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 38,
+   "side": "side",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 350.2,
+   "base_grasp_mm": 314.7,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 39,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 18.0,
+   "base_grasp_mm": 11.4,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 40,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 114.7,
+   "base_grasp_mm": 56.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 41,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 455.0,
+   "base_grasp_mm": 605.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 42,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 40.5,
+   "base_grasp_mm": 11.3,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 43,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 220.3,
+   "base_grasp_mm": 187.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 44,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 66.7,
+   "base_grasp_mm": 24.3,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 45,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 6212.2,
+   "base_grasp_mm": 5506.4,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 46,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 143.5,
+   "base_grasp_mm": 113.8,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 47,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 39.1,
+   "base_grasp_mm": 20.1,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 48,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 13.5,
+   "base_grasp_mm": 17.1,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 49,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 77.7,
+   "base_grasp_mm": 31.1,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 50,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 2706.4,
+   "base_grasp_mm": 3503.2,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 51,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 3491.2,
+   "base_grasp_mm": 2958.8,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 52,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 22.9,
+   "base_grasp_mm": 6.4,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 53,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 2097.4,
+   "base_grasp_mm": 1069.5,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 54,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 1297.3,
+   "base_grasp_mm": 482.8,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 55,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 110.3,
+   "base_grasp_mm": 51.9,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 56,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 51.4,
+   "base_grasp_mm": 18.6,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 57,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 49.6,
+   "base_grasp_mm": 6.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 58,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 72.3,
+   "base_grasp_mm": 24.1,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 59,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 36.1,
+   "base_grasp_mm": 11.5,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 60,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 312.2,
+   "base_grasp_mm": 139.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 61,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 1920.8,
+   "base_grasp_mm": 1153.1,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 62,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 284.1,
+   "base_grasp_mm": 152.7,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 63,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 267.5,
+   "base_grasp_mm": 480.8,
+   "grasped": false,
+   "plan_leaves_supports": true
+  }
+ ],
+ "table": [
+  {
+   "item": 0,
+   "set": "T_E1",
+   "lane": 1,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 792.6,
+   "base_grasp_mm": 551.3,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 1,
+   "set": "F49_split",
+   "lane": 7,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 87.0,
+   "base_grasp_mm": 37.3,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 2,
+   "set": "A_last_draw",
+   "lane": 18,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 29.7,
+   "base_grasp_mm": 49.3,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 3,
+   "set": "F25_E1",
+   "lane": 21,
+   "side": "front",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 2203.4,
+   "base_grasp_mm": 1003.0,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 4,
+   "set": "K49_narrowE1",
+   "lane": 25,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 78.7,
+   "base_grasp_mm": 21.4,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 5,
+   "set": "T_E1",
+   "lane": 28,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 15.6,
+   "base_grasp_mm": 12.5,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 6,
+   "set": "T_N1",
+   "lane": 170,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 22.4,
+   "base_grasp_mm": 33.0,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 7,
+   "set": "F49_E1",
+   "lane": 44,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 36.2,
+   "base_grasp_mm": 10.4,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 8,
+   "set": "T_E0",
+   "lane": 51,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 27.7,
+   "base_grasp_mm": 27.7,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 9,
+   "set": "F49_k1",
+   "lane": 56,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 57.7,
+   "base_grasp_mm": 20.8,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 10,
+   "set": "K49_k0",
+   "lane": 63,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 25.6,
+   "base_grasp_mm": 5.7,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 11,
+   "set": "K49_narrowE1",
+   "lane": 72,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 495.1,
+   "base_grasp_mm": 569.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 12,
+   "set": "T_N1",
+   "lane": 461,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 14.9,
+   "base_grasp_mm": 9.5,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 13,
+   "set": "T_N1",
+   "lane": 981,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 80.4,
+   "base_grasp_mm": 91.6,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 14,
+   "set": "O49_k1",
+   "lane": 88,
+   "side": "front",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 4501.8,
+   "base_grasp_mm": 4451.9,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 15,
+   "set": "K25_k0",
+   "lane": 98,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 386.2,
+   "base_grasp_mm": 140.0,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 16,
+   "set": "M49_mode",
+   "lane": 101,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 79.8,
+   "base_grasp_mm": 97.2,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 17,
+   "set": "T_E0",
+   "lane": 104,
+   "side": "front",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 145.2,
+   "base_grasp_mm": 80.8,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 18,
+   "set": "F49_apart",
+   "lane": 8,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 15.7,
+   "base_grasp_mm": 10.2,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 19,
+   "set": "M49_mode",
+   "lane": 10,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 29.3,
+   "base_grasp_mm": 11.4,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 20,
+   "set": "F49_k2",
+   "lane": 17,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 27.8,
+   "base_grasp_mm": 11.8,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 21,
+   "set": "A_last_E1",
+   "lane": 30,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 157.2,
+   "base_grasp_mm": 114.2,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 22,
+   "set": "O49_k1",
+   "lane": 36,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 214.2,
+   "base_grasp_mm": 155.4,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 23,
+   "set": "F49_k1",
+   "lane": 40,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 52.6,
+   "base_grasp_mm": 34.7,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 24,
+   "set": "F49_k2",
+   "lane": 60,
+   "side": "side",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 268.5,
+   "base_grasp_mm": 127.3,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 25,
+   "set": "T_N1",
+   "lane": 957,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 64.7,
+   "base_grasp_mm": 73.0,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 26,
+   "set": "M97_draw",
+   "lane": 64,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 91.6,
+   "base_grasp_mm": 37.9,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 27,
+   "set": "T_N1",
+   "lane": 833,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 23.2,
+   "base_grasp_mm": 14.1,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 28,
+   "set": "M97_E1",
+   "lane": 69,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 751.6,
+   "base_grasp_mm": 211.4,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 29,
+   "set": "M97_draw",
+   "lane": 71,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 25.8,
+   "base_grasp_mm": 17.9,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 30,
+   "set": "M97_draw",
+   "lane": 74,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 80.1,
+   "base_grasp_mm": 89.9,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 31,
+   "set": "F25_E1",
+   "lane": 75,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 72.9,
+   "base_grasp_mm": 62.0,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 32,
+   "set": "G_g2_25",
+   "lane": 82,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 1065.3,
+   "base_grasp_mm": 610.3,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 33,
+   "set": "K49_k0",
+   "lane": 94,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 26.8,
+   "base_grasp_mm": 10.6,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 34,
+   "set": "K49_narrowsplit",
+   "lane": 100,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 32.2,
+   "base_grasp_mm": 15.8,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 35,
+   "set": "M73_mode",
+   "lane": 102,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 31.0,
+   "base_grasp_mm": 23.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 36,
+   "set": "K49_k0",
+   "lane": 103,
+   "side": "side",
+   "success": true,
+   "upright": true,
+   "tcp_grasp_mm": 10.4,
+   "base_grasp_mm": 12.6,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 37,
+   "set": "M49_E1",
+   "lane": 106,
+   "side": "side",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 1049.3,
+   "base_grasp_mm": 1006.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 38,
+   "set": "T_N1",
+   "lane": 237,
+   "side": "side",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 327.0,
+   "base_grasp_mm": 303.0,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 39,
+   "set": "K25_k1",
+   "lane": 119,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 11.5,
+   "base_grasp_mm": 12.8,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 40,
+   "set": "K25_k0",
+   "lane": 121,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 110.5,
+   "base_grasp_mm": 64.4,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 41,
+   "set": "T_N1",
+   "lane": 764,
+   "side": "side",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 419.7,
+   "base_grasp_mm": 549.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 42,
+   "set": "G_g2_25",
+   "lane": 5,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 48.8,
+   "base_grasp_mm": 9.2,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 43,
+   "set": "T_E1",
+   "lane": 13,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 91.9,
+   "base_grasp_mm": 64.4,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 44,
+   "set": "G_g2_25",
+   "lane": 15,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 77.7,
+   "base_grasp_mm": 39.7,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 45,
+   "set": "M49_E1",
+   "lane": 23,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 82.5,
+   "base_grasp_mm": 42.2,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 46,
+   "set": "T_N1",
+   "lane": 667,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 152.0,
+   "base_grasp_mm": 113.3,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 47,
+   "set": "T_N1",
+   "lane": 674,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 23.5,
+   "base_grasp_mm": 18.6,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 48,
+   "set": "T_N1",
+   "lane": 818,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 18.3,
+   "base_grasp_mm": 15.7,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 49,
+   "set": "G_g2_25",
+   "lane": 53,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 119.3,
+   "base_grasp_mm": 42.1,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 50,
+   "set": "F49_split",
+   "lane": 62,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 577.0,
+   "base_grasp_mm": 1605.9,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 51,
+   "set": "O49_split",
+   "lane": 68,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 4738.5,
+   "base_grasp_mm": 3308.0,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 52,
+   "set": "G_g2_25",
+   "lane": 76,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 22.6,
+   "base_grasp_mm": 6.6,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 53,
+   "set": "G_g2_25",
+   "lane": 83,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 702.6,
+   "base_grasp_mm": 459.9,
+   "grasped": false,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 54,
+   "set": "K49_narrowsplit",
+   "lane": 91,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 1125.5,
+   "base_grasp_mm": 1837.7,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 55,
+   "set": "O49_split",
+   "lane": 92,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 91.2,
+   "base_grasp_mm": 53.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 56,
+   "set": "G_g2_25",
+   "lane": 105,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 61.0,
+   "base_grasp_mm": 18.9,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 57,
+   "set": "G_g2_25",
+   "lane": 108,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 45.1,
+   "base_grasp_mm": 23.0,
+   "grasped": true,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 58,
+   "set": "T_N1",
+   "lane": 111,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 71.7,
+   "base_grasp_mm": 25.4,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 59,
+   "set": "M25_E1",
+   "lane": 115,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 31.9,
+   "base_grasp_mm": 10.7,
+   "grasped": true,
+   "plan_leaves_supports": false
+  },
+  {
+   "item": 60,
+   "set": "G_g2_25",
+   "lane": 117,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 1037.9,
+   "base_grasp_mm": 445.8,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 61,
+   "set": "T_N1",
+   "lane": 630,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 1964.6,
+   "base_grasp_mm": 1147.6,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 62,
+   "set": "T_E0",
+   "lane": 122,
+   "side": "behind",
+   "success": false,
+   "upright": true,
+   "tcp_grasp_mm": 128.2,
+   "base_grasp_mm": 78.1,
+   "grasped": false,
+   "plan_leaves_supports": true
+  },
+  {
+   "item": 63,
+   "set": "K49_E1",
+   "lane": 127,
+   "side": "behind",
+   "success": false,
+   "upright": false,
+   "tcp_grasp_mm": 202.1,
+   "base_grasp_mm": 488.5,
+   "grasped": false,
+   "plan_leaves_supports": true
+  }
+ ]
+}
