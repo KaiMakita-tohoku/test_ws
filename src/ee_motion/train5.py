@@ -3,7 +3,7 @@
   python train5.py starts     -> cache/starts_train.pt: 512 tables and objects, 13 starts each (PhysX only to draw them)
   python train5.py rewards    -> results/actor_reward_check.json: the reward of kinds of behaviour, from motions already run (no physics)
   python train5.py train      -> results/actor/<run>/log.jsonl, cache/actor_<run>_{first,last}.pt            (PhysX, one process for all updates)
-  python train5.py plans      -> cand_A_first_mode .. cand_A_last_E1.pt on the 128 fixed starts of stage 1 (then candidates.py phys / solve, train5.py report)
+  python train5.py cands      -> cand_A_first_mode .. cand_A_last_E1.pt on the 128 fixed starts of stage 1 (then candidates.py phys / solve, train5.py report)
 
 One action = one motion, run to its planned end whatever happens (no early end: a failure saves neither time nor jerk). Nothing is drawn again, nothing is chosen by an evaluator while learning."""
 import json
@@ -228,5 +228,88 @@ def train(run='short'):
     os._exit(0)
 
 
+# ------------------------------------------------------------------ evaluation on the 128 fixed starts of stage 1
+WHOLE = ('first_mode', 'last_mode', 'first_E1', 'last_E1', 'last_draw')
+
+
+def cands(run='short'):
+    """mode: most probable kind and component, ITS mean. draw: one action drawn. E1: eight drawn, checks and evaluator E1 of stage 1 choose one before anything is run."""
+    from reach5 import F1Pitch
+    f1, e1, e2 = F1Pitch(), V.Evaluator('E1'), V.Evaluator('E2')
+    s = ready(torch.load(HERE / 'cache/starts_T.pt', weights_only=False))
+    n = len(s['top'])
+    for name in ('first', 'last'):
+        d = torch.load(HERE / f'cache/actor_{run}_{name}.pt', map_location=DEV, weights_only=False)
+        actor = A.Actor(d['F']).to(DEV)
+        actor.load_state_dict(d['net'])
+        o, gen = A.observe(s), torch.Generator(device=DEV).manual_seed(5)
+        with torch.no_grad():
+            mode = actor.most_likely(o)
+            one = actor.draw(o, gen)
+            i = torch.arange(n, device=DEV).repeat_interleave(8)
+            q = C.tile(s, i)
+            k, c, x = actor.draw(o[i], gen)
+            rank = torch.full((8 * n,), -1., device=DEV)
+            for h in range(3):
+                b = (k == h).nonzero()[:, 0]
+                if len(b):
+                    from stage1 import inputs, paths
+                    z = C.tile(q, b) if len(b) < len(k) else q
+                    m, cnt, _ = paths(z, h, A.to_plan(x[b]))
+                    g = C.look(m, z, h, f1)
+                    rank[b] = torch.where(g['ok'], e1(*inputs(m, cnt, z, f1))['rank']['joint'], -1.)
+            best = torch.arange(n, device=DEV) * 8 + rank.view(n, 8).argmax(1)
+        for how, (k_, c_, x_) in dict(mode=mode, draw=one, E1=(k[best], c[best], x[best])).items():
+            R, ticks, fine = plans(s, k_, x_)
+            tg = torch.where(torch.arange(R[0].shape[1], device=DEV)[None] < ticks[:, None], (R[0][..., :2] - s['obj'][:, None, :2]).norm(dim=-1), 99.).argmin(1) * .01 + .01
+            p = whole_probability(e2, f1, s, R, ticks)
+            torch.save(dict(name=f'A_{name}_{how}', motion={q_: v.cpu() for q_, v in zip(('pref', 'vref', 'aref', 'jref'), R)}, ticks=ticks.cpu(), t_grasp=tg.cpu(), scene={q_: v.cpu() for q_, v in s.items() if torch.is_tensor(v) and v.dim() and len(v) == n}, action=x_.cpu(), kind=k_.cpu(), part=c_.cpu(), some=fine.cpu(), p_whole=p.cpu(), starts=n), HERE / f'cache/cand_A_{name}_{how}.pt')
+            print('CAND', name, how, 'within the limits', round(float(fine.float().mean()), 3), 'kinds', torch.bincount(k_, minlength=3).tolist(), 'components', torch.bincount(c_, minlength=4).tolist(), 'whole probability', round(float(p.mean()), 3), flush=True)
+
+
+def report(run='short'):
+    import evaluate5 as E
+    import stage1 as T
+    O, out = {}, dict(note='128 fixed starts (stage 1), one motion per start; share with 95 %. mode: mean of the most probable component; draw: one drawn; E1: one of eight drawn, chosen by E1 before running. random 256 + E1, + quick cost: stage 1. whole body by the kinematic search', sets={})
+    for q in [f'A_{a}_{b}' for a in ('first', 'last') for b in ('mode', 'draw', 'E1')]:
+        c, j = torch.load(HERE / f'cache/cand_{q}.pt', weights_only=False), torch.load(HERE / f'cache/phys_{q}.pt', weights_only=False)['judged']
+        w, m = HERE / f'cache/whole_{q}.pt', c['some']
+        r, part = reward(j, c['ticks'] * .01, c['p_whole'], m)
+        flow = (j['slowest'] >= .2) & (j['turn'] <= 90)
+        o = dict(success=(j['success'] & m).float(), strict=(j['held_after'] & m).float(), no_stop=(j['held_after'] & m & flow).float(), p_whole=c['p_whole'] * m, reward=r, limits=m.float())
+        if w.exists():
+            G = {k: v[0] for k, v in T.outcome(q, m)[0].items()}
+            o |= dict(whole=G['whole'], good=G['good'], good_base=G['good_base'])
+        O[q[2:]] = o
+        g = j['held_after'] & m
+        out['sets'][q[2:]] = {k: V.ci(v) for k, v in o.items()} | {k: round(float(v[g].float().mean()), 3) for k, v in dict(v_hold=j['v_hold'], slowest=j['slowest'], jerk=j['jerk'], jerk_yaw=j['jerk_yaw'], seconds=c['ticks'] * .01).items()} | dict(kinds=torch.bincount(c['kind'], minlength=3).tolist(), components=torch.bincount(c['part'], minlength=4).tolist())
+    c0 = torch.load(HERE / 'cache/cand_T_N1.pt', weights_only=False)
+    for q, n in (('T_E1', 'random 256 + E1'), ('T_E0', 'random 256 + quick cost')):
+        G = {k: v[0] for k, v in T.outcome(q, c0['some'])[0].items()}
+        O[n] = dict(success=G['success'], strict=G['strict'], no_stop=G['strict'] * G['flow'], whole=G['whole'], good=G['good'], good_base=G['good_base'])
+        out['sets'][n] = {k: V.ci(v) for k, v in O[n].items()}
+    out['paired'] = {f'{a} - {b}': {k: V.ci(O[a][k] - O[b][k]) for k in O[a] if k in O[b]} for a, b in (('last_mode', 'first_mode'), ('last_draw', 'first_draw'), ('last_E1', 'first_E1'), ('last_mode', 'random 256 + E1'), ('last_E1', 'random 256 + E1'))}
+    out['predicted_and_real_whole_body'] = {q: dict(said=round(float(O[q]['p_whole'].mean()), 3), real=round(float(O[q]['whole'].mean()), 3)) for q in WHOLE if 'whole' in O[q]}
+    L = [json.loads(l) for l in open(HERE / f'results/actor/{run}/log.jsonl')]
+    json.dump(out, open(HERE / f'results/actor/{run}/evaluation.json', 'w'), indent=1)
+    for k, v in out.items():
+        print(k, json.dumps(v))
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(2, 3, figsize=(15, 7.2))
+    n = [l['motions'] * i / 1000 for i, l in enumerate(L)]
+    show = ((('reward', 'reward per motion', '#2a78d6'),), (('strict_grasp', 'strict grasp', '#2a78d6'), ('grasp_no_stop', 'grasp without a stop', '#1baf7a'), ('fine', 'plans within the limits', '#6b7280')), (('whole_probability', 'E2: whole body exists (predicted)', '#eb6834'), ('good_expected', 'grasp, no stop, whole body (predicted)', '#1baf7a')),
+            (('v_hold', 'speed at the hold [m/s]', '#2a78d6'), ('slowest', 'slowest around the grasp [m/s]', '#1baf7a')), (('jerk', 'integral of the squared jerk', '#2a78d6'),), (('seconds', 'time of a motion [s]', '#2a78d6'),))
+    for z, g in zip(ax.flat, show):
+        for k, t, c in g:
+            z.plot(n, [l[k] for l in L], '-o', color=c, lw=2, ms=4, label=t)
+        z.set(xlabel='motions run before [thousand]', title=g[0][1] if len(g) == 1 else ''), z.spines[['top', 'right']].set_visible(False), z.grid(alpha=.25)
+        if len(g) > 1:
+            z.legend(frameon=False, fontsize=8)
+            z.set_ylim(0, None if g[0][0] == 'v_hold' else 1)
+    fig.tight_layout(), fig.savefig(HERE / f'figures/actor_{run}.png', dpi=130)
+
+
 if __name__ == '__main__':
-    {k: globals()[k] for k in ('starts', 'rewards', 'train', 'plans_', 'report') if k in globals()}[sys.argv[1]](*sys.argv[2:])
+    {k: globals()[k] for k in ('starts', 'rewards', 'train', 'cands', 'report') if k in globals()}[sys.argv[1]](*sys.argv[2:])
