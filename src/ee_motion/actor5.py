@@ -54,35 +54,37 @@ def observe(s):
                       one((s['top'] - .775) / .1), one((s['d'] - .04) / .01), one((s['h'] - .08) / .02), torch.log(ray + .05), ray), 1).clamp(-6, 6)
 
 
-class Actor(nn.Module):
-    def __init__(self, F, pitch=False, width=256, std=.5, seed=0):
+class Mixture(nn.Module):
+    """The distribution of the actions, exchangeable (HEADS). What another one (a conditional normalizing flow ..) has to offer, all for a batch of h = features of the start [n, width]:
+      dist(h) -> dict of tensors [n, ..] that describe pi( . | start)        draw(d, gen) -> kind [n], component [n] (0 where there is none), x [n, SIZE]      most_likely(d) -> the same, ONE motion for the evaluation (never a mean over components)
+      log_prob(d, k, c, x)      entropies(d, a) -> of the choices, of the numbers [n]      kl(old, new, a) -> all, of it the choices [n]
+    a = (k, c, x) are the actions drawn from the old policy: a distribution without exact entropy or KL estimates them from there; this one does not need them. Numbers that a kind does not use stay out of everything (`use`)."""
+
+    def __init__(self, width, pitch=False, std=.5, parts=PARTS):
         super().__init__()
-        torch.manual_seed(seed)
-        self.net = nn.Sequential(nn.Linear(F, width), nn.LayerNorm(width), nn.SiLU(), nn.Linear(width, width), nn.LayerNorm(width), nn.SiLU())
-        self.kind, self.part, self.mean, self.shift = nn.Linear(width, KINDS), nn.Linear(width, KINDS * PARTS), nn.Linear(width, PARTS * SIZE), nn.Linear(width, KINDS * SIZE)
-        self.log_std = nn.Parameter(torch.full((PARTS, SIZE), math.log(std)))
+        self.parts = parts
+        self.kind, self.part, self.mean, self.shift = nn.Linear(width, KINDS), nn.Linear(width, KINDS * parts), nn.Linear(width, parts * SIZE), nn.Linear(width, KINDS * SIZE)
+        self.log_std = nn.Parameter(torch.full((parts, SIZE), math.log(std)))
         for l in (self.kind, self.part, self.mean, self.shift):
             nn.init.orthogonal_(l.weight, .01), nn.init.zeros_(l.bias)
         nn.init.normal_(self.mean.bias, 0., .35)                            # components start at different places, drawn, not chosen
         self.register_buffer('use', used(pitch, 'cpu'))
 
-    def dist(self, obs):
-        h = self.net(obs)
-        n = len(obs)
-        return dict(kind=torch.log_softmax(self.kind(h), -1), part=torch.log_softmax(self.part(h).view(n, KINDS, PARTS), -1), mean=self.mean(h).view(n, 1, PARTS, SIZE) + self.shift(h).view(n, KINDS, 1, SIZE), log_std=self.log_std.clamp(math.log(.05), math.log(1.))[None, None].expand(n, KINDS, PARTS, SIZE))
+    def dist(self, h):
+        n, p = len(h), self.parts
+        return dict(kind=torch.log_softmax(self.kind(h), -1), part=torch.log_softmax(self.part(h).view(n, KINDS, p), -1), mean=self.mean(h).view(n, 1, p, SIZE) + self.shift(h).view(n, KINDS, 1, SIZE), log_std=self.log_std.clamp(math.log(.05), math.log(1.))[None, None].expand(n, KINDS, p, SIZE))
 
-    def draw(self, obs, gen=None):
-        d, i = self.dist(obs), torch.arange(len(obs), device=obs.device)
+    def draw(self, d, gen=None):
+        n, dev = len(d['kind']), d['kind'].device
+        i = torch.arange(n, device=dev)
         k = torch.multinomial(d['kind'].exp(), 1, generator=gen)[:, 0]
         c = torch.multinomial(d['part'][i, k].exp(), 1, generator=gen)[:, 0]
-        x = d['mean'][i, k, c] + d['log_std'][i, k, c].exp() * torch.randn(len(obs), SIZE, device=obs.device, generator=gen)
-        return k, c, x
+        return k, c, d['mean'][i, k, c] + d['log_std'][i, k, c].exp() * torch.randn(n, SIZE, device=dev, generator=gen)
 
-    def most_likely(self, obs):
-        """The most probable (kind, component) and ITS mean: never a mean over components."""
-        d, i = self.dist(obs), torch.arange(len(obs), device=obs.device)
-        z = (d['kind'][..., None] + d['part']).flatten(1).argmax(1)
-        k, c = z // PARTS, z % PARTS
+    def most_likely(self, d):
+        """The most probable (kind, component) and ITS mean."""
+        i, z = torch.arange(len(d['kind']), device=d['kind'].device), (d['kind'][..., None] + d['part']).flatten(1).argmax(1)
+        k, c = z // self.parts, z % self.parts
         return k, c, d['mean'][i, k, c]
 
     def log_prob(self, d, k, c, x):
@@ -91,12 +93,12 @@ class Actor(nn.Module):
         g = -.5 * ((x - m) / s.exp()).square() - s - .5 * math.log(2 * math.pi)
         return d['kind'][i, k] + d['part'][i, k, c] + (g * self.use[k]).sum(-1)
 
-    def entropy(self, d):
+    def entropies(self, d, a=None):
         g = ((d['log_std'] + .5 * math.log(2 * math.pi * math.e)) * self.use[None, :, None]).sum(-1)          # [n, kinds, parts]
-        inner = (d['part'].exp() * (g - d['part'])).sum(-1)
-        return (d['kind'].exp() * (inner - d['kind'])).sum(-1)
+        p, q = d['part'].exp(), d['kind'].exp()
+        return -(q * d['kind']).sum(-1) - (q * (p * d['part']).sum(-1)).sum(-1), (q * (p * g).sum(-1)).sum(-1)
 
-    def kl(self, a, b):
+    def kl(self, a, b, _=None):
         """KL(a || b) of the joint choice, exact. -> all, of it the choices (kind, component)."""
         v = (2 * a['log_std']).exp()
         g = ((b['log_std'] - a['log_std'] + (v + (a['mean'] - b['mean']).square()) / (2 * (2 * b['log_std']).exp()) - .5) * self.use[None, :, None]).sum(-1)
@@ -105,13 +107,53 @@ class Actor(nn.Module):
         return choice + (q * (p * g).sum(-1)).sum(-1), choice
 
 
+HEADS = dict(mixture=Mixture, gaussian=lambda *a, **k: Mixture(*a, parts=1, **k))      # gaussian: one component, only to test the exchange. A flow comes in here
+
+
+class Actor(nn.Module):
+    """Features of the start (the same for all distributions) and a distribution from HEADS."""
+
+    def __init__(self, F, pitch=False, width=256, std=.5, seed=0, head='mixture'):
+        super().__init__()
+        torch.manual_seed(seed)
+        self.net = nn.Sequential(nn.Linear(F, width), nn.LayerNorm(width), nn.SiLU(), nn.Linear(width, width), nn.LayerNorm(width), nn.SiLU())
+        self.head = HEADS[head](width, pitch, std)
+
+    use = property(lambda self: self.head.use)
+
+    def dist(self, obs):
+        return self.head.dist(self.net(obs))
+
+    def draw(self, obs, gen=None):
+        return self.head.draw(self.dist(obs), gen)
+
+    def most_likely(self, obs):
+        return self.head.most_likely(self.dist(obs))
+
+    def log_prob(self, d, k, c, x):
+        return self.head.log_prob(d, k, c, x)
+
+    def entropy(self, d, a=None):
+        return sum(self.head.entropies(d, a))
+
+    def kl(self, a, b, act=None):
+        return self.head.kl(a, b, act)
+
+    def load(self, w):
+        """Weights, also of the short check (before the distribution was a part of its own)."""
+        old = ('kind.', 'part.', 'mean.', 'shift.', 'log_std', 'use')
+        self.load_state_dict({('head.' + k if k.startswith(old) else k): v for k, v in w.items()})
+        return self
+
+
 def advantage(R):
     """R [starts, GROUP] -> reward minus the mean of the other ones."""
     return R - (R.sum(1, keepdim=True) - R) / (R.shape[1] - 1)
 
 
-def update(actor, opt, obs, k, c, x, adv, clip=.2, epochs=20, batch=1024, kl_stop=.05, entropy=1e-3, gen=None):
-    """PPO on whole motions. One scale for the whole batch (no shift: the baseline is already taken off). Stops when the exact KL to the old policy passes kl_stop."""
+def update(actor, opt, obs, k, c, x, adv, clip=.2, epochs=20, batch=1024, kl_stop=.05, entropy=1e-3, entropy_choice=None, gen=None):
+    """PPO on whole motions. One scale for the whole batch (no shift: the baseline is already taken off). Stops when the KL to the old policy passes kl_stop. entropy_choice: weight of the entropy of kind and component (None: as the numbers)."""
+    ec = entropy if entropy_choice is None else entropy_choice
     with torch.no_grad():
         old = {q: v.clone() for q, v in actor.dist(obs).items()}
         lp0 = actor.log_prob(old, k, c, x)
@@ -121,13 +163,14 @@ def update(actor, opt, obs, k, c, x, adv, clip=.2, epochs=20, batch=1024, kl_sto
     def kl_now():
         with torch.no_grad():
             d = actor.dist(obs)
-            kl, ch = actor.kl(old, d)
+            kl, ch = actor.kl(old, d, (k, c, x))
             return d, kl, ch
     for e in range(epochs):
         for i in torch.randperm(n, device=obs.device, generator=gen).split(batch):
             d = actor.dist(obs[i])
             r = (actor.log_prob(d, k[i], c[i], x[i]) - lp0[i]).exp()
-            l = -torch.minimum(r * a[i], r.clamp(1 - clip, 1 + clip) * a[i]).mean() - entropy * actor.entropy(d).mean()
+            hc, hn = actor.head.entropies(d, (k[i], c[i], x[i]))
+            l = -torch.minimum(r * a[i], r.clamp(1 - clip, 1 + clip) * a[i]).mean() - ec * hc.mean() - entropy * hn.mean()
             opt.zero_grad(), l.backward()
             g = nn.utils.clip_grad_norm_(actor.parameters(), 1.)
             opt.step()

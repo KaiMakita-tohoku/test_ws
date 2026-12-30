@@ -212,7 +212,7 @@ def train(run='short'):
         d = actor.dist(o)
         q = dict(update=n, motions=len(r), reward=m(r), reward_error=round(float(g.mean(1).std() / STARTS ** .5), 4), parts={h: m(v) for h, v in part.items()}, strict_grasp=m(got), success=m(fine & j['success']), grasp_no_stop=m(got & flow), v_hold=m(j['v_hold'], got), slowest=m(j['slowest'], got), whole_probability=m(p, fine), whole_probability_of_grasps=m(p, got),
                  good_expected=m(p * (got & flow)), jerk=m(j['jerk'], fine), jerk_yaw=m(j['jerk_yaw'], fine), seconds=m(ticks * .01, fine), fine=m(fine), why={h: m(fine & (j['why'] == i)) for i, h in enumerate(('', 'table', 'pushed', 'empty', 'drop', 'outside', 'time', 'no beam')) if i}, table_contact=m(fine & (j['contact'] > 2.)),
-                 kinds=[m(k == i) for i in range(3)], components=[[m((k == i) & (c == h)) for h in range(A.PARTS)] for i in range(3)], grasp_by_kind=[m(got, k == i) if (k == i).any() else None for i in range(3)], grasp_by_component=[m(got, c == i) if (c == i).any() else None for i in range(A.PARTS)], std=dict(mean=m(actor.log_std.exp()), least=round(float(actor.log_std.exp().min()), 3), largest=round(float(actor.log_std.exp().max()), 3)),
+                 kinds=[m(k == i) for i in range(3)], components=[[m((k == i) & (c == h)) for h in range(A.PARTS)] for i in range(3)], grasp_by_kind=[m(got, k == i) if (k == i).any() else None for i in range(3)], grasp_by_component=[m(got, c == i) if (c == i).any() else None for i in range(A.PARTS)], std=dict(mean=m(actor.head.log_std.exp()), least=round(float(actor.head.log_std.exp().min()), 3), largest=round(float(actor.head.log_std.exp().max()), 3)),
                  entropy=m(actor.entropy(d)), outside_of_the_range=m((x.abs() > 1)[actor.use[k]]), share_of_the_spread_within_a_start=round(vw / vt, 3))
         if n < UPDATES:
             q['update_'] = {h: round(v, 5) for h, v in A.update(actor, opt, o, k, c, x, a.reshape(-1), kl_stop=.1, gen=gen).items()}
@@ -241,7 +241,7 @@ def cands(run='short'):
     for name in ('first', 'last'):
         d = torch.load(HERE / f'cache/actor_{run}_{name}.pt', map_location=DEV, weights_only=False)
         actor = A.Actor(d['F']).to(DEV)
-        actor.load_state_dict(d['net'])
+        actor.load(d['net'])
         o, gen = A.observe(s), torch.Generator(device=DEV).manual_seed(5)
         with torch.no_grad():
             mode = actor.most_likely(o)
