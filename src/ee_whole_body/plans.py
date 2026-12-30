@@ -148,7 +148,7 @@ def grip():
     r = Robot(DEV)
     d = torch.load(HERE / 'cache/chosen.pt', map_location=DEV, weights_only=False)
     T = d['last'].float() * H
-    t = (torch.arange(5, 1600, 2, device=DEV) * .01)[None].expand(len(T), -1)
+    t = (torch.arange(5, int(float(T.max()) * 100) + 2, 2, device=DEV) * .01)[None].expand(len(T), -1)
     on = t < T[:, None] - .05
     t = torch.minimum(t, T[:, None] - .05)
     z, m, _, a = carried(r, d['x'], d['last'], t)
@@ -197,6 +197,34 @@ def grip():
         torch.save(dict(need=big.cpu(), first=n8.cpu(), off=off.cpu()), HERE / 'cache/grip.pt')
     json.dump(out, open(HERE / 'results/grip.json', 'w'), indent=1)
     print(json.dumps(out, indent=1))
+
+
+def slower():
+    """The same paths, the whole motion s times slower: how many of the 64 then ask for no more than the ground gives (friction 0.8 at each wheel) and stay on their supports (both 0.1 s mean)? -> results/slower.json"""
+    global H
+    import contextlib
+    import io
+    out, was, f = {}, H, HERE / 'results/grip.json'
+    keep, k2 = f.read_text(), (HERE / 'cache/grip.pt').read_bytes()
+    for s in (1., 1.25, 1.5, 2., 2.5):
+        H = was * s
+        with contextlib.redirect_stdout(io.StringIO()):
+            grip()
+        a = json.load(open(f))
+        need = torch.load(HERE / 'cache/grip.pt', weights_only=False)['need']
+        from model import Robot
+        d = torch.load(HERE / 'cache/chosen.pt', map_location=DEV, weights_only=False)
+        T = d['last'].float() * H
+        t = (torch.arange(5, int(1600 * s), 2, device=DEV) * .01)[None].expand(len(T), -1)
+        on = t < T[:, None] - .05
+        _, m, _, _ = carried(Robot(DEV), d['x'], d['last'], torch.minimum(t, T[:, None] - .05))
+        tip = (torch.where(on, torch.nn.functional.avg_pool1d(m[:, None], 5, 1, 2)[:, 0], 9.).amin(1) < 0).cpu()
+        ok = (need <= .8) & ~tip
+        out[f'{s} times slower'] = dict(friction_enough=int((need <= .8).sum()), stays_on_its_supports=int((~tip).sum()), both=int(ok.sum()), both_by_side={q: int((ok & (d['side'].cpu() == j)).sum()) for j, q in enumerate(SIDES)}, needed_friction_median=round(float(need.median()), 2))
+        print(s, out[f'{s} times slower'], flush=True)
+    H = was
+    f.write_text(keep), (HERE / 'cache/grip.pt').write_bytes(k2)
+    json.dump(dict(note=slower.__doc__, motions=64, **out), open(HERE / 'results/slower.json', 'w'), indent=1)
 
 
 if __name__ == '__main__':

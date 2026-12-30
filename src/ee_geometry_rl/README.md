@@ -9,6 +9,7 @@
 | `geometry.py` | 机との関係：後端の向き、過剰進入、後退、机上横断 |
 | `reward.py` | 物理の結果と幾何費用の合計 |
 | `train.py` | 軌道単位PPO。`check`（最大2回の更新）、`main RUN G`（承認後） |
+| `event.py` `event_train.py` | 方法C：保持の確定時に離脱を決める（2回の意思決定）。`tests/test_event.py`、設計は `knowledge/tasks/ee_event.md` |
 | `evaluate.py` | 保存済みデータでの検証、時間、並列数、図、動画 |
 | `leaving.py` | 離脱の検証：スプラインの結合、離脱先、把持状態との関係、学習信号（学習・物理なし） |
 | `tests/test_all.py` | 単体試験 |
