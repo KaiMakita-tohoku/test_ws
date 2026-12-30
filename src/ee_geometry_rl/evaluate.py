@@ -317,6 +317,48 @@ def detail(run, u, *others):
     fig.tight_layout(), fig.savefig(K.RESULTS / f'figures/behind_{run}_{u}.png', dpi=95)
 
 
+def why(run='g1', u='25'):
+    """After the stop, stored results only: where do the motions fail, does the representation allow to go around, does the geometry still tell found from not found? -> results/<run>/why_<u>.json"""
+    import evaluator5 as V
+    names, out, X = {f'G_{run}_{u}': 'new', 'M25_mode': 'old after 25', 'M49_mode': 'old after 49'}, {}, {}
+    ang = lambda a: torch.rad2deg(torch.atan2(torch.sin(a), torch.cos(a)))
+    for q in names:
+        b, n, got, kind, sd = measured(q)
+        c, w = (torch.load(K.OLD_CACHE / f'{f}_{q}.pt', map_location='cpu', weights_only=False) for f in ('cand', 'whole'))
+        m, s, r = w['measures'], c['scene'], torch.arange(128)
+        fine = c['some'].bool() if len(c.get('some', ())) == 128 else torch.ones(128, dtype=torch.bool)
+        g = {k: v.cpu() for k, v in G.costs(dict(R=[c['motion'][k].to(DEV) for k in ('pref', 'vref')], ticks=c['ticks'].to(DEV), tg=c['t_grasp'].to(DEV)), {k: v.to(DEV).float() for k, v in s.items()}).items()}
+        i = (c['t_grasp'] * 100).round().long().clamp_min(1) - 1
+        yaw = c['motion']['pref'][r, i, 3]
+        line, edge = torch.atan2(*(s['obj'][:, :2] - s['p0'][:, :2]).flip(1).unbind(1)), torch.atan2(s['edge_n'][:, 1], s['edge_n'][:, 0])
+        X[q] = dict(whole=b['whole'], fine=fine, sd=sd, g=g, dev=ang(yaw - line).abs(), edge=ang(yaw - edge - math.pi).abs(), kind=kind)
+        out[names[q]] = {}
+        for a, z in dict(all=sd >= 0, **{h: sd == k for k, h in enumerate(SIDES)}).items():
+            bad = z & fine & (b['whole'] == 0)
+            f = lambda v, y=z & fine: r4(v[y].float().mean())
+            out[names[q]][a] = dict(not_found=int(bad.sum()), of_these_touches={k: f(m[f'contact_{k}'] > 0, bad) for k in ('approach', 'grasp', 'leave')}, only_in_the_leaving=f((m['contact_leave'] > 0) & (m['contact_approach'] == 0) & (m['contact_grasp'] == 0), bad), by_part={k: f(torch.stack([m[f'contact_{p}'] for p in v]).amax(0) > 0, bad) for k, v in PARTS.items()},
+                                            cost={k: f(g[k]) for k in ('rear_approach', 'rear_grasp', 'rear_leaving', 'deep_approach', 'deep_grasp', 'deep_leaving', 'back_leaving')}, grasp_heading_from_the_line_start_object_deg=[r4(x) for x in X[q]['dev'][z & fine].quantile(torch.tensor([.25, .5, .75, .95]))], from_straight_in_over_the_nearest_edge_deg=[r4(x) for x in X[q]['edge'][z & fine].quantile(torch.tensor([.25, .5, .75]))],
+                                            share_with_more_than_90_deg_from_the_line=f(X[q]['dev'] > 90))
+        if q[0] == 'G':
+            x = c['action'][:, T.G0 + 3]
+            out['number of the grasp heading at its end (>= 0.95)'] = {a: r4((x[z].abs() >= .95).float().mean()) for a, z in dict(all=sd >= 0, **{h: sd == k for k, h in enumerate(SIDES)}).items()}
+            need = ang(edge + math.pi - line).abs()
+            out['turn needed to come straight in over the nearest edge, from the line start -> object [deg]'] = {h: [r4(v) for v in need[sd == k].quantile(torch.tensor([0., .5, 1.]))] for k, h in enumerate(SIDES)}
+    # the same starts: found by the old one, not by the new one
+    N, M_ = X[f'G_{run}_{u}'], X['M49_mode']
+    z = N['fine'] & (N['whole'] == 0) & (M_['whole'] > 0)
+    out['found by the old, not by the new'] = dict(starts=int(z.sum()), the_other_way=int((N['fine'] & (N['whole'] > 0) & (M_['whole'] == 0)).sum()), cost_new_old={k: [r4(N['g'][k][z].mean()), r4(M_['g'][k][z].mean())] for k in ('rear_approach', 'rear_grasp', 'rear_leaving', 'deep', 'back_leaving')}, new_costs_more_rear=r4((N['g']['rear'] > M_['g']['rear'])[z].float().mean()))
+    f = N['fine']
+    out['does the geometry still tell found from not found among the new motions (AUC over the starts)'] = {k: round(V.auc(-N['g'][k][f], N['whole'][f]), 3) for k in ('rear', 'rear_approach', 'rear_grasp', 'rear_leaving', 'deep')}
+    out['the same, old after 49'] = {k: round(V.auc(-M_['g'][k], M_['whole']), 3) for k in ('rear', 'rear_approach', 'rear_grasp', 'rear_leaving', 'deep')}
+    # reward: differences inside a start, last round (what the policy was asked for)
+    L = [json.loads(l) for l in open(K.RESULTS / run / 'log.jsonl')]
+    out['parts of the reward, first and last round'] = [L[0]['parts'], L[-1]['parts']]
+    json.dump(out, open(K.RESULTS / run / f'why_{u}.json', 'w'), indent=1)
+    for k, v in out.items():
+        print(k), [print('   ', a, json.dumps(b)) for a, b in v.items()] if isinstance(v, dict) else print('   ', json.dumps(v))
+
+
 def normals():
     """Is there a place over the board where the rear costs nothing whatever the gripper does (the blended normal vanishes midway between two edges)? Both normals on the stored motions and on those of the check; and does the penalty for going backwards tell motions apart with the new half value?"""
     X, out = torch.load(K.OLD_CACHE / 'signal_truth.pt', map_location='cpu', weights_only=False), {}
@@ -439,11 +481,69 @@ def figure():
     print('stored', [(X['set'][i], int(X['row'][i])) for _, i in pick], 'check lanes', lanes)
 
 
-def film(*items):
-    """film5.ee (live PhysX, gripper alone) for motions of this directory: check_1=LANE .. -> results/videos/ee/*.mp4 (not in git)."""
+def reach_of_the_actions(run='g1', u='25', draws=1024):
+    """Plans only (no training, physics or search): CAN the representation do it, and how likely does the policy draw it? -> results/<run>/reach_<u>.json
+    leaving: approach and grasp of the policy kept, only the numbers of the leaving drawn: evenly, or from the policy.   approach, starts behind: all numbers drawn, by number of via states and range of the grasp heading."""
+    s = T5.ready(torch.load(K.OLD_CACHE / 'starts_T.pt', weights_only=False))
+    a, sd, g, out = policy(run, u), M5.side_of(s), torch.Generator(device=DEV).manual_seed(0), dict(note=reach_of_the_actions.__doc__)
+    old = measured('M49_mode')[1]
+    with torch.no_grad():
+        o = T.observe(s)
+        k, _, x = a.most_likely(o)
+        d = a.dist(o)
+        std = d['log_std'][torch.arange(128, device=DEV), k, 0].exp()
+        cols = [*range(2 * T.M.VIA, T.G0), *range(T.E0, T.M.SIZE)]
+        for how in ('even', 'policy'):
+            R = []
+            for r in range(draws // 32):
+                q, i = T.C.tile(s, torch.arange(128, device=DEV).repeat(32)), torch.arange(128, device=DEV).repeat(32)
+                y = x[i].clone()
+                new = 2 * torch.rand(len(i), T.M.SIZE, device=DEV, generator=g) - 1 if how == 'even' else x[i] + std[i] * torch.randn(len(i), T.M.SIZE, device=DEV, generator=g)
+                y[:, cols] = new[:, cols]
+                P = T.plans(q, k[i], y)
+                c = G.costs(P, q)
+                v = .40 * c['rear'] / (c['rear'] + 1) + .20 * c['deep'] / (c['deep'] + 1)
+                R.append(torch.stack((P['fine'].float(), torch.where(P['fine'], c['rear_leaving'], 99.), torch.where(P['fine'], v, 9.), c['over_behind']), 1).view(32, 128, 4))
+            R = torch.cat(R).cpu()
+            m = old['rear_leaving'].median()
+            f = lambda z: dict(starts=int(z.sum()), within_the_limits=r4(R[:, z, 0].mean()), median_rear_leaving_s=r4(R[:, z, 1][R[:, z, 0] > 0].median()), draws_with_less_than_01_s=r4((R[:, z, 1] < .1).float().mean()), starts_with_one_below_01_s=r4((R[:, z, 1].amin(0) < .1).float().mean()), starts_with_1_percent_of_the_draws_below=r4(((R[:, z, 1] < .1).float().mean(0) > .01).float().mean()))
+            out[f'leaving, drawn {how}'] = {h: f(z) for h, z in dict(all=(sd >= 0).cpu(), front=(sd == 0).cpu(), side=(sd == 1).cpu(), behind=(sd == 2).cpu()).items()}
+        b, was = (sd == 2).nonzero()[:, 0], K.GRASP
+        for rng in (90., 180.):
+            K.GRASP = rng
+            for h in range(3):
+                R = []
+                for r in range(8):
+                    i = b.repeat(128)
+                    q, y = T.C.tile(s, i), 2 * torch.rand(len(i), T.M.SIZE, device=DEV, generator=g) - 1
+                    P = T.plans(q, torch.full((len(i),), h, device=DEV), y)
+                    c = G.costs(P, q)
+                    good = P['fine'] & ~c['crossing'] & (c['rear_approach'] + c['rear_grasp'] < .1)
+                    R.append(torch.stack((P['fine'].float(), (P['fine'] & ~c['crossing']).float(), good.float()), 1).view(128, len(b), 3))
+                R = torch.cat(R).cpu()
+                out.setdefault('approach from behind, drawn evenly', {})[f'grasp heading +-{rng:.0f} deg, {h} via'] = dict(within_the_limits=r4(R[..., 0].mean()), around=r4(R[..., 1].mean()), around_and_rear_outside=r4(R[..., 2].mean()), starts_with_one=r4((R[..., 2].amax(0) > 0).float().mean()))
+        K.GRASP = was
+    json.dump(out, open(K.RESULTS / run / f'reach_{u}.json', 'w'), indent=1)
+    for k_, v in out.items():
+        print(k_), [print('   ', p_, w) for p_, w in v.items()] if isinstance(v, dict) else None
+
+
+def chosen(run='g1', u='25'):
+    """The three motions from behind by the rule of section 10 (fixed before the evaluation)."""
+    q = f'G_{run}_{u}'
+    b, n, got, kind, sd = measured(q)
+    back = (sd == 2).nonzero()[:, 0]
+    mid = lambda i, v: int(i[v[i].argsort()[len(i) // 2]]) if len(i) else None
+    return dict(success=mid(((sd == 2) & (b['around_no_stop_whole'] > 0)).nonzero()[:, 0], n['v_hold']), typical=mid(back, n['rear']), failure=int(((sd == 2) & ((b['across'] > 0) | (b['whole'] == 0))).nonzero()[0, 0]))
+
+
+def film(how, *items):
+    """how: ee (gripper alone, live PhysX) or whole (kinematic replay of what the search found, no controller, no dynamics). items: SET=LANE, sets of src/ee_motion/cache, or check_1=LANE of this directory -> results/videos/{ee,whole}/*.mp4 (not in git)."""
     import film5 as F
-    F.HERE, F.OUT = K.RESULTS.parent, K.RESULTS / 'videos'
-    F.ee(F.pairs(items))
+    F.OUT = K.RESULTS / 'videos'
+    if items[0].startswith('check'):
+        F.HERE = K.RESULTS.parent
+    getattr(F, how)(F.pairs(items))
 
 
 if __name__ == '__main__':

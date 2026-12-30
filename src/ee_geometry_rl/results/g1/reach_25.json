@@ -1,0 +1,109 @@
+{
+ "note": "Plans only (no training, physics or search): CAN the representation do it, and how likely does the policy draw it? -> results/<run>/reach_<u>.json\n    leaving: approach and grasp of the policy kept, only the numbers of the leaving drawn: evenly, or from the policy.   approach, starts behind: all numbers drawn, by number of via states and range of the grasp heading.",
+ "leaving, drawn even": {
+  "all": {
+   "starts": 128,
+   "within_the_limits": 0.9527,
+   "median_rear_leaving_s": 0.3583,
+   "draws_with_less_than_01_s": 0.2834,
+   "starts_with_one_below_01_s": 0.8359,
+   "starts_with_1_percent_of_the_draws_below": 0.7656
+  },
+  "front": {
+   "starts": 28,
+   "within_the_limits": 0.9977,
+   "median_rear_leaving_s": 0.1805,
+   "draws_with_less_than_01_s": 0.4121,
+   "starts_with_one_below_01_s": 1.0,
+   "starts_with_1_percent_of_the_draws_below": 0.8929
+  },
+  "side": {
+   "starts": 71,
+   "within_the_limits": 0.9327,
+   "median_rear_leaving_s": 0.3311,
+   "draws_with_less_than_01_s": 0.2983,
+   "starts_with_one_below_01_s": 0.8592,
+   "starts_with_1_percent_of_the_draws_below": 0.8169
+  },
+  "behind": {
+   "starts": 29,
+   "within_the_limits": 0.9582,
+   "median_rear_leaving_s": 0.6088,
+   "draws_with_less_than_01_s": 0.1228,
+   "starts_with_one_below_01_s": 0.6207,
+   "starts_with_1_percent_of_the_draws_below": 0.5172
+  }
+ },
+ "leaving, drawn policy": {
+  "all": {
+   "starts": 128,
+   "within_the_limits": 0.9541,
+   "median_rear_leaving_s": 0.3029,
+   "draws_with_less_than_01_s": 0.2814,
+   "starts_with_one_below_01_s": 0.7891,
+   "starts_with_1_percent_of_the_draws_below": 0.7188
+  },
+  "front": {
+   "starts": 28,
+   "within_the_limits": 0.9976,
+   "median_rear_leaving_s": 0.2374,
+   "draws_with_less_than_01_s": 0.3489,
+   "starts_with_one_below_01_s": 0.9286,
+   "starts_with_1_percent_of_the_draws_below": 0.8571
+  },
+  "side": {
+   "starts": 71,
+   "within_the_limits": 0.9342,
+   "median_rear_leaving_s": 0.2794,
+   "draws_with_less_than_01_s": 0.3105,
+   "starts_with_one_below_01_s": 0.8169,
+   "starts_with_1_percent_of_the_draws_below": 0.7606
+  },
+  "behind": {
+   "starts": 29,
+   "within_the_limits": 0.9608,
+   "median_rear_leaving_s": 0.397,
+   "draws_with_less_than_01_s": 0.145,
+   "starts_with_one_below_01_s": 0.5862,
+   "starts_with_1_percent_of_the_draws_below": 0.4828
+  }
+ },
+ "approach from behind, drawn evenly": {
+  "grasp heading +-90 deg, 0 via": {
+   "within_the_limits": 0.9353,
+   "around": 0.1543,
+   "around_and_rear_outside": 0.1203,
+   "starts_with_one": 0.8276
+  },
+  "grasp heading +-90 deg, 1 via": {
+   "within_the_limits": 0.8421,
+   "around": 0.2474,
+   "around_and_rear_outside": 0.1789,
+   "starts_with_one": 0.931
+  },
+  "grasp heading +-90 deg, 2 via": {
+   "within_the_limits": 0.5652,
+   "around": 0.0929,
+   "around_and_rear_outside": 0.0557,
+   "starts_with_one": 0.931
+  },
+  "grasp heading +-180 deg, 0 via": {
+   "within_the_limits": 0.9134,
+   "around": 0.2081,
+   "around_and_rear_outside": 0.1666,
+   "starts_with_one": 0.8621
+  },
+  "grasp heading +-180 deg, 1 via": {
+   "within_the_limits": 0.8303,
+   "around": 0.1882,
+   "around_and_rear_outside": 0.1182,
+   "starts_with_one": 1.0
+  },
+  "grasp heading +-180 deg, 2 via": {
+   "within_the_limits": 0.5348,
+   "around": 0.0636,
+   "around_and_rear_outside": 0.0353,
+   "starts_with_one": 0.931
+  }
+ }
+}
