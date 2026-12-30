@@ -274,7 +274,10 @@ def check():
     held = (torch.arange(n, device=DEV) % 4 == 3).repeat_interleave(A.GROUP)
     drawn = 0.
 
-    def tried(how, sel, state):
+    other = torch.Generator(device=DEV).manual_seed(77)
+    fold = torch.arange(n, device=DEV).remainder(4).repeat_interleave(A.GROUP)
+
+    def tried(how, sel, state, also=None):
         a = copy.deepcopy(actor)
         o_ = torch.optim.Adam(a.motion_parameters(), SET['lr'])
         o_.load_state_dict(copy.deepcopy(opt.state_dict()))
@@ -287,6 +290,14 @@ def check():
         s = torch.stack([adv[k == h].std() for h in range(3)])[k[rest]]
         v = adv[rest] / s
         q = torch.minimum(e * v, e.clamp(1 - SET['clip'], 1 + SET['clip']) * v) - v
+        if also is not None:                                                  # after the result of the rules, not a part of them
+            by = lambda y: [float(y[k[rest] == h].mean()) for h in range(3)]
+            w = v.clone()                                                     # rewards dealt out anew within each kind: what the clipped objective says when there is nothing to gain
+            for h in range(3):
+                m = (k[rest] == h).nonzero()[:, 0]
+                w[m] = v[m][torch.randperm(len(m), device=DEV, generator=other)]
+            clipped = lambda y: torch.minimum(e * y, e.clamp(1 - SET['clip'], 1 + SET['clip']) * y) - y
+            also.append(dict(unclipped=by((e - 1) * v), clipped=by(clipped(v)), clipped_without_anything_to_gain=by(clipped(w)), kl=i['kl']))
         return i, [float(q[k[rest] == h].mean()) for h in range(3)]
     for u in range(end):
         b = z(u)
@@ -300,13 +311,18 @@ def check():
             i, _ = tried(how, torch.ones_like(held), state)
             j, v = tried(how, ~held, state)
             row[q] = dict(steps=i.get('steps_of_the_kinds', [i['steps']] * 3), kl=i['kl'], ended_by=i.get('ended_by'), left_at=i.get('left_at'), moved_after_leaving=i.get('moved_after_leaving'), surrogate=i['surrogate'], objective_on_held_out_starts=v, kl_of_the_run_on_three_quarters=j['kl'])
+            inside, four = [], []
+            tried(how, torch.ones_like(held), state, inside)
+            for f_ in range(4):
+                tried(how, fold != f_, state, four)
+            row[q]['after_the_fact'] = dict(same_starts=inside[0], other_starts={m: [sum(y[m][h] for y in four) / 4 for h in range(3)] for m in four[0]})
         out.append(row)
         A.update_in_kind(actor, opt, o, k, c, x, adv, gen=gen, **kw)
         data = data[-(KEEP - 1):] + [(b['obs'], b['r'].view(n, A.GROUP))]
         A.update_choice(actor, optv, data, gen=gen)
         if (HERE / f'cache/split_u{u + 1}.pt').exists():
             w = torch.load(HERE / f'cache/split_u{u + 1}.pt', map_location=DEV, weights_only=False)['net']
-            print('CHECKPOINT', u + 1, 'largest difference of a weight', max(float((w[q] - v).abs().max()) for q, v in actor.state_dict().items()), flush=True)
+            print('CHECKPOINT', u + 1, 'largest difference of a weight', max(float((w[q].float() - v.float()).abs().max()) for q, v in actor.state_dict().items()), flush=True)
     T = lambda q, f: torch.tensor([[float(f(r[q])[h]) for h in range(3)] for r in out])
     three = lambda v: [[round(y, 4) for y in V.ci(v[:, h])] for h in range(3)]
     S, H = {q: T(q, lambda r: r['steps']) for q in ('before', 'new')}, {q: T(q, lambda r: r['objective_on_held_out_starts']) for q in ('before', 'new')}
@@ -315,10 +331,17 @@ def check():
     ends = {}
     for r in out:
         ends[r['new']['ended_by']] = ends.get(r['new']['ended_by'], 0) + 1
+    L = [json.loads(l) for l in open(HERE / 'results/actor/split/log.jsonl')]
+    y = torch.tensor([[l['by_kind'][str(h)]['reward'] for h in range(3)] for l in L])
+    w = torch.arange(len(L)).float() - (len(L) - 1) / 2
+    slope = ((w[:, None] * y).sum(0) / w.square().sum() / torch.tensor([l['update_']['scale_of_the_advantage'] for l in L]).mean(0)).tolist()
     gain, dh = S['new'].mean(0) / S['before'].mean(0), three(H['new'] - H['before'])
     rules = dict(steps_of_kinds_0_and_1_at_least_1_5_times=bool((gain[:2] >= 1.5).all()), a_kind_that_left_moves_less_than_0_05=all(sum(m) / len(m) <= .05 for m in moved if m), objective_on_held_out_starts_better_for_0_and_1=all(dh[h][0] > dh[h][1] for h in (0, 1)) and dh[2][0] > -dh[2][1], kl_never_above_0_15=bool(kl.max() <= .15))
     r = dict(note='the training of 22 replayed without physics; one update from the same state, 49 rounds', largest_difference_of_the_drawn_numbers=drawn, steps={q: v.mean(0).tolist() for q, v in S.items()}, steps_ratio=gain.tolist(), rounds_without_a_step=int((S['new'].amax(1) == 0).sum()), kl={q: T(q, lambda r: r['kl']).mean(0).tolist() for q in S}, kl_largest=kl.amax(0).tolist(), moved_after_leaving=[dict(rounds=len(m), mean=round(sum(m) / max(len(m), 1), 4), largest=max(m, default=None)) for m in moved], ended_by=ends,
-             surrogate={q: three(T(q, lambda r: r['surrogate'])) for q in S}, objective_on_held_out_starts={q: three(v) for q, v in H.items()}, objective_new_minus_before=dh, rules=rules, passed=all(rules.values()), rounds=out)
+             surrogate={q: three(T(q, lambda r: r['surrogate'])) for q in S}, objective_on_held_out_starts={q: three(v) for q, v in H.items()}, objective_new_minus_before=dh, after_the_fact=dict(note='not a part of the rules. In units of the spread of the advantage. other_starts: 4 folds, updated on 3/4, read on the rest. real_gain_per_round: slope of the mean reward over the 49 rounds in the same units',
+                                 **{where: {q: {m: three(T(q, lambda r: r['after_the_fact'][where][m])) for m in ('unclipped', 'clipped', 'clipped_without_anything_to_gain')} for q in S} for where in ('same_starts', 'other_starts')},
+                                 unclipped_on_other_starts_new_minus_before=three(T('new', lambda r: r['after_the_fact']['other_starts']['unclipped']) - T('before', lambda r: r['after_the_fact']['other_starts']['unclipped'])), real_gain_per_round=slope),
+             rules=rules, passed=all(rules.values()), rounds=out)
     OUT.mkdir(parents=True, exist_ok=True)
     json.dump(r, open(OUT / 'check.json', 'w'), indent=1)
     print(json.dumps({q: v for q, v in r.items() if q != 'rounds'}, indent=1))
