@@ -1,6 +1,6 @@
 # ee_motion：Pitchを含む一体の軌道（接近・把持・離脱）
 
-学習前の検証と、軌道の評価器（段階1・1b、基準に届かず終了）。強化学習は短い確認（10回の更新）と本学習1回（397,312本、seed 0、目標は未達）を実行した。計画・基準・結果は `knowledge/tasks/ee_motion_plan.md`、学習方式の設計は `knowledge/tasks/ee_learning_design.md`。
+学習前の検証と、軌道の評価器（段階1・1b、基準に届かず終了）。強化学習は短い確認（10回の更新）と本学習1回（397,312本、seed 0、目標は未達）、種類別の学習とFlowの学習（各200,704本、seed 0）を実行した。計画・基準・結果は `knowledge/tasks/ee_motion_plan.md`、学習方式の設計は `knowledge/tasks/ee_learning_design.md`。
 
 | ファイル | 役割 |
 |---|---|
@@ -24,7 +24,7 @@
 | `actor5.py` | 1つの軌道を1行動とする方策（経由点数×混合ガウス）とPPOの更新。`tests/test_actor.py` |
 | `train5.py` | 開始条件、報酬の検証、短い学習（最大10回の更新）、固定128条件での評価 |
 | `main5.py` `main5.sh` | 本学習、途中の評価と停止、方向別・多様性・予測と実際の集計（`summary`）、1環境の時間 |
-| `flow5.py` | 混合ガウスを基底とする条件付きFlow（`actor5.py` の `Flow`）の学習前の検証。物理なし |
+| `flow5.py` | 混合ガウスを基底とする条件付きFlow（`actor5.py` の `Flow`）の学習前の検証。学習後の分析（`apart`：相関と幅の寄与、`reaches`：全身の報酬が学習に届くか、`times`、`summary`）。学習は `SPLIT_RUN=flow bash split5.sh LOGDIR` |
 | `split5.py` `split5.sh` | 経由点の数ごとに学習データを確保する学習（49回の更新）と、軌道・選択を分けた評価。`check`：更新の方法を物理なしで比べる（保存した行動と報酬から学習を再現） |
 | `film5.py` | 動画。`ee` はPhysX、`whole` は運動学の再生（制御・動力学なし） |
 
