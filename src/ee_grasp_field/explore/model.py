@@ -44,10 +44,10 @@ class Model:
 
     def fit(self, X, y, l2=2., steps=120, chunk=200_000):
         X, y = X.to(self.dev), y.to(self.dev).float()
-        F = features(X, self.sp)
+        F = torch.cat([features(X[k:k + 50_000], self.sp) for k in range(0, len(X), 50_000)])
         self.knots(F[torch.randperm(len(F), device=F.device, generator=torch.Generator(device=F.device).manual_seed(0))])
         I, W = zip(*[(i.to(torch.int16), w.half()) for i, w in (self.terms(F[k:k + chunk]) for k in range(0, len(F), chunk))])      # 4 bytes for a look-up: 3 million trials are 7 GB
-        I, W = torch.cat(I), torch.cat(W)
+        del F
         n = len(FEATURES) * ONE + len(self.pairs) * TWO * TWO
         c = torch.zeros(n + 1, device=self.dev, requires_grad=True)
         opt = torch.optim.LBFGS([c], lr=1, max_iter=steps, history_size=20, line_search_fn='strong_wolfe')
@@ -56,7 +56,7 @@ class Model:
             opt.zero_grad()
             tot = 0.
             for k in range(0, len(y), chunk):
-                z = (c[I[k:k + chunk].long()] * W[k:k + chunk]).sum(1) + c[-1]
+                z = (c[I[k // chunk].long()] * W[k // chunk]).sum(1) + c[-1]
                 l = torch.nn.functional.binary_cross_entropy_with_logits(z, y[k:k + chunk], reduction='sum') / len(y)
                 l.backward()
                 tot += float(l)
@@ -67,10 +67,10 @@ class Model:
         self.c = c.detach()
         return self
 
-    def __call__(self, X, chunk=200_000):
+    def __call__(self, X, chunk=50_000):
         """X [n, variables] as in the configuration -> success rate [n]"""
         out = []
-        for k in range(0, len(X), chunk):
+        for k in range(0, len(X), chunk):                                    # small parts: `dip` walks along the whole way of every point
             I, W = self.terms(features(X[k:k + chunk].to(self.dev), self.sp))
             out.append(torch.sigmoid((self.c[I] * W).sum(1) + self.c[-1]))
         return torch.cat(out)
