@@ -1,0 +1,962 @@
+{
+ "note": "Does the simple function (ee_geometry_rl/reach.py) tell which motions of g2 a robot can carry out that drives on and stays parallel to the table near the grasp? (rules: knowledge/tasks/ee_forward.md, 1.4)\n\n  python -m ee_whole_body.labels choose          -> cache/labels.pt: 128 stored motions of g2, one per start of the training (never the 2,048 kept starts), sides 32 / 48 / 48, behind half around the table\n  python -m ee_whole_body.labels choose_dev      -> cache/labels_dev.pt: the most likely motion of the finished g2 for the development starts\n  python -m ee_whole_body.labels solve labels|labels_dev -> cache/<set>_BFP.pt: whole body with forward.py: the truth here (not found is not 'impossible')\n  python -m ee_whole_body.labels tilt            -> cache/labels_tilt.pt: 32 of the second set with the pitch 0, 10, 20 deg at the grasp\n  python -m ee_whole_body.labels compare         -> results/labels.json\n  python -m ee_whole_body.labels why             -> results/labels_why.json   diagnosis after the result",
+ "motions": 242,
+ "looked_at_share_of_the_time": [
+  0.31,
+  0.55,
+  0.89
+ ],
+ "truth": {
+  "both sets": {
+   "found": 34,
+   "not_found": 208,
+   "by_side": {
+    "front": [
+     8,
+     59
+    ],
+    "side": [
+     17,
+     111
+    ],
+    "behind": [
+     9,
+     72
+    ]
+   },
+   "behind_around": [
+    8,
+    35
+   ],
+   "behind_across": [
+    1,
+    37
+   ],
+   "enough": true,
+   "mean_base_speed_of_the_found": [
+    0.626,
+    0.873,
+    1.084
+   ],
+   "score": {
+    "M0": {
+     "auc": 0.779,
+     "interval": [
+      0.705,
+      0.845
+     ],
+     "minus_M0": [
+      0.0,
+      0.0
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.457,
+     "rank_correlation_with_the_cost": 0.539,
+     "auc_by_side": [
+      0.855,
+      0.654,
+      0.896
+     ]
+    },
+    "M1": {
+     "auc": 0.767,
+     "interval": [
+      0.679,
+      0.846
+     ],
+     "minus_M0": [
+      -0.098,
+      0.076
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.567,
+     "rank_correlation_with_the_cost": 0.407,
+     "auc_by_side": [
+      0.821,
+      0.722,
+      0.79
+     ]
+    },
+    "M2": {
+     "auc": 0.769,
+     "interval": [
+      0.677,
+      0.848
+     ],
+     "minus_M0": [
+      -0.1,
+      0.079
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.562,
+     "rank_correlation_with_the_cost": 0.411,
+     "auc_by_side": [
+      0.814,
+      0.73,
+      0.781
+     ]
+    },
+    "M3": {
+     "auc": 0.731,
+     "interval": [
+      0.641,
+      0.812
+     ],
+     "minus_M0": [
+      -0.156,
+      0.06
+     ],
+     "minus_M2": [
+      -0.119,
+      0.037
+     ],
+     "false_positives_when_90_per_cent_pass": 0.572,
+     "rank_correlation_with_the_cost": 0.443,
+     "auc_by_side": [
+      0.929,
+      0.661,
+      0.674
+     ]
+    },
+    "run": {
+     "auc": 0.735,
+     "interval": [
+      0.65,
+      0.814
+     ],
+     "minus_M0": [
+      -0.152,
+      0.061
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.572,
+     "rank_correlation_with_the_cost": 0.457,
+     "auc_by_side": [
+      0.922,
+      0.668,
+      0.67
+     ]
+    },
+    "vel": {
+     "auc": 0.757,
+     "interval": [
+      0.668,
+      0.832
+     ],
+     "minus_M0": [
+      -0.117,
+      0.074
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.587,
+     "rank_correlation_with_the_cost": 0.413,
+     "auc_by_side": [
+      0.767,
+      0.707,
+      0.781
+     ]
+    },
+    "M1, worst moment": {
+     "auc": 0.75,
+     "interval": [
+      0.659,
+      0.833
+     ],
+     "minus_M0": [
+      -0.117,
+      0.057
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.529,
+     "rank_correlation_with_the_cost": 0.381,
+     "auc_by_side": [
+      0.814,
+      0.681,
+      0.815
+     ]
+    },
+    "M2, worst moment": {
+     "auc": 0.712,
+     "interval": [
+      0.609,
+      0.805
+     ],
+     "minus_M0": [
+      -0.165,
+      0.031
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 1.0,
+     "rank_correlation_with_the_cost": 0.183,
+     "auc_by_side": [
+      0.784,
+      0.643,
+      0.787
+     ]
+    },
+    "M3, worst moment": {
+     "auc": 0.649,
+     "interval": [
+      0.557,
+      0.737
+     ],
+     "minus_M0": [
+      -0.237,
+      -0.024
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 1.0,
+     "rank_correlation_with_the_cost": 0.102,
+     "auc_by_side": [
+      0.721,
+      0.608,
+      0.663
+     ]
+    },
+    "M1, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.655,
+     "interval": [
+      0.547,
+      0.755
+     ],
+     "minus_M0": [
+      -0.224,
+      -0.029
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.75,
+     "rank_correlation_with_the_cost": 0.263,
+     "auc_by_side": [
+      0.588,
+      0.629,
+      0.753
+     ]
+    },
+    "M2, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.65,
+     "interval": [
+      0.542,
+      0.75
+     ],
+     "minus_M0": [
+      -0.227,
+      -0.035
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.755,
+     "rank_correlation_with_the_cost": 0.253,
+     "auc_by_side": [
+      0.571,
+      0.623,
+      0.753
+     ]
+    },
+    "M3, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.599,
+     "interval": [
+      0.493,
+      0.695
+     ],
+     "minus_M0": [
+      -0.285,
+      -0.075
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.755,
+     "rank_correlation_with_the_cost": 0.197,
+     "auc_by_side": [
+      0.556,
+      0.588,
+      0.656
+     ]
+    }
+   },
+   "found ones, median M3 and number": {
+    "front": [
+     -0.302,
+     8
+    ],
+    "side": [
+     -0.585,
+     17
+    ],
+    "behind_around": [
+     -0.55,
+     8
+    ],
+    "behind_across": [
+     -0.853,
+     1
+    ],
+    "base_faster_than_the_median": [
+     -0.589,
+     17
+    ],
+    "base_slower": [
+     -0.267,
+     17
+    ],
+    "hand_fast_at_the_hold": [
+     -0.359,
+     17
+    ],
+    "hand_slow_at_the_hold": [
+     -0.459,
+     17
+    ]
+   }
+  },
+  "drawn in the training": {
+   "found": 9,
+   "not_found": 119,
+   "by_side": {
+    "front": [
+     2,
+     32
+    ],
+    "side": [
+     2,
+     48
+    ],
+    "behind": [
+     5,
+     48
+    ]
+   },
+   "behind_around": [
+    5,
+    24
+   ],
+   "behind_across": [
+    0,
+    24
+   ],
+   "enough": false,
+   "mean_base_speed_of_the_found": [
+    0.635,
+    0.826,
+    0.99
+   ],
+   "score": {
+    "M0": {
+     "auc": 0.89,
+     "interval": [
+      0.747,
+      0.992
+     ],
+     "minus_M0": [
+      0.0,
+      0.0
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.37,
+     "rank_correlation_with_the_cost": 0.441,
+     "auc_by_side": [
+      0.967,
+      0.446,
+      1.0
+     ]
+    },
+    "M1": {
+     "auc": 0.869,
+     "interval": [
+      0.779,
+      0.953
+     ],
+     "minus_M0": [
+      -0.12,
+      0.1
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.269,
+     "rank_correlation_with_the_cost": 0.444,
+     "auc_by_side": [
+      0.967,
+      0.717,
+      0.884
+     ]
+    },
+    "M2": {
+     "auc": 0.838,
+     "interval": [
+      0.74,
+      0.923
+     ],
+     "minus_M0": [
+      -0.158,
+      0.082
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.261,
+     "rank_correlation_with_the_cost": 0.428,
+     "auc_by_side": [
+      0.933,
+      0.674,
+      0.851
+     ]
+    },
+    "M3": {
+     "auc": 0.777,
+     "interval": [
+      0.664,
+      0.883
+     ],
+     "minus_M0": [
+      -0.272,
+      0.061
+     ],
+     "minus_M2": [
+      -0.169,
+      0.038
+     ],
+     "false_positives_when_90_per_cent_pass": 0.387,
+     "rank_correlation_with_the_cost": 0.353,
+     "auc_by_side": [
+      1.0,
+      0.674,
+      0.749
+     ]
+    },
+    "run": {
+     "auc": 0.779,
+     "interval": [
+      0.673,
+      0.881
+     ],
+     "minus_M0": [
+      -0.274,
+      0.074
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.345,
+     "rank_correlation_with_the_cost": 0.369,
+     "auc_by_side": [
+      1.0,
+      0.696,
+      0.726
+     ]
+    },
+    "vel": {
+     "auc": 0.767,
+     "interval": [
+      0.645,
+      0.874
+     ],
+     "minus_M0": [
+      -0.269,
+      0.075
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.387,
+     "rank_correlation_with_the_cost": 0.433,
+     "auc_by_side": [
+      0.75,
+      0.679,
+      0.767
+     ]
+    },
+    "M1, worst moment": {
+     "auc": 0.807,
+     "interval": [
+      0.64,
+      0.946
+     ],
+     "minus_M0": [
+      -0.225,
+      0.06
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.303,
+     "rank_correlation_with_the_cost": 0.355,
+     "auc_by_side": [
+      0.967,
+      0.5,
+      0.847
+     ]
+    },
+    "M2, worst moment": {
+     "auc": 0.772,
+     "interval": [
+      0.585,
+      0.931
+     ],
+     "minus_M0": [
+      -0.309,
+      0.06
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 1.0,
+     "rank_correlation_with_the_cost": 0.285,
+     "auc_by_side": [
+      0.967,
+      0.587,
+      0.77
+     ]
+    },
+    "M3, worst moment": {
+     "auc": 0.707,
+     "interval": [
+      0.532,
+      0.878
+     ],
+     "minus_M0": [
+      -0.395,
+      0.053
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 1.0,
+     "rank_correlation_with_the_cost": 0.273,
+     "auc_by_side": [
+      1.0,
+      0.63,
+      0.623
+     ]
+    },
+    "M1, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.739,
+     "interval": [
+      0.516,
+      0.948
+     ],
+     "minus_M0": [
+      -0.29,
+      -0.021
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.714,
+     "rank_correlation_with_the_cost": 0.203,
+     "auc_by_side": [
+      0.933,
+      0.304,
+      0.865
+     ]
+    },
+    "M2, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.735,
+     "interval": [
+      0.512,
+      0.939
+     ],
+     "minus_M0": [
+      -0.298,
+      -0.027
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.706,
+     "rank_correlation_with_the_cost": 0.187,
+     "auc_by_side": [
+      0.917,
+      0.293,
+      0.86
+     ]
+    },
+    "M3, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.641,
+     "interval": [
+      0.434,
+      0.839
+     ],
+     "minus_M0": [
+      -0.428,
+      -0.089
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.681,
+     "rank_correlation_with_the_cost": 0.13,
+     "auc_by_side": [
+      0.9,
+      0.304,
+      0.716
+     ]
+    }
+   },
+   "found ones, median M3 and number": {
+    "front": [
+     -0.219,
+     2
+    ],
+    "side": [
+     -0.611,
+     2
+    ],
+    "behind_around": [
+     -0.55,
+     5
+    ],
+    "behind_across": null,
+    "base_faster_than_the_median": [
+     -0.55,
+     4
+    ],
+    "base_slower": [
+     -0.459,
+     5
+    ],
+    "hand_fast_at_the_hold": [
+     -0.611,
+     1
+    ],
+    "hand_slow_at_the_hold": [
+     -0.459,
+     8
+    ]
+   }
+  },
+  "most likely ones of the finished g2": {
+   "found": 25,
+   "not_found": 89,
+   "by_side": {
+    "front": [
+     6,
+     27
+    ],
+    "side": [
+     15,
+     63
+    ],
+    "behind": [
+     4,
+     24
+    ]
+   },
+   "behind_around": [
+    3,
+    11
+   ],
+   "behind_across": [
+    1,
+    13
+   ],
+   "enough": false,
+   "mean_base_speed_of_the_found": [
+    0.629,
+    0.913,
+    1.091
+   ],
+   "score": {
+    "M0": {
+     "auc": 0.66,
+     "interval": [
+      0.549,
+      0.766
+     ],
+     "minus_M0": [
+      0.0,
+      0.0
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.573,
+     "rank_correlation_with_the_cost": 0.473,
+     "auc_by_side": [
+      0.746,
+      0.613,
+      0.675
+     ]
+    },
+    "M1": {
+     "auc": 0.712,
+     "interval": [
+      0.593,
+      0.821
+     ],
+     "minus_M0": [
+      -0.079,
+      0.176
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.652,
+     "rank_correlation_with_the_cost": 0.359,
+     "auc_by_side": [
+      0.683,
+      0.708,
+      0.688
+     ]
+    },
+    "M2": {
+     "auc": 0.732,
+     "interval": [
+      0.615,
+      0.841
+     ],
+     "minus_M0": [
+      -0.057,
+      0.198
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.64,
+     "rank_correlation_with_the_cost": 0.393,
+     "auc_by_side": [
+      0.706,
+      0.726,
+      0.7
+     ]
+    },
+    "M3": {
+     "auc": 0.687,
+     "interval": [
+      0.552,
+      0.806
+     ],
+     "minus_M0": [
+      -0.134,
+      0.179
+     ],
+     "minus_M2": [
+      -0.164,
+      0.057
+     ],
+     "false_positives_when_90_per_cent_pass": 0.685,
+     "rank_correlation_with_the_cost": 0.465,
+     "auc_by_side": [
+      0.857,
+      0.629,
+      0.625
+     ]
+    },
+    "run": {
+     "auc": 0.69,
+     "interval": [
+      0.557,
+      0.812
+     ],
+     "minus_M0": [
+      -0.13,
+      0.178
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.719,
+     "rank_correlation_with_the_cost": 0.462,
+     "auc_by_side": [
+      0.861,
+      0.631,
+      0.675
+     ]
+    },
+    "vel": {
+     "auc": 0.747,
+     "interval": [
+      0.635,
+      0.848
+     ],
+     "minus_M0": [
+      -0.04,
+      0.219
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.618,
+     "rank_correlation_with_the_cost": 0.404,
+     "auc_by_side": [
+      0.754,
+      0.694,
+      0.8
+     ]
+    },
+    "M1, worst moment": {
+     "auc": 0.696,
+     "interval": [
+      0.578,
+      0.806
+     ],
+     "minus_M0": [
+      -0.098,
+      0.163
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.64,
+     "rank_correlation_with_the_cost": 0.315,
+     "auc_by_side": [
+      0.667,
+      0.656,
+      0.812
+     ]
+    },
+    "M2, worst moment": {
+     "auc": 0.666,
+     "interval": [
+      0.542,
+      0.781
+     ],
+     "minus_M0": [
+      -0.138,
+      0.148
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 1.0,
+     "rank_correlation_with_the_cost": 0.233,
+     "auc_by_side": [
+      0.651,
+      0.619,
+      0.825
+     ]
+    },
+    "M3, worst moment": {
+     "auc": 0.618,
+     "interval": [
+      0.503,
+      0.733
+     ],
+     "minus_M0": [
+      -0.19,
+      0.116
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 1.0,
+     "rank_correlation_with_the_cost": 0.216,
+     "auc_by_side": [
+      0.595,
+      0.597,
+      0.725
+     ]
+    },
+    "M1, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.607,
+     "interval": [
+      0.469,
+      0.736
+     ],
+     "minus_M0": [
+      -0.199,
+      0.089
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.775,
+     "rank_correlation_with_the_cost": 0.287,
+     "auc_by_side": [
+      0.365,
+      0.669,
+      0.688
+     ]
+    },
+    "M2, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.602,
+     "interval": [
+      0.466,
+      0.731
+     ],
+     "minus_M0": [
+      -0.204,
+      0.084
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.775,
+     "rank_correlation_with_the_cost": 0.282,
+     "auc_by_side": [
+      0.341,
+      0.663,
+      0.688
+     ]
+    },
+    "M3, 0.3 s before to 0.7 s after the beam": {
+     "auc": 0.565,
+     "interval": [
+      0.427,
+      0.702
+     ],
+     "minus_M0": [
+      -0.252,
+      0.052
+     ],
+     "minus_M2": null,
+     "false_positives_when_90_per_cent_pass": 0.775,
+     "rank_correlation_with_the_cost": 0.241,
+     "auc_by_side": [
+      0.294,
+      0.626,
+      0.65
+     ]
+    }
+   },
+   "found ones, median M3 and number": {
+    "front": [
+     -0.306,
+     6
+    ],
+    "side": [
+     -0.585,
+     15
+    ],
+    "behind_around": [
+     -0.359,
+     3
+    ],
+    "behind_across": [
+     -0.853,
+     1
+    ],
+    "base_faster_than_the_median": [
+     -0.634,
+     12
+    ],
+    "base_slower": [
+     -0.267,
+     13
+    ],
+    "hand_fast_at_the_hold": [
+     -0.326,
+     12
+    ],
+    "hand_slow_at_the_hold": [
+     -0.585,
+     13
+    ]
+   }
+  }
+ },
+ "tilt": {
+  "0 deg": {
+   "found": 7,
+   "of": 32,
+   "hand_higher_mm": 0.0,
+   "cost_median": 685.003,
+   "M1_median": -0.517,
+   "M3_median": -0.674,
+   "auc_M3": 0.64,
+   "forearm_and_table_mm": [
+    -21.872,
+    -19.559,
+    18.775
+   ]
+  },
+  "10 deg": {
+   "found": 6,
+   "of": 32,
+   "hand_higher_mm": 0.0,
+   "cost_median": 567.136,
+   "M1_median": -0.489,
+   "M3_median": -0.634,
+   "auc_M3": 0.673,
+   "forearm_and_table_mm": [
+    -21.864,
+    -18.732,
+    10.949
+   ]
+  },
+  "20 deg": {
+   "found": 3,
+   "of": 32,
+   "hand_higher_mm": 0.0,
+   "cost_median": 797.704,
+   "M1_median": -0.574,
+   "M3_median": -0.738,
+   "auc_M3": 0.736,
+   "forearm_and_table_mm": [
+    -21.879,
+    -19.711,
+    15.371
+   ]
+  },
+  "pairs": {
+   "0 | 10": {
+    "both": 6,
+    "only_first": 1,
+    "only_second": 0
+   },
+   "0 | 20": {
+    "both": 3,
+    "only_first": 4,
+    "only_second": 0
+   }
+  }
+ },
+ "seconds_for_4096_motions": 0.269
+}

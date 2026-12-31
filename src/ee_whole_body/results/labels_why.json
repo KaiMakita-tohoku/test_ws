@@ -1,0 +1,252 @@
+{
+ "note": "Looked at AFTER the result of `compare`, decides nothing: does it help to let the base turn freely away from the grasp? Random drives (drive.py, which are no function for a learning) for the same motions: cost of the best drive that only goes forwards, with and without the parallel stretch at the grasp; and M0 and M1 together. -> results/labels_why.json",
+ "motions": 242,
+ "found": 34,
+ "score": {
+  "M0": {
+   "auc": 0.779,
+   "interval": [
+    0.705,
+    0.845
+   ],
+   "minus_M0": [
+    0.0,
+    0.0
+   ],
+   "rank_correlation_with_the_cost": 0.539
+  },
+  "M1": {
+   "auc": 0.767,
+   "interval": [
+    0.679,
+    0.846
+   ],
+   "minus_M0": [
+    -0.098,
+    0.076
+   ],
+   "rank_correlation_with_the_cost": 0.407
+  },
+  "M3": {
+   "auc": 0.731,
+   "interval": [
+    0.641,
+    0.812
+   ],
+   "minus_M0": [
+    -0.156,
+    0.06
+   ],
+   "rank_correlation_with_the_cost": 0.443
+  },
+  "random drives, parallel at the grasp": {
+   "auc": 0.849,
+   "interval": [
+    0.79,
+    0.904
+   ],
+   "minus_M0": [
+    -0.025,
+    0.168
+   ],
+   "rank_correlation_with_the_cost": 0.676
+  },
+  "random drives, free heading": {
+   "auc": 0.788,
+   "interval": [
+    0.719,
+    0.851
+   ],
+   "minus_M0": [
+    -0.087,
+    0.109
+   ],
+   "rank_correlation_with_the_cost": 0.58
+  },
+  "M0 + M1, equal spread": {
+   "auc": 0.824,
+   "interval": [
+    0.747,
+    0.888
+   ],
+   "minus_M0": [
+    -0.001,
+    0.092
+   ],
+   "rank_correlation_with_the_cost": 0.57
+  },
+  "M0 + M3, equal spread": {
+   "auc": 0.811,
+   "interval": [
+    0.735,
+    0.872
+   ],
+   "minus_M0": [
+    -0.028,
+    0.094
+   ],
+   "rank_correlation_with_the_cost": 0.596
+  },
+  "M0 + random drives, equal spread": {
+   "auc": 0.852,
+   "interval": [
+    0.789,
+    0.907
+   ],
+   "minus_M0": [
+    0.041,
+    0.106
+   ],
+   "rank_correlation_with_the_cost": 0.705
+  },
+  "length of the motion": {
+   "auc": 0.707,
+   "interval": [
+    0.598,
+    0.803
+   ],
+   "minus_M0": [
+    -0.191,
+    0.041
+   ],
+   "rank_correlation_with_the_cost": 0.389
+  },
+  "height of the hand, largest": {
+   "auc": 0.542,
+   "interval": [
+    0.449,
+    0.637
+   ],
+   "minus_M0": [
+    -0.358,
+    -0.113
+   ],
+   "rank_correlation_with_the_cost": 0.294
+  },
+  "speed at the hold": {
+   "auc": 0.561,
+   "interval": [
+    0.454,
+    0.672
+   ],
+   "minus_M0": [
+    -0.363,
+    -0.071
+   ],
+   "rank_correlation_with_the_cost": 0.127
+  }
+ },
+ "conditions_broken_by_the_not_found": {
+  "position": 125,
+  "yaw": 33,
+  "tilt": 176,
+  "slip": 22,
+  "speed": 32,
+  "acceleration": 111,
+  "table": 178,
+  "itself": 14,
+  "balance": 0,
+  "limits": 150,
+  "friction": 204,
+  "load": 153,
+  "wheels": 5,
+  "forward": 125,
+  "parallel": 87
+ },
+ "where the not found ones break it": {
+  "motions": 208,
+  "approach": {
+   "base": 29,
+   "lidar": 3,
+   "slides": 17,
+   "shoulder": 6,
+   "upper_arm": 20,
+   "elbow": 8,
+   "wrist": 2,
+   "forearm": 1,
+   "any part": 37,
+   "hand off by more than 1 cm": 15
+  },
+  "grasp": {
+   "base": 69,
+   "slides": 23,
+   "shoulder": 7,
+   "upper_arm": 67,
+   "elbow": 24,
+   "wrist": 15,
+   "forearm": 8,
+   "any part": 93,
+   "hand off by more than 1 cm": 10
+  },
+  "leaving": {
+   "base": 137,
+   "lidar": 10,
+   "slides": 52,
+   "shoulder": 38,
+   "upper_arm": 114,
+   "elbow": 37,
+   "wrist": 16,
+   "forearm": 3,
+   "any part": 149,
+   "hand off by more than 1 cm": 52
+  }
+ },
+ "over the board": {
+  "note": "How far does the hand go over the board, and on which side does it leave? Added to results/labels_why.json (looked at after the result)",
+  "leaves_on_the_opposite_side": {
+   "motions": 83,
+   "found": 14
+  },
+  "others": {
+   "motions": 159,
+   "found": 20
+  },
+  "way_over_the_board_after_the_beam_m": {
+   "found": [
+    0.19,
+    0.39,
+    0.61
+   ],
+   "not_found": [
+    0.18,
+    0.44,
+    1.21
+   ]
+  },
+  "auc": {
+   "way over the board after the beam": [
+    0.613,
+    [
+     0.531,
+     0.691
+    ],
+    [
+     -0.258,
+     -0.073
+    ]
+   ],
+   "way over the board, all": [
+    0.721,
+    [
+     0.641,
+     0.796
+    ],
+    [
+     -0.134,
+     0.01
+    ]
+   ],
+   "M0": [
+    0.779,
+    [
+     0.705,
+     0.845
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,3760 @@
+{
+ "note": "The same 64 motions of the hand, solved for a base that only drives forwards and never stops (rules: knowledge/tasks/ee_forward.md, 1.1).\n\n  python -m ee_whole_body.forward solve BN|BF|BFP pilot|rest   (BN: B with this stronger search)   -> cache/forward_<cond>_<part>.pt\n  python -m ee_whole_body.forward follow ball|cylinder      -> cache/forward_followed_<shape>.pt     B, BN, BF, BFP x 64 in the simulator with track.Hand (true pose of the body: ideal state estimate)\n  python -m ee_whole_body.forward report                    -> results/forward.json\nB: the solutions of resolve.py as they are.  BF: + signed speed of the base >= 0.1 m/s everywhere.  BFP: + base within 15 deg of one edge near the grasp (nearest edge or its neighbour, fixed within one attempt).\nEverything is judged on the C2 spline that the robot follows, not at the knots. Not found is not 'impossible'.",
+ "condition": {
+  "least_speed": 0.1,
+  "parallel_deg": 15.0,
+  "extra_allowance_deg": 0,
+  "friction": 0.7,
+  "least_load_N": 5.0
+ },
+ "plans": {
+  "B": {
+   "found": 17,
+   "of": 64,
+   "by_side": {
+    "front": [
+     5,
+     18
+    ],
+    "side": [
+     7,
+     24
+    ],
+    "behind": [
+     5,
+     22
+    ]
+   },
+   "keeps_forward_too": 3,
+   "conditions": {
+    "position": 60,
+    "yaw": 64,
+    "tilt": 31,
+    "slip": 62,
+    "speed": 63,
+    "acceleration": 64,
+    "table": 63,
+    "itself": 64,
+    "balance": 64,
+    "limits": 38,
+    "friction": 19,
+    "load": 59,
+    "wheels": 64,
+    "forward": 4,
+    "parallel": 5
+   },
+   "all": {
+    "mean_speed": [
+     -0.544,
+     0.119,
+     0.717
+    ],
+    "slowest": [
+     -1.885,
+     -1.42,
+     -0.618
+    ],
+    "need": [
+     0.58,
+     0.954,
+     3.208
+    ],
+    "least": [
+     5.505,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     15.871,
+     48.905,
+     79.388
+    ],
+    "wheel_speed": [
+     15.347,
+     19.389,
+     23.841
+    ],
+    "wheel_torque": [
+     4.215,
+     8.448,
+     12.511
+    ],
+    "table": [
+     0.008,
+     0.017,
+     0.024
+    ],
+    "position": [
+     0.001,
+     0.003,
+     0.009
+    ]
+   },
+   "found ones": {
+    "mean_speed": [
+     -0.31,
+     0.295,
+     1.01
+    ],
+    "slowest": [
+     -1.66,
+     -1.142,
+     0.217
+    ],
+    "need": [
+     0.564,
+     0.613,
+     0.698
+    ],
+    "least": [
+     9.0,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     19.894,
+     45.939,
+     73.386
+    ],
+    "wheel_speed": [
+     12.267,
+     17.738,
+     22.178
+    ],
+    "wheel_torque": [
+     3.561,
+     4.673,
+     6.113
+    ],
+    "table": [
+     0.009,
+     0.017,
+     0.02
+    ],
+    "position": [
+     0.0,
+     0.001,
+     0.003
+    ]
+   }
+  },
+  "BN": {
+   "found": 48,
+   "of": 64,
+   "by_side": {
+    "front": [
+     16,
+     18
+    ],
+    "side": [
+     17,
+     24
+    ],
+    "behind": [
+     15,
+     22
+    ]
+   },
+   "keeps_forward_too": 27,
+   "conditions": {
+    "position": 63,
+    "yaw": 64,
+    "tilt": 60,
+    "slip": 64,
+    "speed": 64,
+    "acceleration": 64,
+    "table": 63,
+    "itself": 64,
+    "balance": 64,
+    "limits": 61,
+    "friction": 48,
+    "load": 63,
+    "wheels": 64,
+    "forward": 27,
+    "parallel": 64
+   },
+   "all": {
+    "mean_speed": [
+     -0.355,
+     0.585,
+     0.914
+    ],
+    "slowest": [
+     -1.774,
+     -0.164,
+     0.287
+    ],
+    "need": [
+     0.478,
+     0.607,
+     1.184
+    ],
+    "least": [
+     9.0,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     16.845,
+     37.757,
+     69.66
+    ],
+    "wheel_speed": [
+     12.525,
+     17.771,
+     22.219
+    ],
+    "wheel_torque": [
+     2.814,
+     4.466,
+     7.833
+    ],
+    "table": [
+     0.006,
+     0.016,
+     0.02
+    ],
+    "position": [
+     0.0,
+     0.001,
+     0.003
+    ]
+   },
+   "found ones": {
+    "mean_speed": [
+     -0.208,
+     0.715,
+     0.974
+    ],
+    "slowest": [
+     -1.626,
+     0.14,
+     0.292
+    ],
+    "need": [
+     0.453,
+     0.595,
+     0.652
+    ],
+    "least": [
+     9.0,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     22.453,
+     38.664,
+     70.218
+    ],
+    "wheel_speed": [
+     12.151,
+     16.988,
+     21.667
+    ],
+    "wheel_torque": [
+     2.705,
+     4.014,
+     5.598
+    ],
+    "table": [
+     0.007,
+     0.016,
+     0.02
+    ],
+    "position": [
+     0.0,
+     0.001,
+     0.001
+    ]
+   }
+  },
+  "BF": {
+   "found": 41,
+   "of": 64,
+   "by_side": {
+    "front": [
+     13,
+     18
+    ],
+    "side": [
+     16,
+     24
+    ],
+    "behind": [
+     12,
+     22
+    ]
+   },
+   "keeps_forward_too": 41,
+   "conditions": {
+    "position": 54,
+    "yaw": 58,
+    "tilt": 47,
+    "slip": 58,
+    "speed": 59,
+    "acceleration": 55,
+    "table": 55,
+    "itself": 61,
+    "balance": 64,
+    "limits": 50,
+    "friction": 41,
+    "load": 51,
+    "wheels": 63,
+    "forward": 50,
+    "parallel": 64
+   },
+   "all": {
+    "mean_speed": [
+     0.467,
+     0.766,
+     0.979
+    ],
+    "slowest": [
+     -0.629,
+     0.148,
+     0.306
+    ],
+    "need": [
+     0.491,
+     0.627,
+     5.136
+    ],
+    "least": [
+     -3.657,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     18.176,
+     38.947,
+     75.786
+    ],
+    "wheel_speed": [
+     13.106,
+     18.235,
+     23.041
+    ],
+    "wheel_torque": [
+     2.806,
+     4.697,
+     11.157
+    ],
+    "table": [
+     -0.014,
+     0.016,
+     0.02
+    ],
+    "position": [
+     0.0,
+     0.001,
+     0.015
+    ]
+   },
+   "found ones": {
+    "mean_speed": [
+     0.598,
+     0.815,
+     1.001
+    ],
+    "slowest": [
+     0.144,
+     0.182,
+     0.363
+    ],
+    "need": [
+     0.454,
+     0.589,
+     0.662
+    ],
+    "least": [
+     9.0,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     23.986,
+     38.88,
+     79.244
+    ],
+    "wheel_speed": [
+     12.624,
+     16.742,
+     21.374
+    ],
+    "wheel_torque": [
+     2.616,
+     3.876,
+     5.213
+    ],
+    "table": [
+     0.006,
+     0.017,
+     0.02
+    ],
+    "position": [
+     0.0,
+     0.001,
+     0.001
+    ]
+   }
+  },
+  "BFP": {
+   "found": 24,
+   "of": 64,
+   "by_side": {
+    "front": [
+     11,
+     18
+    ],
+    "side": [
+     7,
+     24
+    ],
+    "behind": [
+     6,
+     22
+    ]
+   },
+   "keeps_forward_too": 25,
+   "conditions": {
+    "position": 49,
+    "yaw": 57,
+    "tilt": 41,
+    "slip": 59,
+    "speed": 59,
+    "acceleration": 53,
+    "table": 49,
+    "itself": 60,
+    "balance": 64,
+    "limits": 37,
+    "friction": 25,
+    "load": 46,
+    "wheels": 64,
+    "forward": 46,
+    "parallel": 48
+   },
+   "all": {
+    "mean_speed": [
+     0.401,
+     0.7,
+     0.962
+    ],
+    "slowest": [
+     -0.679,
+     0.141,
+     0.306
+    ],
+    "need": [
+     0.564,
+     0.846,
+     6.626
+    ],
+    "least": [
+     -8.949,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     9.832,
+     13.642,
+     17.935
+    ],
+    "wheel_speed": [
+     14.649,
+     18.356,
+     24.34
+    ],
+    "wheel_torque": [
+     3.073,
+     6.396,
+     11.589
+    ],
+    "table": [
+     -0.019,
+     0.016,
+     0.02
+    ],
+    "position": [
+     0.001,
+     0.003,
+     0.017
+    ]
+   },
+   "found ones": {
+    "mean_speed": [
+     0.564,
+     0.826,
+     0.972
+    ],
+    "slowest": [
+     0.148,
+     0.21,
+     0.322
+    ],
+    "need": [
+     0.551,
+     0.589,
+     0.656
+    ],
+    "least": [
+     9.0,
+     9.0,
+     9.0
+    ],
+    "angle": [
+     9.284,
+     12.99,
+     14.45
+    ],
+    "wheel_speed": [
+     13.04,
+     15.796,
+     19.447
+    ],
+    "wheel_torque": [
+     2.521,
+     3.792,
+     5.014
+    ],
+    "table": [
+     0.008,
+     0.017,
+     0.02
+    ],
+    "position": [
+     0.0,
+     0.001,
+     0.001
+    ]
+   }
+  }
+ },
+ "simulator": {
+  "ball": {
+   "B": {
+    "all": {
+     "motions": 64,
+     "success": 15,
+     "upright": 49,
+     "good_tcp": 32,
+     "grasped": 37,
+     "no_stop": 30,
+     "success_and_rolls_on_all_the_way": 2,
+     "rolls_on_all_the_way": 3,
+     "changes_of_direction": [
+      0.3,
+      4.0,
+      9.0
+     ],
+     "slowest_all_the_way": [
+      -3.009,
+      -1.454,
+      -0.657
+     ],
+     "mean_speed": [
+      -0.521,
+      0.084,
+      0.719
+     ],
+     "tcp_grasp_mm": [
+      8.657,
+      15.1,
+      773.058
+     ],
+     "yaw_grasp_deg": [
+      0.334,
+      1.266,
+      52.84
+     ],
+     "tilt_grasp_deg": [
+      5.291,
+      6.873,
+      51.897
+     ],
+     "base_grasp_mm": [
+      10.585,
+      29.521,
+      591.891
+     ],
+     "angle_to_the_edge": [
+      17.889,
+      47.635,
+      86.114
+     ],
+     "touches_itself": 13,
+     "touches_table": 20,
+     "touches_by_part": {
+      "base": 13,
+      "lidar": 3,
+      "slides": 8,
+      "shoulder": 3,
+      "upper_arm": 6,
+      "elbow": 5,
+      "wrist": 6,
+      "forearm": 8,
+      "gripper": 8,
+      "camera": 4
+     }
+    },
+    "found": {
+     "motions": 17,
+     "success": 8,
+     "upright": 17,
+     "good_tcp": 15,
+     "grasped": 15,
+     "no_stop": 11,
+     "success_and_rolls_on_all_the_way": 2,
+     "rolls_on_all_the_way": 3,
+     "changes_of_direction": [
+      0.0,
+      1.0,
+      3.4
+     ],
+     "slowest_all_the_way": [
+      -1.668,
+      -1.164,
+      0.182
+     ],
+     "mean_speed": [
+      -0.32,
+      0.292,
+      1.01
+     ],
+     "tcp_grasp_mm": [
+      8.751,
+      11.26,
+      14.635
+     ],
+     "yaw_grasp_deg": [
+      0.279,
+      0.477,
+      1.121
+     ],
+     "tilt_grasp_deg": [
+      5.0,
+      5.505,
+      8.739
+     ],
+     "base_grasp_mm": [
+      8.636,
+      11.818,
+      31.711
+     ],
+     "angle_to_the_edge": [
+      17.888,
+      46.205,
+      68.479
+     ],
+     "touches_itself": 0,
+     "touches_table": 2,
+     "touches_by_part": {
+      "base": 1,
+      "gripper": 1
+     }
+    },
+    "not_found": {
+     "motions": 47,
+     "success": 7,
+     "upright": 32,
+     "good_tcp": 17,
+     "grasped": 22,
+     "no_stop": 19,
+     "success_and_rolls_on_all_the_way": 0,
+     "rolls_on_all_the_way": 0,
+     "changes_of_direction": [
+      1.0,
+      4.0,
+      10.0
+     ],
+     "slowest_all_the_way": [
+      -3.221,
+      -1.535,
+      -0.791
+     ],
+     "mean_speed": [
+      -0.551,
+      0.01,
+      0.553
+     ],
+     "tcp_grasp_mm": [
+      8.489,
+      20.224,
+      1103.922
+     ],
+     "yaw_grasp_deg": [
+      0.689,
+      1.715,
+      65.504
+     ],
+     "tilt_grasp_deg": [
+      5.617,
+      9.096,
+      57.165
+     ],
+     "base_grasp_mm": [
+      16.495,
+      44.419,
+      939.978
+     ],
+     "angle_to_the_edge": [
+      18.311,
+      48.056,
+      89.472
+     ],
+     "touches_itself": 13,
+     "touches_table": 18,
+     "touches_by_part": {
+      "base": 12,
+      "lidar": 3,
+      "slides": 8,
+      "shoulder": 3,
+      "upper_arm": 6,
+      "elbow": 5,
+      "wrist": 6,
+      "forearm": 8,
+      "gripper": 7,
+      "camera": 4
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 4,
+     "upright": 15,
+     "good_tcp": 9,
+     "grasped": 13,
+     "no_stop": 10,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 1,
+     "changes_of_direction": [
+      0.0,
+      3.0,
+      7.6
+     ],
+     "slowest_all_the_way": [
+      -2.138,
+      -1.462,
+      -0.652
+     ],
+     "mean_speed": [
+      -0.652,
+      -0.083,
+      0.62
+     ],
+     "tcp_grasp_mm": [
+      9.218,
+      14.377,
+      29.336
+     ],
+     "yaw_grasp_deg": [
+      0.333,
+      1.556,
+      2.724
+     ],
+     "tilt_grasp_deg": [
+      5.299,
+      7.334,
+      16.053
+     ],
+     "base_grasp_mm": [
+      9.742,
+      28.737,
+      131.974
+     ],
+     "angle_to_the_edge": [
+      19.287,
+      48.374,
+      80.603
+     ],
+     "touches_itself": 2,
+     "touches_table": 7,
+     "touches_by_part": {
+      "base": 5,
+      "lidar": 1,
+      "slides": 2,
+      "shoulder": 1,
+      "upper_arm": 2,
+      "elbow": 2,
+      "wrist": 1,
+      "forearm": 2,
+      "gripper": 3,
+      "camera": 1
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 5,
+     "upright": 20,
+     "good_tcp": 11,
+     "grasped": 14,
+     "no_stop": 12,
+     "success_and_rolls_on_all_the_way": 0,
+     "rolls_on_all_the_way": 1,
+     "changes_of_direction": [
+      1.0,
+      3.0,
+      7.7
+     ],
+     "slowest_all_the_way": [
+      -2.83,
+      -1.379,
+      -0.657
+     ],
+     "mean_speed": [
+      -0.332,
+      0.167,
+      0.721
+     ],
+     "tcp_grasp_mm": [
+      9.464,
+      17.404,
+      576.813
+     ],
+     "yaw_grasp_deg": [
+      0.362,
+      1.112,
+      46.274
+     ],
+     "tilt_grasp_deg": [
+      5.332,
+      6.427,
+      45.587
+     ],
+     "base_grasp_mm": [
+      11.764,
+      34.67,
+      720.121
+     ],
+     "angle_to_the_edge": [
+      16.858,
+      45.342,
+      76.175
+     ],
+     "touches_itself": 4,
+     "touches_table": 6,
+     "touches_by_part": {
+      "base": 4,
+      "lidar": 1,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 3,
+      "elbow": 2,
+      "wrist": 3,
+      "forearm": 3,
+      "gripper": 3,
+      "camera": 1
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 6,
+     "upright": 14,
+     "good_tcp": 12,
+     "grasped": 10,
+     "no_stop": 8,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 1,
+     "changes_of_direction": [
+      1.0,
+      4.5,
+      9.9
+     ],
+     "slowest_all_the_way": [
+      -3.471,
+      -1.688,
+      -0.834
+     ],
+     "mean_speed": [
+      -0.449,
+      0.014,
+      0.604
+     ],
+     "tcp_grasp_mm": [
+      8.169,
+      13.454,
+      2187.887
+     ],
+     "yaw_grasp_deg": [
+      0.371,
+      1.191,
+      70.033
+     ],
+     "tilt_grasp_deg": [
+      5.194,
+      7.261,
+      59.66
+     ],
+     "base_grasp_mm": [
+      10.58,
+      29.44,
+      1954.626
+     ],
+     "angle_to_the_edge": [
+      20.974,
+      56.19,
+      88.962
+     ],
+     "touches_itself": 7,
+     "touches_table": 7,
+     "touches_by_part": {
+      "base": 4,
+      "lidar": 1,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 1,
+      "elbow": 1,
+      "wrist": 2,
+      "forearm": 3,
+      "gripper": 2,
+      "camera": 2
+     }
+    },
+    "found, first reason of the failures": {
+     "no_stop": [
+      9,
+      15,
+      18,
+      39,
+      59
+     ],
+     "good_tcp": [
+      10,
+      23
+     ],
+     "grasped": [
+      19,
+      34
+     ]
+    }
+   },
+   "BN": {
+    "all": {
+     "motions": 64,
+     "success": 26,
+     "upright": 58,
+     "good_tcp": 37,
+     "grasped": 49,
+     "no_stop": 44,
+     "success_and_rolls_on_all_the_way": 15,
+     "rolls_on_all_the_way": 25,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      5.0
+     ],
+     "slowest_all_the_way": [
+      -1.951,
+      -0.13,
+      0.267
+     ],
+     "mean_speed": [
+      -0.359,
+      0.591,
+      0.911
+     ],
+     "tcp_grasp_mm": [
+      8.549,
+      13.404,
+      42.772
+     ],
+     "yaw_grasp_deg": [
+      0.403,
+      0.796,
+      3.294
+     ],
+     "tilt_grasp_deg": [
+      4.886,
+      6.097,
+      16.464
+     ],
+     "base_grasp_mm": [
+      6.449,
+      14.246,
+      109.429
+     ],
+     "angle_to_the_edge": [
+      18.976,
+      42.133,
+      86.506
+     ],
+     "touches_itself": 6,
+     "touches_table": 11,
+     "touches_by_part": {
+      "base": 9,
+      "lidar": 2,
+      "slides": 4,
+      "shoulder": 2,
+      "upper_arm": 2,
+      "elbow": 2,
+      "wrist": 3,
+      "forearm": 2,
+      "gripper": 4,
+      "camera": 2
+     }
+    },
+    "found": {
+     "motions": 48,
+     "success": 24,
+     "upright": 47,
+     "good_tcp": 30,
+     "grasped": 41,
+     "no_stop": 37,
+     "success_and_rolls_on_all_the_way": 15,
+     "rolls_on_all_the_way": 25,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "slowest_all_the_way": [
+      -1.635,
+      0.116,
+      0.269
+     ],
+     "mean_speed": [
+      -0.215,
+      0.712,
+      0.972
+     ],
+     "tcp_grasp_mm": [
+      8.706,
+      12.994,
+      24.539
+     ],
+     "yaw_grasp_deg": [
+      0.386,
+      0.709,
+      2.326
+     ],
+     "tilt_grasp_deg": [
+      4.841,
+      5.812,
+      10.432
+     ],
+     "base_grasp_mm": [
+      5.801,
+      10.169,
+      34.682
+     ],
+     "angle_to_the_edge": [
+      22.029,
+      38.725,
+      81.881
+     ],
+     "touches_itself": 2,
+     "touches_table": 5,
+     "touches_by_part": {
+      "base": 5,
+      "lidar": 1,
+      "slides": 1,
+      "shoulder": 1,
+      "upper_arm": 1,
+      "elbow": 1,
+      "wrist": 1,
+      "forearm": 1,
+      "gripper": 1,
+      "camera": 1
+     }
+    },
+    "not_found": {
+     "motions": 16,
+     "success": 2,
+     "upright": 11,
+     "good_tcp": 7,
+     "grasped": 8,
+     "no_stop": 7,
+     "success_and_rolls_on_all_the_way": 0,
+     "rolls_on_all_the_way": 0,
+     "changes_of_direction": [
+      2.0,
+      3.5,
+      8.5
+     ],
+     "slowest_all_the_way": [
+      -3.791,
+      -1.739,
+      -1.208
+     ],
+     "mean_speed": [
+      -0.447,
+      -0.058,
+      0.351
+     ],
+     "tcp_grasp_mm": [
+      8.414,
+      26.789,
+      724.381
+     ],
+     "yaw_grasp_deg": [
+      0.778,
+      2.019,
+      32.561
+     ],
+     "tilt_grasp_deg": [
+      5.739,
+      9.591,
+      46.409
+     ],
+     "base_grasp_mm": [
+      14.246,
+      49.563,
+      411.097
+     ],
+     "angle_to_the_edge": [
+      14.978,
+      58.495,
+      89.649
+     ],
+     "touches_itself": 4,
+     "touches_table": 6,
+     "touches_by_part": {
+      "base": 4,
+      "lidar": 1,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 1,
+      "elbow": 1,
+      "wrist": 2,
+      "forearm": 1,
+      "gripper": 3,
+      "camera": 1
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 13,
+     "upright": 17,
+     "good_tcp": 14,
+     "grasped": 17,
+     "no_stop": 15,
+     "success_and_rolls_on_all_the_way": 10,
+     "rolls_on_all_the_way": 12,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "slowest_all_the_way": [
+      -1.692,
+      0.165,
+      0.291
+     ],
+     "mean_speed": [
+      -0.149,
+      0.748,
+      0.926
+     ],
+     "tcp_grasp_mm": [
+      7.815,
+      12.888,
+      17.375
+     ],
+     "yaw_grasp_deg": [
+      0.362,
+      0.683,
+      1.178
+     ],
+     "tilt_grasp_deg": [
+      4.786,
+      5.748,
+      6.962
+     ],
+     "base_grasp_mm": [
+      4.931,
+      9.783,
+      27.026
+     ],
+     "angle_to_the_edge": [
+      23.681,
+      56.478,
+      79.658
+     ],
+     "touches_itself": 1,
+     "touches_table": 4,
+     "touches_by_part": {
+      "base": 3,
+      "gripper": 1
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 6,
+     "upright": 23,
+     "good_tcp": 9,
+     "grasped": 18,
+     "no_stop": 17,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 8,
+     "changes_of_direction": [
+      0.0,
+      0.5,
+      3.7
+     ],
+     "slowest_all_the_way": [
+      -1.923,
+      -0.615,
+      0.266
+     ],
+     "mean_speed": [
+      -0.378,
+      0.509,
+      0.876
+     ],
+     "tcp_grasp_mm": [
+      8.09,
+      16.996,
+      55.22
+     ],
+     "yaw_grasp_deg": [
+      0.437,
+      0.818,
+      8.985
+     ],
+     "tilt_grasp_deg": [
+      4.818,
+      6.201,
+      22.227
+     ],
+     "base_grasp_mm": [
+      7.562,
+      15.365,
+      107.4
+     ],
+     "angle_to_the_edge": [
+      18.976,
+      37.801,
+      87.28
+     ],
+     "touches_itself": 1,
+     "touches_table": 2,
+     "touches_by_part": {
+      "base": 2,
+      "lidar": 2,
+      "slides": 2,
+      "shoulder": 2,
+      "upper_arm": 2,
+      "elbow": 2,
+      "wrist": 2,
+      "forearm": 2,
+      "gripper": 2,
+      "camera": 2
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 7,
+     "upright": 18,
+     "good_tcp": 14,
+     "grasped": 14,
+     "no_stop": 12,
+     "success_and_rolls_on_all_the_way": 4,
+     "rolls_on_all_the_way": 5,
+     "changes_of_direction": [
+      0.0,
+      2.5,
+      8.0
+     ],
+     "slowest_all_the_way": [
+      -2.131,
+      -1.265,
+      0.263
+     ],
+     "mean_speed": [
+      -0.363,
+      0.421,
+      0.964
+     ],
+     "tcp_grasp_mm": [
+      9.312,
+      11.924,
+      39.81
+     ],
+     "yaw_grasp_deg": [
+      0.449,
+      1.122,
+      6.475
+     ],
+     "tilt_grasp_deg": [
+      5.276,
+      7.033,
+      17.023
+     ],
+     "base_grasp_mm": [
+      8.174,
+      22.931,
+      140.443
+     ],
+     "angle_to_the_edge": [
+      15.663,
+      43.932,
+      87.061
+     ],
+     "touches_itself": 4,
+     "touches_table": 5,
+     "touches_by_part": {
+      "base": 4,
+      "slides": 2,
+      "wrist": 1,
+      "gripper": 1
+     }
+    },
+    "found, first reason of the failures": {
+     "good_tcp": [
+      4,
+      10,
+      13,
+      17,
+      22,
+      23,
+      26,
+      29,
+      30,
+      33,
+      35,
+      36,
+      40,
+      47,
+      54,
+      56,
+      62
+     ],
+     "no_stop": [
+      18,
+      39,
+      46,
+      48,
+      59
+     ],
+     "upright": [
+      32
+     ],
+     "grasped": [
+      61
+     ]
+    }
+   },
+   "BF": {
+    "all": {
+     "motions": 64,
+     "success": 27,
+     "upright": 53,
+     "good_tcp": 38,
+     "grasped": 39,
+     "no_stop": 42,
+     "success_and_rolls_on_all_the_way": 21,
+     "rolls_on_all_the_way": 34,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      10.4
+     ],
+     "slowest_all_the_way": [
+      -1.5,
+      0.105,
+      0.269
+     ],
+     "mean_speed": [
+      0.287,
+      0.708,
+      0.968
+     ],
+     "tcp_grasp_mm": [
+      8.626,
+      13.312,
+      1314.838
+     ],
+     "yaw_grasp_deg": [
+      0.36,
+      1.021,
+      30.911
+     ],
+     "tilt_grasp_deg": [
+      5.077,
+      6.122,
+      43.584
+     ],
+     "base_grasp_mm": [
+      5.209,
+      13.53,
+      1270.228
+     ],
+     "angle_to_the_edge": [
+      24.513,
+      43.82,
+      87.384
+     ],
+     "touches_itself": 14,
+     "touches_table": 14,
+     "touches_by_part": {
+      "base": 10,
+      "lidar": 1,
+      "slides": 6,
+      "shoulder": 2,
+      "upper_arm": 9,
+      "elbow": 3,
+      "wrist": 3,
+      "forearm": 8,
+      "gripper": 7,
+      "camera": 3
+     }
+    },
+    "found": {
+     "motions": 41,
+     "success": 26,
+     "upright": 41,
+     "good_tcp": 30,
+     "grasped": 36,
+     "no_stop": 36,
+     "success_and_rolls_on_all_the_way": 20,
+     "rolls_on_all_the_way": 31,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "slowest_all_the_way": [
+      -0.002,
+      0.176,
+      0.353
+     ],
+     "mean_speed": [
+      0.596,
+      0.819,
+      0.994
+     ],
+     "tcp_grasp_mm": [
+      8.615,
+      12.678,
+      20.263
+     ],
+     "yaw_grasp_deg": [
+      0.339,
+      0.629,
+      1.474
+     ],
+     "tilt_grasp_deg": [
+      4.812,
+      5.809,
+      8.509
+     ],
+     "base_grasp_mm": [
+      4.869,
+      10.552,
+      24.167
+     ],
+     "angle_to_the_edge": [
+      22.931,
+      40.151,
+      84.532
+     ],
+     "touches_itself": 0,
+     "touches_table": 1,
+     "touches_by_part": {
+      "base": 1,
+      "upper_arm": 1,
+      "elbow": 1,
+      "wrist": 1,
+      "forearm": 1
+     }
+    },
+    "not_found": {
+     "motions": 23,
+     "success": 1,
+     "upright": 12,
+     "good_tcp": 8,
+     "grasped": 3,
+     "no_stop": 6,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 3,
+     "changes_of_direction": [
+      0.4,
+      5.0,
+      14.8
+     ],
+     "slowest_all_the_way": [
+      -2.143,
+      -1.095,
+      0.048
+     ],
+     "mean_speed": [
+      0.113,
+      0.372,
+      0.678
+     ],
+     "tcp_grasp_mm": [
+      9.873,
+      136.876,
+      4206.555
+     ],
+     "yaw_grasp_deg": [
+      0.74,
+      5.147,
+      172.895
+     ],
+     "tilt_grasp_deg": [
+      5.364,
+      14.391,
+      144.682
+     ],
+     "base_grasp_mm": [
+      14.9,
+      89.033,
+      3816.719
+     ],
+     "angle_to_the_edge": [
+      27.184,
+      54.243,
+      88.685
+     ],
+     "touches_itself": 14,
+     "touches_table": 13,
+     "touches_by_part": {
+      "base": 9,
+      "lidar": 1,
+      "slides": 6,
+      "shoulder": 2,
+      "upper_arm": 8,
+      "elbow": 2,
+      "wrist": 2,
+      "forearm": 7,
+      "gripper": 7,
+      "camera": 3
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 10,
+     "upright": 16,
+     "good_tcp": 12,
+     "grasped": 14,
+     "no_stop": 12,
+     "success_and_rolls_on_all_the_way": 10,
+     "rolls_on_all_the_way": 14,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      4.3
+     ],
+     "slowest_all_the_way": [
+      -0.948,
+      0.185,
+      0.291
+     ],
+     "mean_speed": [
+      0.433,
+      0.749,
+      0.926
+     ],
+     "tcp_grasp_mm": [
+      8.701,
+      13.268,
+      114.37
+     ],
+     "yaw_grasp_deg": [
+      0.328,
+      0.742,
+      6.422
+     ],
+     "tilt_grasp_deg": [
+      4.589,
+      6.115,
+      10.921
+     ],
+     "base_grasp_mm": [
+      5.53,
+      11.481,
+      100.525
+     ],
+     "angle_to_the_edge": [
+      23.859,
+      45.49,
+      86.098
+     ],
+     "touches_itself": 3,
+     "touches_table": 4,
+     "touches_by_part": {
+      "base": 2,
+      "slides": 2,
+      "upper_arm": 2,
+      "forearm": 3,
+      "gripper": 3,
+      "camera": 1
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 10,
+     "upright": 22,
+     "good_tcp": 14,
+     "grasped": 16,
+     "no_stop": 19,
+     "success_and_rolls_on_all_the_way": 7,
+     "rolls_on_all_the_way": 13,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      6.7
+     ],
+     "slowest_all_the_way": [
+      -1.132,
+      0.102,
+      0.265
+     ],
+     "mean_speed": [
+      0.279,
+      0.685,
+      0.922
+     ],
+     "tcp_grasp_mm": [
+      9.96,
+      13.157,
+      176.341
+     ],
+     "yaw_grasp_deg": [
+      0.384,
+      1.006,
+      16.933
+     ],
+     "tilt_grasp_deg": [
+      5.168,
+      5.917,
+      26.223
+     ],
+     "base_grasp_mm": [
+      7.4,
+      14.269,
+      87.406
+     ],
+     "angle_to_the_edge": [
+      24.179,
+      47.047,
+      80.988
+     ],
+     "touches_itself": 4,
+     "touches_table": 5,
+     "touches_by_part": {
+      "base": 4,
+      "lidar": 1,
+      "slides": 2,
+      "shoulder": 1,
+      "upper_arm": 4,
+      "elbow": 1,
+      "wrist": 1,
+      "forearm": 3,
+      "gripper": 3,
+      "camera": 1
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 7,
+     "upright": 15,
+     "good_tcp": 12,
+     "grasped": 9,
+     "no_stop": 11,
+     "success_and_rolls_on_all_the_way": 4,
+     "rolls_on_all_the_way": 7,
+     "changes_of_direction": [
+      0.0,
+      2.0,
+      13.7
+     ],
+     "slowest_all_the_way": [
+      -1.726,
+      -0.173,
+      0.208
+     ],
+     "mean_speed": [
+      0.183,
+      0.618,
+      0.973
+     ],
+     "tcp_grasp_mm": [
+      7.905,
+      14.334,
+      4269.264
+     ],
+     "yaw_grasp_deg": [
+      0.436,
+      1.115,
+      175.103
+     ],
+     "tilt_grasp_deg": [
+      5.103,
+      7.599,
+      146.016
+     ],
+     "base_grasp_mm": [
+      4.651,
+      21.878,
+      4035.894
+     ],
+     "angle_to_the_edge": [
+      25.205,
+      38.029,
+      88.782
+     ],
+     "touches_itself": 7,
+     "touches_table": 5,
+     "touches_by_part": {
+      "base": 4,
+      "slides": 2,
+      "shoulder": 1,
+      "upper_arm": 3,
+      "elbow": 2,
+      "wrist": 2,
+      "forearm": 2,
+      "gripper": 1,
+      "camera": 1
+     }
+    },
+    "found, first reason of the failures": {
+     "good_tcp": [
+      4,
+      13,
+      15,
+      18,
+      22,
+      26,
+      29,
+      36,
+      40,
+      54,
+      56
+     ],
+     "grasped": [
+      34,
+      53,
+      58
+     ],
+     "no_stop": [
+      59
+     ]
+    }
+   },
+   "BFP": {
+    "all": {
+     "motions": 64,
+     "success": 17,
+     "upright": 43,
+     "good_tcp": 25,
+     "grasped": 30,
+     "no_stop": 33,
+     "success_and_rolls_on_all_the_way": 15,
+     "rolls_on_all_the_way": 24,
+     "changes_of_direction": [
+      0.0,
+      1.0,
+      11.7
+     ],
+     "slowest_all_the_way": [
+      -2.36,
+      -0.085,
+      0.226
+     ],
+     "mean_speed": [
+      0.137,
+      0.601,
+      0.904
+     ],
+     "tcp_grasp_mm": [
+      8.495,
+      19.008,
+      2098.776
+     ],
+     "yaw_grasp_deg": [
+      0.593,
+      1.841,
+      64.032
+     ],
+     "tilt_grasp_deg": [
+      5.235,
+      7.25,
+      75.683
+     ],
+     "base_grasp_mm": [
+      9.197,
+      25.282,
+      1509.145
+     ],
+     "angle_to_the_edge": [
+      10.345,
+      16.45,
+      67.739
+     ],
+     "touches_itself": 15,
+     "touches_table": 19,
+     "touches_by_part": {
+      "base": 13,
+      "lidar": 1,
+      "slides": 8,
+      "shoulder": 2,
+      "upper_arm": 7,
+      "elbow": 1,
+      "wrist": 4,
+      "forearm": 8,
+      "gripper": 8,
+      "camera": 2
+     }
+    },
+    "found": {
+     "motions": 24,
+     "success": 14,
+     "upright": 24,
+     "good_tcp": 15,
+     "grasped": 22,
+     "no_stop": 22,
+     "success_and_rolls_on_all_the_way": 14,
+     "rolls_on_all_the_way": 22,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "slowest_all_the_way": [
+      0.116,
+      0.176,
+      0.281
+     ],
+     "mean_speed": [
+      0.564,
+      0.826,
+      0.969
+     ],
+     "tcp_grasp_mm": [
+      7.707,
+      13.054,
+      22.525
+     ],
+     "yaw_grasp_deg": [
+      0.432,
+      1.204,
+      1.903
+     ],
+     "tilt_grasp_deg": [
+      5.156,
+      6.064,
+      8.406
+     ],
+     "base_grasp_mm": [
+      7.571,
+      15.341,
+      41.938
+     ],
+     "angle_to_the_edge": [
+      9.614,
+      13.554,
+      16.582
+     ],
+     "touches_itself": 1,
+     "touches_table": 1,
+     "touches_by_part": {
+      "base": 1
+     }
+    },
+    "not_found": {
+     "motions": 40,
+     "success": 3,
+     "upright": 19,
+     "good_tcp": 10,
+     "grasped": 8,
+     "no_stop": 11,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 2,
+     "changes_of_direction": [
+      0.0,
+      5.0,
+      16.1
+     ],
+     "slowest_all_the_way": [
+      -2.939,
+      -1.024,
+      0.038
+     ],
+     "mean_speed": [
+      0.061,
+      0.514,
+      0.785
+     ],
+     "tcp_grasp_mm": [
+      10.099,
+      55.06,
+      3609.723
+     ],
+     "yaw_grasp_deg": [
+      0.774,
+      3.843,
+      134.718
+     ],
+     "tilt_grasp_deg": [
+      5.353,
+      11.594,
+      88.545
+     ],
+     "base_grasp_mm": [
+      16.18,
+      82.732,
+      2940.809
+     ],
+     "angle_to_the_edge": [
+      12.576,
+      22.319,
+      83.469
+     ],
+     "touches_itself": 14,
+     "touches_table": 18,
+     "touches_by_part": {
+      "base": 12,
+      "lidar": 1,
+      "slides": 8,
+      "shoulder": 2,
+      "upper_arm": 7,
+      "elbow": 1,
+      "wrist": 4,
+      "forearm": 8,
+      "gripper": 8,
+      "camera": 2
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 7,
+     "upright": 15,
+     "good_tcp": 10,
+     "grasped": 13,
+     "no_stop": 9,
+     "success_and_rolls_on_all_the_way": 7,
+     "rolls_on_all_the_way": 10,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      7.0
+     ],
+     "slowest_all_the_way": [
+      -0.462,
+      0.116,
+      0.265
+     ],
+     "mean_speed": [
+      0.448,
+      0.706,
+      0.939
+     ],
+     "tcp_grasp_mm": [
+      7.427,
+      13.887,
+      69.192
+     ],
+     "yaw_grasp_deg": [
+      0.444,
+      1.65,
+      5.139
+     ],
+     "tilt_grasp_deg": [
+      5.163,
+      6.705,
+      12.988
+     ],
+     "base_grasp_mm": [
+      8.026,
+      18.567,
+      125.334
+     ],
+     "angle_to_the_edge": [
+      10.903,
+      13.95,
+      21.663
+     ],
+     "touches_itself": 2,
+     "touches_table": 4,
+     "touches_by_part": {
+      "base": 4,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 3,
+      "wrist": 2,
+      "forearm": 2,
+      "gripper": 1
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 4,
+     "upright": 17,
+     "good_tcp": 9,
+     "grasped": 9,
+     "no_stop": 13,
+     "success_and_rolls_on_all_the_way": 3,
+     "rolls_on_all_the_way": 8,
+     "changes_of_direction": [
+      0.0,
+      1.5,
+      10.7
+     ],
+     "slowest_all_the_way": [
+      -2.04,
+      -0.754,
+      0.21
+     ],
+     "mean_speed": [
+      0.252,
+      0.543,
+      0.88
+     ],
+     "tcp_grasp_mm": [
+      9.969,
+      17.956,
+      1335.805
+     ],
+     "yaw_grasp_deg": [
+      0.687,
+      1.745,
+      55.417
+     ],
+     "tilt_grasp_deg": [
+      5.285,
+      6.251,
+      53.699
+     ],
+     "base_grasp_mm": [
+      9.695,
+      25.282,
+      553.793
+     ],
+     "angle_to_the_edge": [
+      10.253,
+      17.582,
+      54.156
+     ],
+     "touches_itself": 7,
+     "touches_table": 7,
+     "touches_by_part": {
+      "base": 3,
+      "lidar": 1,
+      "slides": 2,
+      "upper_arm": 1,
+      "wrist": 2,
+      "forearm": 3,
+      "gripper": 4,
+      "camera": 1
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 6,
+     "upright": 11,
+     "good_tcp": 6,
+     "grasped": 8,
+     "no_stop": 11,
+     "success_and_rolls_on_all_the_way": 5,
+     "rolls_on_all_the_way": 6,
+     "changes_of_direction": [
+      0.0,
+      4.0,
+      17.8
+     ],
+     "slowest_all_the_way": [
+      -2.941,
+      -0.534,
+      0.22
+     ],
+     "mean_speed": [
+      -0.037,
+      0.572,
+      0.959
+     ],
+     "tcp_grasp_mm": [
+      9.799,
+      48.568,
+      4665.69
+     ],
+     "yaw_grasp_deg": [
+      0.774,
+      3.843,
+      131.675
+     ],
+     "tilt_grasp_deg": [
+      5.371,
+      10.928,
+      126.916
+     ],
+     "base_grasp_mm": [
+      11.373,
+      64.031,
+      3912.64
+     ],
+     "angle_to_the_edge": [
+      10.655,
+      23.665,
+      87.555
+     ],
+     "touches_itself": 6,
+     "touches_table": 8,
+     "touches_by_part": {
+      "base": 6,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 3,
+      "elbow": 1,
+      "forearm": 3,
+      "gripper": 3,
+      "camera": 1
+     }
+    },
+    "found, first reason of the failures": {
+     "good_tcp": [
+      1,
+      3,
+      4,
+      14,
+      22,
+      24,
+      30,
+      37,
+      58
+     ],
+     "grasped": [
+      29
+     ]
+    }
+   },
+   "success, pairs": {
+    "B | BN": {
+     "both": 7,
+     "only_first": 8,
+     "only_second": 19
+    },
+    "BN | BF": {
+     "both": 20,
+     "only_first": 6,
+     "only_second": 7
+    },
+    "B | BF": {
+     "both": 9,
+     "only_first": 6,
+     "only_second": 18
+    },
+    "BF | BFP": {
+     "both": 11,
+     "only_first": 16,
+     "only_second": 6
+    }
+   }
+  },
+  "cylinder": {
+   "B": {
+    "all": {
+     "motions": 64,
+     "success": 15,
+     "upright": 52,
+     "good_tcp": 30,
+     "grasped": 38,
+     "no_stop": 31,
+     "success_and_rolls_on_all_the_way": 3,
+     "rolls_on_all_the_way": 3,
+     "changes_of_direction": [
+      0.3,
+      3.0,
+      7.7
+     ],
+     "slowest_all_the_way": [
+      -3.028,
+      -1.453,
+      -0.654
+     ],
+     "mean_speed": [
+      -0.52,
+      0.103,
+      0.721
+     ],
+     "tcp_grasp_mm": [
+      8.343,
+      16.165,
+      902.349
+     ],
+     "yaw_grasp_deg": [
+      0.351,
+      1.16,
+      46.108
+     ],
+     "tilt_grasp_deg": [
+      5.351,
+      7.29,
+      48.23
+     ],
+     "base_grasp_mm": [
+      10.908,
+      30.947,
+      413.936
+     ],
+     "angle_to_the_edge": [
+      17.654,
+      42.07,
+      81.05
+     ],
+     "touches_itself": 16,
+     "touches_table": 19,
+     "touches_by_part": {
+      "base": 12,
+      "slides": 7,
+      "shoulder": 1,
+      "upper_arm": 3,
+      "elbow": 2,
+      "wrist": 3,
+      "forearm": 4,
+      "gripper": 9,
+      "camera": 3
+     }
+    },
+    "found": {
+     "motions": 17,
+     "success": 9,
+     "upright": 17,
+     "good_tcp": 15,
+     "grasped": 15,
+     "no_stop": 11,
+     "success_and_rolls_on_all_the_way": 3,
+     "rolls_on_all_the_way": 3,
+     "changes_of_direction": [
+      0.0,
+      1.0,
+      3.4
+     ],
+     "slowest_all_the_way": [
+      -1.671,
+      -1.148,
+      0.181
+     ],
+     "mean_speed": [
+      -0.321,
+      0.291,
+      1.01
+     ],
+     "tcp_grasp_mm": [
+      8.353,
+      11.758,
+      15.492
+     ],
+     "yaw_grasp_deg": [
+      0.272,
+      0.592,
+      1.162
+     ],
+     "tilt_grasp_deg": [
+      4.974,
+      5.471,
+      8.614
+     ],
+     "base_grasp_mm": [
+      7.767,
+      12.089,
+      32.105
+     ],
+     "angle_to_the_edge": [
+      17.807,
+      45.69,
+      68.385
+     ],
+     "touches_itself": 0,
+     "touches_table": 2,
+     "touches_by_part": {
+      "base": 1,
+      "gripper": 1
+     }
+    },
+    "not_found": {
+     "motions": 47,
+     "success": 6,
+     "upright": 35,
+     "good_tcp": 15,
+     "grasped": 23,
+     "no_stop": 20,
+     "success_and_rolls_on_all_the_way": 0,
+     "rolls_on_all_the_way": 0,
+     "changes_of_direction": [
+      1.0,
+      4.0,
+      8.4
+     ],
+     "slowest_all_the_way": [
+      -3.295,
+      -1.535,
+      -0.816
+     ],
+     "mean_speed": [
+      -0.55,
+      0.011,
+      0.517
+     ],
+     "tcp_grasp_mm": [
+      8.419,
+      21.079,
+      1280.777
+     ],
+     "yaw_grasp_deg": [
+      0.507,
+      1.627,
+      55.036
+     ],
+     "tilt_grasp_deg": [
+      5.545,
+      9.287,
+      71.627
+     ],
+     "base_grasp_mm": [
+      15.432,
+      44.708,
+      824.08
+     ],
+     "angle_to_the_edge": [
+      18.103,
+      40.513,
+      85.046
+     ],
+     "touches_itself": 16,
+     "touches_table": 17,
+     "touches_by_part": {
+      "base": 11,
+      "slides": 7,
+      "shoulder": 1,
+      "upper_arm": 3,
+      "elbow": 2,
+      "wrist": 3,
+      "forearm": 4,
+      "gripper": 8,
+      "camera": 3
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 4,
+     "upright": 15,
+     "good_tcp": 8,
+     "grasped": 13,
+     "no_stop": 9,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 1,
+     "changes_of_direction": [
+      0.0,
+      3.0,
+      5.9
+     ],
+     "slowest_all_the_way": [
+      -2.197,
+      -1.464,
+      -0.723
+     ],
+     "mean_speed": [
+      -0.652,
+      -0.085,
+      0.613
+     ],
+     "tcp_grasp_mm": [
+      9.576,
+      17.3,
+      29.191
+     ],
+     "yaw_grasp_deg": [
+      0.335,
+      1.477,
+      2.492
+     ],
+     "tilt_grasp_deg": [
+      5.397,
+      7.942,
+      13.748
+     ],
+     "base_grasp_mm": [
+      9.184,
+      32.053,
+      115.34
+     ],
+     "angle_to_the_edge": [
+      19.303,
+      44.12,
+      69.492
+     ],
+     "touches_itself": 3,
+     "touches_table": 7,
+     "touches_by_part": {
+      "base": 6,
+      "slides": 2,
+      "upper_arm": 1,
+      "gripper": 2
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 6,
+     "upright": 22,
+     "good_tcp": 10,
+     "grasped": 15,
+     "no_stop": 13,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 1,
+     "changes_of_direction": [
+      1.0,
+      3.0,
+      6.7
+     ],
+     "slowest_all_the_way": [
+      -2.326,
+      -1.213,
+      -0.654
+     ],
+     "mean_speed": [
+      -0.335,
+      0.254,
+      0.723
+     ],
+     "tcp_grasp_mm": [
+      10.062,
+      16.691,
+      902.35
+     ],
+     "yaw_grasp_deg": [
+      0.506,
+      1.038,
+      46.108
+     ],
+     "tilt_grasp_deg": [
+      5.426,
+      6.62,
+      48.23
+     ],
+     "base_grasp_mm": [
+      12.518,
+      32.844,
+      413.936
+     ],
+     "angle_to_the_edge": [
+      18.317,
+      38.896,
+      71.432
+     ],
+     "touches_itself": 7,
+     "touches_table": 6,
+     "touches_by_part": {
+      "base": 3,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 1,
+      "elbow": 1,
+      "wrist": 2,
+      "forearm": 2,
+      "gripper": 5,
+      "camera": 2
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 5,
+     "upright": 15,
+     "good_tcp": 12,
+     "grasped": 10,
+     "no_stop": 9,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 1,
+     "changes_of_direction": [
+      1.0,
+      4.0,
+      8.9
+     ],
+     "slowest_all_the_way": [
+      -3.321,
+      -1.714,
+      -1.149
+     ],
+     "mean_speed": [
+      -0.406,
+      0.06,
+      0.603
+     ],
+     "tcp_grasp_mm": [
+      7.746,
+      14.306,
+      4202.604
+     ],
+     "yaw_grasp_deg": [
+      0.329,
+      0.994,
+      136.15
+     ],
+     "tilt_grasp_deg": [
+      5.173,
+      7.845,
+      124.551
+     ],
+     "base_grasp_mm": [
+      10.691,
+      26.096,
+      3675.665
+     ],
+     "angle_to_the_edge": [
+      15.354,
+      43.438,
+      88.387
+     ],
+     "touches_itself": 6,
+     "touches_table": 6,
+     "touches_by_part": {
+      "base": 3,
+      "slides": 2,
+      "upper_arm": 1,
+      "elbow": 1,
+      "wrist": 1,
+      "forearm": 2,
+      "gripper": 2,
+      "camera": 1
+     }
+    },
+    "found, first reason of the failures": {
+     "grasped": [
+      9,
+      34
+     ],
+     "no_stop": [
+      10,
+      18,
+      39,
+      59
+     ],
+     "good_tcp": [
+      15,
+      23
+     ]
+    }
+   },
+   "BN": {
+    "all": {
+     "motions": 64,
+     "success": 23,
+     "upright": 55,
+     "good_tcp": 35,
+     "grasped": 47,
+     "no_stop": 42,
+     "success_and_rolls_on_all_the_way": 13,
+     "rolls_on_all_the_way": 25,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      5.0
+     ],
+     "slowest_all_the_way": [
+      -1.742,
+      -0.102,
+      0.267
+     ],
+     "mean_speed": [
+      -0.311,
+      0.596,
+      0.913
+     ],
+     "tcp_grasp_mm": [
+      8.661,
+      13.328,
+      66.63
+     ],
+     "yaw_grasp_deg": [
+      0.387,
+      0.786,
+      3.504
+     ],
+     "tilt_grasp_deg": [
+      4.937,
+      6.019,
+      20.093
+     ],
+     "base_grasp_mm": [
+      6.55,
+      13.757,
+      117.391
+     ],
+     "angle_to_the_edge": [
+      19.405,
+      42.359,
+      83.367
+     ],
+     "touches_itself": 9,
+     "touches_table": 16,
+     "touches_by_part": {
+      "base": 9,
+      "lidar": 1,
+      "slides": 5,
+      "shoulder": 1,
+      "upper_arm": 2,
+      "elbow": 1,
+      "wrist": 2,
+      "forearm": 5,
+      "gripper": 7,
+      "camera": 2
+     }
+    },
+    "found": {
+     "motions": 48,
+     "success": 22,
+     "upright": 46,
+     "good_tcp": 29,
+     "grasped": 41,
+     "no_stop": 38,
+     "success_and_rolls_on_all_the_way": 13,
+     "rolls_on_all_the_way": 25,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "slowest_all_the_way": [
+      -1.639,
+      0.117,
+      0.279
+     ],
+     "mean_speed": [
+      -0.214,
+      0.718,
+      0.973
+     ],
+     "tcp_grasp_mm": [
+      9.569,
+      12.942,
+      29.066
+     ],
+     "yaw_grasp_deg": [
+      0.355,
+      0.732,
+      2.426
+     ],
+     "tilt_grasp_deg": [
+      4.975,
+      5.884,
+      11.251
+     ],
+     "base_grasp_mm": [
+      5.776,
+      10.448,
+      35.989
+     ],
+     "angle_to_the_edge": [
+      22.314,
+      39.784,
+      82.122
+     ],
+     "touches_itself": 2,
+     "touches_table": 6,
+     "touches_by_part": {
+      "base": 5,
+      "slides": 1,
+      "shoulder": 1,
+      "upper_arm": 1,
+      "elbow": 1,
+      "wrist": 1,
+      "forearm": 1,
+      "gripper": 2,
+      "camera": 1
+     }
+    },
+    "not_found": {
+     "motions": 16,
+     "success": 1,
+     "upright": 9,
+     "good_tcp": 6,
+     "grasped": 6,
+     "no_stop": 4,
+     "success_and_rolls_on_all_the_way": 0,
+     "rolls_on_all_the_way": 0,
+     "changes_of_direction": [
+      1.5,
+      4.0,
+      7.0
+     ],
+     "slowest_all_the_way": [
+      -3.384,
+      -1.507,
+      -1.06
+     ],
+     "mean_speed": [
+      -0.416,
+      -0.038,
+      0.41
+     ],
+     "tcp_grasp_mm": [
+      8.299,
+      26.83,
+      1448.331
+     ],
+     "yaw_grasp_deg": [
+      0.735,
+      1.958,
+      72.447
+     ],
+     "tilt_grasp_deg": [
+      5.111,
+      8.271,
+      59.093
+     ],
+     "base_grasp_mm": [
+      14.19,
+      45.302,
+      857.752
+     ],
+     "angle_to_the_edge": [
+      15.85,
+      51.772,
+      89.911
+     ],
+     "touches_itself": 7,
+     "touches_table": 10,
+     "touches_by_part": {
+      "base": 4,
+      "lidar": 1,
+      "slides": 4,
+      "upper_arm": 1,
+      "wrist": 1,
+      "forearm": 4,
+      "gripper": 5,
+      "camera": 1
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 12,
+     "upright": 17,
+     "good_tcp": 13,
+     "grasped": 17,
+     "no_stop": 15,
+     "success_and_rolls_on_all_the_way": 9,
+     "rolls_on_all_the_way": 12,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "slowest_all_the_way": [
+      -1.22,
+      0.166,
+      0.297
+     ],
+     "mean_speed": [
+      -0.15,
+      0.749,
+      0.926
+     ],
+     "tcp_grasp_mm": [
+      8.08,
+      12.73,
+      17.625
+     ],
+     "yaw_grasp_deg": [
+      0.383,
+      0.731,
+      1.302
+     ],
+     "tilt_grasp_deg": [
+      5.005,
+      5.8,
+      7.156
+     ],
+     "base_grasp_mm": [
+      5.669,
+      9.696,
+      20.992
+     ],
+     "angle_to_the_edge": [
+      23.764,
+      56.429,
+      78.103
+     ],
+     "touches_itself": 1,
+     "touches_table": 4,
+     "touches_by_part": {
+      "base": 3,
+      "slides": 1,
+      "gripper": 1
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 5,
+     "upright": 20,
+     "good_tcp": 8,
+     "grasped": 17,
+     "no_stop": 14,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 8,
+     "changes_of_direction": [
+      0.0,
+      0.5,
+      4.4
+     ],
+     "slowest_all_the_way": [
+      -1.736,
+      -0.57,
+      0.264
+     ],
+     "mean_speed": [
+      -0.287,
+      0.51,
+      0.877
+     ],
+     "tcp_grasp_mm": [
+      8.315,
+      16.202,
+      321.778
+     ],
+     "yaw_grasp_deg": [
+      0.372,
+      0.855,
+      11.855
+     ],
+     "tilt_grasp_deg": [
+      4.815,
+      6.419,
+      39.818
+     ],
+     "base_grasp_mm": [
+      7.623,
+      14.267,
+      197.466
+     ],
+     "angle_to_the_edge": [
+      20.899,
+      38.873,
+      86.379
+     ],
+     "touches_itself": 4,
+     "touches_table": 5,
+     "touches_by_part": {
+      "base": 2,
+      "lidar": 1,
+      "slides": 2,
+      "shoulder": 1,
+      "upper_arm": 2,
+      "elbow": 1,
+      "wrist": 1,
+      "forearm": 4,
+      "gripper": 5,
+      "camera": 2
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 6,
+     "upright": 18,
+     "good_tcp": 14,
+     "grasped": 13,
+     "no_stop": 13,
+     "success_and_rolls_on_all_the_way": 3,
+     "rolls_on_all_the_way": 5,
+     "changes_of_direction": [
+      0.0,
+      2.0,
+      6.0
+     ],
+     "slowest_all_the_way": [
+      -1.998,
+      -1.296,
+      0.262
+     ],
+     "mean_speed": [
+      -0.393,
+      0.392,
+      0.966
+     ],
+     "tcp_grasp_mm": [
+      9.534,
+      12.179,
+      41.359
+     ],
+     "yaw_grasp_deg": [
+      0.437,
+      1.172,
+      3.359
+     ],
+     "tilt_grasp_deg": [
+      5.038,
+      6.622,
+      17.066
+     ],
+     "base_grasp_mm": [
+      9.212,
+      21.234,
+      116.494
+     ],
+     "angle_to_the_edge": [
+      15.478,
+      37.216,
+      82.25
+     ],
+     "touches_itself": 4,
+     "touches_table": 7,
+     "touches_by_part": {
+      "base": 4,
+      "slides": 2,
+      "wrist": 1,
+      "forearm": 1,
+      "gripper": 1
+     }
+    },
+    "found, first reason of the failures": {
+     "good_tcp": [
+      1,
+      4,
+      10,
+      13,
+      17,
+      22,
+      23,
+      26,
+      29,
+      30,
+      33,
+      35,
+      36,
+      40,
+      47,
+      54,
+      56
+     ],
+     "no_stop": [
+      18,
+      39,
+      46,
+      48,
+      59
+     ],
+     "upright": [
+      32,
+      62
+     ],
+     "grasped": [
+      58,
+      61
+     ]
+    }
+   },
+   "BF": {
+    "all": {
+     "motions": 64,
+     "success": 26,
+     "upright": 48,
+     "good_tcp": 32,
+     "grasped": 39,
+     "no_stop": 42,
+     "success_and_rolls_on_all_the_way": 19,
+     "rolls_on_all_the_way": 32,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "slowest_all_the_way": [
+      -1.713,
+      0.1,
+      0.275
+     ],
+     "mean_speed": [
+      0.219,
+      0.696,
+      0.969
+     ],
+     "tcp_grasp_mm": [
+      8.657,
+      15.021,
+      2394.45
+     ],
+     "yaw_grasp_deg": [
+      0.423,
+      1.046,
+      60.101
+     ],
+     "tilt_grasp_deg": [
+      5.064,
+      6.292,
+      99.242
+     ],
+     "base_grasp_mm": [
+      5.719,
+      13.914,
+      1515.85
+     ],
+     "angle_to_the_edge": [
+      22.254,
+      46.324,
+      83.848
+     ],
+     "touches_itself": 16,
+     "touches_table": 15,
+     "touches_by_part": {
+      "base": 10,
+      "lidar": 2,
+      "slides": 7,
+      "shoulder": 2,
+      "upper_arm": 7,
+      "elbow": 3,
+      "wrist": 3,
+      "forearm": 6,
+      "gripper": 7,
+      "camera": 4
+     }
+    },
+    "found": {
+     "motions": 41,
+     "success": 25,
+     "upright": 39,
+     "good_tcp": 27,
+     "grasped": 37,
+     "no_stop": 37,
+     "success_and_rolls_on_all_the_way": 18,
+     "rolls_on_all_the_way": 29,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "slowest_all_the_way": [
+      -0.058,
+      0.176,
+      0.356
+     ],
+     "mean_speed": [
+      0.596,
+      0.817,
+      0.998
+     ],
+     "tcp_grasp_mm": [
+      8.715,
+      12.899,
+      22.575
+     ],
+     "yaw_grasp_deg": [
+      0.371,
+      0.726,
+      1.809
+     ],
+     "tilt_grasp_deg": [
+      4.981,
+      5.876,
+      9.003
+     ],
+     "base_grasp_mm": [
+      5.028,
+      9.804,
+      28.22
+     ],
+     "angle_to_the_edge": [
+      23.025,
+      40.199,
+      84.499
+     ],
+     "touches_itself": 1,
+     "touches_table": 1,
+     "touches_by_part": {
+      "gripper": 1,
+      "camera": 1
+     }
+    },
+    "not_found": {
+     "motions": 23,
+     "success": 1,
+     "upright": 9,
+     "good_tcp": 5,
+     "grasped": 2,
+     "no_stop": 5,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 3,
+     "changes_of_direction": [
+      0.6,
+      6.0,
+      16.6
+     ],
+     "slowest_all_the_way": [
+      -2.452,
+      -1.268,
+      0.059
+     ],
+     "mean_speed": [
+      0.075,
+      0.331,
+      0.681
+     ],
+     "tcp_grasp_mm": [
+      9.155,
+      199.295,
+      3119.126
+     ],
+     "yaw_grasp_deg": [
+      0.783,
+      8.334,
+      100.148
+     ],
+     "tilt_grasp_deg": [
+      5.433,
+      19.354,
+      151.152
+     ],
+     "base_grasp_mm": [
+      27.155,
+      259.137,
+      2808.822
+     ],
+     "angle_to_the_edge": [
+      20.165,
+      60.453,
+      82.019
+     ],
+     "touches_itself": 15,
+     "touches_table": 14,
+     "touches_by_part": {
+      "base": 10,
+      "lidar": 2,
+      "slides": 7,
+      "shoulder": 2,
+      "upper_arm": 7,
+      "elbow": 3,
+      "wrist": 3,
+      "forearm": 6,
+      "gripper": 6,
+      "camera": 3
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 8,
+     "upright": 16,
+     "good_tcp": 9,
+     "grasped": 14,
+     "no_stop": 12,
+     "success_and_rolls_on_all_the_way": 8,
+     "rolls_on_all_the_way": 14,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      5.3
+     ],
+     "slowest_all_the_way": [
+      -0.936,
+      0.193,
+      0.297
+     ],
+     "mean_speed": [
+      0.426,
+      0.749,
+      0.926
+     ],
+     "tcp_grasp_mm": [
+      9.576,
+      15.16,
+      135.418
+     ],
+     "yaw_grasp_deg": [
+      0.469,
+      0.969,
+      9.793
+     ],
+     "tilt_grasp_deg": [
+      4.667,
+      6.217,
+      11.067
+     ],
+     "base_grasp_mm": [
+      6.415,
+      12.291,
+      177.436
+     ],
+     "angle_to_the_edge": [
+      22.345,
+      45.542,
+      86.307
+     ],
+     "touches_itself": 2,
+     "touches_table": 3,
+     "touches_by_part": {
+      "base": 2,
+      "slides": 2,
+      "upper_arm": 2,
+      "forearm": 2,
+      "gripper": 2,
+      "camera": 1
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 10,
+     "upright": 19,
+     "good_tcp": 11,
+     "grasped": 15,
+     "no_stop": 18,
+     "success_and_rolls_on_all_the_way": 6,
+     "rolls_on_all_the_way": 11,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "slowest_all_the_way": [
+      -1.571,
+      0.085,
+      0.265
+     ],
+     "mean_speed": [
+      0.255,
+      0.619,
+      0.924
+     ],
+     "tcp_grasp_mm": [
+      9.331,
+      15.544,
+      1248.907
+     ],
+     "yaw_grasp_deg": [
+      0.447,
+      1.022,
+      29.697
+     ],
+     "tilt_grasp_deg": [
+      5.24,
+      6.12,
+      67.266
+     ],
+     "base_grasp_mm": [
+      8.36,
+      14.928,
+      754.16
+     ],
+     "angle_to_the_edge": [
+      24.301,
+      51.547,
+      87.153
+     ],
+     "touches_itself": 8,
+     "touches_table": 6,
+     "touches_by_part": {
+      "base": 4,
+      "lidar": 2,
+      "slides": 2,
+      "shoulder": 1,
+      "upper_arm": 3,
+      "elbow": 2,
+      "wrist": 2,
+      "forearm": 3,
+      "gripper": 4,
+      "camera": 2
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 8,
+     "upright": 13,
+     "good_tcp": 12,
+     "grasped": 10,
+     "no_stop": 12,
+     "success_and_rolls_on_all_the_way": 5,
+     "rolls_on_all_the_way": 7,
+     "changes_of_direction": [
+      0.0,
+      2.5,
+      10.7
+     ],
+     "slowest_all_the_way": [
+      -2.364,
+      -0.162,
+      0.218
+     ],
+     "mean_speed": [
+      0.194,
+      0.611,
+      0.973
+     ],
+     "tcp_grasp_mm": [
+      8.268,
+      13.513,
+      3170.554
+     ],
+     "yaw_grasp_deg": [
+      0.42,
+      1.109,
+      101.221
+     ],
+     "tilt_grasp_deg": [
+      5.137,
+      7.954,
+      126.466
+     ],
+     "base_grasp_mm": [
+      4.789,
+      21.171,
+      2735.336
+     ],
+     "angle_to_the_edge": [
+      20.188,
+      38.114,
+      70.235
+     ],
+     "touches_itself": 6,
+     "touches_table": 6,
+     "touches_by_part": {
+      "base": 4,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 2,
+      "elbow": 1,
+      "wrist": 1,
+      "forearm": 1,
+      "gripper": 1,
+      "camera": 1
+     }
+    },
+    "found, first reason of the failures": {
+     "good_tcp": [
+      1,
+      4,
+      9,
+      13,
+      15,
+      22,
+      26,
+      29,
+      30,
+      36,
+      40,
+      56
+     ],
+     "upright": [
+      18,
+      54
+     ],
+     "grasped": [
+      58
+     ],
+     "no_stop": [
+      59
+     ]
+    }
+   },
+   "BFP": {
+    "all": {
+     "motions": 64,
+     "success": 16,
+     "upright": 42,
+     "good_tcp": 22,
+     "grasped": 30,
+     "no_stop": 31,
+     "success_and_rolls_on_all_the_way": 14,
+     "rolls_on_all_the_way": 25,
+     "changes_of_direction": [
+      0.0,
+      1.5,
+      11.7
+     ],
+     "slowest_all_the_way": [
+      -2.173,
+      -0.071,
+      0.234
+     ],
+     "mean_speed": [
+      0.116,
+      0.601,
+      0.901
+     ],
+     "tcp_grasp_mm": [
+      9.386,
+      21.276,
+      2241.035
+     ],
+     "yaw_grasp_deg": [
+      0.59,
+      2.013,
+      79.979
+     ],
+     "tilt_grasp_deg": [
+      5.221,
+      7.466,
+      93.74
+     ],
+     "base_grasp_mm": [
+      9.86,
+      28.94,
+      1857.282
+     ],
+     "angle_to_the_edge": [
+      10.295,
+      16.221,
+      68.725
+     ],
+     "touches_itself": 18,
+     "touches_table": 23,
+     "touches_by_part": {
+      "base": 17,
+      "lidar": 1,
+      "slides": 9,
+      "shoulder": 3,
+      "upper_arm": 10,
+      "elbow": 7,
+      "wrist": 9,
+      "forearm": 8,
+      "gripper": 9,
+      "camera": 5
+     }
+    },
+    "found": {
+     "motions": 24,
+     "success": 13,
+     "upright": 24,
+     "good_tcp": 14,
+     "grasped": 22,
+     "no_stop": 22,
+     "success_and_rolls_on_all_the_way": 13,
+     "rolls_on_all_the_way": 23,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "slowest_all_the_way": [
+      0.117,
+      0.176,
+      0.282
+     ],
+     "mean_speed": [
+      0.563,
+      0.825,
+      0.97
+     ],
+     "tcp_grasp_mm": [
+      7.669,
+      12.311,
+      23.354
+     ],
+     "yaw_grasp_deg": [
+      0.391,
+      1.105,
+      2.02
+     ],
+     "tilt_grasp_deg": [
+      5.136,
+      6.076,
+      8.54
+     ],
+     "base_grasp_mm": [
+      7.958,
+      14.399,
+      34.751
+     ],
+     "angle_to_the_edge": [
+      9.59,
+      12.85,
+      16.396
+     ],
+     "touches_itself": 1,
+     "touches_table": 1,
+     "touches_by_part": {
+      "base": 1
+     }
+    },
+    "not_found": {
+     "motions": 40,
+     "success": 3,
+     "upright": 18,
+     "good_tcp": 8,
+     "grasped": 8,
+     "no_stop": 9,
+     "success_and_rolls_on_all_the_way": 1,
+     "rolls_on_all_the_way": 2,
+     "changes_of_direction": [
+      0.0,
+      6.0,
+      15.1
+     ],
+     "slowest_all_the_way": [
+      -2.565,
+      -1.029,
+      0.042
+     ],
+     "mean_speed": [
+      0.031,
+      0.499,
+      0.771
+     ],
+     "tcp_grasp_mm": [
+      11.4,
+      70.947,
+      4026.99
+     ],
+     "yaw_grasp_deg": [
+      0.803,
+      5.339,
+      102.676
+     ],
+     "tilt_grasp_deg": [
+      5.384,
+      11.387,
+      109.035
+     ],
+     "base_grasp_mm": [
+      19.448,
+      108.285,
+      3312.678
+     ],
+     "angle_to_the_edge": [
+      12.512,
+      24.027,
+      77.846
+     ],
+     "touches_itself": 17,
+     "touches_table": 22,
+     "touches_by_part": {
+      "base": 16,
+      "lidar": 1,
+      "slides": 9,
+      "shoulder": 3,
+      "upper_arm": 10,
+      "elbow": 7,
+      "wrist": 9,
+      "forearm": 8,
+      "gripper": 9,
+      "camera": 5
+     }
+    },
+    "front": {
+     "motions": 18,
+     "success": 6,
+     "upright": 16,
+     "good_tcp": 9,
+     "grasped": 14,
+     "no_stop": 9,
+     "success_and_rolls_on_all_the_way": 6,
+     "rolls_on_all_the_way": 10,
+     "changes_of_direction": [
+      0.0,
+      0.0,
+      6.0
+     ],
+     "slowest_all_the_way": [
+      -0.913,
+      0.117,
+      0.271
+     ],
+     "mean_speed": [
+      0.453,
+      0.707,
+      0.939
+     ],
+     "tcp_grasp_mm": [
+      8.364,
+      14.851,
+      74.564
+     ],
+     "yaw_grasp_deg": [
+      0.392,
+      1.583,
+      5.375
+     ],
+     "tilt_grasp_deg": [
+      5.128,
+      6.463,
+      13.388
+     ],
+     "base_grasp_mm": [
+      8.706,
+      19.318,
+      133.726
+     ],
+     "angle_to_the_edge": [
+      11.02,
+      13.09,
+      24.028
+     ],
+     "touches_itself": 2,
+     "touches_table": 4,
+     "touches_by_part": {
+      "base": 4,
+      "slides": 2,
+      "shoulder": 1,
+      "upper_arm": 2,
+      "elbow": 1,
+      "wrist": 2,
+      "forearm": 1
+     }
+    },
+    "side": {
+     "motions": 24,
+     "success": 4,
+     "upright": 15,
+     "good_tcp": 6,
+     "grasped": 9,
+     "no_stop": 12,
+     "success_and_rolls_on_all_the_way": 3,
+     "rolls_on_all_the_way": 9,
+     "changes_of_direction": [
+      0.0,
+      2.5,
+      10.4
+     ],
+     "slowest_all_the_way": [
+      -1.903,
+      -0.47,
+      0.207
+     ],
+     "mean_speed": [
+      0.21,
+      0.546,
+      0.861
+     ],
+     "tcp_grasp_mm": [
+      10.602,
+      21.841,
+      1301.546
+     ],
+     "yaw_grasp_deg": [
+      0.712,
+      2.119,
+      68.752
+     ],
+     "tilt_grasp_deg": [
+      5.407,
+      6.374,
+      67.733
+     ],
+     "base_grasp_mm": [
+      9.952,
+      31.208,
+      574.029
+     ],
+     "angle_to_the_edge": [
+      10.209,
+      17.66,
+      62.547
+     ],
+     "touches_itself": 11,
+     "touches_table": 9,
+     "touches_by_part": {
+      "base": 6,
+      "lidar": 1,
+      "slides": 4,
+      "shoulder": 1,
+      "upper_arm": 4,
+      "elbow": 3,
+      "wrist": 5,
+      "forearm": 4,
+      "gripper": 6,
+      "camera": 5
+     }
+    },
+    "behind": {
+     "motions": 22,
+     "success": 6,
+     "upright": 11,
+     "good_tcp": 7,
+     "grasped": 7,
+     "no_stop": 10,
+     "success_and_rolls_on_all_the_way": 5,
+     "rolls_on_all_the_way": 6,
+     "changes_of_direction": [
+      0.0,
+      4.5,
+      15.9
+     ],
+     "slowest_all_the_way": [
+      -2.913,
+      -0.786,
+      0.213
+     ],
+     "mean_speed": [
+      -0.097,
+      0.551,
+      0.906
+     ],
+     "tcp_grasp_mm": [
+      10.234,
+      61.936,
+      4757.041
+     ],
+     "yaw_grasp_deg": [
+      0.748,
+      5.339,
+      101.842
+     ],
+     "tilt_grasp_deg": [
+      5.556,
+      11.087,
+      136.716
+     ],
+     "base_grasp_mm": [
+      11.252,
+      76.648,
+      4972.09
+     ],
+     "angle_to_the_edge": [
+      10.583,
+      18.638,
+      80.848
+     ],
+     "touches_itself": 5,
+     "touches_table": 10,
+     "touches_by_part": {
+      "base": 7,
+      "slides": 3,
+      "shoulder": 1,
+      "upper_arm": 4,
+      "elbow": 3,
+      "wrist": 2,
+      "forearm": 3,
+      "gripper": 3
+     }
+    },
+    "found, first reason of the failures": {
+     "good_tcp": [
+      1,
+      4,
+      11,
+      14,
+      22,
+      24,
+      29,
+      30,
+      37,
+      58
+     ],
+     "no_stop": [
+      3
+     ]
+    }
+   },
+   "success, pairs": {
+    "B | BN": {
+     "both": 8,
+     "only_first": 7,
+     "only_second": 15
+    },
+    "BN | BF": {
+     "both": 19,
+     "only_first": 4,
+     "only_second": 7
+    },
+    "B | BF": {
+     "both": 9,
+     "only_first": 6,
+     "only_second": 17
+    },
+    "BF | BFP": {
+     "both": 12,
+     "only_first": 14,
+     "only_second": 4
+    }
+   }
+  }
+ },
+ "old solutions on the curve": {
+  "A": {
+   "all_but_forward": 5,
+   "forward_too": 1
+  },
+  "B": {
+   "all_but_forward": 17,
+   "forward_too": 3
+  },
+  "C15": {
+   "all_but_forward": 7,
+   "forward_too": 1
+  }
+ }
+}

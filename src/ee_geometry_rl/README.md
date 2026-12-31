@@ -12,7 +12,8 @@
 | `event.py` `event_train.py` | 方法C：保持の確定時に離脱を決める（2回の意思決定）。`tests/test_event.py`、設計は `knowledge/tasks/ee_event.md` |
 | `evaluate.py` | 保存済みデータでの検証、時間、並列数、図、動画 |
 | `leaving.py` | 離脱の検証：スプラインの結合、離脱先、把持状態との関係、学習信号（学習・物理なし） |
-| `tests/test_all.py` | 単体試験 |
+| `reach.py` | 到達可能性の評価関数（姿勢・速度・連続走行）。検証で不合格のため報酬には未使用。`knowledge/tasks/ee_forward.md` 5章 |
+| `tests/test_all.py` `tests/test_reach.py` | 単体試験 |
 
 `src/` から `python -m ee_geometry_rl.train check` の形で実行する（シミュレータ側に同じ名前のモジュールがあるため、パッケージにした）。スプライン、物理、把持の判定、観測、PPOは `src/ee_motion` のものを使う。学習済みの重みは使わない。
 

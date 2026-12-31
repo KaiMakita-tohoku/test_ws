@@ -73,7 +73,7 @@ Cは、AとBの結果を見た後に加えた診断：車輪のゲインを20か
 
 動画（物理、B）：成功36番（側方）、g2の裏側から誤差が中央の56番、転倒3番（番号が最も若い）。`results/videos/track_*.mp4`。
 
-続き（摩擦を含む解き直し、平行走行、Pitch）：[ee_parallel.md](ee_parallel.md)
+続き（摩擦を含む解き直し、平行走行、Pitch）：[ee_parallel.md](ee_parallel.md)、（前進だけの探索、連続走行、評価関数）：[ee_forward.md](ee_forward.md)
 
 ## 4. 当時の提案（ee_parallel.mdで実施）
 

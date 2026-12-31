@@ -6,4 +6,6 @@
 
 車輪の力・机と平行な走行・解き直し（`knowledge/tasks/ee_parallel.md`）：`wheels ball|cylinder [mu]`、`parallel poses|carry|speed|window|report`、`resolve solve [条件]`、`resolve follow ball|cylinder [hand]`、`resolve report`。力の計算は `dynamics.py`。
 
+前進だけの走行（`knowledge/tasks/ee_forward.md`）：`forward solve BN|BF|BFP pilot|rest`、`forward old|follow ball|cylinder|report`（初期値の経路探しは `drive.py`）、`pitch_grasp run|report`、`running poses|march|prices|report`、`labels choose|choose_dev|solve|tilt|compare|why|where|across`、試験 `tests.test_forward`。評価関数は `ee_geometry_rl/reach.py`（報酬には未使用）、試験 `ee_geometry_rl.tests.test_reach`。
+
 `cache/`（軌道、記録）と `results/videos/` はGit管理外。全身のUSDは `src/ee_reachability/cache/isaac_floating`（URDFから自動で作られる）。
