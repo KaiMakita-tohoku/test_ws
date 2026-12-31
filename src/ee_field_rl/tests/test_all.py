@@ -263,51 +263,143 @@ def test_bridged_hold():
     assert torch.equal(bridged(h, 0), h) and bridged(h, 3).int().tolist() == [[0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0]]
 
 
-def test_learning_loop():
-    """Two short parts of the loop with made-up physics: weights move, state is saved and goes on, V1 and V2 see the same motions in the first round, a run is never overwritten."""
-    import shutil
-    from pathlib import Path
-    from .. import train as TR
-    from .. import evaluate as EV
-    kept = (TR.World, TR.S.leave, F.CACHE, F.RESULTS, torch.load, EV.OUT)
-    d = Path(F.CACHE) / 'test_loop'
-    shutil.rmtree(d, ignore_errors=True), d.mkdir(parents=True)
+class Fake:
+    """Made-up physics: every answer comes from the plan of the lane itself, so a mix-up of lanes would show."""
+    kept, seconds, series, stop = None, dict(physics=0., judgement=0.), None, None
 
-    class Fake:
-        def __init__(self, s, grip=None):
-            self.N = len(s['top'])
+    def __init__(self, s, *a):
+        self.N, self.d = len(s['top']), s['d']
 
-        def run(self, s, R, ticks, field=None, tg=None):
-            n, z = self.N, torch.zeros(self.N, device=DEV)
-            q, ok, _ = field.local(R[0], R[1], tg, s)
-            good = (q['al'].abs() < 25)                                      # made up
-            return dict(held_after=good, held_once=good, success=good, slowest=z + .4, turn=z, jerk=z + 5, jerk_yaw=z + 5, jerk_pitch=z, why=torch.where(good, 0, 3), contact=z, v_hold=z + .4, beam=z.long() + 100, hold=z.long() + 110, both=z.long() + 106)
-    TR.World, TR.S.leave, F.CACHE, F.RESULTS, EV.OUT = Fake, lambda: None, d, d, d
-    torch.load = lambda f, *a, **k: (kept[4](f, *a, **k)[:2] if 'main_starts' in str(f) else kept[4](f, *a, **k))
-    try:
-        for v in ('V1', 'V2'):
-            TR.learn(v, v, 0)
-        a, b = (kept[4](d / f'{v}_rounds/0.pt', weights_only=False) for v in ('V1', 'V2'))
-        assert torch.equal(a['action'], b['action']) and 'field' in b['part'] and 'field' not in a['part'] and torch.equal(a['r'] + b['part']['field'], b['r'])
-        u = [kept[4](d / f'V1_{q}.pt', weights_only=False) for q in ('u0', 'state')]
-        assert u[1]['update'] == 2 and not torch.equal(u[0]['net']['head.mean.weight'], u[1]['net']['head.mean.weight'])
-        z = u[1] | dict(update=25)
-        torch.save(z, d / 'V1_state.pt')
-        TR.learn('V1', 'V1', 1)
-        assert kept[4](d / 'V1_state.pt', weights_only=False)['update'] == 27
+    def run(self, s, R, ticks, field=None, tg=None):
+        assert torch.equal(s['d'], self.d), 'sizes of the lanes have changed'
+        z, n = torch.zeros(self.N, device=DEV), torch.arange(self.N, device=DEV)
+        end = R[0][n, ticks - 1]
+        good = torch.sin(7 * end[:, 0] + 3 * end[:, 3]) > -.2
+        return dict(held_after=good, held_after_also=good, held_once=good, success=good, slowest=.2 + .3 * torch.sin(end[:, 1]).abs(), turn=z, jerk=R[1][n, ticks - 1].square().sum(1) * 20, jerk_yaw=z + 5, jerk_pitch=z, why=torch.where(good, 0, 3), contact=z, v_hold=end[:, 0], beam=z.long() + 100, hold=z.long() + 110, both=z.long() + 106)
+
+
+class Loop:
+    """The learning loop with Fake, two rounds a part, everything in a folder of its own."""
+
+    def __enter__(self):
+        import shutil
+        from pathlib import Path
+        from .. import evaluate as EV
+        from .. import train as TR
+        self.TR, self.EV, self.d = TR, EV, Path(F.CACHE) / 'test_loop'
+        self.old = (TR.World, TR.S.leave, F.CACHE, F.RESULTS, EV.OUT, TR.reward)
+        shutil.rmtree(self.d, ignore_errors=True), self.d.mkdir(parents=True)
+        TR.World, TR.S.leave, F.CACHE, F.RESULTS, EV.OUT = Fake, lambda: None, self.d, self.d, self.d
+        return self
+
+    def __exit__(self, *_):
+        import shutil
+        self.TR.World, self.TR.S.leave, F.CACHE, F.RESULTS, self.EV.OUT, self.TR.reward = self.old
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def net(self, run, v):
+        return torch.load(self.d / f'{run}_{v}_state.pt', weights_only=False, map_location='cpu')
+
+    @staticmethod
+    def same(a, b):
+        eq = lambda x, y: torch.equal(x, y) if torch.is_tensor(x) else all(eq(x[k], y[k]) for k in x) if isinstance(x, dict) else all(eq(p, q) for p, q in zip(x, y)) if isinstance(x, (list, tuple)) else x == y
+        return all(eq(a[k], b[k]) for k in ('net', 'opt', 'gen', 'update'))
+
+
+def test_together_as_alone():
+    """V0 and V1 in one simulator end with the weights, optimiser and random state of V0 alone and V1 alone, bit by bit: no lane, group, gradient or random number is shared. Every stored result belongs to the motion beside it."""
+    with Loop() as l:
+        l.TR.learn('both', ('V0', 'V1'), 3), l.TR.learn('oneV0', ('V0',), 3), l.TR.learn('oneV1', ('V1',), 3)
+        for v in ('V0', 'V1'):
+            assert l.same(l.net('both', v), l.net(f'one{v}', v)), v
+        assert not torch.equal(l.net('both', 'V0')['net']['head.mean.weight'], l.net('both', 'V1')['net']['head.mean.weight'])
+        for u in range(3):
+            Z = torch.load(l.d / f'both_rounds/{u}.pt', weights_only=False)['rounds']
+            s = starts(0, u)
+            assert set(Z) == {'V0', 'V1'} and torch.equal(Z['V0']['side'], Z['V1']['side']) and Z['V0']['starts'] == ('main_starts_0.pt', u)
+            for v, z in Z.items():
+                p = T.plans(s, z['kind'].to(DEV), z['action'].to(DEV), F.load_form(z))
+                assert torch.equal(p['ticks'].cpu(), z['ticks']) and near(p['R'][0][torch.arange(4096), p['ticks'] - 1, 0].cpu(), z['judged']['v_hold']), 'results of another motion'
+                j = {q: x.to(DEV) for q, x in z['judged'].items()}
+                r, _ = reward(j, p, G.costs(p, s))
+                assert near(r.cpu(), z['r'], 1e-5) and 'field' not in z['part']
+                a = A.advantage(z['r'].view(-1, 8))
+                assert near(a[5, 2], z['r'][42] - (z['r'][40:48].sum() - z['r'][42]) / 7) and all(torch.equal(q[40:48], q[40:41].expand_as(q[40:48])) for q in (s['p0'], s['obj'], s['d'], s['region']))
+        L = [json.loads(x) for x in open(l.d / 'both_V1/log.jsonl')]
+        assert [x['update'] for x in L] == [0, 1, 2]
+
+
+def test_stop_and_go_on():
+    """Stopped in the middle of the updates (V0 done, V1 not), in the middle of a round, and between rounds: the end is the same as without a stop, nothing is run or logged twice."""
+    with Loop() as l:
+        l.TR.learn('a', ('V0', 'V1'), 3)
+
+        class Stop(Exception):
+            pass
+        real, count = l.TR.Learner.learn, []
+
+        def breaks(self, *a):
+            count.append(self.variant)
+            if len(count) == 4:                                              # second round, V1
+                raise Stop
+            return real(self, *a)
+        l.TR.Learner.learn = breaks
         try:
-            TR.learn('V1', 'V1', 0)
+            l.TR.learn('b', ('V0', 'V1'), 3)
+        except Stop:
+            pass
+        finally:
+            l.TR.Learner.learn = real
+        assert (l.net('b', 'V0')['update'], l.net('b', 'V1')['update']) == (2, 1)
+        run, ran = Fake.run, []
+        Fake.run = lambda self, *a, **k: (ran.append(1), run(self, *a, **k))[1]
+        store = l.TR.store
+        l.TR.store = lambda x, f: (_ for _ in ()).throw(Stop()) if f.name == '2.pt' else store(x, f)      # and once more while the third round is written
+        try:
+            l.TR.learn('b', ('V0', 'V1'), 3)
+        except Stop:
+            pass
+        finally:
+            l.TR.store = store
+        assert len(ran) == 1 and l.net('b', 'V1')['update'] == 2, 'the round of the unfinished update was run again'
+        l.TR.learn('b', ('V0', 'V1'), 3)
+        Fake.run = run
+        for v in ('V0', 'V1'):
+            assert l.same(l.net('a', v), l.net('b', v)), v
+            assert [json.loads(x) for x in open(l.d / f'a_{v}/log.jsonl')] == [json.loads(x) for x in open(l.d / f'b_{v}/log.jsonl')]
+        n = len(ran)
+        l.TR.learn('b', ('V0', 'V1'), 3)
+        assert len(ran) == n, 'finished: nothing is run'
+        was = F.SPACING
+        F.SPACING = 2.
+        try:
+            l.TR.learn('b', ('V0', 'V1'), 4)
         except AssertionError as e:
-            assert 'exists' in str(e)
+            assert 'other settings' in str(e)
         else:
-            raise AssertionError('a run was overwritten')
-        shutil.copy(d / 'V1_u0.pt', d / 'V1_u25.pt')
-        EV.cands('V1', 25)
-        c, old = kept[4](d / 'cand_G_V1_25.pt', weights_only=False), kept[4](K.OLD_CACHE / 'cand_G_g2_25.pt', weights_only=False)
+            raise AssertionError('went on with other settings')
+        finally:
+            F.SPACING = was
+        import shutil
+        shutil.copy(l.d / 'b_V1_u0.pt', l.d / 'b_V1_u25.pt')
+        l.EV.cands('b_V1', 25)
+        c, old = torch.load(l.d / 'cand_G_b_V1_25.pt', weights_only=False), torch.load(K.OLD_CACHE / 'cand_G_g2_25.pt', weights_only=False)
         assert set(old) <= set(c) and all(c['motion'][q].shape[::2] == old['motion'][q].shape[::2] for q in old['motion']) and set(old['scene']) == set(c['scene'])
-    finally:
-        TR.World, TR.S.leave, F.CACHE, F.RESULTS, torch.load, EV.OUT = kept
-        shutil.rmtree(d, ignore_errors=True)
+
+
+def test_judgement():
+    """What bridges a break of the force does not bridge a drop, nor a grasp that comes back."""
+    from ..train import held
+    n = 40
+    ok, on = torch.ones(3, n, dtype=torch.bool, device=DEV), torch.ones(3, n, dtype=torch.bool, device=DEV)
+    on[0, 20:22] = False                                                     # force away for 20 ms, object where it was
+    ok[1, 20:], on[1, 20:] = False, False                                    # dropped
+    ok[2, 20:22], on[2, 20:22] = False, False                                # out of the hand and back within 20 ms
+    h = dict(ok=ok, last=on, mean=on[..., None].float().expand(-1, -1, 2), pressed=on.float())
+    for p in ('last', 'mean', 0, .5):
+        a, b = held(h, dict(press=p, gap_ms=0)), held(h, dict(press=p, gap_ms=30))
+        assert not a[0].all() and b[0].all() and not b[1, 20:].any() and not b[2, 20:22].any() and torch.equal(a[1:], b[1:])
+    assert held(dict(h, pressed=on * .4), dict(press=.5, gap_ms=0)).sum() == 0 and held(dict(h, pressed=on * .4), dict(press=0, gap_ms=0))[0].sum() == n - 2
 
 
 if __name__ == '__main__':

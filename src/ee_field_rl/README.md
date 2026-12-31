@@ -4,20 +4,26 @@ g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い�
 
 | ファイル | 内容 |
 |---|---|
-| `config.py` | V0・V1・V2の違い（`VARIANTS`）、Pitchを止める時間、保持の途切れの許容 `GAP` |
-| `trajectory.py` | 行動37個→軌道。把持の移動方向＝Yaw＋α、狙いは移動方向の座標で 42 mm×sin α＋補正 |
-| `field.py` | 軌道の把持付近から場の入力を作る。探索範囲外・曲がりの大きい軌道は「判断しない」 |
-| `reward.py` | g2の報酬＋（V2だけ）場の費用 |
-| `policy.py` | Actorと使用する行動のマスク、保存と読み込み |
-| `train.py` | 新グリッパの物理、本学習のループ（**要承認**） |
-| `check.py` `check_report.py` `figures.py` `search_labels.py` | 短時間の確認（重みの更新なし）、集計、図と動画 |
-| `evaluate.py` | 128条件の軌道と物理を `ee_whole_body/standard.py`（B-F）の形式で出力 |
-| `tests/test_all.py` | 単体試験12項目（シミュレータなし） |
+| `config.py` | V0・V1・V2の違い（`VARIANTS`）、採用した物理（400 Hz、間隔1 m）、判定、評価 |
+| `trajectory.py` `policy.py` `reward.py` | 行動37個→軌道、マスク、g2の報酬（V2だけ場の費用） |
+| `field.py` | 軌道の把持付近から場の入力を作る（診断とV2だけ） |
+| `physics.py` | 高速化した物理、10 ms内の接触の割合、環境の間隔、GPU・CPUの記録 |
+| `train.py` | 判定つきの物理 `World`、V0・V1の同時学習と再開（**本学習は要承認**） |
+| `main.sh` | 学習→軌道→物理→B-F→全身の追従→集計→動画（**要承認**） |
+| `evaluate.py` `whole.py` `film_after.py` | 学習後の128条件：手先、全身と集計、動画 |
+| `verify.py` `verify_report.py` `verify_figure.py` | 学習前の検証：判定、配置、1000 Hzと400 Hz |
+| `bench.py` | 同時実行と単独実行の速度と一致、隣の環境との干渉 |
+| `film3d.py` | 記録した状態をIsaac Simで描画 |
+| `check.py` `check_report.py` `figures.py` `search_labels.py` | 最初の短時間確認（1000 Hz、間隔4 m） |
+| `tests/test_all.py` | 単体試験14項目（シミュレータなし） |
 
 ```bash
 P=/home/makita/test_ws/env/isaaclab_venv/bin/python
 $P -m ee_field_rl.tests.test_all
-$P -m ee_field_rl.check report
+for c in A B C D; do $P -m ee_field_rl.verify run $c; done; $P -m ee_field_rl.verify report    # 検証の再現（約20分）
+for w in both V0 V1; do $P -m ee_field_rl.bench $w; done; $P -m ee_field_rl.bench compare
+$P -m ee_field_rl.film3d
+bash ee_field_rl/main.sh f1 ログの場所        # 本学習と評価。承認後だけ。止まったら同じコマンドで続きから
 ```
 
-`cache/`（物理の記録）と動画はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_field_rl`）。
+`cache/`（物理の記録、`verify_*.pt` は各0.5 GB前後）と動画はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_field_rl`）。

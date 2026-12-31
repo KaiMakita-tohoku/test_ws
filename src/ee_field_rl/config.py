@@ -6,7 +6,8 @@ from ee_geometry_rl import config as K
 from . import HERE
 
 DEV, DT = K.DEV, K.DT
-GRIP = 'v040'                                                                # ee_grasp_field/sim.py: 0.40 m/s, 1.3 N m, 1000 Hz physics, 100 Hz control and beam, 1 tick of delay, as in the search. 'old': gripper of g1 .. g3
+GRIP = 'v040_400hz'                                                          # what the trainings use: `v040` with 400 Hz physics (verify.json: the same grasps as 1000 Hz, no misjudged holds, 2.3 times as fast)
+FINE = 'v040'                                                                # ee_grasp_field/sim.py: 0.40 m/s, 1.3 N m, 1000 Hz physics, 100 Hz control and beam, 1 tick of delay, as in the search. 'old': gripper of g1 .. g3
 G2 = dict(BETA=90., GRASP=90., STILL=.05, LEAVING='free', EXIT='task', SPLINE='cut', PITCH=0)      # settings of ee_geometry_rl that all variants share
 
 LEVEL = dict(ALPHA=0.,                                                       # deg: direction of travel at the grasp = yaw + ALPHA * number
@@ -19,7 +20,11 @@ LEVEL = dict(ALPHA=0.,                                                       # d
 FREE = dict(ALPHA=50., AIM=.042, ACROSS=.010, FAST=(.2, 1.5), PITCH=(0., 30.), CLEAR=(.003, .020), VZ=0., FLAT=0)
 VARIANTS = dict(V0=dict(form=LEVEL, field=0.), V1=dict(form=FREE, field=0.), V2=dict(form=FREE, field=.05))
 BEFORE, BEHIND = (.05, .040), (.25, .030)                                    # s, m: pitch stands still from a + b / v before to a + b / v behind the planned grasp. From the times beam .. fingers still of the search (99.9 %) and +-15 mm along the way
-GAP = 0                                                                      # ticks: breaks of the hold up to this length do not count.  0: judgement of g1 .. g3.  3 is proposed: with the new gripper the contact force is missing for 10 .. 30 ms now and then although the object stays in the hand (check.json, held_and_lost_later)
+HOLD = dict(press='last', gap_ms=0)                                          # what counts as holding on (train.held). This one: the judgement of g1 .. g3; with 400 Hz and near lanes it misjudged none of 3,090 (verify.json)
+HOLD_ALSO = dict(press=.5, gap_ms=0)                                         # counted besides, never paid: both fingers press for half of the 10 ms
+SPACING = 1.                                                                 # m between the environments: 8,192 lanes within +-45 m of the origin (4 m: +-180 m, coarse 32 bit places, slipping, breaks of the contact)
+EVALUATION = dict(starts='starts_T.pt', whole='B-F', forward=[.1, .05, .2, .3], main='grasp + no stop + whole body')      # evaluate.py, whole_report.py
+KEEP = dict(every=5, failed=6, usual=3, odd=3)                               # time series kept of a round: motions of each kind and variant
 WANT = .9                                                                    # the field costs nothing from here on
 CACHE, RESULTS = HERE / 'cache', HERE / 'results'
 

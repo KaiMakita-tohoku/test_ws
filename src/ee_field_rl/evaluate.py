@@ -38,8 +38,10 @@ def phys(run, u):
     f = OUT / f'phys_G_{run}_{u}.pt'
     assert not f.exists(), f
     s = T5.ready(c['scene'])
-    j = World(s).run(s, [c['motion'][q].to(F.DEV) for q in ('pref', 'vref', 'aref', 'jref')], c['ticks'].to(F.DEV))
-    torch.save(dict(judged={k: v.cpu() for k, v in j.items()}, grip=F.GRIP), f)
+    w = World(s)
+    w.series = torch.arange(len(s['top']), device=F.DEV)
+    j = w.run(s, [c['motion'][q].to(F.DEV) for q in ('pref', 'vref', 'aref', 'jref')], c['ticks'].to(F.DEV))
+    torch.save(dict(judged={k: v.cpu() for k, v in j.items()}, grip=F.GRIP, series=w.kept), f)
     print('PHYS', run, u, 'grasp', round(float((c['some'] & j['held_after'].bool().cpu()).float().mean()), 3), flush=True)
     S.leave()
 

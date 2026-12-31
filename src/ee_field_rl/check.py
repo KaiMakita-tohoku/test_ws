@@ -1,4 +1,4 @@
-"""Short check before any training: no update of weights anywhere here. Budget: 12,288 motions, 30 min of GPU, counted in results/runs.jsonl.
+"""Short check before any training (first one: 1000 Hz, 4 m between the environments): no update of weights anywhere here. Budget: 12,288 motions, 30 min of GPU, counted in results/runs.jsonl.
 
   python -m ee_field_rl.check aims      is a correction of +-10 mm enough? (stored function and stored trials, no physics)
   python -m ee_field_rl.check smoke     64 motions of V1: does everything run, how long does it take
@@ -60,7 +60,7 @@ def note(what, motions, t0):
     f = F.RESULTS / 'runs.jsonl'
     open(f, 'a').write(json.dumps(dict(what=what, motions=motions, seconds=round(time.time() - t0), memory_gb_of_the_card=round((torch.cuda.mem_get_info()[1] - torch.cuda.mem_get_info()[0]) / 2 ** 30, 1))) + '\n')
     L = [json.loads(l) for l in open(f)]
-    print('BUDGET motions', sum(l['motions'] for l in L), 'of 12288, seconds', sum(l['seconds'] for l in L), 'of 1800', flush=True)
+    print('BUDGET all motions', sum(l['motions'] for l in L), 'seconds', sum(l['seconds'] for l in L), flush=True)
 
 
 def pool(number, n=512):
@@ -80,7 +80,7 @@ def ways(per=88, name='ways', repeat=8):
     row = torch.arange(per).repeat_interleave(repeat).repeat(len(WAYS))
     s0 = {k: v[row] for k, v in pool(1, per).items()}
     s = T5.ready(s0)
-    world, field = TR.World(s), Q.Field()
+    world, field = TR.World(s, F.FINE, 4., False), Q.Field()
     a = PO.actor(F.FREE, T.observe(s).shape[1])
     one = {k: v[:n] if torch.is_tensor(v) and v.dim() and len(v) == len(row) else v for k, v in s.items()}
     k, _, x = a.draw(T.observe(one), torch.Generator(device=DEV).manual_seed(11))
@@ -118,7 +118,7 @@ def rounds():
     t0, s = time.time(), tiled(T5.ready(pool(0)), K.STARTS)
     n = len(s['top'])
     two = {k: torch.cat((v, v)) if torch.is_tensor(v) and v.dim() and len(v) == n else v for k, v in s.items()}
-    world, field, Z = TR.World(two), Q.Field(), {}
+    world, field, Z = TR.World(two, F.FINE, 4., False), Q.Field(), {}
     o = T.observe(s)
     for v in ('V0', 'V1'):
         a, t1 = PO.actor(F.VARIANTS[v]['form'], o.shape[1]), time.time()
@@ -166,7 +166,7 @@ def again():
     ticks, tg = (torch.cat([a[1][k] for a in parts]) for k in ('ticks', 'tg'))
     N = len(ticks)
     assert N <= 12288 - 11752, N
-    w = TR.World(q)
+    w = TR.World(q, F.FINE, 4., False)
     w.series = torch.arange(N, device=DEV)
     j = w.run(q, R, ticks, None, tg)
     torch.save(dict(rows=torch.cat(rows), judged={k: x.cpu() for k, x in j.items()}, series=w.kept, vref=R[1].cpu(), jref=R[3].cpu(), ticks=ticks.cpu(), tg=tg.cpu(), alpha=torch.cat([a[1]['alpha'] for a in parts]).cpu(), scene={k: x.cpu() for k, x in q.items() if torch.is_tensor(x) and x.dim() and len(x) == N}), F.CACHE / 'again.pt')
