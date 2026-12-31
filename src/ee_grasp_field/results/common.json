@@ -1,0 +1,1206 @@
+{
+ "note": "Where the gripper can grasp AND a whole-body pose exists: tables of ee_whole_body/parallel.py (static poses, URDF, collision-free, limits; one straight edge) with the table of field.py.\n\n  python -m ee_grasp_field.common      -> results/common.json, figures/{reach,common,ways,around}.png\nYaw to the edge: 0 = straight into the table, +-90 along it. A pose is static: no statement about a motion; counts and rates are never multiplied. Not found is not 'impossible'.",
+ "poses_checked": 33054336,
+ "thin_cells": {
+  "P15": 0.067,
+  "P30": 0.061,
+  "free": 0.033
+ },
+ "reach": {
+  "P15": {
+   "-30": 0.03,
+   "-25": 0.042,
+   "-20": 0.048,
+   "-15": 0.06,
+   "-10": 0.129,
+   "-5": 0.248,
+   "0": 0.3,
+   "5": 0.514,
+   "10": 0.512,
+   "15": 0.512,
+   "20": 0.5,
+   "25": 0.417,
+   "30": 0.339
+  },
+  "P30": {
+   "-30": 0.03,
+   "-25": 0.042,
+   "-20": 0.048,
+   "-15": 0.062,
+   "-10": 0.147,
+   "-5": 0.248,
+   "0": 0.304,
+   "5": 0.514,
+   "10": 0.514,
+   "15": 0.512,
+   "20": 0.504,
+   "25": 0.444,
+   "30": 0.341
+  },
+  "free": {
+   "-30": 0.03,
+   "-25": 0.042,
+   "-20": 0.05,
+   "-15": 0.063,
+   "-10": 0.165,
+   "-5": 0.248,
+   "0": 0.325,
+   "5": 0.514,
+   "10": 0.514,
+   "15": 0.514,
+   "20": 0.51,
+   "25": 0.462,
+   "30": 0.341
+  }
+ },
+ "by_board_and_depth": {
+  "P15": {
+   "0.65 m": {
+    "0.05 m": 0.554,
+    "0.1 m": 0.483,
+    "0.15 m": 0.458,
+    "0.2 m": 0.421,
+    "0.25 m": 0.375,
+    "0.3 m": 0.354,
+    "0.35 m": 0.308
+   },
+   "0.775 m": {
+    "0.05 m": 0.517,
+    "0.1 m": 0.446,
+    "0.15 m": 0.412,
+    "0.2 m": 0.383,
+    "0.25 m": 0.333,
+    "0.3 m": 0.3,
+    "0.35 m": 0.237
+   },
+   "0.9 m": {
+    "0.05 m": 0.404,
+    "0.1 m": 0.342,
+    "0.15 m": 0.279,
+    "0.2 m": 0.25,
+    "0.25 m": 0.217,
+    "0.3 m": 0.2,
+    "0.35 m": 0.138
+   }
+  },
+  "P30": {
+   "0.65 m": {
+    "0.05 m": 0.562,
+    "0.1 m": 0.492,
+    "0.15 m": 0.467,
+    "0.2 m": 0.429,
+    "0.25 m": 0.375,
+    "0.3 m": 0.358,
+    "0.35 m": 0.312
+   },
+   "0.775 m": {
+    "0.05 m": 0.517,
+    "0.1 m": 0.45,
+    "0.15 m": 0.412,
+    "0.2 m": 0.387,
+    "0.25 m": 0.333,
+    "0.3 m": 0.3,
+    "0.35 m": 0.237
+   },
+   "0.9 m": {
+    "0.05 m": 0.417,
+    "0.1 m": 0.35,
+    "0.15 m": 0.292,
+    "0.2 m": 0.262,
+    "0.25 m": 0.225,
+    "0.3 m": 0.208,
+    "0.35 m": 0.15
+   }
+  },
+  "free": {
+   "0.65 m": {
+    "0.05 m": 0.567,
+    "0.1 m": 0.492,
+    "0.15 m": 0.471,
+    "0.2 m": 0.433,
+    "0.25 m": 0.375,
+    "0.3 m": 0.358,
+    "0.35 m": 0.325
+   },
+   "0.775 m": {
+    "0.05 m": 0.521,
+    "0.1 m": 0.45,
+    "0.15 m": 0.412,
+    "0.2 m": 0.392,
+    "0.25 m": 0.333,
+    "0.3 m": 0.304,
+    "0.35 m": 0.242
+   },
+   "0.9 m": {
+    "0.05 m": 0.421,
+    "0.1 m": 0.363,
+    "0.15 m": 0.312,
+    "0.2 m": 0.3,
+    "0.25 m": 0.229,
+    "0.3 m": 0.221,
+    "0.35 m": 0.158
+   }
+  }
+ },
+ "common": {
+  "30 mm, 0.5 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.154,
+    "P15": 0.069,
+    "P30": 0.069,
+    "free": 0.07
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.154,
+    "P15": 0.066,
+    "P30": 0.066,
+    "free": 0.067
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.308,
+    "P15": 0.135,
+    "P30": 0.135,
+    "free": 0.137
+   }
+  },
+  "30 mm, 0.75 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.1,
+    "P15": 0.03,
+    "P30": 0.03,
+    "free": 0.033
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.025,
+    "P15": 0.004,
+    "P30": 0.004,
+    "free": 0.004
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.025,
+    "P15": 0.015,
+    "P30": 0.015,
+    "free": 0.015
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.05,
+    "P15": 0.019,
+    "P30": 0.019,
+    "free": 0.019
+   }
+  },
+  "30 mm, 1.0 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.3,
+    "P15": 0.133,
+    "P30": 0.133,
+    "free": 0.135
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.05,
+    "P15": 0.025,
+    "P30": 0.025,
+    "free": 0.025
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.05,
+    "P15": 0.02,
+    "P30": 0.02,
+    "free": 0.02
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.1,
+    "P15": 0.045,
+    "P30": 0.045,
+    "free": 0.045
+   }
+  },
+  "30 mm, 1.25 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.6,
+    "P15": 0.275,
+    "P30": 0.279,
+    "free": 0.284
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.6,
+    "P15": 0.275,
+    "P30": 0.279,
+    "free": 0.284
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.075,
+    "P15": 0.037,
+    "P30": 0.037,
+    "free": 0.038
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.075,
+    "P15": 0.034,
+    "P30": 0.034,
+    "free": 0.034
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.15,
+    "P15": 0.071,
+    "P30": 0.071,
+    "free": 0.072
+   }
+  },
+  "40 mm, 0.5 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.204,
+    "P15": 0.091,
+    "P30": 0.091,
+    "free": 0.091
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.204,
+    "P15": 0.09,
+    "P30": 0.09,
+    "free": 0.091
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.408,
+    "P15": 0.181,
+    "P30": 0.181,
+    "free": 0.183
+   }
+  },
+  "40 mm, 0.75 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.204,
+    "P15": 0.091,
+    "P30": 0.091,
+    "free": 0.091
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.204,
+    "P15": 0.09,
+    "P30": 0.09,
+    "free": 0.091
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.408,
+    "P15": 0.181,
+    "P30": 0.181,
+    "free": 0.183
+   }
+  },
+  "40 mm, 1.0 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.196,
+    "P15": 0.088,
+    "P30": 0.088,
+    "free": 0.088
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.196,
+    "P15": 0.087,
+    "P30": 0.087,
+    "free": 0.088
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.392,
+    "P15": 0.175,
+    "P30": 0.175,
+    "free": 0.177
+   }
+  },
+  "40 mm, 1.25 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.6,
+    "P15": 0.279,
+    "P30": 0.283,
+    "free": 0.286
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.175,
+    "P15": 0.083,
+    "P30": 0.083,
+    "free": 0.083
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.175,
+    "P15": 0.081,
+    "P30": 0.081,
+    "free": 0.082
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.35,
+    "P15": 0.163,
+    "P30": 0.164,
+    "free": 0.165
+   }
+  },
+  "50 mm, 0.5 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.242,
+    "P15": 0.107,
+    "P30": 0.108,
+    "free": 0.108
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.242,
+    "P15": 0.108,
+    "P30": 0.109,
+    "free": 0.11
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.483,
+    "P15": 0.216,
+    "P30": 0.217,
+    "free": 0.218
+   }
+  },
+  "50 mm, 0.75 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.208,
+    "P15": 0.088,
+    "P30": 0.088,
+    "free": 0.089
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.208,
+    "P15": 0.092,
+    "P30": 0.092,
+    "free": 0.094
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.417,
+    "P15": 0.18,
+    "P30": 0.181,
+    "free": 0.183
+   }
+  },
+  "50 mm, 1.0 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.183,
+    "P15": 0.078,
+    "P30": 0.078,
+    "free": 0.079
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.183,
+    "P15": 0.079,
+    "P30": 0.08,
+    "free": 0.081
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.367,
+    "P15": 0.157,
+    "P30": 0.158,
+    "free": 0.16
+   }
+  },
+  "50 mm, 1.25 m/s": {
+   "straight ahead": {
+    "graspable_of_the_yaws_and_pitches": 0.6,
+    "P15": 0.275,
+    "P30": 0.279,
+    "free": 0.284
+   },
+   "any tested direction": {
+    "graspable_of_the_yaws_and_pitches": 0.7,
+    "P15": 0.309,
+    "P30": 0.313,
+    "free": 0.318
+   },
+   "travel along the edge, +": {
+    "graspable_of_the_yaws_and_pitches": 0.154,
+    "P15": 0.069,
+    "P30": 0.069,
+    "free": 0.07
+   },
+   "travel along the edge, -": {
+    "graspable_of_the_yaws_and_pitches": 0.154,
+    "P15": 0.064,
+    "P30": 0.065,
+    "free": 0.066
+   },
+   "travel along the edge, either way": {
+    "graspable_of_the_yaws_and_pitches": 0.308,
+    "P15": 0.133,
+    "P30": 0.134,
+    "free": 0.136
+   }
+  }
+ },
+ "along_the_edge": {
+  "30 mm, 0.5 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75
+   ]
+  },
+  "30 mm, 0.75 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -75,
+    -60
+   ],
+   "10": [],
+   "15": [],
+   "20": [
+    -60
+   ],
+   "25": [
+    -60
+   ],
+   "30": [
+    60
+   ]
+  },
+  "30 mm, 1.0 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    60,
+    75
+   ],
+   "20": [],
+   "25": [],
+   "30": []
+  },
+  "30 mm, 1.25 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    75,
+    90
+   ],
+   "25": [],
+   "30": []
+  },
+  "40 mm, 0.5 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ]
+  },
+  "40 mm, 0.75 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ]
+  },
+  "40 mm, 1.0 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    45,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60
+   ]
+  },
+  "40 mm, 1.25 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -45,
+    -30,
+    30,
+    45,
+    75
+   ]
+  },
+  "50 mm, 0.5 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ]
+  },
+  "50 mm, 0.75 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    -45,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ]
+  },
+  "50 mm, 1.0 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -75,
+    -60,
+    -45,
+    -30,
+    30,
+    45,
+    60,
+    75
+   ]
+  },
+  "50 mm, 1.25 m/s": {
+   "-15": [],
+   "-10": [],
+   "-5": [],
+   "0": [],
+   "5": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "10": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "15": [
+    -90,
+    -75,
+    -60,
+    60,
+    75,
+    90
+   ],
+   "20": [
+    -90,
+    -75,
+    -60,
+    45,
+    60,
+    75,
+    90
+   ],
+   "25": [
+    -75,
+    -60,
+    -45,
+    45,
+    60,
+    75
+   ],
+   "30": [
+    -60,
+    -45,
+    45,
+    60,
+    75
+   ]
+  }
+ },
+ "freedom": {
+  "P15": {
+   "yaw_and_pitch_pairs_with_a_pose_of": 240,
+   "smallest": 33,
+   "median": 85,
+   "largest": 133,
+   "yaws_per_place": 12.333,
+   "pitches_per_place_and_yaw": 6.869
+  },
+  "P30": {
+   "yaw_and_pitch_pairs_with_a_pose_of": 240,
+   "smallest": 36,
+   "median": 86,
+   "largest": 135,
+   "yaws_per_place": 12.333,
+   "pitches_per_place_and_yaw": 6.985
+  },
+  "free": {
+   "yaw_and_pitch_pairs_with_a_pose_of": 240,
+   "smallest": 38,
+   "median": 87,
+   "largest": 136,
+   "yaws_per_place": 12.333,
+   "pitches_per_place_and_yaw": 7.116
+  }
+ }
+}

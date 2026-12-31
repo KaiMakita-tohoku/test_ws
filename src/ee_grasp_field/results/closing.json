@@ -1,0 +1,2092 @@
+{
+ "note": "How fast does the gripper close and hold? Gripper at rest, object between the fingers (rules: knowledge/tasks/ee_grasp_field.md, 3).\n\n  python -m ee_grasp_field.closing bench GRIP    -> cache/closing_<GRIP>.pt      no object and 30, 40, 50 mm; centred and 8 mm beside the middle\n  python -m ee_grasp_field.closing pick GRIP     -> cache/pick_<GRIP>.pt         level straight passes, 0.5 / 0.75 / 1.0 m/s, 128 common situations\n  python -m ee_grasp_field.closing report        -> results/closing.json, figures/closing.png",
+ "source": "simulation and theory; nothing was measured on the real gripper",
+ "theory_without_an_object_ms": {
+  "v010": {
+   "closed": 361.3,
+   "largest_finger_speed": 0.1,
+   "to_40_mm": 166.4,
+   "crank_speed_asked": 5.2
+  },
+  "v020": {
+   "closed": 178.7,
+   "largest_finger_speed": 0.2,
+   "to_40_mm": 83.8,
+   "crank_speed_asked": 10.5
+  },
+  "v040": {
+   "closed": 93.2,
+   "largest_finger_speed": 0.42,
+   "to_40_mm": 46.3,
+   "crank_speed_asked": 20.9
+  },
+  "v060": {
+   "closed": 66.8,
+   "largest_finger_speed": 0.63,
+   "to_40_mm": 35.7,
+   "crank_speed_asked": 31.4
+  },
+  "rated": {
+   "closed": 40.2,
+   "largest_finger_speed": 1.64,
+   "to_40_mm": 28.5,
+   "crank_speed_asked": 38.7
+  },
+  "peak": {
+   "closed": 29.3,
+   "largest_finger_speed": 1.65,
+   "to_40_mm": 17.9,
+   "crank_speed_asked": 38.7
+  }
+ },
+ "bench": {
+  "old": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_closed_ms": 370.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_closed_ms": 370.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 220.0,
+    "beam_to_both_fingers_ms": 240.0,
+    "beam_to_stable_hold_ms": 240.0,
+    "beam_to_fingers_still_ms": 280.0,
+    "force_at_rest_N": 15.0,
+    "largest_force_N": 15.6,
+    "object_moved_mm": [
+     -0.0,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.12,
+    "command_to_first_finger_ms": 140.0,
+    "beam_to_both_fingers_ms": 215.0,
+    "beam_to_stable_hold_ms": 220.0,
+    "beam_to_fingers_still_ms": 290.0,
+    "force_at_rest_N": 15.0,
+    "largest_force_N": 16.1,
+    "object_moved_mm": [
+     -0.0,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 170.0,
+    "beam_to_both_fingers_ms": 190.0,
+    "beam_to_stable_hold_ms": 190.0,
+    "beam_to_fingers_still_ms": 230.0,
+    "force_at_rest_N": 15.0,
+    "largest_force_N": 15.7,
+    "object_moved_mm": [
+     -0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.12,
+    "command_to_first_finger_ms": 90.0,
+    "beam_to_both_fingers_ms": 190.0,
+    "beam_to_stable_hold_ms": 190.0,
+    "beam_to_fingers_still_ms": 240.0,
+    "force_at_rest_N": 15.0,
+    "largest_force_N": 15.9,
+    "object_moved_mm": [
+     -0.0,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 120.0,
+    "beam_to_both_fingers_ms": 140.0,
+    "beam_to_stable_hold_ms": 140.0,
+    "beam_to_fingers_still_ms": 180.0,
+    "force_at_rest_N": 15.0,
+    "largest_force_N": 15.7,
+    "object_moved_mm": [
+     -0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.11,
+    "command_to_first_finger_ms": 35.0,
+    "beam_to_both_fingers_ms": 140.0,
+    "beam_to_stable_hold_ms": 140.0,
+    "beam_to_fingers_still_ms": 180.0,
+    "force_at_rest_N": 15.0,
+    "largest_force_N": 15.8,
+    "object_moved_mm": [
+     -0.1,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "v010": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_closed_ms": 358.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_closed_ms": 358.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 213.0,
+    "beam_to_both_fingers_ms": 233.0,
+    "beam_to_stable_hold_ms": 240.0,
+    "beam_to_fingers_still_ms": 280.0,
+    "force_at_rest_N": 13.8,
+    "largest_force_N": 31.1,
+    "object_moved_mm": [
+     -0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 128.0,
+    "beam_to_both_fingers_ms": 206.0,
+    "beam_to_stable_hold_ms": 210.0,
+    "beam_to_fingers_still_ms": 290.0,
+    "force_at_rest_N": 13.8,
+    "largest_force_N": 23.7,
+    "object_moved_mm": [
+     0.0,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 160.0,
+    "beam_to_both_fingers_ms": 180.0,
+    "beam_to_stable_hold_ms": 180.0,
+    "beam_to_fingers_still_ms": 220.0,
+    "force_at_rest_N": 15.0,
+    "largest_force_N": 25.5,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 76.0,
+    "beam_to_both_fingers_ms": 183.0,
+    "beam_to_stable_hold_ms": 190.0,
+    "beam_to_fingers_still_ms": 230.0,
+    "force_at_rest_N": 15.2,
+    "largest_force_N": 23.0,
+    "object_moved_mm": [
+     -0.1,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 107.0,
+    "beam_to_both_fingers_ms": 127.0,
+    "beam_to_stable_hold_ms": 130.0,
+    "beam_to_fingers_still_ms": 170.0,
+    "force_at_rest_N": 17.4,
+    "largest_force_N": 28.7,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.1,
+    "command_to_first_finger_ms": 24.0,
+    "beam_to_both_fingers_ms": 131.0,
+    "beam_to_stable_hold_ms": 140.0,
+    "beam_to_fingers_still_ms": 180.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 27.9,
+    "object_moved_mm": [
+     -0.1,
+     -8.1
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "v020": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_closed_ms": 178.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_closed_ms": 178.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_first_finger_ms": 107.0,
+    "beam_to_both_fingers_ms": 127.0,
+    "beam_to_stable_hold_ms": 130.0,
+    "beam_to_fingers_still_ms": 170.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 60.6,
+    "object_moved_mm": [
+     0.0,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_first_finger_ms": 66.0,
+    "beam_to_both_fingers_ms": 118.0,
+    "beam_to_stable_hold_ms": 140.0,
+    "beam_to_fingers_still_ms": 180.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 91.5,
+    "object_moved_mm": [
+     -0.0,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_first_finger_ms": 82.0,
+    "beam_to_both_fingers_ms": 102.0,
+    "beam_to_stable_hold_ms": 110.0,
+    "beam_to_fingers_still_ms": 150.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 60.9,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_first_finger_ms": 41.0,
+    "beam_to_both_fingers_ms": 102.0,
+    "beam_to_stable_hold_ms": 110.0,
+    "beam_to_fingers_still_ms": 150.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 51.5,
+    "object_moved_mm": [
+     -0.1,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_first_finger_ms": 56.0,
+    "beam_to_both_fingers_ms": 76.0,
+    "beam_to_stable_hold_ms": 80.0,
+    "beam_to_fingers_still_ms": 120.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 74.4,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.2,
+    "command_to_first_finger_ms": 15.0,
+    "beam_to_both_fingers_ms": 77.0,
+    "beam_to_stable_hold_ms": 80.0,
+    "beam_to_fingers_still_ms": 120.0,
+    "force_at_rest_N": 17.6,
+    "largest_force_N": 53.2,
+    "object_moved_mm": [
+     -0.2,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "v040": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_closed_ms": 94.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_closed_ms": 94.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 59.0,
+    "beam_to_both_fingers_ms": 79.0,
+    "beam_to_stable_hold_ms": 90.0,
+    "beam_to_fingers_still_ms": 130.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 167.4,
+    "object_moved_mm": [
+     0.1,
+     0.1
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 39.0,
+    "beam_to_both_fingers_ms": 78.0,
+    "beam_to_stable_hold_ms": 90.0,
+    "beam_to_fingers_still_ms": 130.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 150.6,
+    "object_moved_mm": [
+     -0.0,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 46.0,
+    "beam_to_both_fingers_ms": 66.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 120.2,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 26.0,
+    "beam_to_both_fingers_ms": 67.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 155.8,
+    "object_moved_mm": [
+     -0.1,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 34.0,
+    "beam_to_both_fingers_ms": 54.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 100.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 102.2,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_first_finger_ms": 13.0,
+    "beam_to_both_fingers_ms": 55.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 100.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 146.3,
+    "object_moved_mm": [
+     -0.1,
+     -8.1
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "v060": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.6,
+    "command_to_closed_ms": 69.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.6,
+    "command_to_closed_ms": 69.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.6,
+    "command_to_first_finger_ms": 45.0,
+    "beam_to_both_fingers_ms": 65.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 127.9,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.6,
+    "command_to_first_finger_ms": 32.0,
+    "beam_to_both_fingers_ms": 65.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 195.7,
+    "object_moved_mm": [
+     -0.2,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.6,
+    "command_to_first_finger_ms": 37.0,
+    "beam_to_both_fingers_ms": 57.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 249.7,
+    "object_moved_mm": [
+     0.1,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.59,
+    "command_to_first_finger_ms": 24.0,
+    "beam_to_both_fingers_ms": 58.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 100.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 208.4,
+    "object_moved_mm": [
+     -0.1,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.6,
+    "command_to_first_finger_ms": 29.0,
+    "beam_to_both_fingers_ms": 49.0,
+    "beam_to_stable_hold_ms": 50.0,
+    "beam_to_fingers_still_ms": 90.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 183.8,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.59,
+    "command_to_first_finger_ms": 13.0,
+    "beam_to_both_fingers_ms": 50.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 90.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 223.1,
+    "object_moved_mm": [
+     -0.1,
+     -8.1
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "rated": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.59,
+    "command_to_closed_ms": 46.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.59,
+    "command_to_closed_ms": 46.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.27,
+    "command_to_first_finger_ms": 37.0,
+    "beam_to_both_fingers_ms": 57.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 532.4,
+    "object_moved_mm": [
+     -0.1,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.09,
+    "command_to_first_finger_ms": 30.0,
+    "beam_to_both_fingers_ms": 58.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 499.5,
+    "object_moved_mm": [
+     -0.3,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.04,
+    "command_to_first_finger_ms": 32.0,
+    "beam_to_both_fingers_ms": 52.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 100.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 248.1,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.94,
+    "command_to_first_finger_ms": 23.0,
+    "beam_to_both_fingers_ms": 54.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 444.8,
+    "object_moved_mm": [
+     0.1,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.81,
+    "command_to_first_finger_ms": 27.0,
+    "beam_to_both_fingers_ms": 47.0,
+    "beam_to_stable_hold_ms": 50.0,
+    "beam_to_fingers_still_ms": 90.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 246.8,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.74,
+    "command_to_first_finger_ms": 13.0,
+    "beam_to_both_fingers_ms": 50.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 90.0,
+    "force_at_rest_N": 17.6,
+    "largest_force_N": 237.4,
+    "object_moved_mm": [
+     -0.1,
+     -8.1
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "peak": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.64,
+    "command_to_closed_ms": 31.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.64,
+    "command_to_closed_ms": 31.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.56,
+    "command_to_first_finger_ms": 22.0,
+    "beam_to_both_fingers_ms": 42.0,
+    "beam_to_stable_hold_ms": 50.0,
+    "beam_to_fingers_still_ms": 90.0,
+    "force_at_rest_N": 48.2,
+    "largest_force_N": 354.1,
+    "object_moved_mm": [
+     0.0,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.54,
+    "command_to_first_finger_ms": 17.0,
+    "beam_to_both_fingers_ms": 43.0,
+    "beam_to_stable_hold_ms": 50.0,
+    "beam_to_fingers_still_ms": 90.0,
+    "force_at_rest_N": 48.3,
+    "largest_force_N": 680.3,
+    "object_moved_mm": [
+     -0.1,
+     -8.1
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.46,
+    "command_to_first_finger_ms": 19.0,
+    "beam_to_both_fingers_ms": 39.0,
+    "beam_to_stable_hold_ms": 40.0,
+    "beam_to_fingers_still_ms": 80.0,
+    "force_at_rest_N": 50.4,
+    "largest_force_N": 461.1,
+    "object_moved_mm": [
+     0.0,
+     0.1
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.46,
+    "command_to_first_finger_ms": 13.0,
+    "beam_to_both_fingers_ms": 40.0,
+    "beam_to_stable_hold_ms": 50.0,
+    "beam_to_fingers_still_ms": 80.0,
+    "force_at_rest_N": 50.4,
+    "largest_force_N": 503.5,
+    "object_moved_mm": [
+     -0.1,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.3,
+    "command_to_first_finger_ms": 16.0,
+    "beam_to_both_fingers_ms": 36.0,
+    "beam_to_stable_hold_ms": 40.0,
+    "beam_to_fingers_still_ms": 80.0,
+    "force_at_rest_N": 55.3,
+    "largest_force_N": 501.6,
+    "object_moved_mm": [
+     -0.1,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 1.22,
+    "command_to_first_finger_ms": 8.0,
+    "beam_to_both_fingers_ms": 36.0,
+    "beam_to_stable_hold_ms": 40.0,
+    "beam_to_fingers_still_ms": 80.0,
+    "force_at_rest_N": 55.4,
+    "largest_force_N": 278.5,
+    "object_moved_mm": [
+     -0.0,
+     -8.1
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "v040_400hz": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_closed_ms": 95.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_closed_ms": 95.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 60.0,
+    "beam_to_both_fingers_ms": 80.0,
+    "beam_to_stable_hold_ms": 80.0,
+    "beam_to_fingers_still_ms": 120.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 42.5,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 40.0,
+    "beam_to_both_fingers_ms": 80.0,
+    "beam_to_stable_hold_ms": 90.0,
+    "beam_to_fingers_still_ms": 130.0,
+    "force_at_rest_N": 15.3,
+    "largest_force_N": 42.6,
+    "object_moved_mm": [
+     -0.0,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 47.5,
+    "beam_to_both_fingers_ms": 67.5,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 15.9,
+    "largest_force_N": 40.9,
+    "object_moved_mm": [
+     0.0,
+     0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 27.5,
+    "beam_to_both_fingers_ms": 67.5,
+    "beam_to_stable_hold_ms": 80.0,
+    "beam_to_fingers_still_ms": 120.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 74.3,
+    "object_moved_mm": [
+     -0.1,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.4,
+    "command_to_first_finger_ms": 35.0,
+    "beam_to_both_fingers_ms": 55.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 100.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 44.2,
+    "object_moved_mm": [
+     0.0,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_first_finger_ms": 15.0,
+    "beam_to_both_fingers_ms": 55.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 110.0,
+    "force_at_rest_N": 17.6,
+    "largest_force_N": 74.9,
+    "object_moved_mm": [
+     -0.1,
+     -7.9
+    ],
+    "held_after_the_lift": true
+   }
+  },
+  "v040_200hz": {
+   "nothing": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_closed_ms": 100.0
+   },
+   "nothing (again)": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_closed_ms": 100.0
+   },
+   "30 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_first_finger_ms": 60.0,
+    "beam_to_both_fingers_ms": 80.0,
+    "beam_to_stable_hold_ms": 90.0,
+    "beam_to_fingers_still_ms": 130.0,
+    "force_at_rest_N": 15.2,
+    "largest_force_N": 24.6,
+    "object_moved_mm": [
+     0.0,
+     -0.1
+    ],
+    "held_after_the_lift": true
+   },
+   "30 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_first_finger_ms": 40.0,
+    "beam_to_both_fingers_ms": 85.0,
+    "beam_to_stable_hold_ms": 90.0,
+    "beam_to_fingers_still_ms": 130.0,
+    "force_at_rest_N": 15.4,
+    "largest_force_N": 21.8,
+    "object_moved_mm": [
+     -0.0,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_first_finger_ms": 50.0,
+    "beam_to_both_fingers_ms": 70.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 120.0,
+    "force_at_rest_N": 15.9,
+    "largest_force_N": 20.6,
+    "object_moved_mm": [
+     0.0,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "40 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_first_finger_ms": 30.0,
+    "beam_to_both_fingers_ms": 70.0,
+    "beam_to_stable_hold_ms": 80.0,
+    "beam_to_fingers_still_ms": 120.0,
+    "force_at_rest_N": 16.0,
+    "largest_force_N": 23.0,
+    "object_moved_mm": [
+     -0.0,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 0 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.39,
+    "command_to_first_finger_ms": 35.0,
+    "beam_to_both_fingers_ms": 55.0,
+    "beam_to_stable_hold_ms": 60.0,
+    "beam_to_fingers_still_ms": 100.0,
+    "force_at_rest_N": 17.5,
+    "largest_force_N": 22.3,
+    "object_moved_mm": [
+     0.0,
+     -0.0
+    ],
+    "held_after_the_lift": true
+   },
+   "50 mm, 8 mm beside": {
+    "beam_to_command_ms": 20.0,
+    "largest_finger_speed_m_s": 0.37,
+    "command_to_first_finger_ms": 15.0,
+    "beam_to_both_fingers_ms": 60.0,
+    "beam_to_stable_hold_ms": 70.0,
+    "beam_to_fingers_still_ms": 100.0,
+    "force_at_rest_N": 17.7,
+    "largest_force_N": 23.9,
+    "object_moved_mm": [
+     -0.1,
+     -8.0
+    ],
+    "held_after_the_lift": true
+   }
+  }
+ },
+ "passes": {
+  "old": {
+   "0.5 m/s": {
+    "success": 0.812,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 18,
+     "lost after a hold": 2
+    },
+    "beam_to_both_fingers_s": [
+     0.15,
+     0.18,
+     0.22
+    ],
+    "beam_to_hold_s": [
+     0.16,
+     0.2,
+     0.34
+    ],
+    "beam_to_state_holding_s": [
+     0.2,
+     0.25,
+     0.3
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.789,
+     -22.793,
+     -18.048
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.703,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 34
+    },
+    "beam_to_both_fingers_s": [
+     0.15,
+     0.18,
+     0.221
+    ],
+    "beam_to_hold_s": [
+     0.15,
+     0.19,
+     0.272
+    ],
+    "beam_to_state_holding_s": [
+     0.2,
+     0.24,
+     0.3
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.749,
+     -22.419,
+     -17.183
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.555,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 51,
+     "lost after a hold": 2
+    },
+    "beam_to_both_fingers_s": [
+     0.14,
+     0.17,
+     0.21
+    ],
+    "beam_to_hold_s": [
+     0.15,
+     0.19,
+     0.29
+    ],
+    "beam_to_state_holding_s": [
+     0.2,
+     0.23,
+     0.29
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.512,
+     -21.021,
+     -16.134
+    ]
+   },
+   "mean": 0.69
+  },
+  "old_fine": {
+   "0.5 m/s": {
+    "success": 0.82,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 18,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.15,
+     0.18,
+     0.22
+    ],
+    "beam_to_hold_s": [
+     0.15,
+     0.19,
+     0.23
+    ],
+    "beam_to_state_holding_s": [
+     0.19,
+     0.23,
+     0.27
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.68,
+     -22.732,
+     -18.028
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.672,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 38
+    },
+    "beam_to_both_fingers_s": [
+     0.14,
+     0.175,
+     0.23
+    ],
+    "beam_to_hold_s": [
+     0.15,
+     0.18,
+     0.25
+    ],
+    "beam_to_state_holding_s": [
+     0.19,
+     0.22,
+     0.27
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.878,
+     -22.425,
+     -16.943
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.57,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 50,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.14,
+     0.17,
+     0.22
+    ],
+    "beam_to_hold_s": [
+     0.14,
+     0.19,
+     0.24
+    ],
+    "beam_to_state_holding_s": [
+     0.182,
+     0.22,
+     0.27
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.775,
+     -21.271,
+     -15.893
+    ]
+   },
+   "mean": 0.6873
+  },
+  "peak": {
+   "0.5 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.03,
+     0.03,
+     0.04
+    ],
+    "beam_to_hold_s": [
+     0.03,
+     0.1,
+     0.19
+    ],
+    "beam_to_state_holding_s": [
+     0.07,
+     0.08,
+     0.08
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -1.023,
+     4.333,
+     16.952
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.03,
+     0.03,
+     0.04
+    ],
+    "beam_to_hold_s": [
+     0.03,
+     0.1,
+     0.16
+    ],
+    "beam_to_state_holding_s": [
+     0.07,
+     0.08,
+     0.08
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -8.497,
+     -2.468,
+     10.088
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.03,
+     0.03,
+     0.04
+    ],
+    "beam_to_hold_s": [
+     0.04,
+     0.07,
+     0.16
+    ],
+    "beam_to_state_holding_s": [
+     0.07,
+     0.08,
+     0.08
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -16.377,
+     -9.148,
+     2.966
+    ]
+   },
+   "mean": 0.969
+  },
+  "rated": {
+   "0.5 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.04,
+     0.05,
+     0.05
+    ],
+    "beam_to_hold_s": [
+     0.05,
+     0.115,
+     0.14
+    ],
+    "beam_to_state_holding_s": [
+     0.083,
+     0.09,
+     0.107
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -8.925,
+     -2.519,
+     8.084
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.04,
+     0.05,
+     0.05
+    ],
+    "beam_to_hold_s": [
+     0.05,
+     0.095,
+     0.137
+    ],
+    "beam_to_state_holding_s": [
+     0.083,
+     0.09,
+     0.1
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -20.376,
+     -13.376,
+     -8.045
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.04,
+     0.05,
+     0.05
+    ],
+    "beam_to_hold_s": [
+     0.05,
+     0.08,
+     0.13
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.09,
+     0.1
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.377,
+     -21.505,
+     -12.184
+    ]
+   },
+   "mean": 0.969
+  },
+  "v010": {
+   "0.5 m/s": {
+    "success": 0.836,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 16,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.14,
+     0.17,
+     0.22
+    ],
+    "beam_to_hold_s": [
+     0.14,
+     0.18,
+     0.28
+    ],
+    "beam_to_state_holding_s": [
+     0.18,
+     0.23,
+     0.28
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.723,
+     -22.935,
+     -17.89
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.672,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 36,
+     "lost after a hold": 2
+    },
+    "beam_to_both_fingers_s": [
+     0.135,
+     0.17,
+     0.215
+    ],
+    "beam_to_hold_s": [
+     0.14,
+     0.17,
+     0.23
+    ],
+    "beam_to_state_holding_s": [
+     0.18,
+     0.22,
+     0.27
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.881,
+     -22.156,
+     -17.03
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.594,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 47,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.13,
+     0.16,
+     0.215
+    ],
+    "beam_to_hold_s": [
+     0.13,
+     0.18,
+     0.25
+    ],
+    "beam_to_state_holding_s": [
+     0.18,
+     0.22,
+     0.27
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.502,
+     -22.315,
+     -16.83
+    ]
+   },
+   "mean": 0.7007
+  },
+  "v020": {
+   "0.5 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.08,
+     0.1,
+     0.12
+    ],
+    "beam_to_hold_s": [
+     0.11,
+     0.14,
+     0.197
+    ],
+    "beam_to_state_holding_s": [
+     0.12,
+     0.15,
+     0.16
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.531,
+     -22.333,
+     -11.686
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.93,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 4,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.08,
+     0.1,
+     0.12
+    ],
+    "beam_to_hold_s": [
+     0.08,
+     0.1,
+     0.14
+    ],
+    "beam_to_state_holding_s": [
+     0.12,
+     0.15,
+     0.162
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.181,
+     -24.286,
+     -17.871
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.836,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 16,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.08,
+     0.1,
+     0.12
+    ],
+    "beam_to_hold_s": [
+     0.08,
+     0.1,
+     0.18
+    ],
+    "beam_to_state_holding_s": [
+     0.12,
+     0.14,
+     0.17
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.889,
+     -22.778,
+     -18.257
+    ]
+   },
+   "mean": 0.9117
+  },
+  "v040": {
+   "0.5 m/s": {
+    "success": 0.953,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "lost after a hold": 2
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.1,
+     0.12,
+     0.16
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.11,
+     0.11
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -15.341,
+     -8.297,
+     0.225
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.07,
+     0.1,
+     0.13
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.11,
+     0.11
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -26.47,
+     -20.908,
+     -13.7
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.961,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.06,
+     0.07,
+     0.09
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.11,
+     0.12
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -29.012,
+     -23.911,
+     -18.252
+    ]
+   },
+   "mean": 0.961
+  },
+  "v040_200hz": {
+   "0.5 m/s": {
+    "success": 0.938,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.1,
+     0.13,
+     0.19
+    ],
+    "beam_to_state_holding_s": [
+     0.1,
+     0.11,
+     0.121
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -14.294,
+     -8.094,
+     1.233
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.938,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 2,
+     "lost after a hold": 2
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.07,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.08,
+     0.11,
+     0.241
+    ],
+    "beam_to_state_holding_s": [
+     0.1,
+     0.11,
+     0.12
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.951,
+     -21.306,
+     -13.72
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.945,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 3
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.07,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.06,
+     0.1,
+     0.22
+    ],
+    "beam_to_state_holding_s": [
+     0.1,
+     0.11,
+     0.14
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.711,
+     -23.997,
+     -18.031
+    ]
+   },
+   "mean": 0.9403
+  },
+  "v040_400hz": {
+   "0.5 m/s": {
+    "success": 0.961,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.1,
+     0.12,
+     0.158
+    ],
+    "beam_to_state_holding_s": [
+     0.092,
+     0.11,
+     0.12
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -16.797,
+     -8.428,
+     1.629
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.07,
+     0.1,
+     0.167
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.11,
+     0.12
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.065,
+     -20.625,
+     -13.806
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.06,
+     0.07
+    ],
+    "beam_to_hold_s": [
+     0.06,
+     0.075,
+     0.167
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.11,
+     0.12
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -29.09,
+     -23.723,
+     -18.264
+    ]
+   },
+   "mean": 0.9663
+  },
+  "v040_delay0": {
+   "0.5 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.04,
+     0.05,
+     0.06
+    ],
+    "beam_to_hold_s": [
+     0.09,
+     0.11,
+     0.14
+    ],
+    "beam_to_state_holding_s": [
+     0.08,
+     0.1,
+     0.11
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -11.614,
+     -3.018,
+     5.872
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.04,
+     0.05,
+     0.06
+    ],
+    "beam_to_hold_s": [
+     0.07,
+     0.09,
+     0.12
+    ],
+    "beam_to_state_holding_s": [
+     0.08,
+     0.1,
+     0.1
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -22.748,
+     -14.469,
+     -7.521
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.04,
+     0.05,
+     0.06
+    ],
+    "beam_to_hold_s": [
+     0.06,
+     0.075,
+     0.117
+    ],
+    "beam_to_state_holding_s": [
+     0.08,
+     0.1,
+     0.107
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.869,
+     -23.147,
+     -15.283
+    ]
+   },
+   "mean": 0.969
+  },
+  "v040_delay3": {
+   "0.5 m/s": {
+    "success": 0.961,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.07,
+     0.08,
+     0.09
+    ],
+    "beam_to_hold_s": [
+     0.09,
+     0.14,
+     0.17
+    ],
+    "beam_to_state_holding_s": [
+     0.11,
+     0.13,
+     0.13
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -24.218,
+     -18.149,
+     -10.339
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.07,
+     0.09,
+     0.09
+    ],
+    "beam_to_hold_s": [
+     0.08,
+     0.09,
+     0.147
+    ],
+    "beam_to_state_holding_s": [
+     0.11,
+     0.13,
+     0.14
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -29.099,
+     -24.044,
+     -17.976
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.891,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 9,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.07,
+     0.08,
+     0.09
+    ],
+    "beam_to_hold_s": [
+     0.07,
+     0.09,
+     0.11
+    ],
+    "beam_to_state_holding_s": [
+     0.11,
+     0.13,
+     0.15
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.029,
+     -23.784,
+     -18.419
+    ]
+   },
+   "mean": 0.9403
+  },
+  "v040_delay5": {
+   "0.5 m/s": {
+    "success": 0.953,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "lost after a hold": 2
+    },
+    "beam_to_both_fingers_s": [
+     0.09,
+     0.1,
+     0.11
+    ],
+    "beam_to_hold_s": [
+     0.1,
+     0.145,
+     0.209
+    ],
+    "beam_to_state_holding_s": [
+     0.13,
+     0.15,
+     0.15
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.047,
+     -24.062,
+     -16.735
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.945,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 2,
+     "lost after a hold": 1
+    },
+    "beam_to_both_fingers_s": [
+     0.09,
+     0.1,
+     0.11
+    ],
+    "beam_to_hold_s": [
+     0.1,
+     0.11,
+     0.14
+    ],
+    "beam_to_state_holding_s": [
+     0.13,
+     0.15,
+     0.18
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.26,
+     -24.063,
+     -18.276
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.766,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4,
+     "nothing held": 23,
+     "lost after a hold": 3
+    },
+    "beam_to_both_fingers_s": [
+     0.09,
+     0.1,
+     0.11
+    ],
+    "beam_to_hold_s": [
+     0.1,
+     0.11,
+     0.143
+    ],
+    "beam_to_state_holding_s": [
+     0.13,
+     0.15,
+     0.163
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -27.995,
+     -22.749,
+     -18.072
+    ]
+   },
+   "mean": 0.888
+  },
+  "v060": {
+   "0.5 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.05,
+     0.06
+    ],
+    "beam_to_hold_s": [
+     0.06,
+     0.12,
+     0.15
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.1,
+     0.1
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -11.775,
+     -4.743,
+     5.095
+    ]
+   },
+   "0.75 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.05,
+     0.06
+    ],
+    "beam_to_hold_s": [
+     0.06,
+     0.09,
+     0.127
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.1,
+     0.1
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -23.69,
+     -15.934,
+     -10.616
+    ]
+   },
+   "1.0 m/s": {
+    "success": 0.969,
+    "n": 128,
+    "why": {
+     "pushed before the beam": 4
+    },
+    "beam_to_both_fingers_s": [
+     0.05,
+     0.05,
+     0.06
+    ],
+    "beam_to_hold_s": [
+     0.06,
+     0.08,
+     0.12
+    ],
+    "beam_to_state_holding_s": [
+     0.09,
+     0.1,
+     0.1
+    ],
+    "object_before_the_tcp_at_the_end_mm": [
+     -28.366,
+     -23.417,
+     -17.237
+    ]
+   },
+   "mean": 0.969
+  }
+ },
+ "chosen": "v040"
+}
