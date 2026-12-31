@@ -1,6 +1,6 @@
 # ee_field_rl：把持可能領域を使うEE軌道生成（V0・V1・V2）
 
-g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い、グリッパを `v040` に替え、把持の自由度を広げる。`ee_geometry_rl` のコードと g1〜g3 は変更していない。本学習は未実行。規則と結果は `knowledge/tasks/ee_field_rl.md`。`src/` から実行する。
+g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い、グリッパを `v040` に替え、把持の自由度を広げる。`ee_geometry_rl` のコードと g1〜g3 は変更していない。本学習 f1（V0・V1 各25更新）は完了。規則（9章）と結果（10章）は `knowledge/tasks/ee_field_rl.md`。`src/` から実行する。
 
 | ファイル | 内容 |
 |---|---|
@@ -11,6 +11,7 @@ g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い�
 | `train.py` | 判定つきの物理 `World`、V0・V1の同時学習と再開（**本学習は要承認**） |
 | `main.sh` | 学習→軌道→物理→B-F→全身の追従→集計→動画（**要承認**） |
 | `evaluate.py` `whole.py` `film_after.py` | 学習後の128条件：手先、全身と集計、動画 |
+| `result.py` | 最終の分析（V0とV1の対応比較、自由度、干渉、クリアランス、図）→ `results/result_f1.json` |
 | `verify.py` `verify_report.py` `verify_figure.py` | 学習前の検証：判定、配置、1000 Hzと400 Hz |
 | `bench.py` | 同時実行と単独実行の速度と一致、隣の環境との干渉 |
 | `film3d.py` | 記録した状態をIsaac Simで描画 |
@@ -24,6 +25,7 @@ for c in A B C D; do $P -m ee_field_rl.verify run $c; done; $P -m ee_field_rl.ve
 for w in both V0 V1; do $P -m ee_field_rl.bench $w; done; $P -m ee_field_rl.bench compare
 $P -m ee_field_rl.film3d
 bash ee_field_rl/main.sh f1 ログの場所        # 本学習と評価。承認後だけ。止まったら同じコマンドで続きから
+$P -m ee_field_rl.result f1 25                # 最終の分析と図（シミュレータなし）
 ```
 
 `cache/`（物理の記録、`verify_*.pt` は各0.5 GB前後）と動画はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_field_rl`）。

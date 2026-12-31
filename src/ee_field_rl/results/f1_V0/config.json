@@ -1,0 +1,80 @@
+{
+ "variant": "V0",
+ "form": {
+  "ALPHA": 0.0,
+  "AIM": 0.0,
+  "ACROSS": null,
+  "FAST": [
+   0.2,
+   0.75
+  ],
+  "PITCH": null,
+  "CLEAR": null,
+  "VZ": 0.0,
+  "FLAT": 0
+ },
+ "field": 0.0,
+ "shared": {
+  "BETA": 90.0,
+  "GRASP": 90.0,
+  "STILL": 0.05,
+  "LEAVING": "free",
+  "EXIT": "task",
+  "SPLINE": "cut",
+  "PITCH": 0
+ },
+ "grip": "v040_400hz",
+ "spacing": 1.0,
+ "hold": {
+  "press": "last",
+  "gap_ms": 0
+ },
+ "W": {
+  "grasp": 1.1,
+  "flow": 0.5,
+  "flow_full": 0.5,
+  "rear": 0.4,
+  "rear_half": 1.0,
+  "deep": 0.2,
+  "deep_half": 1.0,
+  "back": 0.1,
+  "back_half": 0.5,
+  "jerk": 0.1,
+  "jerk_half": 50.0,
+  "yaw": 0.05,
+  "yaw_half": 25.0,
+  "time": 0.01,
+  "table": 0.3,
+  "pushed": 0.2
+ },
+ "PPO": {
+  "lr": 0.0003,
+  "clip": 0.2,
+  "kl_stop": 0.1,
+  "entropy": 0.001,
+  "entropy_choice": 0.02
+ },
+ "seed": 0,
+ "starts": 512,
+ "group": 8,
+ "before": [
+  0.05,
+  0.04
+ ],
+ "behind": [
+  0.25,
+  0.03
+ ],
+ "evaluation": {
+  "starts": "starts_T.pt",
+  "whole": "B-F",
+  "forward": [
+   0.1,
+   0.05,
+   0.2,
+   0.3
+  ],
+  "main": "grasp + no stop + whole body"
+ },
+ "parameters": 119999
+}
