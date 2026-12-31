@@ -51,7 +51,7 @@ def both_edges(sc):
 def make(ground, reach, pitch=False):
     import path as P_
     import whole as B
-    base = Q.make(B.Path5 if pitch is True else P_.Path, ground)
+    base = Q.make(B.Path5 if pitch is True or pitch == 'range' else P_.Path, ground)
 
     class Forward(base):
         def knot(self, x, goal, box, act, w):
@@ -70,13 +70,51 @@ def make(ground, reach, pitch=False):
             g = (torch.cos((b[:, 2] + c[:, 2]) / 2) * (c - b)[:, 0] + torch.sin((b[:, 2] + c[:, 2]) / 2) * (c - b)[:, 1]) / dt
             k = dt ** 2
             even = torch.cat((((g - f) / dt / EVEN[0])[:, None], ((a - 2 * b + c)[:, 2] / k / EVEN[1])[:, None], (a - 2 * b + c)[:, 3:5] / k[:, None] / EVEN[2], (a - 2 * b + c)[:, 5:] / k[:, None] / EVEN[3]), 1) * on2[:, None]
+            if pitch == 'range':                                             # speed, acceleration of the pitch of the hand; its jerk against the accelerations beside it from the round before (`lagged`)
+                if getattr(self, 'near_pitch', (None,))[0] is not self.base:
+                    self.near_pitch = self.base, [self.pitch(u) for u in self.base]
+                p = [k_ if u is v else self.pitch(u) for u, v, k_ in zip((a, b, c), self.base, self.near_pitch[1])]
+                over = lambda v, h: (v.abs() - h).clamp_min(0) * v.sign()
+                ac, (before, behind) = (p[0] - 2 * p[1] + p[2]) / k, self.beside
+                z = torch.stack((over((p[1] - p[0]) / dt, .95 * PITCH_LIM[0]) / .1, over(ac, .8 * PITCH_LIM[1]) / .4 * on2, over(ac - before, .5 * PITCH_LIM[2] * PL.H) / .2 * on2, over(behind - ac, .5 * PITCH_LIM[2] * PL.H) / .2 * on2), 1)
+                even = torch.cat((even, z * min(1., 3 * w)), 1)
             return torch.cat((r, ((self.floor - f).clamp_min(0) / .05 * min(1., .1 + 2 * w))[:, None], even), 1)
+
+        def pitch(self, x):
+            T = self.r.stand(x[:, :3], x[:, 3:5]) @ self.r.arm(x[:, 5:])
+            y = torch.atan2(T[:, 1, 0], T[:, 0, 0])
+            return torch.atan2(-(torch.cos(y) * T[:, 0, 2] + torch.sin(y) * T[:, 1, 2]), -T[:, 2, 2])
+
+        def lagged(self, x, live):
+            """Accelerations of the pitch at the knots before and behind each link, 0 beyond the ends."""
+            N, K = live.shape
+            p = self.pitch(x.reshape(-1, 10)).view(N, K)
+            a = torch.zeros(N, K, device=DEV)
+            a[:, 1:-1] = (p[:, :-2] - 2 * p[:, 1:-1] + p[:, 2:]) / PL.H ** 2 * live[:, 2:]
+            on = live[:, 1:].flatten()                                       # link m: knots m, m + 1, m + 2; its acceleration belongs to m + 1
+            nxt = torch.cat((a[:, 2:], torch.zeros(N, 1, device=DEV)), 1)
+            last = torch.cat((live[:, 3:], torch.zeros(N, min(3, K - 1), dtype=torch.bool, device=DEV)), 1)[:, :K - 1]
+            own = a[:, 1:]
+            nxt, prv = torch.where(last, nxt, own), a[:, :-1].clone()
+            prv[:, 0] = own[:, 0]                                            # nothing to compare with at the ends
+            self.beside = prv.flatten()[on], nxt.flatten()[on]
 
         def optimise(self, x, goal, live, box, dt, cond, iters=45, still=None, **k):
             t = (torch.arange(live.shape[1] - 1, device=DEV) * PL.H)[None].expand(len(x), -1)
             self.floor = torch.where(still[:, None] & (t < START), 0., DESIGN_SPEED).flatten()[live[:, 1:].flatten()]
             self.floor = self.floor if self.forward else self.floor * 0 - 99.   # B: may go backwards
+            self.live, self.seen = live, []
             return super().optimise(x, goal, live, box, dt, cond, iters, **k)
+
+        def nearest(self, x, box):
+            if pitch == 'range':                                             # path.py asks for the active points every third round (all of the last ones) with all knots in use, in parts: the accelerations beside are renewed with them
+                self.seen.append(x)
+                if sum(map(len, self.seen)) == int(self.live.sum()):
+                    y = torch.zeros(self.live.numel(), 10, device=DEV)
+                    y[self.live.flatten()] = torch.cat(self.seen)
+                    self.lagged(y.view(*self.live.shape, 10), self.live)
+                    self.seen = []
+            return super().nearest(x, box)
     P = Forward(reach)
     if pitch == 'cone':
         P.tol = 9.
@@ -84,6 +122,7 @@ def make(ground, reach, pitch=False):
 
 
 CONE = 5 * D
+PITCH_LIM = (60 * D, 180 * D, 720 * D)                                       # as for a planned pitch (ee_motion/motion.py): provisional
 
 
 def off_axis(T, th):
@@ -97,7 +136,7 @@ def off_axis(T, th):
     return e, torch.atan2(e.norm(dim=-1), c)
 
 
-def on_curve(P, x, last, fine_at, box, phi, near, still, tol, forward=True, pitch_at=None, cone=False, step=.02, chunk=40_000):
+def on_curve(P, x, last, fine_at, box, phi, near, still, tol, forward=True, pitch_at=None, cone=False, within=None, step=.02, chunk=40_000):
     """Every condition on the C2 spline. x [N, K, 10]; fine_at(t [N, S]) -> place and yaw asked for [N, S, 4]; phi [N] edge, near(t) window. -> dict of [N]."""
     r, S_, z = P.r, P.S, PL.smooth(x, last)
     N, end = len(x), last[:, None] * PL.H
@@ -151,6 +190,25 @@ def on_curve(P, x, last, fine_at, box, phi, near, still, tol, forward=True, pitc
     out['acceleration'] = ((V[:, 1:] - V[:, :-1]).abs().amax(-1) / PL.H * live[:, 2:]).amax(1)
     out['kinds'] = torch.stack((out['position'] <= .01, out['yaw'] <= 3 * D, out['tilt'] <= 6 * D, out['slip'] <= .05, out['speed'] <= 1.02, out['acceleration'] <= 1.1, out['table'] > 0, out['itself'] > 0, out['balance'] > 0, out['limit'] >= -1e-3, out['need'] <= Q.LIMIT, out['least'] >= Q.LEAST,
                                 (out['wheel_speed'] <= WHEEL_SPEED) & (out['wheel_torque'] <= WHEEL_TORQUE), out['spare_speed'] >= 0, out['angle'] <= (tol if tol is not None else 91.)), 1)
+    if within is not None:                                                   # range of the pitch by time (lo, hi: functions of t), roll +-5 deg, speed .. jerk of the pitch
+        from pose import angles, from_g
+        A = []
+        for k in range(0, len(i), chunk):
+            b, s, q = P.split(X[k:k + chunk])
+            A.append(torch.stack(angles(from_g((r.stand(b, s.clamp(0, .252)) @ r.arm(q))[:, :3, :3])), 1)[:, 1:])
+        p, ro = (torch.zeros(N * S, device=DEV).index_copy_(0, i, v).view(N, S) for v in torch.cat(A).unbind(1))
+        lo, hi = within(t)
+        out['pitch_over'], out['roll_over'] = big(torch.maximum(p - hi, lo - p)), big(ro.abs()) - 5 * D
+        ok_ = lambda n: on[:, n:]
+        v1 = (p[:, 1:] - p[:, :-1]) / step
+        a1 = (p[:, 4:] - 2 * p[:, 2:-2] + p[:, :-4]) / (2 * step) ** 2
+        j1 = (a1[:, 5:] - a1[:, :-5]) / (5 * step)
+        w = near(t) & on
+        out['pitch_rate'], out['pitch_acceleration'], out['pitch_jerk'] = (big(v.abs(), ok_(n)) for v, n in ((v1, 1), (a1, 4), (j1, 9)))
+        out['pitch_turn_in_grasp'] = big(p, w) + big(-p, w)
+        out['pitch_kinds'] = torch.stack((out['pitch_rate'] <= 1.02 * PITCH_LIM[0], out['pitch_acceleration'] <= 1.1 * PITCH_LIM[1], out['pitch_jerk'] <= 1.1 * PITCH_LIM[2]), 1)
+        out['kinds'][:, 2] = (out['pitch_over'] <= 1 * D) & (out['roll_over'] <= 1 * D)
+        out['kinds'][:, 5] &= out['pitch_kinds'].all(1)
     out['ok_but_forward'] = out['kinds'][:, :13].all(1)
     out['ok'] = out['kinds'][:, :15 if tol is not None else 14 if forward else 13].all(1)
     return out
@@ -232,12 +290,21 @@ def begin(P, M, starts, box, old, phis, use, parallel, lib=2500, look=10):
     return X
 
 
-def driven(X, V, M, phis, use, parallel, near, still, cone=False):
+def driven(X, V, M, phis, use, parallel, near, still, cone=False, spec=None, near_g=None):
     """The second half of the beginnings: 8 stay as `rolled`, 16 come from drive.py."""
     gen = torch.Generator(device=DEV).manual_seed(3)
     n, t = X.shape[1] // 2, M.tab
     for m in range(len(X)):
-        x, _ = V.sample(M.goal[m], M.live[m], dict(centre=t['centre'][m], tyaw=t['tyaw'][m], half=t['size'][m] / 2), phis[m][use[m]] if parallel else None, near[m], bool(still[m]), runs=n, gen=gen, pitch=(M.goal[m, :, 4] + M.goal[m, :, 5]) / 2 if cone else None)
+        go = lambda runs, p: V.sample(M.goal[m], M.live[m], dict(centre=t['centre'][m], tyaw=t['tyaw'][m], half=t['size'][m] / 2), phis[m][use[m]] if parallel else None, near[m], bool(still[m]), runs=runs, gen=gen, pitch=p)[0]
+        if spec is not None and spec[0][1] > 7.5:                            # free pitch: a quarter begins level, the others with postures drawn evenly from the range, approach and leaving each for itself
+            x, first_g = [go(n // 4, None)], int(near_g[m].float().argmax())
+            for _ in range(6):
+                a_, l_ = (spec[0][0] + (spec[0][1] - spec[0][0]) * torch.rand(2, generator=gen, device=DEV)) * D
+                p_ = torch.where(near_g[m], 0., torch.where(torch.arange(len(near_g[m]), device=DEV) < first_g, a_, l_))
+                x.append(go(n // 8, p_))
+            x = torch.cat(x)
+        else:
+            x = go(n, (M.goal[m, :, 4] + M.goal[m, :, 5]) / 2 if cone else None)
         L = int(M.live[m].sum())
         for _ in range(3):                                                   # the drawn drives are jagged
             y = torch.cat((x[:, :1], x[:, :L], x[:, L - 1:L]), 1)
@@ -252,7 +319,7 @@ def half_turn_full(e):
     return torch.atan2(torch.sin(e), torch.cos(e))
 
 
-def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), part=32, old='x', log='', pitch=False):
+def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), part=32, old='x', log='', pitch=False, spec=None):
     """pitch: False: level hand; 'cone': planned pitch, axis of the hand within the same 5 deg of it; True: pitch and roll within +-5 deg each (labels.py tilt). d: motions as in cache/chosen.pt. -> dict with x and every figure of `on_curve` for the best attempt of every motion."""
     import whole as B
     from .dynamics import Ground
@@ -266,13 +333,18 @@ def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), par
         P.forward, i = forward, slice(a, a + part)
         e = {k: ({h: z[i] for h, z in v.items()} if isinstance(v, dict) else v[i]) for k, v in d.items() if k != 'rows'}
         M = B.Given('forward', e['pref'], e['ticks'], e['hold'], e['beam'], e['scene'], tol=(5 * D, 5 * D))      # with pitch: planned +-5 deg, roll +-5 deg; without: the cone of 5 deg of path.py
+        if pitch == 'range':                                                 # spec: (lo, hi) of approach and leaving, (lo, hi) of the grasp [deg]; roll +-5 deg
+            for q_, step_ in (('goal', .1), ('fine', .02)):
+                z = getattr(M, q_)
+                t_ = (torch.arange(z.shape[1], device=DEV) * step_)[None]
+                z[..., 4], z[..., 5], z[..., 6] = *bounds(spec, t_, e['beam'].to(DEV), e['hold'].to(DEV)), 5 * D
         N, K = M.live.shape
         phis, use = both_edges(M.scene)
         box, still, last = M.boxes(True), standing(e['pref'].to(DEV)), M.live.sum(1) - 1
         X = begin(P, M, starts, box, e[old].to(DEV) if old else None, phis, use, parallel)
         tb, th = e['beam'].to(DEV)[:, None] * .01, e['hold'].to(DEV)[:, None] * .01
         tn = (torch.arange(K, device=DEV) * PL.H)[None]
-        X = driven(X, V, M, phis, use, parallel, (tn >= tb - .3) & (tn <= th + .3), still, pitch == 'cone')
+        X = driven(X, V, M, phis, use, parallel, (tn >= tb - .3) & (tn <= th + .3), still, pitch == 'cone', spec if pitch == 'range' else None, near_g=(tn >= tb - .3) & (tn <= th + .3))
         print('BEGINNINGS', round(time.time() - t0), 's', flush=True)
         j = torch.arange(N, device=DEV).repeat_interleave(starts)
         head = X[torch.arange(N, device=DEV), :, M.kh, 2].flatten()
@@ -295,7 +367,7 @@ def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), par
         q = []
         for k in range(0, len(x), 160):
             m, pr = idx[k:k + 160], e['pref'].to(DEV)
-            q.append(on_curve(P, x[k:k + 160], last[m], lambda t: path_at(pr[m], e['ticks'].to(DEV)[m], t), tuple(z[m] for z in box), phi[k:k + 160], lambda t: (t >= tb[m] - .3) & (t <= th[m] + .3), still[m], TOL if parallel else None, forward, (lambda t: path_at(pr[m][..., [0, 1, 2, 4]], e['ticks'].to(DEV)[m], t)[..., 3]) if pitch else None, pitch == 'cone'))
+            q.append(on_curve(P, x[k:k + 160], last[m], lambda t: path_at(pr[m], e['ticks'].to(DEV)[m], t), tuple(z[m] for z in box), phi[k:k + 160], lambda t: (t >= tb[m] - .3) & (t <= th[m] + .3), still[m], TOL if parallel else None, forward, (lambda t: path_at(pr[m][..., [0, 1, 2, 4]], e['ticks'].to(DEV)[m], t)[..., 3]) if pitch and pitch != 'range' else None, pitch == 'cone', (lambda t: bounds(spec, t, e['beam'].to(DEV)[m], e['hold'].to(DEV)[m])) if pitch == 'range' else None))
         q = {k: torch.cat([z[k] for z in q]) for k in q[0]}
         v = (q['ok'].float() * 1e6 - c.clamp_max(1e5)).view(N, keep)          # one that keeps everything, else the cheapest
         b = v.argmax(1) + torch.arange(N, device=DEV) * keep
@@ -303,6 +375,12 @@ def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), par
         res.append(dict(x=pad(x[b]).cpu(), cost=c[b].cpu(), phi=phi[b].cpu(), start=start[b].cpu(), attempts_ok=q['ok'].view(N, keep).sum(1).cpu(), **{k: z[b].cpu() for k, z in q.items()}))
         print('FORWARD', log, a, 'found', int(res[-1]['ok'].sum()), 'of', N, {k: int(z) for k, z in zip(KINDS, res[-1]['kinds'].sum(0))}, 'best attempts: old, carried, rolled, driven', torch.bincount(torch.tensor([0] + [1] * 7 + [2] * 8 + [3] * 16)[res[-1]['start']], minlength=4).tolist(), 'cost', [round(float(z)) for z in res[-1]['cost'].quantile(torch.tensor([.25, .5, .75]))], round(time.time() - t0), 's', flush=True)
     return {k: torch.cat([r[k] for r in res]) for k in res[0]}
+
+
+def bounds(spec, t, beam, hold):
+    """Allowed pitch [rad] at the times t [N or 1, S]: around the grasp (0.3 s before the beam .. 0.3 s behind the hold) spec[1], else spec[0]."""
+    g = (t >= beam[:, None] * .01 - .3 - 1e-6) & (t <= hold[:, None] * .01 + .3 + 1e-6)
+    return tuple(torch.where(g, spec[1][k] * D, spec[0][k] * D) for k in (0, 1))
 
 
 def path_at(pref, ticks, t):

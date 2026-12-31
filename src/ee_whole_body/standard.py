@@ -18,6 +18,7 @@ SIDES, D = PL.SIDES, F.D
 
 def motions(name):
     """The 128 as in cache/chosen.pt, and what the gripper alone did."""
+    name = name.split('+')[0]                                                # G_g2_25+P1: the same motions, another way of searching (free_pitch.py)
     from ee_geometry_rl import geometry as G
     from ee_geometry_rl.evaluate import pitch_of
     import main5 as M5
