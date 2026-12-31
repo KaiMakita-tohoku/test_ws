@@ -1,0 +1,119 @@
+{
+ "note": "Why did the function stop getting better? (after the end of the search; judged on the monitoring trials, the final set is not used to choose anything): python -m ee_grasp_field.explore.cause RUN -> <RUN>/cause.json\nThe same form with a sixth and all of the trials, with twice as many knots, and a small network. The last two are gauges of what the data hold; they are not used for anything else.",
+ "table": {
+  "same form, a sixth of the trials": {
+   "trials": 330432,
+   "log_loss_border": 0.3804,
+   "auc_border": 0.9071,
+   "calibration": 0.0108,
+   "log_loss_learned": 0.3186,
+   "conditions_right": 0.812,
+   "conditions_error": 0.17,
+   "false_positive": 0.188,
+   "false_negative": 0.188
+  },
+  "same form, all": {
+   "trials": 1982592,
+   "log_loss_border": 0.3749,
+   "auc_border": 0.9101,
+   "calibration": 0.0111,
+   "log_loss_learned": 0.3199,
+   "conditions_right": 0.796,
+   "conditions_error": 0.167,
+   "false_positive": 0.219,
+   "false_negative": 0.195
+  },
+  "twice the knots (16791 numbers)": {
+   "trials": 1982592,
+   "log_loss_border": 0.371,
+   "auc_border": 0.9123,
+   "calibration": 0.011,
+   "log_loss_learned": 0.3136,
+   "conditions_right": 0.808,
+   "conditions_error": 0.163,
+   "false_positive": 0.208,
+   "false_negative": 0.181
+  },
+  "network, a sixth": {
+   "trials": 330432,
+   "log_loss_border": 0.7944,
+   "auc_border": 0.8918,
+   "calibration": 0.1341,
+   "log_loss_learned": 0.0031,
+   "conditions_right": 0.82,
+   "conditions_error": 0.138,
+   "false_positive": 0.229,
+   "false_negative": 0.148
+  },
+  "network, all": {
+   "trials": 1982592,
+   "log_loss_border": 0.2579,
+   "auc_border": 0.9616,
+   "calibration": 0.027,
+   "log_loss_learned": 0.147,
+   "conditions_right": 0.878,
+   "conditions_error": 0.087,
+   "false_positive": 0.135,
+   "false_negative": 0.114
+  }
+ },
+ "noise": {
+  "note": "log loss that even the true rates of the 245 conditions leave",
+  "of_the_true_rates": 0.2587
+ },
+ "largest_mean_left_over_in_points": {
+  "pitch": 0.65,
+  "al": 0.51,
+  "v": 0.51,
+  "vz": 0.29,
+  "clear": 0.38,
+  "side": 0.46,
+  "d": 0.29,
+  "h": 0.42,
+  "m": 0.34,
+  "mu_f": 0.33,
+  "mu_t": 0.37,
+  "edge": 0.87,
+  "depth": 0.44,
+  "close": 0.29,
+  "delay": 0.17,
+  "torque": 0.35
+ },
+ "more_loss_if_not_known": {
+  "h": 0.3505,
+  "al": 0.3472,
+  "vz": 0.3458,
+  "side": 0.3334,
+  "v": 0.2023,
+  "pitch": 0.195,
+  "clear": 0.1601,
+  "d": 0.1123,
+  "close": 0.0253,
+  "delay": 0.0221,
+  "mu_t": 0.0073,
+  "torque": 0.0047,
+  "m": 0.003,
+  "mu_f": 0.0011,
+  "depth": 0.0001,
+  "edge": 0.0
+ },
+ "function_of_the_pilot_on_the_final_set": {
+  "border": {
+   "log_loss": 0.4811,
+   "auc": 0.8489,
+   "calibration_error": 0.0192
+  },
+  "conditions_drawn_without_asking": {
+   "points": 490,
+   "good": 167,
+   "called_good": 112,
+   "right": 0.871,
+   "false_positive_rate": 0.012,
+   "false_negative_rate": 0.353,
+   "of_those_called_good_really_good": 0.964,
+   "of_those_called_good_at_least_80": 0.973,
+   "measured_where_called_good": 0.98,
+   "error_without_the_noise": 0.192
+  }
+ }
+}

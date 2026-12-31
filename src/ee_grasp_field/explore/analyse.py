@@ -56,12 +56,14 @@ def weights(a, n=2 ** 16):
     closed = lambda q: 1 - .5 * (fb - q).square().mean() / var                # Jansen: little noise also for small shares
     one = {a.names[k]: r3(closed(s[k])) for k in range(K)}
     tot = {a.names[k]: r3(.5 * (fa - s[k]).square().mean() / var) for k in range(K)}
-    pair = {}
+    pair, more = {}, {}
     for x, y in (('pitch', 'side'), ('al', 'side'), ('d', 'side'), ('v', 'side'), ('pitch', 'clear'), ('d', 'close'), ('v', 'close'), ('v', 'delay'), ('d', 'al'), ('pitch', 'h'), ('clear', 'h'), ('pitch', 'al'), ('d', 'v'), ('vz', 'clear'), ('pitch', 'v')):
         i, j = a.names.index(x), a.names.index(y)
-        pair[f'{x} x {y}'] = r3(closed(swap(i, j)) - one[x] - one[y])
+        q = swap(i, j)
+        pair[f'{x} x {y}'] = r3(closed(q) - one[x] - one[y])
+        more[f'{x} x {y}'] = r3(.25 * (fa - s[i] - s[j] + q).square().mean() / var)
     o = sorted(tot, key=lambda k: -tot[k])
-    return dict(standard_deviation_of_the_rate=r3(var.sqrt()), mean_rate=r3(fa.mean()), alone={k: one[k] for k in o}, with_all_interactions={k: tot[k] for k in o}, pairs=dict(sorted(pair.items(), key=lambda t: -t[1])))
+    return dict(standard_deviation_of_the_rate=r3(var.sqrt()), mean_rate=r3(fa.mean()), alone={k: one[k] for k in o}, with_all_interactions={k: tot[k] for k in o}, pairs=dict(sorted(pair.items(), key=lambda t: -t[1])), pairs_with_all_that_contain_them=dict(sorted(more.items(), key=lambda t: -t[1])))
 
 
 def tolerance(p, s, need=.9):
@@ -118,6 +120,28 @@ def speed(a):
     return out
 
 
+def freedom(a):
+    """Largest angle between travel and yaw (from 0 on without a gap, 2.5 deg steps, both sides) and range of pitch at angle 0 .. 20 with at least 90 %; the usual aim, 5 mm wrong at worst, height 1.5 cm."""
+    al, out = torch.arange(0, 76, 2.5), {}
+    pit = torch.arange(-20., 61., 5.)
+    P_, A_ = (x.flatten() for x in torch.meshgrid(pit, al, indexing='ij'))
+    for d in (.02, .025, .03, .04, .05, .06):
+        for v in (.5, 1., 1.5):
+            p = torch.stack([a.mean(n=48, d=d, v=v, pitch=P_, al=q * A_, clear=torch.full_like(P_, .015), side=q * AIM * torch.sin(A_ * D) + e) for e in (-.005, 0., .005) for q in (-1., 1.)]).amin(0).view(len(pit), len(al)) >= .9
+            run = p[:, 2:].float().cumprod(1).sum(1)                         # from 5 deg on
+            out[f'{round(1000 * d)} mm, {v} m/s'] = {str(int(t)): float(2.5 * (1 + n)) if n else 0. for t, n in zip(pit, run.tolist())}
+    return out
+
+
+def heights(a):
+    """Vertical speed and height of the lowest point of the gripper: mean over angles 0, 20, 40 deg, pitch 20, 1 m/s; objects 6 .. 12 cm."""
+    al, out = torch.tensor([0., 20., 40.]), {}
+    q = lambda d, vz, cl: r3(a.mean(d=d, v=1., vz=vz, pitch=20., al=al, clear=cl, side=AIM * torch.sin(al * D)).mean())
+    for d in (.02, .03, .04, .05):
+        out[f'{round(1000 * d)} mm'] = dict(vertical_speed={str(z): q(d, z, .015) for z in (-.3, -.2, -.1, -.05, 0., .05, .1, .2, .3)}, height_mm={str(round(1000 * c)): q(d, 0., c) for c in (.003, .01, .02, .03, .04, .05, .06)})
+    return out
+
+
 def overlap(a):
     """Static whole-body poses (pitch -15 .. 30, all yaws, 3 boards, 7 depths) against grasps: usual aim, 5 mm wrong at worst, some direction of travel."""
     from ..common import tables
@@ -146,6 +170,9 @@ def overlap(a):
     return dict(note='share of the 11 directions of travel (-75 .. 75 deg) that grasp at 1 m/s, beside the share of places and yaws with a static pose', by_pitch=by, sets=out)
 
 
+K_ = 'pairs_with_all_that_contain_them'
+
+
 def pictures(run, a, w, aim, sp, ov):
     import matplotlib
     matplotlib.use('Agg')
@@ -160,7 +187,7 @@ def pictures(run, a, w, aim, sp, ov):
     ax.barh([lab[x] for x in k], [100 * max(w['alone'][x], 0) for x in k], color='#2a78d6', label='alone', height=.62)
     ax.set_xlabel('share of the variance of the success rate [%]'), ax.legend(frameon=False), clean(ax), ax.grid(axis='x', alpha=.25)
     fig.tight_layout(), fig.savefig(run / 'figures/weights.png', dpi=120), plt.close(fig)
-    fig, ax = plt.subplots(2, 3, figsize=(14.5, 8))
+    fig, ax = plt.subplots(2, 3, figsize=(15, 8.6), layout='constrained')
     N, base = 41, torch.quasirandom.SobolEngine(len(a.names), scramble=True, seed=21).draw(400)
     for z, (x, y) in zip(ax.flat, (('side', 'pitch'), ('side', 'al'), ('close', 'd'), ('close', 'v'), ('al', 'd'), ('h', 'pitch'))):
         i, j = a.names.index(x), a.names.index(y)
@@ -174,7 +201,7 @@ def pictures(run, a, w, aim, sp, ov):
         rx, ry = ([t * sc.get(n, 1) for t in RANGE[n]] for n in (x, y))
         im = z.imshow(100 * M, origin='lower', extent=(*rx, *ry), aspect='auto', cmap=cm, vmin=0, vmax=100)
         un = dict(d='mm', side='mm', h='mm', pitch='deg', al='deg', v='m/s', close='m/s')
-        z.set_xlabel(f'{lab[x]} [{un[x]}]'), z.set_ylabel(f'{lab[y]} [{un[y]}]'), z.set_title(f'interaction {100 * w["pairs"].get(f"{y} x {x}", w["pairs"].get(f"{x} x {y}", 0)):.1f} % of the variance', fontsize=10)
+        z.set_xlabel(f'{lab[x]} [{un[x]}]'), z.set_ylabel(f'{lab[y]} [{un[y]}]'), z.set_title(f'both together: {100 * w[K_].get(f"{y} x {x}", w[K_].get(f"{x} x {y}", 0)):.1f} % of the variance', fontsize=10)
     fig.colorbar(im, ax=ax, shrink=.6, label='mean success over all other variables [%]')
     fig.savefig(run / 'figures/pairs.png', dpi=110, bbox_inches='tight'), plt.close(fig)
     F, P, s, wd, mid = aim
@@ -204,18 +231,65 @@ def pictures(run, a, w, aim, sp, ov):
     fig.tight_layout(), fig.savefig(run / 'figures/overlap.png', dpi=115), plt.close(fig)
 
 
+def region(run, a):
+    """Pitch against the direction of travel, worst of three aims, with the pitches where the whole body has poses."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap, BoundaryNorm
+    pit, al = torch.linspace(-20, 60, 41), torch.linspace(-80, 80, 65)
+    P_, A_ = (x.flatten() for x in torch.meshgrid(pit, al, indexing='ij'))
+    lv = [0, .5, .8, .9, .95, 1.]
+    cm = ListedColormap(['#f3f4f6', '#cfe0f5', '#8fb9e8', '#2a78d6', '#123a6b'])
+    fig, ax = plt.subplots(3, 4, figsize=(15, 9), sharex=True, sharey=True, layout='constrained')
+    for i, v in enumerate((.5, 1., 1.5)):
+        for j, d in enumerate((.02, .03, .04, .06)):
+            p = torch.stack([a.mean(n=48, d=d, v=v, pitch=P_, al=A_, clear=torch.full_like(P_, .015), side=AIM * torch.sin(A_ * D) + e) for e in (-.005, 0., .005)]).amin(0).view(len(pit), len(al))
+            z = ax[i, j]
+            im = z.pcolormesh(al, pit, p, cmap=cm, norm=BoundaryNorm(lv, cm.N), shading='nearest')
+            z.axhline(5, color='#1baf7a', lw=1.6, ls='--'), z.axhline(25, color='#1baf7a', lw=1.6, ls='--')
+            z.set_title(f'{round(1000 * d)} mm, {v} m/s', fontsize=10)
+    [z.set_xlabel('direction of travel - yaw [deg]') for z in ax[-1]], [z.set_ylabel('pitch [deg], + = fingers down') for z in ax[:, 0]]
+    fig.colorbar(im, ax=ax, shrink=.6, label='predicted success, aim 5 mm wrong at worst')
+    fig.suptitle('Prediction of the function (checked at 980 conditions). Between the green lines: most static whole-body poses (pitch 5 .. 25)')
+    fig.savefig(run / 'figures/region.png', dpi=105), plt.close(fig)
+
+
+def judged(run):
+    """The course on the monitoring trials and the final judgement."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    H, c, z = load(run / 'monitor.json'), load(run / 'cause.json')['table'], torch.load(run / 'final_measured.pt', weights_only=False)
+    fig, ax = plt.subplots(1, 2, figsize=(13, 5), layout='constrained')
+    ax[0].plot([h['trials'] / 1e6 for h in H], [h['border']['log_loss'] for h in H], 'o-', color='#2a78d6', lw=2, label='the function (6,903 numbers), as the search went on')
+    for k, q, m in (('twice the knots', '#eb6834', 's'), ('network, all', '#1baf7a', 'D')):
+        k_ = next(x for x in c if x.startswith(k))
+        ax[0].plot([H[-1]['trials'] / 1e6], [c[k_]['log_loss_border']], m, color=q, ms=9, label=dict(network='gauge only: a network, same trials').get(k[:7], 'gauge only: 16,791 numbers, same trials'))
+    ax[0].set_ylim(0.2, .42), ax[0].set_xlabel('trials [million]'), ax[0].set_ylabel('log loss near the border (monitoring trials)'), ax[0].legend(frameon=False, loc='lower left'), ax[0].set_title('More trials did not help: the form is the limit', fontsize=10)
+    for w, q, lab in ((~z['free'], '#a9c9ee', 'called 90 % by the function'), (z['free'], '#eb6834', 'drawn without asking the function')):
+        ax[1].plot(100 * z['said'][w], 100 * z['measured'][w], 'o', ms=4, alpha=.6, color=q, label=lab)
+    ax[1].plot([0, 100], [0, 100], color='#6b7280', lw=1), ax[1].axhline(90, color='#6b7280', lw=1, ls=':'), ax[1].axvline(90, color='#6b7280', lw=1, ls=':')
+    ax[1].set_xlabel('said [%]'), ax[1].set_ylabel('measured, 64 trials each [%]'), ax[1].legend(frameon=False, loc='upper center', bbox_to_anchor=(.5, -.12), ncols=2), ax[1].set_title('Final judgement: 980 new conditions', fontsize=10)
+    [(q.grid(alpha=.25), q.spines[['top', 'right']].set_visible(False)) for q in ax]
+    fig.savefig(run / 'figures/check.png', dpi=110), plt.close(fig)
+
+
 def main(run, dev='cuda:0'):
     run = folder(run)
     a = Ask(Model.read(run / 'function.pt', dev))
     w = weights(a)
     (aim, raw), sp, ov = aims(a), speed(a), overlap(a)
-    out = dict(note=__doc__, weights=w, aim=aim, speed=sp, overlap=ov)
+    out = dict(note=__doc__, weights=w, aim=aim, speed=sp, freedom=freedom(a), height=heights(a), overlap=ov)
     f = run / 'final_aim.pt'
     if f.exists():
         out['aim_measured'] = measured_aim(run, a)
     json.dump(out, open(run / 'analysis.json', 'w'), indent=1)
     (run / 'figures').mkdir(exist_ok=True)
     pictures(run, a, w, raw, sp, ov)
+    region(run, a)
+    if (run / 'cause.json').exists():
+        judged(run)
     for k, v in out.items():
         if k != 'note':
             print('##', k), [print('  ', x, json.dumps(y)) for x, y in v.items() if x != 'table']
@@ -231,13 +305,14 @@ def measured_aim(run, a):
     got, said = (y >= .99).float().sum(1) * st, (p >= .9).float().sum(1) * st
     X, i = z['X'], a.i
     al = X[:, i['al']]
+    eq, eqs = y.sum(1) * st, p.sum(1) * st                                   # sum of the rates x step: no bias from the few trials
     mid = lambda q: (q * s[None]).sum(1) / q.sum(1).clamp_min(1e-6)
     ok = y.sum(1) >= 4
     al_, m_ = al[ok] * D, mid(y)[ok]
     c = float((m_ * torch.sin(al_)).sum() / torch.sin(al_).square().sum())
     out = dict(conditions=len(y), rate_measured=r3(y.mean()), rate_said=r3(p.mean()), log_loss=r3(-(y * p.clamp(.001, .999).log() + (1 - y) * (1 - p.clamp(.001, .999)).log()).mean()), width_measured_mm=[round(1000 * float(v), 1) for v in got.quantile(torch.tensor([.1, .25, .5, .75, .9]))], width_said_mm=[round(1000 * float(v), 1) for v in said.quantile(torch.tensor([.1, .25, .5, .75, .9]))], correlation_of_the_widths=r3(torch.corrcoef(torch.stack((got, said)))[0, 1]), coefficient_of_the_middle_mm=round(1000 * c, 1), distance_of_the_middle_from_it_mm=[round(1000 * float(v), 1) for v in (m_ - c * torch.sin(al_)).abs().quantile(torch.tensor([.5, .9]))], by={})
-    for lab, w in dict(below_30_mm=X[:, i['d']] < .03, mm_30_45=(X[:, i['d']] >= .03) & (X[:, i['d']] < .045), over_45_mm=X[:, i['d']] >= .045, al_below_25=al.abs() < 25, al_25_50=(al.abs() >= 25) & (al.abs() < 50), al_over_50=al.abs() >= 50, slow_below_1=X[:, i['v']] < 1, fast_over_1=X[:, i['v']] >= 1).items():
-        out['by'][lab] = dict(conditions=int(w.sum()), width_measured_mm=round(1000 * float(got[w].median()), 1), width_said_mm=round(1000 * float(said[w].median()), 1))
+    for lab, w in dict(below_30_mm=X[:, i['d']] < .03, mm_30_45=(X[:, i['d']] >= .03) & (X[:, i['d']] < .045), over_45_mm=X[:, i['d']] >= .045, al_below_25=al.abs() < 25, al_25_50=(al.abs() >= 25) & (al.abs() < 50), al_over_50=al.abs() >= 50, slow_below_1=X[:, i['v']] < 1, fast_over_1=X[:, i['v']] >= 1, pitch_below_10=X[:, i['pitch']] < 10, pitch_10_40=(X[:, i['pitch']] >= 10) & (X[:, i['pitch']] < 40), pitch_over_40=X[:, i['pitch']] >= 40).items():
+        out['by'][lab] = dict(conditions=int(w.sum()), width_measured_mm=round(1000 * float(got[w].median()), 1), width_said_mm=round(1000 * float(said[w].median()), 1), sum_of_rates_measured_mm=round(1000 * float(eq[w].mean()), 1), sum_of_rates_said_mm=round(1000 * float(eqs[w].mean()), 1))
     return out
 
 

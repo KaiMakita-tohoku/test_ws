@@ -137,7 +137,7 @@ def features(X, sp):
     zg = lowest(th) + f['clear'] + dip(f['vz'])                              # height of the TCP at the pass
     zb = zg - G.IR_X * torch.sin(th)
     out = dict(tip=torch.where(ahead, tip, -.06), at_beam=torch.where(ahead, beam, -.06), after=room - (y(G.IR_X) - f['v'] * s * t).abs(), deep=G.IR_X - f['v'] * c * t / cp, beam_up=f['h'] - zb, low=zb / f['h'], grab=(zg + f['vz'] * t) / f['h'], forward=c, across=s.abs(),
-               pitch=f['pitch'], v=f['v'], vz=f['vz'], d=f['d'], h=f['h'], m=torch.log(f['m']), mu_f=f['mu_f'], mu_t=f['mu_t'], side_=f['side'] * torch.sign(s), clear=f['clear'], close=torch.log(f['close']), delay=f['delay'], torque=torch.log(f['torque']), depth=f['depth'], slim=f['h'] / f['d'])
+               pitch=f['pitch'], v=f['v'], vz=f['vz'], d=f['d'], h=f['h'], m=torch.log(f['m']), mu_f=f['mu_f'], mu_t=f['mu_t'], side_=f['side'] * torch.where(s < 0, -1., 1.), clear=f['clear'], close=torch.log(f['close']), delay=f['delay'], torque=torch.log(f['torque']), depth=f['depth'], slim=f['h'] / f['d'])
     lim = dict(tip=(-.06, .04), at_beam=(-.06, .04), after=(-.2, .04), deep=(-.25, .06), beam_up=(-.08, .08), low=(0., 2.), grab=(0., 2.), slim=(.6, 8.))
     return torch.stack([out[n].clamp(*lim[n]) if n in lim else out[n] for n in FEATURES], 1)
 

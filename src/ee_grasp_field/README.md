@@ -28,9 +28,18 @@ $P -m ee_grasp_field.explore.region plan 名前           # 「90%以上」の�
 $P -m ee_grasp_field.explore.film 名前                  # 代表的な成功・失敗の動画
 ```
 
+本番 `main1`（213万試行で終了、結果は `results/explore_main/`、図は `results/figures/main_*.png`）は、パイロットの試行を再利用する重点探索：
+
+```bash
+$P -m ee_grasp_field.explore.run main1 --config ee_grasp_field/explore/main.json   # 監視で頭打ちなら自動で終了し、最終判定用の試行を作る
+$P -m ee_grasp_field.explore.judge main1      # 最終判定（1回だけ。2回目は拒否する）
+$P -m ee_grasp_field.explore.cause main1      # 頭打ちの原因の診断
+$P -m ee_grasp_field.explore.analyse main1    # 狙い、重要度、速度、自由度、全身との重なり、図
+```
+
 - 結果は `cache/explore/名前/`：`config.json`、`shards/`（計画）、`data/区分/バッチ.pt`（条件・乱数・結果）、`function.pt`、`report.json`、`figures/`、`log.txt`。止めるには `touch cache/explore/名前/STOP`。
 - 設定：`explore/default.json`（本番、300万試行）、`explore/pilot.json`（42万試行、約35分）。範囲・並列数・割合・予算はここで変える。始めた後の設定は変えられない（別の名前にする）。
 - 停止する異常：自己診断の不合格（起動時に時々起きる。同じコマンドで再開）、有限でない値、摩擦の設定失敗、1000 Hzとの一致95%未満。
-- 関数の使い方：`explore.model.read_json('.../results/explore_pilot/function.json')(X)`。X の列は `config.json` の変数の順。
+- 関数の使い方：`explore.model.read_json('.../results/explore_main/function.json')(X)`。X の列は `config.json` の変数の順。
 
 `cache/`（試行の記録、表）と `results/videos/` はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_grasp_field`）。

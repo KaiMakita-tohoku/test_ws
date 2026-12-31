@@ -1,0 +1,589 @@
+{
+ "note": "How good is the function? `monitor` during the main run (check and region trials of the pilot, never learned from) and the final judgement (judge RUN -> <RUN>/final.json) on trials that nothing has seen.",
+ "learned_from": 1982592,
+ "numbers": 6903,
+ "even_over_all_ranges": {
+  "trials": 31360,
+  "success": 0.0323,
+  "log_loss": 0.0489,
+  "log_loss_of_the_mean": 0.1425,
+  "brier": 0.0139,
+  "auc": 0.983,
+  "calibration_error": 0.0019,
+  "said_and_found": [
+   [
+    0.001,
+    0.001,
+    28416
+   ],
+   [
+    0.048,
+    0.077,
+    1128
+   ],
+   [
+    0.18,
+    0.191,
+    639
+   ],
+   [
+    0.394,
+    0.396,
+    366
+   ],
+   [
+    0.599,
+    0.581,
+    267
+   ],
+   [
+    0.751,
+    0.736,
+    144
+   ],
+   [
+    0.853,
+    0.838,
+    136
+   ],
+   [
+    0.924,
+    0.883,
+    103
+   ],
+   [
+    0.975,
+    0.932,
+    161
+   ]
+  ],
+  "where_it_says_90": {
+   "trials": 264,
+   "grasped": 0.9129
+  },
+  "share_of_the_grasps_found_there": 0.2381
+ },
+ "near_the_border": {
+  "trials": 31360,
+  "success": 0.472,
+  "log_loss": 0.4608,
+  "log_loss_of_the_mean": 0.6916,
+  "brier": 0.1506,
+  "auc": 0.8627,
+  "calibration_error": 0.0084,
+  "said_and_found": [
+   [
+    0.007,
+    0.015,
+    2590
+   ],
+   [
+    0.056,
+    0.069,
+    3213
+   ],
+   [
+    0.197,
+    0.194,
+    5404
+   ],
+   [
+    0.402,
+    0.387,
+    4925
+   ],
+   [
+    0.603,
+    0.602,
+    5151
+   ],
+   [
+    0.75,
+    0.747,
+    2966
+   ],
+   [
+    0.851,
+    0.838,
+    3663
+   ],
+   [
+    0.926,
+    0.913,
+    2044
+   ],
+   [
+    0.969,
+    0.952,
+    1404
+   ]
+  ],
+  "where_it_says_90": {
+   "trials": 3448,
+   "grasped": 0.9287
+  },
+  "share_of_the_grasps_found_there": 0.2163
+ },
+ "conditions": {
+  "drawn without asking the function": {
+   "90 %": {
+    "points": 490,
+    "good": 167,
+    "called_good": 119,
+    "right": 0.886,
+    "false_positive_rate": 0.012,
+    "false_negative_rate": 0.311,
+    "of_those_called_good_really_good": 0.966,
+    "of_those_called_good_at_least_80": 0.966,
+    "measured_where_called_good": 0.984,
+    "error_without_the_noise": 0.188
+   },
+   "asked for 95 %": {
+    "points": 490,
+    "good": 167,
+    "called_good": 75,
+    "right": 0.812,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.551,
+    "of_those_called_good_really_good": 1.0,
+    "of_those_called_good_at_least_80": 1.0,
+    "measured_where_called_good": 0.998,
+    "error_without_the_noise": 0.188
+   },
+   "near the border": {
+    "points": 205,
+    "good": 116,
+    "called_good": 69,
+    "right": 0.732,
+    "false_positive_rate": 0.045,
+    "false_negative_rate": 0.44,
+    "of_those_called_good_really_good": 0.942,
+    "of_those_called_good_at_least_80": 0.942,
+    "measured_where_called_good": 0.974,
+    "error_without_the_noise": 0.259
+   }
+  },
+  "called 90 % by the function": {
+   "90 %": {
+    "points": 490,
+    "good": 459,
+    "called_good": 466,
+    "right": 0.908,
+    "false_positive_rate": 0.839,
+    "false_negative_rate": 0.041,
+    "of_those_called_good_really_good": 0.944,
+    "of_those_called_good_at_least_80": 0.97,
+    "measured_where_called_good": 0.984,
+    "error_without_the_noise": 0.064
+   },
+   "asked for 95 %": {
+    "points": 490,
+    "good": 459,
+    "called_good": 317,
+    "right": 0.661,
+    "false_positive_rate": 0.387,
+    "false_negative_rate": 0.336,
+    "of_those_called_good_really_good": 0.962,
+    "of_those_called_good_at_least_80": 0.978,
+    "measured_where_called_good": 0.988,
+    "error_without_the_noise": 0.064
+   },
+   "near the border": {
+    "points": 283,
+    "good": 260,
+    "called_good": 259,
+    "right": 0.869,
+    "false_positive_rate": 0.783,
+    "false_negative_rate": 0.073,
+    "of_those_called_good_really_good": 0.931,
+    "of_those_called_good_at_least_80": 0.965,
+    "measured_where_called_good": 0.981,
+    "error_without_the_noise": 0.073
+   }
+  },
+  "small_below_30_mm": {
+   "90 %": {
+    "points": 250,
+    "good": 161,
+    "called_good": 145,
+    "right": 0.896,
+    "false_positive_rate": 0.056,
+    "false_negative_rate": 0.13,
+    "of_those_called_good_really_good": 0.966,
+    "of_those_called_good_at_least_80": 0.986,
+    "measured_where_called_good": 0.99,
+    "error_without_the_noise": 0.134
+   },
+   "asked for 95 %": {
+    "points": 250,
+    "good": 161,
+    "called_good": 94,
+    "right": 0.724,
+    "false_positive_rate": 0.011,
+    "false_negative_rate": 0.422,
+    "of_those_called_good_really_good": 0.989,
+    "of_those_called_good_at_least_80": 0.989,
+    "measured_where_called_good": 0.996,
+    "error_without_the_noise": 0.134
+   },
+   "near the border": {
+    "points": 115,
+    "good": 100,
+    "called_good": 84,
+    "right": 0.791,
+    "false_positive_rate": 0.267,
+    "false_negative_rate": 0.2,
+    "of_those_called_good_really_good": 0.952,
+    "of_those_called_good_at_least_80": 0.988,
+    "measured_where_called_good": 0.986,
+    "error_without_the_noise": 0.148
+   }
+  },
+  "mm_30_50": {
+   "90 %": {
+    "points": 443,
+    "good": 287,
+    "called_good": 273,
+    "right": 0.896,
+    "false_positive_rate": 0.103,
+    "false_negative_rate": 0.105,
+    "of_those_called_good_really_good": 0.941,
+    "of_those_called_good_at_least_80": 0.974,
+    "measured_where_called_good": 0.985,
+    "error_without_the_noise": 0.133
+   },
+   "asked for 95 %": {
+    "points": 443,
+    "good": 287,
+    "called_good": 191,
+    "right": 0.752,
+    "false_positive_rate": 0.045,
+    "false_negative_rate": 0.359,
+    "of_those_called_good_really_good": 0.963,
+    "of_those_called_good_at_least_80": 0.99,
+    "measured_where_called_good": 0.99,
+    "error_without_the_noise": 0.133
+   },
+   "near the border": {
+    "points": 210,
+    "good": 159,
+    "called_good": 140,
+    "right": 0.805,
+    "false_positive_rate": 0.216,
+    "false_negative_rate": 0.189,
+    "of_those_called_good_really_good": 0.921,
+    "of_those_called_good_at_least_80": 0.964,
+    "measured_where_called_good": 0.981,
+    "error_without_the_noise": 0.176
+   }
+  },
+  "wide_over_50_mm": {
+   "90 %": {
+    "points": 287,
+    "good": 178,
+    "called_good": 167,
+    "right": 0.899,
+    "false_positive_rate": 0.083,
+    "false_negative_rate": 0.112,
+    "of_those_called_good_really_good": 0.946,
+    "of_those_called_good_at_least_80": 0.946,
+    "measured_where_called_good": 0.977,
+    "error_without_the_noise": 0.156
+   },
+   "asked for 95 %": {
+    "points": 287,
+    "good": 178,
+    "called_good": 107,
+    "right": 0.725,
+    "false_positive_rate": 0.037,
+    "false_negative_rate": 0.421,
+    "of_those_called_good_really_good": 0.963,
+    "of_those_called_good_at_least_80": 0.963,
+    "measured_where_called_good": 0.985,
+    "error_without_the_noise": 0.156
+   },
+   "near the border": {
+    "points": 163,
+    "good": 117,
+    "called_good": 104,
+    "right": 0.834,
+    "false_positive_rate": 0.152,
+    "false_negative_rate": 0.171,
+    "of_those_called_good_really_good": 0.933,
+    "of_those_called_good_at_least_80": 0.933,
+    "measured_where_called_good": 0.971,
+    "error_without_the_noise": 0.195
+   }
+  },
+  "slow_below_1": {
+   "90 %": {
+    "points": 568,
+    "good": 376,
+    "called_good": 362,
+    "right": 0.919,
+    "false_positive_rate": 0.083,
+    "false_negative_rate": 0.08,
+    "of_those_called_good_really_good": 0.956,
+    "of_those_called_good_at_least_80": 0.983,
+    "measured_where_called_good": 0.99,
+    "error_without_the_noise": 0.139
+   },
+   "asked for 95 %": {
+    "points": 568,
+    "good": 376,
+    "called_good": 272,
+    "right": 0.799,
+    "false_positive_rate": 0.026,
+    "false_negative_rate": 0.29,
+    "of_those_called_good_really_good": 0.982,
+    "of_those_called_good_at_least_80": 0.993,
+    "measured_where_called_good": 0.995,
+    "error_without_the_noise": 0.139
+   },
+   "near the border": {
+    "points": 266,
+    "good": 196,
+    "called_good": 178,
+    "right": 0.842,
+    "false_positive_rate": 0.171,
+    "false_negative_rate": 0.153,
+    "of_those_called_good_really_good": 0.933,
+    "of_those_called_good_at_least_80": 0.972,
+    "measured_where_called_good": 0.986,
+    "error_without_the_noise": 0.184
+   }
+  },
+  "fast_over_1": {
+   "90 %": {
+    "points": 412,
+    "good": 250,
+    "called_good": 223,
+    "right": 0.867,
+    "false_positive_rate": 0.086,
+    "false_negative_rate": 0.164,
+    "of_those_called_good_really_good": 0.937,
+    "of_those_called_good_at_least_80": 0.946,
+    "measured_where_called_good": 0.974,
+    "error_without_the_noise": 0.142
+   },
+   "asked for 95 %": {
+    "points": 412,
+    "good": 250,
+    "called_good": 120,
+    "right": 0.65,
+    "false_positive_rate": 0.043,
+    "false_negative_rate": 0.548,
+    "of_those_called_good_really_good": 0.942,
+    "of_those_called_good_at_least_80": 0.958,
+    "measured_where_called_good": 0.979,
+    "error_without_the_noise": 0.142
+   },
+   "near the border": {
+    "points": 222,
+    "good": 180,
+    "called_good": 150,
+    "right": 0.775,
+    "false_positive_rate": 0.238,
+    "false_negative_rate": 0.222,
+    "of_those_called_good_really_good": 0.933,
+    "of_those_called_good_at_least_80": 0.947,
+    "measured_where_called_good": 0.972,
+    "error_without_the_noise": 0.167
+   }
+  },
+  "pitch_below_0": {
+   "90 %": {
+    "points": 149,
+    "good": 31,
+    "called_good": 23,
+    "right": 0.919,
+    "false_positive_rate": 0.017,
+    "false_negative_rate": 0.323,
+    "of_those_called_good_really_good": 0.913,
+    "of_those_called_good_at_least_80": 0.957,
+    "measured_where_called_good": 0.98,
+    "error_without_the_noise": 0.168
+   },
+   "asked for 95 %": {
+    "points": 149,
+    "good": 31,
+    "called_good": 11,
+    "right": 0.866,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.645,
+    "of_those_called_good_really_good": 1.0,
+    "of_those_called_good_at_least_80": 1.0,
+    "measured_where_called_good": 1.0,
+    "error_without_the_noise": 0.168
+   },
+   "near the border": {
+    "points": 53,
+    "good": 24,
+    "called_good": 16,
+    "right": 0.774,
+    "false_positive_rate": 0.069,
+    "false_negative_rate": 0.417,
+    "of_those_called_good_really_good": 0.875,
+    "of_those_called_good_at_least_80": 0.938,
+    "measured_where_called_good": 0.972,
+    "error_without_the_noise": 0.268
+   }
+  },
+  "pitch_0_30": {
+   "90 %": {
+    "points": 391,
+    "good": 278,
+    "called_good": 261,
+    "right": 0.9,
+    "false_positive_rate": 0.097,
+    "false_negative_rate": 0.101,
+    "of_those_called_good_really_good": 0.958,
+    "of_those_called_good_at_least_80": 0.985,
+    "measured_where_called_good": 0.988,
+    "error_without_the_noise": 0.151
+   },
+   "asked for 95 %": {
+    "points": 391,
+    "good": 278,
+    "called_good": 165,
+    "right": 0.701,
+    "false_positive_rate": 0.018,
+    "false_negative_rate": 0.414,
+    "of_those_called_good_really_good": 0.988,
+    "of_those_called_good_at_least_80": 1.0,
+    "measured_where_called_good": 0.996,
+    "error_without_the_noise": 0.151
+   },
+   "near the border": {
+    "points": 220,
+    "good": 170,
+    "called_good": 153,
+    "right": 0.832,
+    "false_positive_rate": 0.2,
+    "false_negative_rate": 0.159,
+    "of_those_called_good_really_good": 0.935,
+    "of_those_called_good_at_least_80": 0.974,
+    "measured_where_called_good": 0.982,
+    "error_without_the_noise": 0.184
+   }
+  },
+  "pitch_over_30": {
+   "90 %": {
+    "points": 440,
+    "good": 317,
+    "called_good": 301,
+    "right": 0.886,
+    "false_positive_rate": 0.138,
+    "false_negative_rate": 0.104,
+    "of_those_called_good_really_good": 0.944,
+    "of_those_called_good_at_least_80": 0.957,
+    "measured_where_called_good": 0.981,
+    "error_without_the_noise": 0.118
+   },
+   "asked for 95 %": {
+    "points": 440,
+    "good": 317,
+    "called_good": 216,
+    "right": 0.725,
+    "false_positive_rate": 0.081,
+    "false_negative_rate": 0.35,
+    "of_those_called_good_really_good": 0.954,
+    "of_those_called_good_at_least_80": 0.968,
+    "measured_where_called_good": 0.985,
+    "error_without_the_noise": 0.118
+   },
+   "near the border": {
+    "points": 215,
+    "good": 182,
+    "called_good": 159,
+    "right": 0.8,
+    "false_positive_rate": 0.303,
+    "false_negative_rate": 0.181,
+    "of_those_called_good_really_good": 0.937,
+    "of_those_called_good_at_least_80": 0.95,
+    "measured_where_called_good": 0.977,
+    "error_without_the_noise": 0.135
+   }
+  },
+  "al_below_30": {
+   "90 %": {
+    "points": 549,
+    "good": 448,
+    "called_good": 426,
+    "right": 0.891,
+    "false_positive_rate": 0.188,
+    "false_negative_rate": 0.092,
+    "of_those_called_good_really_good": 0.955,
+    "of_those_called_good_at_least_80": 0.974,
+    "measured_where_called_good": 0.987,
+    "error_without_the_noise": 0.123
+   },
+   "asked for 95 %": {
+    "points": 549,
+    "good": 448,
+    "called_good": 298,
+    "right": 0.705,
+    "false_positive_rate": 0.059,
+    "false_negative_rate": 0.348,
+    "of_those_called_good_really_good": 0.98,
+    "of_those_called_good_at_least_80": 0.987,
+    "measured_where_called_good": 0.992,
+    "error_without_the_noise": 0.123
+   },
+   "near the border": {
+    "points": 302,
+    "good": 249,
+    "called_good": 223,
+    "right": 0.815,
+    "false_positive_rate": 0.283,
+    "false_negative_rate": 0.165,
+    "of_those_called_good_really_good": 0.933,
+    "of_those_called_good_at_least_80": 0.964,
+    "measured_where_called_good": 0.982,
+    "error_without_the_noise": 0.157
+   }
+  },
+  "al_over_30": {
+   "90 %": {
+    "points": 431,
+    "good": 178,
+    "called_good": 159,
+    "right": 0.905,
+    "false_positive_rate": 0.043,
+    "false_negative_rate": 0.169,
+    "of_those_called_good_really_good": 0.931,
+    "of_those_called_good_at_least_80": 0.956,
+    "measured_where_called_good": 0.976,
+    "error_without_the_noise": 0.16
+   },
+   "asked for 95 %": {
+    "points": 431,
+    "good": 178,
+    "called_good": 94,
+    "right": 0.777,
+    "false_positive_rate": 0.024,
+    "false_negative_rate": 0.506,
+    "of_those_called_good_really_good": 0.936,
+    "of_those_called_good_at_least_80": 0.968,
+    "measured_where_called_good": 0.982,
+    "error_without_the_noise": 0.16
+   },
+   "near the border": {
+    "points": 186,
+    "good": 127,
+    "called_good": 105,
+    "right": 0.806,
+    "false_positive_rate": 0.119,
+    "false_negative_rate": 0.228,
+    "of_those_called_good_really_good": 0.933,
+    "of_those_called_good_at_least_80": 0.952,
+    "measured_where_called_good": 0.973,
+    "error_without_the_noise": 0.205
+   }
+  }
+ },
+ "time": {
+  "one_on_the_cpu_ms": 1.61,
+  "batch_4096_on_the_gpu_ms": 4.63
+ }
+}
