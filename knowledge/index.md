@@ -32,6 +32,7 @@
 | EE軌道生成の簡素化（幾何条件と強化学習だけ、src/ee_geometry_rl） | `tasks/ee_geometry_rl.md` `tasks/ee_learning_design.md` |
 | 保持イベントで離脱を決める方法C | `tasks/ee_event.md` `tasks/ee_geometry_rl.md` |
 | 把持可能領域（直径・Pitch・進入方向・速度）、グリッパの物理モデル、全身の静的到達可能領域（src/ee_grasp_field） | `tasks/ee_grasp_field.md` |
+| 把持可能領域を使うEE軌道の学習 V0・V1・V2（src/ee_field_rl） | `tasks/ee_field_rl.md` |
 | Pitchを含むEE軌道の学習（g3）、全身の標準評価B-F、g2の新しい基準値 | `tasks/ee_pitch.md` |
 | 前進だけの全身動作、連続走行の範囲、Pitch付き把持の速度限界、到達可能性の評価関数 | `tasks/ee_forward.md` |
 | 机と平行な走行、車輪の摩擦、Pitchの到達可能性 | `tasks/ee_parallel.md` `tasks/ee_whole_body.md` |
