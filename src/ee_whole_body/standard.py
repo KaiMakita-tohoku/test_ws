@@ -57,6 +57,37 @@ def follow(name):
     T.run(data=tracked(name)[0], out=f'bf_track_{name}', hand=True), T.finish()
 
 
+def pitch_of_axis(axis, yaw):
+    """Pitch and roll [deg] of the hand from its axis (z of the TCP, level: straight down) and yaw."""
+    c, s = torch.cos(yaw), torch.sin(yaw)
+    x, y, z = c * axis[..., 0] + s * axis[..., 1], -s * axis[..., 0] + c * axis[..., 1], axis[..., 2]
+    return torch.atan2(-x, -z) / D, torch.asin(y.clamp(-1, 1)) / D
+
+
+def attitudes(name):
+    """Pitch and roll of the hand at the times of the simulator [n, L]: planned, in the motion of the search, measured in the simulator (yaw of each). -> dict, windows"""
+    from model import Robot
+    e, _, L = tracked(name)
+    f = HERE / f'cache/bf_track_{name}.pt'
+    X = torch.load(f, weights_only=False)
+    N, T, r = len(L['item']), X['base'].shape[1], Robot(F.DEV)
+    k = torch.arange(1, T + 1)[None]
+    end = e['last'][:, None] * 10
+    on = k <= end
+    t = (k * .01).expand(N, T).minimum(end * .01)
+    y = PL.at(e['x'], e['last'], t)[0].reshape(-1, 10)
+    A = []
+    for a in y.split(60000):
+        a = a.to(F.DEV)
+        H = r.stand(a[:, :3], a[:, 3:5].clamp(0, .252)) @ r.arm(a[:, 5:])
+        A.append(torch.stack(pitch_of_axis(H[:, :3, 2], torch.atan2(H[:, 1, 0], H[:, 0, 0])), 1).cpu())
+    s = torch.cat(A).view(N, T, 2)
+    p = e['pref'][..., 4].gather(1, k.expand(N, T).minimum(e['ticks'][:, None] - 1)) / D
+    m, q = pitch_of_axis(X['axis'], X['tcp_yaw'])
+    near = (k >= e['beam'][:, None] - 30) & (k <= e['hold'][:, None] + 30) & on
+    return dict(plan=p, search=s[..., 0], search_roll=s[..., 1], real=m, real_roll=q), near, on
+
+
 def rows(name):
     """Everything per start [128]; what could not be searched has failed."""
     from .forward_report import rolling
@@ -80,6 +111,20 @@ def rows(name):
         want = (matrix(X['tcp_yaw'].flatten(), p[..., 4].flatten()) * torch.tensor(FLIP))[:, :3, 2].view(*p.shape[:2], 3) if 'axis' in X else None
         r |= {k: full(m[k]) for k in ('success', 'upright', 'good_tcp', 'grasped', 'tcp_grasp', 'yaw_grasp', 'touches_part')} | dict(rolls_on=full(q['rolls_on'], False), sim_slowest=full(q['slowest_all'], torch.nan), sim_mean=full(q['mean'], torch.nan), sim_top=full(m['speed'], torch.nan), angle=full(torch.where(near, F.half_turn(X['base'][..., 2] - phi[:, None]).abs() / D, 0.).amax(1), torch.nan))
         if want is not None:
+            A, near, on = attitudes(name)
+            big = lambda v, w: torch.where(w, v.abs(), 0.).amax(1)
+            for a, b, n in (('search', 'plan', 'search_minus_plan'), ('real', 'plan', 'real_minus_plan'), ('real', 'search', 'real_minus_search')):
+                r[f'pitch_{n}_grasp'], r[f'pitch_{n}_all'] = full(big(A[a] - A[b], near), torch.nan), full(big(A[a] - A[b], on), torch.nan)
+            mean = lambda v, w: (v * w).sum(1) / w.sum(1).clamp_min(1)
+            k_, b_, h_ = torch.arange(1, near.shape[1] + 1)[None], e['beam'][:, None], e['hold'][:, None]
+            for q, w in (('approach', on & (k_ < b_ - 30)), ('grasp', near), ('leaving', on & (k_ > h_ + 30))):       # signed: > 0: fingers lower than planned
+                r[f'signed_search_{q}'], r[f'signed_real_{q}'] = full(mean(A['search'] - A['plan'], w), torch.nan), full(mean(A['real'] - A['plan'], w), torch.nan)
+            r |= {f'roll_{a}_{w}': full(big(A[f'{a}_roll'], z), torch.nan) for a in ('search', 'real') for w, z in (('grasp', near), ('all', on))}
+            for a in ('search', 'real'):
+                for w in ('grasp', 'all'):
+                    r[f'{a}_within_2_deg_{w}'] = full(big(A[a] - A['plan'], near if w == 'grasp' else on) <= 2., False)
+            r['main_and_search_within_2_deg'] = r['main'] & r['search_within_2_deg_grasp']
+            r['end_and_real_within_2_deg'] = r['no_stop'] & r['whole'] & r['success'] & r['rolls_on'] & r['real_within_2_deg_grasp']
             r['axis_grasp'] = full(torch.where(near, torch.rad2deg(torch.acos((want * X['axis']).sum(-1).clamp(-1, 1))), 0.).amax(1), torch.nan)
         r['end'] = r['no_stop'] & r['whole'] & r['success'] & r['rolls_on']
     return r
@@ -90,7 +135,7 @@ def report(name, *others):
     from collision import PARTS
     ci = lambda v: [round(100 * x, 1) for x in V.ci(v.float())]
     q3 = lambda v: [round(float(z), 3) for z in v[torch.isfinite(v)].float().quantile(torch.tensor([.1, .5, .9]))] if bool(torch.isfinite(v).any()) else None
-    shares = ('fine', 'grasp', 'no_stop', 'whole', 'main', 'around_main', 'end')
+    shares = ('fine', 'grasp', 'no_stop', 'whole', 'main', 'around_main', 'end', 'main_and_search_within_2_deg', 'end_and_real_within_2_deg')
     out = dict(note=__doc__, sets={}, minus={})
     R = {n: rows(n) for n in (name, *others)}
     for n, r in R.items():
@@ -99,6 +144,7 @@ def report(name, *others):
                               of_all={k: q3(r[k][r['fine']]) for k in ('seconds', 'jerk', 'jerk_yaw', 'jerk_pitch', 'rear', 'deep', 'pitch_grasp', 'pitch_before', 'pitch_behind', 'pitch_rate', 'pitch_acceleration', 'pitch_jerk') if k in r}, of_the_grasps={k: q3(r[k][r['grasp']]) for k in ('v_hold', 'slowest')}, of_the_found={k: q3(r[k][r['whole']]) for k in ('base_mean', 'base_slowest', 'sim_mean', 'sim_slowest', 'sim_top', 'angle', 'tcp_grasp', 'yaw_grasp', 'axis_grasp') if k in r})
         if 'success' in r:
             w = r['whole']
+            out['sets'][n]['attitude of the found ones, deg, largest error, 10 / 50 / 90 %'] = {k: q3(r[k][w]) for k in r if k.startswith(('pitch_search', 'pitch_real', 'roll_', 'signed_'))} | {k: [int((r[k] & w).sum()), int(w.sum())] for k in r if '_within_2_deg_' in k}
             out['sets'][n]['simulator, found ones'] = dict(motions=int(w.sum()), **{k: int((r[k] & w).sum()) for k in ('success', 'upright', 'good_tcp', 'grasped', 'rolls_on')}, touches={p: int(v) for p, v in zip(PARTS, (r['touches_part'][w] < 0).sum(0)) if v})
         if n != name:
             a = R[name]

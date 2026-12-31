@@ -1,0 +1,647 @@
+{
+ "note": "Two policies in the standard test (standard.py), start by start: which conditions, parts and sections made the difference; films and time series (rules: knowledge/tasks/ee_pitch.md, 7).\n\n  python -m ee_whole_body.compare why NEW OLD       -> results/compare_<NEW>.json\n  python -m ee_whole_body.compare pick NEW OLD      -> results/films_<NEW>.json: which motions are filmed (fixed rule, not the prettiest)\n  python -m ee_whole_body.compare level RUN U       -> results/compare_G_<RUN>_<U>_level.json: diagnosis, the same motions without their pitch\n  python -m ee_whole_body.compare film NEW ITEM ..  -> results/videos/bf_<NEW>_<ITEM>.mp4: the whole robot in the simulator (track.Hand, true pose of the body)\n  python -m ee_whole_body.compare series NEW ITEM ..-> results/series/<NEW>_<ITEM>.csv, results/figures/series_<NEW>.png",
+ "pairs": {
+  "gained": 5,
+  "lost": 35,
+  "kept": 4,
+  "neither": 84
+ },
+ "gained_starts": [
+  7,
+  22,
+  79,
+  105,
+  115
+ ],
+ "lost_starts": [
+  0,
+  2,
+  4,
+  20,
+  24,
+  28,
+  29,
+  30,
+  36,
+  45,
+  46,
+  51,
+  52,
+  53,
+  54,
+  58,
+  60,
+  74,
+  75,
+  76,
+  78,
+  81,
+  82,
+  83,
+  86,
+  90,
+  94,
+  100,
+  106,
+  112,
+  117,
+  119,
+  121,
+  123,
+  124
+ ],
+ "gained_and_lost_by_the_grasp_alone": [
+  0,
+  2
+ ],
+ "conditions_kept_new_old_difference": {
+  "position": [
+   39.1,
+   71.1,
+   [
+    -32.0,
+    10.4
+   ]
+  ],
+  "yaw": [
+   92.2,
+   89.1,
+   [
+    3.1,
+    5.7
+   ]
+  ],
+  "tilt": [
+   12.5,
+   46.9,
+   [
+    -34.4,
+    9.8
+   ]
+  ],
+  "slip": [
+   93.8,
+   90.6,
+   [
+    3.1,
+    4.8
+   ]
+  ],
+  "speed": [
+   89.8,
+   89.8,
+   [
+    0.0,
+    5.3
+   ]
+  ],
+  "acceleration": [
+   60.9,
+   71.9,
+   [
+    -10.9,
+    9.5
+   ]
+  ],
+  "table": [
+   26.6,
+   38.3,
+   [
+    -11.7,
+    8.3
+   ]
+  ],
+  "itself": [
+   93.0,
+   94.5,
+   [
+    -1.6,
+    3.8
+   ]
+  ],
+  "balance": [
+   96.1,
+   95.3,
+   [
+    0.8,
+    1.5
+   ]
+  ],
+  "limits": [
+   50.0,
+   63.3,
+   [
+    -13.3,
+    10.9
+   ]
+  ],
+  "friction": [
+   14.8,
+   34.4,
+   [
+    -19.5,
+    9.2
+   ]
+  ],
+  "load": [
+   45.3,
+   55.5,
+   [
+    -10.2,
+    9.4
+   ]
+  ],
+  "wheels": [
+   96.1,
+   95.3,
+   [
+    0.8,
+    1.5
+   ]
+  ],
+  "forward": [
+   64.1,
+   74.2,
+   [
+    -10.2,
+    9.4
+   ]
+  ]
+ },
+ "touching_new_old_difference": {
+  "approach: upper arm, elbow, forearm": [
+   4.7,
+   4.7,
+   [
+    0.0,
+    2.2
+   ]
+  ],
+  "approach: base, slides": [
+   6.2,
+   4.7,
+   [
+    1.6,
+    4.3
+   ]
+  ],
+  "approach: gripper": [
+   0.8,
+   0.0,
+   [
+    0.8,
+    1.5
+   ]
+  ],
+  "grasp: upper arm, elbow, forearm": [
+   22.7,
+   26.6,
+   [
+    -3.9,
+    6.7
+   ]
+  ],
+  "grasp: base, slides": [
+   26.6,
+   23.4,
+   [
+    3.1,
+    7.5
+   ]
+  ],
+  "grasp: gripper": [
+   0.0,
+   0.0,
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "leaving: upper arm, elbow, forearm": [
+   38.3,
+   32.8,
+   [
+    5.5,
+    9.0
+   ]
+  ],
+  "leaving: base, slides": [
+   55.5,
+   39.8,
+   [
+    15.6,
+    10.3
+   ]
+  ],
+  "leaving: gripper": [
+   0.0,
+   0.0,
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "any section: base": [
+   60.2,
+   44.5,
+   [
+    15.6,
+    10.1
+   ]
+  ],
+  "any section: lidar": [
+   6.2,
+   3.9,
+   [
+    2.3,
+    5.5
+   ]
+  ],
+  "any section: slides": [
+   22.7,
+   16.4,
+   [
+    6.2,
+    9.2
+   ]
+  ],
+  "any section: shoulder": [
+   14.1,
+   11.7,
+   [
+    2.3,
+    8.3
+   ]
+  ],
+  "any section: upper_arm": [
+   49.2,
+   43.0,
+   [
+    6.2,
+    8.9
+   ]
+  ],
+  "any section: elbow": [
+   7.8,
+   11.7,
+   [
+    -3.9,
+    6.3
+   ]
+  ],
+  "any section: wrist": [
+   4.7,
+   8.6,
+   [
+    -3.9,
+    4.6
+   ]
+  ],
+  "any section: forearm": [
+   0.8,
+   4.7,
+   [
+    -3.9,
+    3.4
+   ]
+  ],
+  "any section: gripper": [
+   0.8,
+   0.0,
+   [
+    0.8,
+    1.5
+   ]
+  ],
+  "any section: camera": [
+   0.0,
+   0.0,
+   [
+    0.0,
+    0.0
+   ]
+  ]
+ },
+ "broken_by_the_other_policy": {
+  "gained_what_the_old_one_broke": {
+   "position": 2,
+   "yaw": 0,
+   "tilt": 3,
+   "slip": 1,
+   "speed": 0,
+   "acceleration": 2,
+   "table": 3,
+   "itself": 0,
+   "balance": 0,
+   "limits": 3,
+   "friction": 5,
+   "load": 3,
+   "wheels": 0,
+   "forward": 2
+  },
+  "lost_what_the_new_one_breaks": {
+   "position": 20,
+   "yaw": 1,
+   "tilt": 33,
+   "slip": 1,
+   "speed": 1,
+   "acceleration": 6,
+   "table": 19,
+   "itself": 1,
+   "balance": 0,
+   "limits": 13,
+   "friction": 29,
+   "load": 14,
+   "wheels": 0,
+   "forward": 7
+  }
+ },
+ "touching_of_the_other_policy": {
+  "gained_where_the_old_one_touched": {
+   "approach: upper arm, elbow, forearm": 0,
+   "approach: base, slides": 0,
+   "approach: gripper": 0,
+   "grasp: upper arm, elbow, forearm": 1,
+   "grasp: base, slides": 1,
+   "grasp: gripper": 0,
+   "leaving: upper arm, elbow, forearm": 1,
+   "leaving: base, slides": 3,
+   "leaving: gripper": 0,
+   "any section: base": 3,
+   "any section: lidar": 0,
+   "any section: slides": 1,
+   "any section: shoulder": 1,
+   "any section: upper_arm": 2,
+   "any section: elbow": 0,
+   "any section: wrist": 0,
+   "any section: forearm": 0,
+   "any section: gripper": 0,
+   "any section: camera": 0
+  },
+  "lost_where_the_new_one_touches": {
+   "approach: upper arm, elbow, forearm": 0,
+   "approach: base, slides": 0,
+   "approach: gripper": 0,
+   "grasp: upper arm, elbow, forearm": 1,
+   "grasp: base, slides": 6,
+   "grasp: gripper": 0,
+   "leaving: upper arm, elbow, forearm": 6,
+   "leaving: base, slides": 16,
+   "leaving: gripper": 0,
+   "any section: base": 17,
+   "any section: lidar": 0,
+   "any section: slides": 4,
+   "any section: shoulder": 1,
+   "any section: upper_arm": 7,
+   "any section: elbow": 1,
+   "any section: wrist": 0,
+   "any section: forearm": 0,
+   "any section: gripper": 0,
+   "any section: camera": 0
+  }
+ },
+ "medians": {
+  "gained": {
+   "v_hold": [
+    0.547,
+    0.671
+   ],
+   "slowest": [
+    0.467,
+    0.498
+   ],
+   "seconds": [
+    8.15,
+    7.7
+   ],
+   "jerk": [
+    46.619,
+    26.256
+   ],
+   "jerk_yaw": [
+    28.717,
+    30.875
+   ],
+   "jerk_pitch": [
+    10.26,
+    0.0
+   ],
+   "rear": [
+    0.054,
+    0.098
+   ],
+   "deep": [
+    0.011,
+    0.004
+   ],
+   "pitch_grasp": [
+    2.311,
+    0.0
+   ],
+   "pitch_before": [
+    2.311,
+    0.0
+   ],
+   "pitch_behind": [
+    21.916,
+    0.0
+   ],
+   "base_mean": [
+    0.936,
+    0.85
+   ]
+  },
+  "lost": {
+   "v_hold": [
+    0.631,
+    0.598
+   ],
+   "slowest": [
+    0.469,
+    0.502
+   ],
+   "seconds": [
+    7.96,
+    7.79
+   ],
+   "jerk": [
+    35.334,
+    40.346
+   ],
+   "jerk_yaw": [
+    10.213,
+    13.384
+   ],
+   "jerk_pitch": [
+    5.507,
+    0.0
+   ],
+   "rear": [
+    0.173,
+    0.116
+   ],
+   "deep": [
+    0.001,
+    0.0
+   ],
+   "pitch_grasp": [
+    2.308,
+    0.0
+   ],
+   "pitch_before": [
+    2.308,
+    0.0
+   ],
+   "pitch_behind": [
+    21.506,
+    0.0
+   ],
+   "base_mean": [
+    0.86,
+    0.815
+   ]
+  },
+  "kept": {
+   "v_hold": [
+    0.585,
+    0.649
+   ],
+   "slowest": [
+    0.493,
+    0.52
+   ],
+   "seconds": [
+    6.86,
+    7.01
+   ],
+   "jerk": [
+    30.209,
+    24.68
+   ],
+   "jerk_yaw": [
+    7.313,
+    4.366
+   ],
+   "jerk_pitch": [
+    2.686,
+    0.0
+   ],
+   "rear": [
+    0.017,
+    0.045
+   ],
+   "deep": [
+    0.0,
+    0.0
+   ],
+   "pitch_grasp": [
+    1.647,
+    0.0
+   ],
+   "pitch_before": [
+    1.647,
+    0.0
+   ],
+   "pitch_behind": [
+    16.398,
+    0.0
+   ],
+   "base_mean": [
+    0.926,
+    0.895
+   ]
+  },
+  "neither": {
+   "v_hold": [
+    0.611,
+    0.647
+   ],
+   "slowest": [
+    0.507,
+    0.526
+   ],
+   "seconds": [
+    8.14,
+    8.23
+   ],
+   "jerk": [
+    36.082,
+    35.377
+   ],
+   "jerk_yaw": [
+    9.285,
+    9.654
+   ],
+   "jerk_pitch": [
+    2.181,
+    0.0
+   ],
+   "rear": [
+    0.467,
+    0.39
+   ],
+   "deep": [
+    0.007,
+    0.016
+   ],
+   "pitch_grasp": [
+    2.042,
+    0.0
+   ],
+   "pitch_before": [
+    2.042,
+    0.0
+   ],
+   "pitch_behind": [
+    21.367,
+    0.0
+   ],
+   "base_mean": [
+    0.821,
+    0.837
+   ]
+  }
+ },
+ "across_the_board": {
+  "new": 42,
+  "old": 38,
+  "gained_went_across_before_and_around_now": 0,
+  "gained_around_before_and_across_now": 2,
+  "lost_around_before_and_across_now": 1,
+  "lost_across_before_and_around_now": 1
+ },
+ "by_the_pitch": [
+  {
+   "largest_pitch": "0 .. 5 deg",
+   "motions": 0,
+   "main": 0,
+   "main_of_the_old_policy_there": 0
+  },
+  {
+   "largest_pitch": "5 .. 10 deg",
+   "motions": 1,
+   "main": 1,
+   "main_of_the_old_policy_there": 1
+  },
+  {
+   "largest_pitch": "10 .. 20 deg",
+   "motions": 39,
+   "main": 3,
+   "main_of_the_old_policy_there": 11
+  },
+  {
+   "largest_pitch": "20 .. 31 deg",
+   "motions": 83,
+   "main": 5,
+   "main_of_the_old_policy_there": 27
+  }
+ ],
+ "state": {
+  "median_of_the_largest_pitch": 21.915,
+  "main_difference": [
+   -23.4,
+   8.8
+  ],
+  "reading": "changes without evidence of a gain"
+ }
+}
