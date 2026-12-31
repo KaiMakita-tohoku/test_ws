@@ -9,6 +9,7 @@ from . import plans as P
 from . import robot as R
 
 DEV, SIDES = R.DEV, P.SIDES
+ALIGN = 1                                                                    # the search and the tracking read sample n of the path as the time n * 0.01 s; record n of the simulator is the state at (n + 1) * 0.01 s and belongs to sample n + 1. Until 2026-12-31 it was compared with sample n (ALIGN = 0): the hand seemed 10 ms (7 mm at 0.7 m/s) ahead. track.json, resolve.json and the first forward.json were made that way; counts with both: miss.json
 wrap = lambda a: torch.remainder(a + math.pi, 2 * math.pi) - math.pi
 
 
@@ -36,7 +37,7 @@ def measure(X, d, i):
     t = torch.arange(1, L + 1)[None] * .01
     on = t <= end[:, None]
     pref = d['pref'][i]
-    k = torch.arange(L)[None].expand(N, L).minimum((d['ticks'][i] - 1)[:, None])
+    k = (torch.arange(L) + ALIGN)[None].expand(N, L).minimum((d['ticks'][i] - 1)[:, None])
     p = pref.gather(1, k[..., None].expand(-1, -1, 5))
     e = (X['tcp'] - p[..., :3]).norm(dim=-1)
     ey = torch.rad2deg(wrap(X['tcp_yaw'] - p[..., 3]).abs())

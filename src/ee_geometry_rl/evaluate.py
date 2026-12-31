@@ -208,6 +208,19 @@ def cands(run, u):
     print('CANDS', run, u, 'within the limits', r4(P['fine'].float().mean()), 'kinds', torch.bincount(k, minlength=3).tolist(), flush=True)
 
 
+def pitch_of(c):
+    """Pitch of a stored set (cand_*.pt) as planned [128 each]: deg, deg/s, deg/s2, deg/s3; share of the limits."""
+    M = c['motion']
+    if M['pref'].shape[-1] < 5:
+        return {}
+    t, n, tg = torch.arange(M['pref'].shape[1])[None] * K.DT, c['ticks'].cpu()[:, None] * K.DT, c['t_grasp'].cpu()[:, None]
+    f = lambda q, w: torch.where(w & (t < n), M[q][..., 4].cpu().abs(), 0.).amax(1) / D
+    on = torch.ones_like(t, dtype=torch.bool)
+    g = (tg[:, 0] / K.DT).round().long().clamp(0, M['pref'].shape[1] - 1)
+    return dict(pitch_grasp=M['pref'][torch.arange(len(g)), g, 4].cpu() / D, pitch_before=f('pref', t < tg - K.PITCH_HOLD[0]), pitch_behind=f('pref', t > tg + K.PITCH_HOLD[1]), pitch_rate=f('vref', on), pitch_acceleration=f('aref', on), pitch_jerk=f('jref', on),
+                pitch_within_limits=(f('vref', on) <= T.M.V_LIM[3] / D * 1.001) & (f('aref', on) <= T.M.A_LIM[3] / D * 1.001) & (f('jref', on) <= T.M.J_LIM[3] / D * 1.001))
+
+
 OLD_ONES = ('G_g1_25', 'M25_mode', 'M49_mode', 'M97_mode', 'F25_mode')
 
 

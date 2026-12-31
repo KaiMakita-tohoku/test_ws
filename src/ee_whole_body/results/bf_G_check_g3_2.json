@@ -1,0 +1,693 @@
+{
+ "note": "The standard test of a policy with the whole robot, B-F (rules: knowledge/tasks/ee_pitch.md, 3): the most likely motion of the 128 development starts (src/ee_motion/cache/cand_<NAME>.pt, physics of the gripper alone in phys_<NAME>.pt).\n\n  python -m ee_whole_body.standard search NAME   -> cache/bf_<NAME>.pt         base only forwards, >= 0.1 m/s, friction, load, joints, collisions; planned pitch as asked for, axis of the hand within 5 deg of it\n  python -m ee_whole_body.standard follow NAME   -> cache/bf_track_<NAME>.pt   the whole robot in the simulator, all that could be searched, found or not\n  python -m ee_whole_body.standard decide NAME BASE  -> results/bf_<NAME>_decide.json; exit code 0: go on, 3: stop (rules: ee_pitch.md, 6)\n  python -m ee_whole_body.standard report NAME [OTHER ..] -> results/bf_<NAME>.json, against the others start by start",
+ "sets": {
+  "G_check_g3_2": {
+   "share": {
+    "all": {
+     "fine": [
+      96.1,
+      3.4
+     ],
+     "grasp": [
+      92.2,
+      4.7
+     ],
+     "no_stop": [
+      55.5,
+      8.6
+     ],
+     "whole": [
+      3.9,
+      3.4
+     ],
+     "main": [
+      3.9,
+      3.4
+     ],
+     "around_main": [
+      2.3,
+      2.6
+     ],
+     "end": [
+      0.8,
+      1.5
+     ],
+     "starts": 128
+    },
+    "front": {
+     "fine": [
+      100.0,
+      0.0
+     ],
+     "grasp": [
+      100.0,
+      0.0
+     ],
+     "no_stop": [
+      60.7,
+      18.4
+     ],
+     "whole": [
+      0.0,
+      0.0
+     ],
+     "main": [
+      0.0,
+      0.0
+     ],
+     "around_main": [
+      0.0,
+      0.0
+     ],
+     "end": [
+      0.0,
+      0.0
+     ],
+     "starts": 28
+    },
+    "side": {
+     "fine": [
+      94.4,
+      5.4
+     ],
+     "grasp": [
+      88.7,
+      7.4
+     ],
+     "no_stop": [
+      50.7,
+      11.7
+     ],
+     "whole": [
+      4.2,
+      4.7
+     ],
+     "main": [
+      4.2,
+      4.7
+     ],
+     "around_main": [
+      4.2,
+      4.7
+     ],
+     "end": [
+      0.0,
+      0.0
+     ],
+     "starts": 71
+    },
+    "behind": {
+     "fine": [
+      96.5,
+      6.8
+     ],
+     "grasp": [
+      93.1,
+      9.4
+     ],
+     "no_stop": [
+      62.1,
+      18.0
+     ],
+     "whole": [
+      6.9,
+      9.4
+     ],
+     "main": [
+      6.9,
+      9.4
+     ],
+     "around_main": [
+      0.0,
+      0.0
+     ],
+     "end": [
+      3.5,
+      6.8
+     ],
+     "starts": 29
+    }
+   },
+   "conditions_kept": {
+    "position": 33,
+    "yaw": 105,
+    "tilt": 8,
+    "slip": 115,
+    "speed": 115,
+    "acceleration": 65,
+    "table": 25,
+    "itself": 117,
+    "balance": 123,
+    "limits": 48,
+    "friction": 6,
+    "load": 46,
+    "wheels": 123,
+    "forward": 42
+   },
+   "searched": 123,
+   "of_all": {
+    "seconds": [
+     7.044,
+     8.58,
+     10.854
+    ],
+    "jerk": [
+     16.836,
+     39.778,
+     68.203
+    ],
+    "jerk_yaw": [
+     6.952,
+     11.882,
+     27.726
+    ],
+    "jerk_pitch": [
+     0.538,
+     1.037,
+     1.672
+    ],
+    "rear": [
+     0.0,
+     0.65,
+     1.512
+    ],
+    "deep": [
+     0.0,
+     0.109,
+     2.603
+    ],
+    "pitch_grasp": [
+     1.81,
+     1.892,
+     1.989
+    ],
+    "pitch_before": [
+     1.81,
+     1.892,
+     1.989
+    ],
+    "pitch_behind": [
+     18.696,
+     19.808,
+     20.872
+    ],
+    "pitch_rate": [
+     7.382,
+     10.465,
+     13.372
+    ],
+    "pitch_acceleration": [
+     9.78,
+     13.795,
+     19.304
+    ],
+    "pitch_jerk": [
+     62.684,
+     87.114,
+     118.935
+    ]
+   },
+   "of_the_grasps": {
+    "v_hold": [
+     0.287,
+     0.347,
+     0.405
+    ],
+    "slowest": [
+     0.054,
+     0.239,
+     0.321
+    ]
+   },
+   "of_the_found": {
+    "base_mean": [
+     0.808,
+     0.875,
+     0.921
+    ],
+    "base_slowest": [
+     0.137,
+     0.149,
+     0.284
+    ],
+    "sim_mean": [
+     0.661,
+     0.87,
+     0.909
+    ],
+    "sim_slowest": [
+     -0.691,
+     0.077,
+     0.255
+    ],
+    "sim_top": [
+     1.796,
+     1.962,
+     2.101
+    ],
+    "angle": [
+     31.776,
+     72.993,
+     89.863
+    ],
+    "tcp_grasp": [
+     0.006,
+     0.006,
+     0.013
+    ],
+    "yaw_grasp": [
+     0.493,
+     0.656,
+     1.231
+    ],
+    "axis_grasp": [
+     5.417,
+     6.468,
+     9.054
+    ]
+   },
+   "simulator, found ones": {
+    "motions": 5,
+    "success": 2,
+    "upright": 4,
+    "good_tcp": 4,
+    "grasped": 3,
+    "rolls_on": 2,
+    "touches": {
+     "base": 1,
+     "slides": 1
+    }
+   }
+  },
+  "G_g2_25": {
+   "share": {
+    "all": {
+     "fine": [
+      96.1,
+      3.4
+     ],
+     "grasp": [
+      93.0,
+      4.5
+     ],
+     "no_stop": [
+      89.1,
+      5.4
+     ],
+     "whole": [
+      32.0,
+      8.1
+     ],
+     "main": [
+      30.5,
+      8.0
+     ],
+     "around_main": [
+      26.6,
+      7.7
+     ],
+     "end": [
+      19.5,
+      6.9
+     ],
+     "starts": 128
+    },
+    "front": {
+     "fine": [
+      100.0,
+      0.0
+     ],
+     "grasp": [
+      100.0,
+      0.0
+     ],
+     "no_stop": [
+      96.4,
+      7.0
+     ],
+     "whole": [
+      21.4,
+      15.5
+     ],
+     "main": [
+      21.4,
+      15.5
+     ],
+     "around_main": [
+      21.4,
+      15.5
+     ],
+     "end": [
+      10.7,
+      11.7
+     ],
+     "starts": 28
+    },
+    "side": {
+     "fine": [
+      94.4,
+      5.4
+     ],
+     "grasp": [
+      90.1,
+      7.0
+     ],
+     "no_stop": [
+      88.7,
+      7.4
+     ],
+     "whole": [
+      42.2,
+      11.6
+     ],
+     "main": [
+      39.4,
+      11.5
+     ],
+     "around_main": [
+      32.4,
+      11.0
+     ],
+     "end": [
+      25.4,
+      10.2
+     ],
+     "starts": 71
+    },
+    "behind": {
+     "fine": [
+      96.5,
+      6.8
+     ],
+     "grasp": [
+      93.1,
+      9.4
+     ],
+     "no_stop": [
+      82.8,
+      14.0
+     ],
+     "whole": [
+      17.2,
+      14.0
+     ],
+     "main": [
+      17.2,
+      14.0
+     ],
+     "around_main": [
+      17.2,
+      14.0
+     ],
+     "end": [
+      13.8,
+      12.8
+     ],
+     "starts": 29
+    }
+   },
+   "conditions_kept": {
+    "position": 91,
+    "yaw": 114,
+    "tilt": 60,
+    "slip": 116,
+    "speed": 115,
+    "acceleration": 92,
+    "table": 49,
+    "itself": 121,
+    "balance": 122,
+    "limits": 81,
+    "friction": 44,
+    "load": 71,
+    "wheels": 122,
+    "forward": 95
+   },
+   "searched": 122,
+   "of_all": {
+    "seconds": [
+     6.334,
+     8.13,
+     10.31
+    ],
+    "jerk": [
+     15.434,
+     39.733,
+     74.979
+    ],
+    "jerk_yaw": [
+     3.67,
+     10.819,
+     32.765
+    ],
+    "jerk_pitch": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "rear": [
+     0.0,
+     0.278,
+     0.794
+    ],
+    "deep": [
+     0.0,
+     0.004,
+     1.58
+    ],
+    "pitch_grasp": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pitch_before": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pitch_behind": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pitch_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pitch_acceleration": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pitch_jerk": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "of_the_grasps": {
+    "v_hold": [
+     0.484,
+     0.65,
+     0.756
+    ],
+    "slowest": [
+     0.389,
+     0.531,
+     0.623
+    ]
+   },
+   "of_the_found": {
+    "base_mean": [
+     0.615,
+     0.815,
+     1.086
+    ],
+    "base_slowest": [
+     0.144,
+     0.235,
+     0.492
+    ],
+    "sim_mean": [
+     0.558,
+     0.791,
+     1.004
+    ],
+    "sim_slowest": [
+     0.082,
+     0.202,
+     0.45
+    ],
+    "sim_top": [
+     1.137,
+     1.532,
+     2.131
+    ],
+    "angle": [
+     10.756,
+     49.119,
+     89.664
+    ],
+    "tcp_grasp": [
+     0.005,
+     0.009,
+     0.033
+    ],
+    "yaw_grasp": [
+     0.344,
+     0.864,
+     1.998
+    ],
+    "axis_grasp": [
+     5.013,
+     5.805,
+     11.485
+    ]
+   },
+   "simulator, found ones": {
+    "motions": 41,
+    "success": 31,
+    "upright": 40,
+    "good_tcp": 33,
+    "grasped": 36,
+    "rolls_on": 30,
+    "touches": {
+     "base": 7,
+     "lidar": 1,
+     "slides": 5,
+     "shoulder": 1,
+     "upper_arm": 3,
+     "elbow": 1,
+     "wrist": 2,
+     "forearm": 3,
+     "gripper": 4,
+     "camera": 1
+    }
+   }
+  }
+ },
+ "minus": {
+  "G_g2_25": {
+   "all": {
+    "fine": [
+     0.0,
+     0.0
+    ],
+    "grasp": [
+     -0.8,
+     1.5
+    ],
+    "no_stop": [
+     -33.6,
+     8.5
+    ],
+    "whole": [
+     -28.1,
+     8.4
+    ],
+    "main": [
+     -26.6,
+     8.3
+    ],
+    "around_main": [
+     -24.2,
+     7.8
+    ],
+    "end": [
+     -18.8,
+     7.1
+    ]
+   },
+   "front": {
+    "fine": [
+     0.0,
+     0.0
+    ],
+    "grasp": [
+     0.0,
+     0.0
+    ],
+    "no_stop": [
+     -35.7,
+     18.1
+    ],
+    "whole": [
+     -21.4,
+     15.5
+    ],
+    "main": [
+     -21.4,
+     15.5
+    ],
+    "around_main": [
+     -21.4,
+     15.5
+    ],
+    "end": [
+     -10.7,
+     11.7
+    ]
+   },
+   "side": {
+    "fine": [
+     0.0,
+     0.0
+    ],
+    "grasp": [
+     -1.4,
+     2.8
+    ],
+    "no_stop": [
+     -38.0,
+     11.4
+    ],
+    "whole": [
+     -38.0,
+     12.0
+    ],
+    "main": [
+     -35.2,
+     11.9
+    ],
+    "around_main": [
+     -28.2,
+     11.2
+    ],
+    "end": [
+     -25.4,
+     10.2
+    ]
+   },
+   "behind": {
+    "fine": [
+     0.0,
+     0.0
+    ],
+    "grasp": [
+     0.0,
+     0.0
+    ],
+    "no_stop": [
+     -20.7,
+     17.9
+    ],
+    "whole": [
+     -10.3,
+     14.9
+    ],
+    "main": [
+     -10.3,
+     14.9
+    ],
+    "around_main": [
+     -17.2,
+     14.0
+    ],
+    "end": [
+     -10.3,
+     14.9
+    ]
+   }
+  }
+ }
+}

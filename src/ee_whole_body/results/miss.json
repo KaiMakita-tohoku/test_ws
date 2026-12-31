@@ -1,0 +1,921 @@
+{
+ "note": "Why does the hand miss its place at the grasp although the whole body was found? Stored runs only (cache/forward_followed_ball.pt, B-F, track.Hand); nothing is changed or tuned. python -m ee_whole_body.miss -> results/miss.json\n\nWindow: 0.3 s before to 0.3 s after the planned beam, as in report.measure. Error = measured hand - planned hand, split along the planned travel, sideways (left +) and up.",
+ "found": 41,
+ "missed": 3,
+ "figures": {
+  "largest error of the hand mm": {
+   "missed": [
+    17.22,
+    24.53,
+    110.42
+   ],
+   "kept": [
+    4.86,
+    7.95,
+    11.57
+   ]
+  },
+  "moment of the largest error, s from the beam": {
+   "missed": [
+    -0.02,
+    0.3,
+    0.3
+   ],
+   "kept": [
+    -0.06,
+    0.15,
+    0.3
+   ]
+  },
+  "at that moment: along the travel mm": {
+   "missed": [
+    12.06,
+    15.38,
+    85.51
+   ],
+   "kept": [
+    -6.1,
+    -0.11,
+    7.42
+   ]
+  },
+  "sideways mm": {
+   "missed": [
+    -17.52,
+    -0.39,
+    64.13
+   ],
+   "kept": [
+    -4.16,
+    0.34,
+    7.27
+   ]
+  },
+  "up mm": {
+   "missed": [
+    -14.68,
+    -0.21,
+    0.18
+   ],
+   "kept": [
+    -2.51,
+    2.39,
+    7.8
+   ]
+  },
+  "share of the squared error along": {
+   "missed": [
+    0.29,
+    0.61,
+    0.92
+   ],
+   "kept": [
+    0.01,
+    0.32,
+    0.91
+   ]
+  },
+  "share sideways": {
+   "missed": [
+    0.07,
+    0.37,
+    0.71
+   ],
+   "kept": [
+    0.01,
+    0.19,
+    0.76
+   ]
+  },
+  "share up": {
+   "missed": [
+    0.0,
+    0.0,
+    0.02
+   ],
+   "kept": [
+    0.01,
+    0.19,
+    0.81
+   ]
+  },
+  "mean error before the beam mm": {
+   "missed": [
+    13.71,
+    13.97,
+    72.99
+   ],
+   "kept": [
+    2.01,
+    4.26,
+    7.51
+   ]
+  },
+  "mean error from the beam on mm": {
+   "missed": [
+    9.28,
+    18.23,
+    61.76
+   ],
+   "kept": [
+    3.27,
+    5.29,
+    8.53
+   ]
+  },
+  "constant part (mean vector) mm": {
+   "missed": [
+    11.33,
+    16.09,
+    21.11
+   ],
+   "kept": [
+    1.99,
+    3.34,
+    6.53
+   ]
+  },
+  "yaw deg": {
+   "missed": [
+    1.29,
+    1.94,
+    11.72
+   ],
+   "kept": [
+    0.35,
+    0.57,
+    1.13
+   ]
+  },
+  "pitch deg": {
+   "missed": [
+    7.17,
+    10.7,
+    20.57
+   ],
+   "kept": [
+    3.36,
+    5.17,
+    6.67
+   ]
+  },
+  "roll deg": {
+   "missed": [
+    1.09,
+    3.83,
+    26.16
+   ],
+   "kept": [
+    3.29,
+    4.5,
+    5.33
+   ]
+  },
+  "lag of the hand ms": {
+   "missed": [
+    -20.0,
+    -20.0,
+    -12.0
+   ],
+   "kept": [
+    -10.0,
+    0.0,
+    0.0
+   ]
+  },
+  "mean error of the hand mm": {
+   "missed": [
+    11.46,
+    16.14,
+    67.28
+   ],
+   "kept": [
+    2.91,
+    4.89,
+    7.55
+   ]
+  },
+  ".. without the lag mm": {
+   "missed": [
+    6.0,
+    11.37,
+    65.54
+   ],
+   "kept": [
+    2.67,
+    4.63,
+    6.14
+   ]
+  },
+  "lag of the base ms": {
+   "missed": [
+    0.0,
+    0.0,
+    128.0
+   ],
+   "kept": [
+    0.0,
+    0.0,
+    13.0
+   ]
+  },
+  "mean error of the base mm": {
+   "missed": [
+    14.81,
+    22.99,
+    83.45
+   ],
+   "kept": [
+    2.9,
+    6.72,
+    15.25
+   ]
+  },
+  ".. base without the lag mm": {
+   "missed": [
+    14.81,
+    22.99,
+    57.8
+   ],
+   "kept": [
+    2.9,
+    6.03,
+    13.02
+   ]
+  },
+  "base along mm": {
+   "missed": [
+    4.69,
+    5.1,
+    93.58
+   ],
+   "kept": [
+    2.13,
+    5.67,
+    14.69
+   ]
+  },
+  "base sideways mm": {
+   "missed": [
+    17.46,
+    23.78,
+    69.83
+   ],
+   "kept": [
+    3.12,
+    8.31,
+    16.33
+   ]
+  },
+  "base heading deg": {
+   "missed": [
+    2.7,
+    4.37,
+    7.26
+   ],
+   "kept": [
+    0.84,
+    1.5,
+    3.42
+   ]
+  },
+  "slides mm": {
+   "missed": [
+    7.07,
+    8.82,
+    13.25
+   ],
+   "kept": [
+    6.27,
+    7.53,
+    9.08
+   ]
+  },
+  "joint speed, share of the limit": {
+   "missed": [
+    0.05,
+    0.06,
+    0.53
+   ],
+   "kept": [
+    0.04,
+    0.08,
+    0.17
+   ]
+  },
+  "joints away from the plan (correction) rad": {
+   "missed": [
+    0.2,
+    0.62,
+    0.77
+   ],
+   "kept": [
+    0.04,
+    0.08,
+    0.21
+   ]
+  },
+  "torque of the arm, share of the limit": {
+   "missed": [
+    0.4,
+    0.51,
+    57.21
+   ],
+   "kept": [
+    0.34,
+    0.42,
+    0.9
+   ]
+  },
+  "torque of the slides, share": {
+   "missed": [
+    0.25,
+    0.34,
+    0.57
+   ],
+   "kept": [
+    0.22,
+    0.28,
+    0.35
+   ]
+  },
+  "torque of the wheels, share": {
+   "missed": [
+    0.24,
+    0.26,
+    4.88
+   ],
+   "kept": [
+    0.15,
+    0.27,
+    0.5
+   ]
+  },
+  "time at a limit of arm or slides, share": {
+   "missed": [
+    0.0,
+    0.0,
+    0.3
+   ],
+   "kept": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "time at a limit of the wheels, share": {
+   "missed": [
+    0.0,
+    0.0,
+    0.03
+   ],
+   "kept": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "speed of the hand m/s": {
+   "missed": [
+    0.57,
+    0.72,
+    1.05
+   ],
+   "kept": [
+    0.47,
+    0.65,
+    0.74
+   ]
+  },
+  "speed of the base m/s": {
+   "missed": [
+    0.53,
+    0.57,
+    0.57
+   ],
+   "kept": [
+    0.37,
+    0.61,
+    0.84
+   ]
+  },
+  "largest sideways acceleration of the base m/s2": {
+   "missed": [
+    0.3,
+    0.42,
+    2.34
+   ],
+   "kept": [
+    0.23,
+    0.56,
+    1.03
+   ]
+  },
+  "correction at its bound (0.8 rad)": {
+   "missed": [
+    0.0,
+    0.0,
+    0.8
+   ],
+   "kept": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "only_the_yaw_missed": 0,
+ "missed_already_before_the_beam": 3,
+ "only_after_the_beam": 0,
+ "one_by_one": [
+  {
+   "item": 26,
+   "largest error of the hand mm": 15.39,
+   "moment of the largest error, s from the beam": -0.1,
+   "at that moment: along the travel mm": 15.38,
+   "sideways mm": -0.39,
+   "up mm": -0.21,
+   "yaw deg": 1.13,
+   "lag of the hand ms": -10.0,
+   ".. without the lag mm": 4.66,
+   "base along mm": 4.59,
+   "base sideways mm": 15.88,
+   "base heading deg": 2.28,
+   "slides mm": 8.82,
+   "joints away from the plan (correction) rad": 0.09,
+   "time at a limit of arm or slides, share": 0.0,
+   "time at a limit of the wheels, share": 0.0,
+   "speed of the hand m/s": 0.72
+  },
+  {
+   "item": 54,
+   "largest error of the hand mm": 131.89,
+   "moment of the largest error, s from the beam": 0.3,
+   "at that moment: along the travel mm": 103.05,
+   "sideways mm": 80.25,
+   "up mm": -18.29,
+   "yaw deg": 14.17,
+   "lag of the hand ms": -20.0,
+   ".. without the lag mm": 79.08,
+   "base along mm": 115.7,
+   "base sideways mm": 81.34,
+   "base heading deg": 7.98,
+   "slides mm": 14.36,
+   "joints away from the plan (correction) rad": 0.62,
+   "time at a limit of arm or slides, share": 0.38,
+   "time at a limit of the wheels, share": 0.03,
+   "speed of the hand m/s": 1.14
+  },
+  {
+   "item": 56,
+   "largest error of the hand mm": 24.53,
+   "moment of the largest error, s from the beam": 0.3,
+   "at that moment: along the travel mm": 11.23,
+   "sideways mm": -21.81,
+   "up mm": 0.28,
+   "yaw deg": 1.94,
+   "lag of the hand ms": -20.0,
+   ".. without the lag mm": 11.37,
+   "base along mm": 5.1,
+   "base sideways mm": 23.78,
+   "base heading deg": 4.37,
+   "slides mm": 6.63,
+   "joints away from the plan (correction) rad": 0.8,
+   "time at a limit of arm or slides, share": 0.0,
+   "time at a limit of the wheels, share": 0.0,
+   "speed of the hand m/s": 0.54
+  }
+ ],
+ "recount": {
+  "ee_whole_body.md: track, A wheels only / B": {
+   "A": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   },
+   "B": {
+    "as before": {
+     "success": 1,
+     "good_place": 3
+    },
+    "corrected": {
+     "success": 1,
+     "good_place": 3
+    }
+   }
+  },
+  "ee_whole_body.md: track, C gentle wheels": {
+   "C": {
+    "as before": {
+     "success": 1,
+     "good_place": 3
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 3
+    }
+   }
+  },
+  "ee_parallel.md: ball": {
+   "A": {
+    "as before": {
+     "success": 1,
+     "good_place": 2
+    },
+    "corrected": {
+     "success": 1,
+     "good_place": 3
+    }
+   },
+   "B": {
+    "as before": {
+     "success": 1,
+     "good_place": 3
+    },
+    "corrected": {
+     "success": 1,
+     "good_place": 3
+    }
+   },
+   "C15": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   },
+   "C00": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   },
+   "Bp": {
+    "as before": {
+     "success": 1,
+     "good_place": 2
+    },
+    "corrected": {
+     "success": 1,
+     "good_place": 2
+    }
+   },
+   "C15p": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   },
+   "C00p": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   }
+  },
+  "ee_parallel.md: cylinder": {
+   "A": {
+    "as before": {
+     "success": 0,
+     "good_place": 1
+    },
+    "corrected": {
+     "success": 1,
+     "good_place": 4
+    }
+   },
+   "B": {
+    "as before": {
+     "success": 0,
+     "good_place": 1
+    },
+    "corrected": {
+     "success": 3,
+     "good_place": 5
+    }
+   },
+   "C15": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   },
+   "C00": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   },
+   "Bp": {
+    "as before": {
+     "success": 0,
+     "good_place": 1
+    },
+    "corrected": {
+     "success": 2,
+     "good_place": 4
+    }
+   },
+   "C15p": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   },
+   "C00p": {
+    "as before": {
+     "success": 0,
+     "good_place": 0
+    },
+    "corrected": {
+     "success": 0,
+     "good_place": 0
+    }
+   }
+  },
+  "ee_parallel.md: ball_hand": {
+   "A": {
+    "as before": {
+     "success": 7,
+     "good_place": 20
+    },
+    "corrected": {
+     "success": 9,
+     "good_place": 25
+    }
+   },
+   "B": {
+    "as before": {
+     "success": 14,
+     "good_place": 31
+    },
+    "corrected": {
+     "success": 14,
+     "good_place": 31
+    }
+   },
+   "C15": {
+    "as before": {
+     "success": 8,
+     "good_place": 11
+    },
+    "corrected": {
+     "success": 10,
+     "good_place": 16
+    }
+   },
+   "C00": {
+    "as before": {
+     "success": 5,
+     "good_place": 13
+    },
+    "corrected": {
+     "success": 8,
+     "good_place": 18
+    }
+   },
+   "Bp": {
+    "as before": {
+     "success": 11,
+     "good_place": 32
+    },
+    "corrected": {
+     "success": 14,
+     "good_place": 40
+    }
+   },
+   "C15p": {
+    "as before": {
+     "success": 5,
+     "good_place": 13
+    },
+    "corrected": {
+     "success": 8,
+     "good_place": 22
+    }
+   },
+   "C00p": {
+    "as before": {
+     "success": 2,
+     "good_place": 13
+    },
+    "corrected": {
+     "success": 4,
+     "good_place": 19
+    }
+   }
+  },
+  "ee_forward.md: ball": {
+   "B": {
+    "as before": {
+     "success": 15,
+     "good_place": 32,
+     "success_and_rolls_on": 2,
+     "of_the_found": {
+      "found": 17,
+      "success": 8,
+      "good_place": 15
+     }
+    },
+    "corrected": {
+     "success": 14,
+     "good_place": 31,
+     "success_and_rolls_on": 2,
+     "of_the_found": {
+      "found": 17,
+      "success": 8,
+      "good_place": 16
+     }
+    }
+   },
+   "BN": {
+    "as before": {
+     "success": 26,
+     "good_place": 37,
+     "success_and_rolls_on": 15,
+     "of_the_found": {
+      "found": 48,
+      "success": 24,
+      "good_place": 30
+     }
+    },
+    "corrected": {
+     "success": 32,
+     "good_place": 45,
+     "success_and_rolls_on": 20,
+     "of_the_found": {
+      "found": 48,
+      "success": 30,
+      "good_place": 38
+     }
+    }
+   },
+   "BF": {
+    "as before": {
+     "success": 27,
+     "good_place": 38,
+     "success_and_rolls_on": 21,
+     "of_the_found": {
+      "found": 41,
+      "success": 26,
+      "good_place": 30
+     }
+    },
+    "corrected": {
+     "success": 33,
+     "good_place": 46,
+     "success_and_rolls_on": 27,
+     "of_the_found": {
+      "found": 41,
+      "success": 32,
+      "good_place": 38
+     }
+    }
+   },
+   "BFP": {
+    "as before": {
+     "success": 17,
+     "good_place": 25,
+     "success_and_rolls_on": 15,
+     "of_the_found": {
+      "found": 24,
+      "success": 14,
+      "good_place": 15
+     }
+    },
+    "corrected": {
+     "success": 22,
+     "good_place": 31,
+     "success_and_rolls_on": 19,
+     "of_the_found": {
+      "found": 24,
+      "success": 17,
+      "good_place": 19
+     }
+    }
+   }
+  },
+  "ee_forward.md: cylinder": {
+   "B": {
+    "as before": {
+     "success": 15,
+     "good_place": 30,
+     "success_and_rolls_on": 3,
+     "of_the_found": {
+      "found": 17,
+      "success": 9,
+      "good_place": 15
+     }
+    },
+    "corrected": {
+     "success": 18,
+     "good_place": 34,
+     "success_and_rolls_on": 3,
+     "of_the_found": {
+      "found": 17,
+      "success": 9,
+      "good_place": 15
+     }
+    }
+   },
+   "BN": {
+    "as before": {
+     "success": 23,
+     "good_place": 35,
+     "success_and_rolls_on": 13,
+     "of_the_found": {
+      "found": 48,
+      "success": 22,
+      "good_place": 29
+     }
+    },
+    "corrected": {
+     "success": 33,
+     "good_place": 47,
+     "success_and_rolls_on": 20,
+     "of_the_found": {
+      "found": 48,
+      "success": 30,
+      "good_place": 39
+     }
+    }
+   },
+   "BF": {
+    "as before": {
+     "success": 26,
+     "good_place": 32,
+     "success_and_rolls_on": 19,
+     "of_the_found": {
+      "found": 41,
+      "success": 25,
+      "good_place": 27
+     }
+    },
+    "corrected": {
+     "success": 34,
+     "good_place": 42,
+     "success_and_rolls_on": 26,
+     "of_the_found": {
+      "found": 41,
+      "success": 33,
+      "good_place": 36
+     }
+    }
+   },
+   "BFP": {
+    "as before": {
+     "success": 16,
+     "good_place": 22,
+     "success_and_rolls_on": 14,
+     "of_the_found": {
+      "found": 24,
+      "success": 13,
+      "good_place": 14
+     }
+    },
+    "corrected": {
+     "success": 20,
+     "good_place": 29,
+     "success_and_rolls_on": 18,
+     "of_the_found": {
+      "found": 24,
+      "success": 16,
+      "good_place": 19
+     }
+    }
+   }
+  }
+ }
+}

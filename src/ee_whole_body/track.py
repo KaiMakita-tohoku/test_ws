@@ -135,7 +135,7 @@ def run(items=None, camera=None, soft=False, data=None, out=None, hand=False):
             big = torch.maximum(big, ask.abs())
         s2 = W.state()
         roll = (s2['qd'][:, W.jw] * W.sign * W.radius)
-        L.append(dict(base=s2['base'], v=s2['v'], side=s2['side'], w=s2['w'], tcp=s2['tcp'], tcp_yaw=s2['tcp_yaw'], tcp_v=s2['tcp_v'], up=s2['up'], arm=s2['arm'], slides=s2['slides'], ref=y, dref=dy, ask=big, got=got, wheels=roll, obj=op, ir=ir, state=grip.state.clone(), finger=fq, tilt=torch.rad2deg(torch.acos((-s2['H'][:, 2, 2]).clamp(-1, 1)))))
+        L.append(dict(base=s2['base'], v=s2['v'], side=s2['side'], w=s2['w'], tcp=s2['tcp'], tcp_yaw=s2['tcp_yaw'], tcp_v=s2['tcp_v'], up=s2['up'], axis=s2['H'][:, :3, 2], arm=s2['arm'], slides=s2['slides'], ref=y, dref=dy, ask=big, got=got, wheels=roll, obj=op, ir=ir, state=grip.state.clone(), finger=fq, tilt=torch.rad2deg(torch.acos((-s2['H'][:, 2, 2]).clamp(-1, 1)))))
         if camera and n % 4 == 0:
             shots.append(camera(W, s2, L[-1], n, end))
         if n % 300 == 0:

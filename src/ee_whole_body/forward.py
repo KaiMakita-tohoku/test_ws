@@ -51,9 +51,18 @@ def both_edges(sc):
 def make(ground, reach, pitch=False):
     import path as P_
     import whole as B
-    base = Q.make(B.Path5 if pitch else P_.Path, ground)
+    base = Q.make(B.Path5 if pitch is True else P_.Path, ground)
 
     class Forward(base):
+        def knot(self, x, goal, box, act, w):
+            r = super().knot(x, goal, box, act, w)
+            if pitch != 'cone':
+                return r
+            b, s, q = self.split(x)                                          # the cone of path.py, around the planned axis of the hand instead of the vertical
+            T = self.r.stand(b, s) @ self.r.arm(q)
+            e, t = off_axis(T, (goal[:, 4] + goal[:, 5]) / 2)
+            return torch.cat((r, e / e.norm(dim=-1, keepdim=True).clamp_min(1e-6) * (t - CONE).clamp_min(0)[:, None] / .01 * w[0]), 1)
+
         def link(self, a, b, c, dt, on2, w):
             r = super().link(a, b, c, dt, on2, w)
             h, d = (a[:, 2] + b[:, 2]) / 2, b - a
@@ -68,10 +77,27 @@ def make(ground, reach, pitch=False):
             self.floor = torch.where(still[:, None] & (t < START), 0., DESIGN_SPEED).flatten()[live[:, 1:].flatten()]
             self.floor = self.floor if self.forward else self.floor * 0 - 99.   # B: may go backwards
             return super().optimise(x, goal, live, box, dt, cond, iters, **k)
-    return Forward(reach)
+    P = Forward(reach)
+    if pitch == 'cone':
+        P.tol = 9.
+    return P
 
 
-def on_curve(P, x, last, fine_at, box, phi, near, still, tol, forward=True, pitch_at=None, step=.02, chunk=40_000):
+CONE = 5 * D
+
+
+def off_axis(T, th):
+    """Axis of the hand (z of T) against the one it should have at its own yaw and the pitch th: part across it [N, 3], angle [N]."""
+    from pose import FLIP, matrix
+    yaw = torch.atan2(T[:, 1, 0], T[:, 0, 0])
+    d = (matrix(yaw, th) * torch.tensor(FLIP, device=T.device, dtype=T.dtype))[:, :3, 2]
+    z = T[:, :3, 2]
+    c = (z * d).sum(-1)
+    e = z - c[:, None] * d
+    return e, torch.atan2(e.norm(dim=-1), c)
+
+
+def on_curve(P, x, last, fine_at, box, phi, near, still, tol, forward=True, pitch_at=None, cone=False, step=.02, chunk=40_000):
     """Every condition on the C2 spline. x [N, K, 10]; fine_at(t [N, S]) -> place and yaw asked for [N, S, 4]; phi [N] edge, near(t) window. -> dict of [N]."""
     r, S_, z = P.r, P.S, PL.smooth(x, last)
     N, end = len(x), last[:, None] * PL.H
@@ -92,7 +118,9 @@ def on_curve(P, x, last, fine_at, box, phi, near, still, tol, forward=True, pitc
         W = r.stand(b, s)
         T = W @ r.arm(q)
         tl, yw = tilt(T[:, :3, :3])
-        if pitch_at:                                                         # worst of pitch beside the plan and roll
+        if cone:
+            tl = off_axis(T, th[k:k + chunk])[1]
+        elif pitch_at:                                                         # worst of pitch beside the plan and roll
             from pose import angles, from_g
             yw, pi, ro = angles(from_g(T[:, :3, :3]))
             tl = torch.maximum((pi - th[k:k + chunk]).abs(), ro.abs())
@@ -204,12 +232,12 @@ def begin(P, M, starts, box, old, phis, use, parallel, lib=2500, look=10):
     return X
 
 
-def driven(X, V, M, phis, use, parallel, near, still):
+def driven(X, V, M, phis, use, parallel, near, still, cone=False):
     """The second half of the beginnings: 8 stay as `rolled`, 16 come from drive.py."""
     gen = torch.Generator(device=DEV).manual_seed(3)
     n, t = X.shape[1] // 2, M.tab
     for m in range(len(X)):
-        x, _ = V.sample(M.goal[m], M.live[m], dict(centre=t['centre'][m], tyaw=t['tyaw'][m], half=t['size'][m] / 2), phis[m][use[m]] if parallel else None, near[m], bool(still[m]), runs=n, gen=gen)
+        x, _ = V.sample(M.goal[m], M.live[m], dict(centre=t['centre'][m], tyaw=t['tyaw'][m], half=t['size'][m] / 2), phis[m][use[m]] if parallel else None, near[m], bool(still[m]), runs=n, gen=gen, pitch=(M.goal[m, :, 4] + M.goal[m, :, 5]) / 2 if cone else None)
         L = int(M.live[m].sum())
         for _ in range(3):                                                   # the drawn drives are jagged
             y = torch.cat((x[:, :1], x[:, :L], x[:, L - 1:L]), 1)
@@ -225,7 +253,7 @@ def half_turn_full(e):
 
 
 def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), part=32, old='x', log='', pitch=False):
-    """d: motions as in cache/chosen.pt. -> dict with x and every figure of `on_curve` for the best attempt of every motion."""
+    """pitch: False: level hand; 'cone': planned pitch, axis of the hand within the same 5 deg of it; True: pitch and roll within +-5 deg each (labels.py tilt). d: motions as in cache/chosen.pt. -> dict with x and every figure of `on_curve` for the best attempt of every motion."""
     import whole as B
     from .dynamics import Ground
     t0, R = time.time(), B.tables.Reach()
@@ -244,7 +272,7 @@ def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), par
         X = begin(P, M, starts, box, e[old].to(DEV) if old else None, phis, use, parallel)
         tb, th = e['beam'].to(DEV)[:, None] * .01, e['hold'].to(DEV)[:, None] * .01
         tn = (torch.arange(K, device=DEV) * PL.H)[None]
-        X = driven(X, V, M, phis, use, parallel, (tn >= tb - .3) & (tn <= th + .3), still)
+        X = driven(X, V, M, phis, use, parallel, (tn >= tb - .3) & (tn <= th + .3), still, pitch == 'cone')
         print('BEGINNINGS', round(time.time() - t0), 's', flush=True)
         j = torch.arange(N, device=DEV).repeat_interleave(starts)
         head = X[torch.arange(N, device=DEV), :, M.kh, 2].flatten()
@@ -267,7 +295,7 @@ def solve_set(d, parallel, forward=True, starts=32, keep=10, iters=(24, 70), par
         q = []
         for k in range(0, len(x), 160):
             m, pr = idx[k:k + 160], e['pref'].to(DEV)
-            q.append(on_curve(P, x[k:k + 160], last[m], lambda t: path_at(pr[m], e['ticks'].to(DEV)[m], t), tuple(z[m] for z in box), phi[k:k + 160], lambda t: (t >= tb[m] - .3) & (t <= th[m] + .3), still[m], TOL if parallel else None, forward, (lambda t: path_at(pr[m][..., [0, 1, 2, 4]], e['ticks'].to(DEV)[m], t)[..., 3]) if pitch else None))
+            q.append(on_curve(P, x[k:k + 160], last[m], lambda t: path_at(pr[m], e['ticks'].to(DEV)[m], t), tuple(z[m] for z in box), phi[k:k + 160], lambda t: (t >= tb[m] - .3) & (t <= th[m] + .3), still[m], TOL if parallel else None, forward, (lambda t: path_at(pr[m][..., [0, 1, 2, 4]], e['ticks'].to(DEV)[m], t)[..., 3]) if pitch else None, pitch == 'cone'))
         q = {k: torch.cat([z[k] for z in q]) for k in q[0]}
         v = (q['ok'].float() * 1e6 - c.clamp_max(1e5)).view(N, keep)          # one that keeps everything, else the cheapest
         b = v.argmax(1) + torch.arange(N, device=DEV) * keep

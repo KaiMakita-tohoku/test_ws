@@ -117,7 +117,7 @@ def first_curve(s, kind, x):
             q, was = C.tile(s, i), K.SPLINE
             K.SPLINE = 'cut'                                                 # acceleration 0 at the planned grasp; the leaving part of the curve is thrown away
             try:
-                m, g, _ = T.curve(k, y[i], q, st)
+                m, g, *_ = T.curve(k, y[i], q, st)
             finally:
                 K.SPLINE = was
             ok = (m.r[:, :g].amax(1) <= 1.001) & torch.isfinite(m.c[:, :g]).flatten(1).all(1) & (m.t[:, g] < K.LONGEST - 4.)

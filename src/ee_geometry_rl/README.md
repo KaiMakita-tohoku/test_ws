@@ -12,6 +12,7 @@
 | `event.py` `event_train.py` | 方法C：保持の確定時に離脱を決める（2回の意思決定）。`tests/test_event.py`、設計は `knowledge/tasks/ee_event.md` |
 | `evaluate.py` | 保存済みデータでの検証、時間、並列数、図、動画 |
 | `leaving.py` | 離脱の検証：スプラインの結合、離脱先、把持状態との関係、学習信号（学習・物理なし） |
+| `main3.sh` `tests/test_pitch.py` | g3（`PITCH=1`）：学習と標準評価を続けて実行（要承認）、Pitchの単体試験。`knowledge/tasks/ee_pitch.md` |
 | `reach.py` | 到達可能性の評価関数（姿勢・速度・連続走行）。検証で不合格のため報酬には未使用。`knowledge/tasks/ee_forward.md` 5章 |
 | `tests/test_all.py` `tests/test_reach.py` | 単体試験 |
 

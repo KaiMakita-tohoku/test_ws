@@ -12,6 +12,9 @@ STILL = .05                                                                  # m
 LEAVING = 'free'                                                             # relative: yaw behind the grasp as at the via states.  free: from the yaw of the grasp, as in motion.py
 EXIT = 'task'                                                                # task: the disc given by the task.  free: direction chosen by the policy
 SPLINE = 'one'                                                               # one: accelerations at the knots from the whole curve (jerk continuous).  cut: acceleration 0 at the grasp, approach and leaving are curves of their own that share the state of the grasp (C2; the jerk may jump there)
+PITCH = 0                                                                    # 1: pitch is a part of the action (g3).  0: always level (all models until g2)
+PITCH_WAY, PITCH_GRASP = (-30., 30.), (0., 5.)                               # deg, > 0: finger tips down; at via states and exit; at the grasp (friction grasps from 0.75 m/s on lose above 5 deg: ee_whole_body/results/pitch_grasp.json)
+PITCH_HOLD = (.25, .55)                                                      # s before / behind the planned grasp in which the pitch stands still: 0.1 % of the beams of g2 came earlier than 0.22 s before it, 0.1 % of the holds later than 0.51 s behind it
 OUT = .5                                                                     # m outside of the board, where a free exit is passed
 
 # geometry.py
@@ -30,7 +33,8 @@ CACHE, RESULTS, OLD_CACHE = HERE / 'cache', HERE / 'results', OLD / 'cache'     
 
 
 # ------------------------------------------------------------------ a model belongs to the way its numbers are read
-FORM = ('BETA', 'GRASP', 'STILL', 'LEAVING', 'EXIT', 'OUT', 'SPLINE', 'LONGEST')
+FORM = ('BETA', 'GRASP', 'STILL', 'LEAVING', 'EXIT', 'OUT', 'SPLINE', 'LONGEST', 'PITCH', 'PITCH_WAY', 'PITCH_GRASP', 'PITCH_HOLD')
+LEVEL = {k: globals()[k] for k in FORM if k.startswith('PITCH')}             # models saved before there was a pitch
 
 
 def form():
@@ -42,6 +46,7 @@ def restore(z, run):
     """Sets it as it was for the model z of `run`. Models saved before (check, g1): from results/<run>/config.json; what is missing there did not exist yet: one curve."""
     import json
     f = z.get('form') or {'SPLINE': 'one', **{k: v for k, v in json.load(open(RESULTS / run / 'config.json')).items() if k in FORM}}
+    f = LEVEL | {k: tuple(v) if isinstance(v, list) else v for k, v in f.items()}
     assert set(f) == set(FORM), (run, set(FORM) ^ set(f))
     globals().update(f)
     return f

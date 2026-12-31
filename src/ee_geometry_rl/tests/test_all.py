@@ -116,7 +116,7 @@ def test_curves():
             for st in (False, True):
                 i = ((k == h) & ((s['v0'][:, :2].norm(dim=-1) < K.STILL) == st)).nonzero()[:, 0]
                 q = T.C.tile(s, i)
-                m, a, e = T.curve(h, T.to_plan(x[i]), q, st)
+                m, a, e, _ = T.curve(h, T.to_plan(x[i]), q, st)
                 assert a == h + 1 + st and m.P.shape[1] == h + 4 + st
                 p, v, c, j = m.sample(torch.zeros(len(i), 1, device=DEV))
                 for got, want in ((p, q['p0']), (v, q['v0']), (c, q['a0'])):
