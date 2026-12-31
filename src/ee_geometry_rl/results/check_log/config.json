@@ -1,0 +1,64 @@
+{
+ "DEV": "cuda:0",
+ "DT": 0.01,
+ "LONGEST": 16.0,
+ "BETA": 90.0,
+ "GRASP": 90.0,
+ "STILL": 0.05,
+ "LEAVING": "free",
+ "EXIT": "task",
+ "SPLINE": "cut",
+ "PITCH": 1,
+ "OUT": 0.5,
+ "NORMAL": "smooth",
+ "NEAR": 0.5,
+ "SPARE": 0.05,
+ "BLEND": 0.03,
+ "W": {
+  "grasp": 1.1,
+  "flow": 0.5,
+  "flow_full": 0.5,
+  "rear": 0.4,
+  "rear_half": 1.0,
+  "deep": 0.2,
+  "deep_half": 1.0,
+  "back": 0.1,
+  "back_half": 0.5,
+  "jerk": 0.1,
+  "jerk_half": 50.0,
+  "yaw": 0.05,
+  "yaw_half": 25.0,
+  "time": 0.01,
+  "table": 0.3,
+  "pushed": 0.2
+ },
+ "WORST": -1.51,
+ "STARTS": 512,
+ "GROUP": 8,
+ "PPO": {
+  "lr": 0.0003,
+  "clip": 0.2,
+  "kl_stop": 0.1,
+  "entropy": 0.001,
+  "entropy_choice": 0.02
+ },
+ "SEED": 0,
+ "LEVEL": {
+  "PITCH": 0,
+  "PITCH_WAY": [
+   -30.0,
+   30.0
+  ],
+  "PITCH_GRASP": [
+   0.0,
+   5.0
+  ],
+  "PITCH_HOLD": [
+   0.25,
+   0.55
+  ]
+ },
+ "head": "gaussian",
+ "parameters": 119999,
+ "starts": "src/ee_motion/cache/main_starts_0.pt"
+}

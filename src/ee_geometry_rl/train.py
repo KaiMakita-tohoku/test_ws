@@ -36,11 +36,15 @@ class World(T5.World):
 
         def judge(O, *a, **k):
             j = {q: v.to(DEV) for q, v in was(O, *a, **k).items()}
-            O = {q: O[q].to(DEV) for q in ('p', 'v', 'pref', 'end')}
+            O = {q: O[q].to(DEV) for q in ('p', 'v', 'pref', 'end', 'state', 'contact')}
+            O['vplan'] = torch.nn.functional.pad(O['pref'][:, 1:, 4] - O['pref'][:, :-1, 4], (1, 0)) / K.DT
             t = torch.arange(O['p'].shape[1], device=DEV)[None]
             th, on = O['p'][..., 4], t < O['end'][:, None]
             m = (t >= j['beam'][:, None]) & (t <= j['hold'][:, None]) & (j['beam'] >= 0)[:, None] & (j['hold'] >= 0)[:, None]
             top = lambda x, w: torch.where(w, x, torch.tensor(-9., device=DEV)).amax(1)
+            fast, first = (O['v'][..., 4].abs() > 1.1 * T.M.V_LIM[3]) & on, lambda x: torch.where(x.any(1), x.float().argmax(1), -1)
+            # a measured pitch rate more than 10 % over the limit of the plans: how long, when against the beam, gripper closing (1) or closed (2) or open (0), gripper on the board
+            seen.update(over_ticks=fast.sum(1), over_first=first(fast), over_longest=_longest(fast), over_closing=(fast & (O['state'] == 1)).sum(1), over_held=(fast & (O['state'] == 2)).sum(1), over_board=(fast & (O['contact'] > 0)).sum(1), over_planned=(fast & (O['vplan'].abs() > .9 * T.M.V_LIM[3])).sum(1))
             seen.update(pitch_low=-top(-th, m), pitch_high=top(th, m), pitch_rate=top(O['v'][..., 4].abs(), on), pitch_off=top((th - O['pref'][..., 4]).abs(), on), pitch_window=m.any(1))
             return j | seen
         judge5.judge = judge
@@ -48,6 +52,12 @@ class World(T5.World):
             return super().run(s, R, ticks)
         finally:
             judge5.judge = was
+
+
+def _longest(m):
+    """Longest unbroken run of True [N]."""
+    t = torch.arange(1, m.shape[1] + 1, device=m.device)[None]
+    return ((t - torch.where(~m, t, 0).cummax(1).values) * m).amax(1)
 
 
 def one_round(world, actor, s, gen):
@@ -66,6 +76,20 @@ def one_round(world, actor, s, gen):
     return dict(o=o, k=k, c=c, x=x, plan=plan, geo=geo, j=j, r=r, part=part, side=M5.side_of(s), seconds=dict(plans=t1 - t0, geometry=t2 - t1, physics=t3 - t2))
 
 
+def kl_parts(actor, a, o):
+    """Exact KL old -> new of one round, split: choice of the kind, pitch numbers, all others; mean over the starts, and the mean numbers of the pitch in degrees."""
+    with torch.no_grad():
+        b, use = actor.dist(o), actor.use.clone()
+        g = (b['log_std'] - a['log_std'] + ((2 * a['log_std']).exp() + (a['mean'] - b['mean']).square()) / (2 * (2 * b['log_std']).exp()) - .5)[:, :, 0] * use[None]
+        w, p = a['kind'].exp(), torch.zeros(T.M.SIZE, dtype=torch.bool, device=o.device)
+        p[list(A.PITCHES)] = True
+        f = lambda s: round(float((w * (g * s).sum(-1)).sum(1).mean()), 5)
+        k = (w * a['kind']).sum(1) - (w * b['kind']).sum(1)
+        r = lambda x, y: [round(float(v), 2) for v in (y[0] + (y[1] - y[0]) * (x.clamp(-1, 1) + 1) / 2).quantile(torch.tensor([.05, .5, .95], device=o.device))]
+        mean = (a['mean'][:, :, 0] * w[..., None]).sum(1)
+        return dict(pitch=f(p), others=f(~p), kind=round(float(k.mean()), 5), pitch_numbers=int(p.sum()), mean_action_deg=dict(grasp=r(mean[:, T.G0 + 4], K.PITCH_GRASP), leaving_via=r(mean[:, 2 * T.M.VIA + 6], K.PITCH_WAY), exit=r(mean[:, T.E0 + 3], K.PITCH_WAY)))
+
+
 def pitches(q, m):
     """Pitch of the motions of one round: planned, and measured between beam and hold."""
     P, j, f = q['plan'], q['j'], q['plan']['fine']
@@ -75,7 +99,18 @@ def pitches(q, m):
     qs = lambda x: [round(float(v), 1) for v in x.quantile(torch.tensor([.05, .5, .95], device=DEV))] if len(x) else None
     big = lambda o: torch.where(o, th.abs(), 0.).amax(1)
     deg = 180 / 3.141592653589793
-    return dict(pitch=dict(grasp_planned=qs(P['grasp'][f, 4] * deg), largest_before=qs(big(before)[f]), largest_behind=qs(big(behind)[f]), measured_beam_to_hold=[qs(j['pitch_low'][w] * deg), qs(j['pitch_high'][w] * deg)], outside_of_the_grasp_range_by_1_deg=m((j['pitch_low'] * deg < K.PITCH_GRASP[0] - 1) | (j['pitch_high'] * deg > K.PITCH_GRASP[1] + 1), w), brought_nearer_for_lack_of_time=m(P['pitch_cut'] > 1 / deg, f), largest_measured_rate_deg_s=round(float(j['pitch_rate'][f].max()) * deg, 1), off_the_reference_deg=qs(j['pitch_off'][f] * deg)), jerk_pitch=m(j['jerk_pitch'], f))
+    y = T.to_plan(q['x'])
+    line = lambda v, r: r[0] + (r[1] - r[0]) * (v + 1) / 2
+    low = lambda o: -torch.where(o, -th, torch.tensor(-99., device=DEV)).amax(1)
+    high = lambda o: torch.where(o, th, torch.tensor(-99., device=DEV)).amax(1)
+    sec = {n: [qs(low(o)[f & o.any(1)]), qs(high(o)[f & o.any(1)])] for n, o in dict(approach=before, grasp=on & ~before & ~behind, leaving=behind).items()}
+    sat = lambda x: K.W['yaw'] * x / (x + K.W['yaw_half'])
+    more = sat(j['jerk_yaw'] + j['jerk_pitch']) - sat(j['jerk_yaw'])
+    asked = dict(grasp=line(y[:, T.G0 + 4], K.PITCH_GRASP), leaving_via=line(y[:, 2 * T.M.VIA + 6], K.PITCH_WAY), exit=line(y[:, T.E0 + 3], K.PITCH_WAY))
+    o = f & (j['over_ticks'] > 0)
+    over = dict(share=m(j['over_ticks'] > 0, f), ticks=qs(j['over_ticks'][o].float()), longest_ticks=qs(j['over_longest'][o].float()), first_from_the_beam_s=qs(((j['over_first'] - j['beam']) * K.DT)[o & (j['beam'] >= 0)]), share_of_its_ticks={n: round(float(j[f'over_{n}'][o].sum() / j['over_ticks'][o].sum().clamp_min(1)), 3) for n in ('closing', 'held', 'board', 'planned')}, strict_grasp=m(j['held_after'], o), strict_grasp_of_the_others=m(j['held_after'], f & ~o))
+    return dict(pitch_more=dict(low_and_high_by_section=sec, smallest=round(float(low(on)[f].min()), 1), largest=round(float(high(on)[f].max()), 1), asked_for={n: qs(v[f]) for n, v in asked.items()}, asked_minus_made_deg=qs(P['pitch_cut'][f] * deg), cost_of_its_jerk=m(more, f), over_the_rate=over),
+                pitch=dict(grasp_planned=qs(P['grasp'][f, 4] * deg), largest_before=qs(big(before)[f]), largest_behind=qs(big(behind)[f]), measured_beam_to_hold=[qs(j['pitch_low'][w] * deg), qs(j['pitch_high'][w] * deg)], outside_of_the_grasp_range_by_1_deg=m((j['pitch_low'] * deg < K.PITCH_GRASP[0] - 1) | (j['pitch_high'] * deg > K.PITCH_GRASP[1] + 1), w), brought_nearer_for_lack_of_time=m(P['pitch_cut'] > 1 / deg, f), largest_measured_rate_deg_s=round(float(j['pitch_rate'][f].max()) * deg, 1), off_the_reference_deg=qs(j['pitch_off'][f] * deg)), jerk_pitch=m(j['jerk_pitch'], f))
 
 
 def figures(q, actor):
@@ -129,8 +164,12 @@ def learn(name, g=0, updates=None, keep=False, **change):
         t0, s = time.time(), tiled(T5.ready(s0), n)
         q = one_round(world, actor, s, gen)
         l = dict(update=u, **figures(q, actor))
+        with torch.no_grad():
+            old = {h: v.clone() for h, v in actor.dist(q['o']).items()}
+            l['std_pitch'] = [round(float(v), 3) for v in actor.head.log_std.detach().exp()[0, list(A.PITCHES)]]
         t1 = time.time()
         l['update_'] = {h: round(v, 5) for h, v in A.update(actor, opt, q['o'], q['k'], q['c'], q['x'], A.advantage(q['r'].view(n, K.GROUP)).reshape(-1), gen=gen, **{h: v for h, v in K.PPO.items() if h != 'lr'}).items()}
+        l['kl_parts'] = kl_parts(actor, old, q['o'])
         assert all(bool(torch.isfinite(w).all()) for w in actor.parameters()) and bool(torch.isfinite(q['r']).all()), 'weights or rewards not finite'
         # limits of the motions that were run, seen on the samples: a wrong plan would show here
         lim = T.M.limits(s['v_max'])                                         # [N, 3, 4]: speed, acceleration, jerk of level, vertical, yaw, pitch

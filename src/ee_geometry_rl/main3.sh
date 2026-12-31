@@ -1,7 +1,7 @@
 #!/bin/bash
-# bash ee_geometry_rl/main3.sh RUN LOGDIR SPLINE=cut PITCH=1   (from src/): 25 updates, standard test with the whole robot (B-F, against g2), rules, 24 more, the same test. Only with the user's approval; nothing else may use the GPU.
+# bash ee_geometry_rl/main3.sh RUN LOGDIR SPLINE=cut PITCH=1   (from src/): 25 updates, standard test with the whole robot (B-F, against g2), rules (only written down), END. PARTS="0 1" goes on to 49 by the rules. Only with the user's approval; nothing else may use the GPU.
 cd "$(dirname "$0")/.."; P="/home/makita/test_ws/env/isaaclab_venv/bin/python -W ignore"; R=$1; L=$2/$R; shift 2
-for g in 0 1; do
+for g in ${PARTS:-0}; do
   u=$([ $g -eq 0 ] && echo 25 || echo 49); N=G_${R}_$u
   $P -m ee_geometry_rl.train main $R $g $([ $g -eq 0 ] && echo "$@") > ${L}_train_$g.log 2>&1; [ -f ee_geometry_rl/cache/${R}_u$u.pt ] || { echo "FAILED train $g"; tail -n 3 ${L}_train_$g.log; exit 1; }
   $P -m ee_geometry_rl.evaluate cands $R $u > ${L}_cands_$u.log 2>&1 || { echo "FAILED cands $u"; exit 1; }
