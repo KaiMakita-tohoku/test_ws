@@ -327,6 +327,18 @@ def test_together_as_alone():
                 assert near(a[5, 2], z['r'][42] - (z['r'][40:48].sum() - z['r'][42]) / 7) and all(torch.equal(q[40:48], q[40:41].expand_as(q[40:48])) for q in (s['p0'], s['obj'], s['d'], s['region']))
         L = [json.loads(x) for x in open(l.d / 'both_V1/log.jsonl')]
         assert [x['update'] for x in L] == [0, 1, 2]
+        assert abs(L[0]['distribution']['judgements']['strict'] - L[0]['all']['strict_grasp']) < 1e-3
+        for v in ('V0', 'V1'):
+            z = l.net('both', v)
+            torch.save(z, l.d / f'both_{v}_u3.pt')
+        l.TR.finished('both', ('V0', 'V1'), 3)
+        torch.save(z | dict(update=2), l.d / 'both_V1_state.pt')             # one variant behind: not finished
+        try:
+            l.TR.finished('both', ('V0', 'V1'), 3)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('called finished with a variant behind')
 
 
 def test_stop_and_go_on():

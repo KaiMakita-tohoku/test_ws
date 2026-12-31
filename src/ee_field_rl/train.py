@@ -207,6 +207,32 @@ def worth_seeing(n, m, u):
     return pick
 
 
+def spread(q, j):
+    """How the motions of a round were distributed: planned grasp, speeds, what the judgements said. Reports only."""
+    P, f = q['plan'], q['plan']['fine']
+    y, n, d = T.T.to_plan(q['x']), torch.arange(len(f), device=DEV), 180 / 3.141592653589793
+    i = ((P['tg'] * 100).round().long() - 1).clamp(0, P['R'][1].shape[1] - 1)
+    qs = lambda v, w=f: [round(float(z), 3) for z in v[w].float().quantile(torch.tensor([.05, .25, .5, .75, .95], device=DEV))] if bool(w.any()) else None
+    share = lambda v, w=f: round(float(v[w].float().mean()), 4) if bool(w.any()) else None
+    got = f & j['held_after'].bool()
+    o = dict(pitch_deg=qs(P['grasp'][:, 4] * d), alpha_deg=qs(P['alpha'] * d), alpha_size_deg=qs(P['alpha'].abs() * d), across_number=qs(y[:, T.G0 + 1]), height_number=qs(y[:, T.G0 + 2]), speed_planned=qs(P['R'][1][n, i, :2].norm(dim=-1)), v_hold=qs(j['v_hold'], got), slowest=qs(j['slowest'], got), grasp_and_never_below={str(v): round(float((got & (j['slowest'] >= v) & (j['turn'] <= 90)).float().mean()), 4) for v in F.SPEEDS}, seconds=qs(P['ticks'] * F.DT))
+    if 'over_ticks' in j:
+        o['pitch_rate_over_the_limit'] = dict(share=share(j['over_ticks'] > 0), ticks=qs(j['over_ticks'], f & (j['over_ticks'] > 0)))
+    if 'held_after_also' in j:
+        o['judgements'] = dict(strict=round(float(got.float().mean()), 4), forgiving=round(float((f & j['held_after_also'].bool()).float().mean()), 4), only_forgiving=int((f & j['held_after_also'].bool() & ~got).sum()), only_strict=int((got & ~j['held_after_also'].bool()).sum()))
+    return o
+
+
+def finished(run, variants, until):
+    """Every variant has done all updates, was saved, and its log has one line for each."""
+    for v in variants:
+        z = [torch.load(F.CACHE / f, map_location='cpu', weights_only=False)['update'] for f in (f'{run}_{v}_state.pt', f'{run}_{v}_u{until}.pt')]
+        L = [json.loads(x)['update'] for x in open(F.RESULTS / f'{run}_{v}/log.jsonl')]
+        assert z == [until, until] and L == list(range(until)), (v, z, L)
+    json.dump(dict(run=run, variants=list(variants), updates=until), open(F.CACHE / f'{run}_{until}_finished.json', 'w'))
+    print('FINISHED', run, variants, until)
+
+
 def learn(run, variants, until=25):
     """One round after the other: all variants draw and plan, ONE run of the simulator, rewards, one file with the rounds of all variants, then the update of each variant. A stop at any place loses at most the round or the update that was running."""
     n = K.STARTS * K.GROUP
@@ -256,7 +282,7 @@ def learn(run, variants, until=25):
                     top = [round(float(((T.M.groups(z).amax(1) / lim[:, h]).amax(1) * q['plan']['fine']).max()), 3) for h, z in enumerate(q['plan']['R'][1:])]
                     assert max(top) < 1.1, top
                     fig = TR.figures(dict(o=o, k=q['k'], c=q['c'], x=q['x'], plan=q['plan'], geo=geo, j=j, r=r, part=part, side=side), l.actor)
-                    fig |= dict(largest_share_of_the_limits=top, held_also=round(float((q['plan']['fine'] & j['held_after_also'].bool()).float().mean()), 4) if 'held_after_also' in j else None)
+                    fig |= dict(largest_share_of_the_limits=top, distribution=spread(q, j))
                     Z[l.variant] = dict(update=u, starts=(f'main_starts_{u // 25}.pt', u % 25), variant=l.variant, form=l.conf['form'], kind=q['k'].cpu(), part_of_the_mixture=q['c'].cpu(), action=q['x'].cpu(), r=r.cpu(), part=cpu(part), judged=cpu(j), geo=cpu(geo), fine=q['plan']['fine'].cpu(), tg=q['plan']['tg'].cpu(), ticks=q['plan']['ticks'].cpu(), grasp=q['plan']['grasp'].cpu(), alpha=q['plan']['alpha'].cpu(), side=side.cpu(), gen=q['gen'], figures=fig)
                 clock('rewards')
                 store(dict(variants=list(variants), rounds=Z), f)
@@ -292,5 +318,5 @@ def learn(run, variants, until=25):
 
 
 if __name__ == '__main__':
-    assert sys.argv[1] == 'main', 'only a main training, with approval'
-    learn(sys.argv[2], sys.argv[3].split(','), int(sys.argv[4]) if len(sys.argv) > 4 else 25)
+    assert sys.argv[1] in ('main', 'finished'), 'only a main training, with approval'
+    (learn if sys.argv[1] == 'main' else finished)(sys.argv[2], sys.argv[3].split(','), int(sys.argv[4]) if len(sys.argv) > 4 else 25)

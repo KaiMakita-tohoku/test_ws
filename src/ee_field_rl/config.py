@@ -24,6 +24,7 @@ HOLD = dict(press='last', gap_ms=0)                                          # w
 HOLD_ALSO = dict(press=.5, gap_ms=0)                                         # counted besides, never paid: both fingers press for half of the 10 ms
 SPACING = 1.                                                                 # m between the environments: 8,192 lanes within +-45 m of the origin (4 m: +-180 m, coarse 32 bit places, slipping, breaks of the contact)
 EVALUATION = dict(starts='starts_T.pt', whole='B-F', forward=[.1, .05, .2, .3], main='grasp + no stop + whole body')      # evaluate.py, whole_report.py
+SPEEDS = (.2, .3, .5, .75, 1.)                                               # m/s: grasps whose slowest speed around the grasp is not below
 KEEP = dict(every=5, failed=6, usual=3, odd=3)                               # time series kept of a round: motions of each kind and variant
 WANT = .9                                                                    # the field costs nothing from here on
 CACHE, RESULTS = HERE / 'cache', HERE / 'results'

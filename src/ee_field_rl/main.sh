@@ -11,7 +11,9 @@ step() { # name, file that proves it, command ..
   [ -e "$f" ] || { echo "$(date +%T) FAILED $n (code $r)"; tail -n 4 "$L/$n.log"; exit 1; }
   echo "$(date +%T) $n $((SECONDS - t)) s"
 }
-if [ -z "$FROM_MODEL" ]; then step train "ee_field_rl/cache/${R}_${V##*,}_u$U.pt" $P -m ee_field_rl.train main $R $V $U; fi
+if [ -z "$FROM_MODEL" ]; then 
+  # training is done when EVERY variant has all updates, its checkpoint and its log (train.finished writes the file only then)
+  step train "ee_field_rl/cache/${R}_${U}_trained" bash -c "$P -m ee_field_rl.train main $R $V $U && $P -m ee_field_rl.train finished $R $V $U && touch ee_field_rl/cache/${R}_${U}_trained"; fi
 A=""
 for v in ${V//,/ }; do
   m=${R}_$v; N=G_${m}_$U; A="$A $N"
