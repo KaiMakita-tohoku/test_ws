@@ -46,8 +46,8 @@ class Model:
         X, y = X.to(self.dev), y.to(self.dev).float()
         F = features(X, self.sp)
         self.knots(F[torch.randperm(len(F), device=F.device, generator=torch.Generator(device=F.device).manual_seed(0))])
-        I, W = zip(*[self.terms(F[k:k + chunk]) for k in range(0, len(F), chunk)])
-        I, W = torch.cat(I).to(torch.int32), torch.cat(W).half()
+        I, W = zip(*[(i.to(torch.int16), w.half()) for i, w in (self.terms(F[k:k + chunk]) for k in range(0, len(F), chunk))])      # 4 bytes for a look-up: 3 million trials are 7 GB
+        I, W = torch.cat(I), torch.cat(W)
         n = len(FEATURES) * ONE + len(self.pairs) * TWO * TWO
         c = torch.zeros(n + 1, device=self.dev, requires_grad=True)
         opt = torch.optim.LBFGS([c], lr=1, max_iter=steps, history_size=20, line_search_fn='strong_wolfe')
