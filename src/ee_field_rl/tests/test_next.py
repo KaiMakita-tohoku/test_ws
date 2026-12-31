@@ -79,6 +79,24 @@ def test_leave_has_no_back_door():
     assert (v[:, 1:, :2].norm(dim=-1).amin() > .13)                          # 0.15 of the speed limit at least: slow is possible, a stop is not
 
 
+def test_hold_and_plan():
+    """A hold that breaks for more than 100 ms on the way is not paid, a flicker is; a slow moment that only the measured speed has is told from a planned one."""
+    n = 700
+    t = torch.arange(n, device=DEV)[None].expand(4, -1)
+    x = -.1 + (t - 100) * .008
+    held = t >= 118
+    held[1, 200:209], held[2, 200:212] = False, False
+    v = torch.stack((torch.full_like(x, .8), 0 * x), -1)
+    v[3, 300, 0] = .3                                                        # one tick, not in the plan
+    P = torch.stack((x, 0 * x, 0 * x, 0 * x, 0 * x), -1)
+    one = lambda a: torch.full((4,), a, device=DEV)
+    s = dict(centre=torch.tensor([[-1., 0.]], device=DEV).expand(4, 2), tyaw=one(0.), half=torch.ones(4, 2, device=DEV), top=one(.8), thick=one(.03), d=one(.04), h=one(.08), region=torch.tensor([[2., 0.]], device=DEV).expand(4, 2))
+    j = LV.of_run(dict(v=v, obj=P[..., :3], held=held, pref=P, end=one(600).long()), torch.tensor([0., 0., 1.], device=DEV).expand(4, n, 3), s, one(100).long(), one(120).long())
+    f = LV.flow(j | dict(held_after=torch.ones(4, dtype=torch.bool, device=DEV), turn=one(0.)))
+    assert j['gap'].tolist() == [0, 9, 12, 0] and torch.allclose(f, torch.tensor([1., 1., 0., .6], device=DEV))
+    assert torch.allclose(j['low_plan'], one(.8), atol=1e-3) and abs(float(j['dip'][3]) - .5) < 1e-3 and float(j['dip'][:3].max()) < 1e-3
+
+
 def test_leave_from_records():
     """The sections from the stored states of f1 say the same as passage.json (slowest speed until the exit)."""
     from ee_field_rl import passage as A
@@ -160,7 +178,11 @@ def test_mixture():
     assert torch.equal(a['obj'], b['obj']) and not torch.equal(a['obj'], c['obj']) and all(torch.equal(a[k], s[k]) for k in s if k != 'obj')
     moved = (a['obj'] != s['obj']).any(1)
     gap = -GE.board(a['obj'][:, None, :2], s)[0][:, 0] - s['d'] / 2
-    assert .42 < moved.float().mean() < .58 and (gap[moved] <= .02 + 1e-5).all() and (gap > .0049).all()
+    assert .42 < moved.float().mean() < .58 and (gap[moved] <= .02 + 1e-5).all() and (gap > -1e-6).all()
+    n = torch.stack([torch.bincount(PL.places(512, F.EDGE, u)[0], minlength=4) for u in range(25)]).sum(0) / 12800
+    assert (n - torch.tensor([.5, .1, .1, .3])).abs().max() < .015
+    k = PL.places(512, F.EDGE, 3)[0].to(DEV)
+    assert (gap[k == 1].abs() < 2e-6).all() and ((gap[k == 2] - .005).abs() < 2e-6).all() and torch.equal(k > 0, moved)
     e = PL.mixed(s, dict(E1=1.), 0)
     assert (GE.board(e['obj'][:, None, :2], s)[0][:, 0] + s['d'] / 2).abs().max() < 2e-6
     assert torch.equal(PL.mixed(s, dict(E0=1.), 0)['obj'], s['obj'])
@@ -176,7 +198,7 @@ class Fake(TA.Fake):
         n = torch.arange(self.N, device=DEV)
         x = R[0][n, ticks - 1]
         assert self.leaving
-        return j | dict(exit=ticks - 1, clear=ticks - 1, **{f'low_{k}': torch.sin(x[:, i]).abs() for i, k in enumerate(('grasp', 'board', 'way'))}, **{f'short_{k}': torch.cos(3 * x[:, i]).abs() * .3 for i, k in enumerate(('grasp', 'board', 'way'))})
+        return j | dict(exit=ticks - 1, clear=ticks - 1, **{f'low_{k}': torch.sin(x[:, i]).abs() for i, k in enumerate(('grasp', 'board', 'way'))}, sunk_mm=x[:, 0].abs(), pushed_mm=0 * x[:, 0], gap=0 * ticks, dip=x[:, 0].abs(), low_real=x[:, 0], low_plan=x[:, 0], **{f'short_{k}': torch.cos(3 * x[:, i]).abs() * .3 for i, k in enumerate(('grasp', 'board', 'way'))})
 
 
 def test_learning_of_V3_and_V4():
@@ -190,6 +212,7 @@ def test_learning_of_V3_and_V4():
         p = Fake.places[0]
         assert torch.equal(p[0::2], p[1::2])
         lines = [json.loads(x) for x in open(l.d / 'a_V4/log.jsonl')]
+        assert sum(q['motions'] for q in lines[0]['places'].values()) == 4096 and set(lines[0]['places']) == {'E0', 'E1', 'E2', 'E3'}
         assert 'until_the_exit' in lines[0]['distribution'] and l.net('a', 'V4')['conf']['flow'] == 'exit'
         l.TR.learn('b', ('V4',), 2)
         assert l.same(l.net('a', 'V4'), l.net('b', 'V4'))

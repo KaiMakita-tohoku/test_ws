@@ -40,17 +40,22 @@ def move(s, room):
     return s | dict(obj=o)
 
 
+def places(N, shares, round_):
+    """Which place [N] (number in the order of `shares`) and where between its limits [N]."""
+    assert abs(sum(shares.values()) - 1) < 1e-9 and set(shares) <= {'E0', *SPAN}, shares
+    g = torch.Generator().manual_seed(770077 + round_)
+    u, w = torch.rand(N, generator=g), torch.rand(N, generator=g)
+    edge = torch.tensor(list(shares.values())).cumsum(0)
+    return torch.searchsorted(edge, u, right=True).clamp_max(len(shares) - 1), w
+
+
 def mixed(s, shares, round_):
     """Starts of a training round [N] with the object at one of the places E0 .. E3, drawn with the given shares. Its own random numbers, fixed by the round: a stop and a second variant get the same. The lane keeps its board and object."""
-    assert abs(sum(shares.values()) - 1) < 1e-9 and set(shares) <= {'E0', *SPAN}, shares
-    N, g = len(s['top']), torch.Generator().manual_seed(770077 + round_)
-    u, w = torch.rand(N, generator=g).to(s['top'].device), torch.rand(N, generator=g).to(s['top'].device)
-    o, at = s['obj'].clone(), 0.
-    for e, p in shares.items():
-        m = (u >= at) & (u < at + p)
-        at += p
+    k, w = (x.to(s['top'].device) for x in places(len(s['top']), shares, round_))
+    o = s['obj'].clone()
+    for i, e in enumerate(shares):
         if e != 'E0':
-            o = torch.where(m[:, None], move(s, SPAN[e][0] + (SPAN[e][1] - SPAN[e][0]) * w)['obj'], o)
+            o = torch.where((k == i)[:, None], move(s, SPAN[e][0] + (SPAN[e][1] - SPAN[e][0]) * w)['obj'], o)
     return s | dict(obj=o)
 
 

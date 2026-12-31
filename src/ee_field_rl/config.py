@@ -25,7 +25,7 @@ VARIANTS = dict(V0=dict(form=LEVEL, field=0.), V1=dict(form=FREE, field=0.), V2=
 #   short   weight of shortcut.cost (ways), which takes the place of `deep` of g2 (a time, weight 0.2)
 #   sense   number of rays: observation of sense.py instead of trajectory.observe
 #   ready   False: must not be trained
-EDGE = dict(E0=.5, E3=.5)
+EDGE = dict(E0=.5, E1=.1, E2=.1, E3=.3)                                     # the user's decision, 2027-01-01
 VARIANTS |= dict(V3=dict(form=FREE, field=0., place=EDGE), V4=dict(form=FREE, field=0., place=EDGE, flow='exit'), V5=dict(form=FREE, field=0., place=EDGE, flow='exit', short=.4, ready=False))
 BEFORE, BEHIND = (.05, .040), (.25, .030)                                    # s, m: pitch stands still from a + b / v before to a + b / v behind the planned grasp. From the times beam .. fingers still of the search (99.9 %) and +-15 mm along the way
 HOLD = dict(press='last', gap_ms=0)                                          # what counts as holding on (train.held). This one: the judgement of g1 .. g3; with 400 Hz and near lanes it misjudged none of 3,090 (verify.json)

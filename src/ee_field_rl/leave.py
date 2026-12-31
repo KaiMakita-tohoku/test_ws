@@ -8,7 +8,7 @@ import torch
 
 from ee_geometry_rl import config as K
 
-NEAR, LEAD, FULL, HALF = .15, 50, .5, .25                                    # m (as judge5), ticks, m/s (as g2), s
+NEAR, LEAD, FULL, HALF, GAP = .15, 50, .5, .25, 10                           # m (as judge5), ticks, m/s (as g2), s, ticks: a hold may flicker so long (stored grasps of f1: 10 .. 90 ms in 2 % of them, all held on)
 
 
 def sections(v, obj, rad, beam, hold, ticks, off, region):
@@ -34,6 +34,13 @@ def sections(v, obj, rad, beam, hold, ticks, off, region):
     return o
 
 
+def longest_gap(m, on):
+    """Longest run of ticks [N] in `on` without m."""
+    t = torch.arange(1, m.shape[1] + 1, device=m.device)[None]
+    off = on & ~m
+    return ((t - torch.where(~off, t, 0).cummax(1).values) * off).amax(1)
+
+
 def of_run(O, axis, s, beam, hold, part=1024):
     """From what the simulator recorded (judge5) and the direction of the axis of the object."""
     from map_provider import OracleMap
@@ -43,6 +50,17 @@ def of_run(O, axis, s, beam, hold, part=1024):
         z = axis[i, :, 2].float().abs().clamp_max(1)
         rad = s['d'][i, None] / 2 * z + s['h'][i, None] / 2 * (1 - z.square()).clamp_min(0).sqrt()
         out.append(sections(O['v'][i][..., :2], O['obj'][i][..., :2], rad, beam[i].long(), hold[i].long(), O['end'][i].long(), lambda p, r: m.sdf(p) > r, s['region'][i]))
+        o, t = out[-1], torch.arange(O['v'].shape[1], device=beam.device)[None]
+        if 'held' in O:                                                      # from the hold to the exit
+            o['gap'] = longest_gap(O['held'][i], (t >= hold[i, None]) & (t <= o['exit'][:, None]) & (hold[i, None] >= 0))
+        if 'pref' in O:                                                      # the same ticks of the plan: is a slow moment asked for or made by the physics?
+            p = O['pref'][i][..., :2]
+            v = torch.nn.functional.pad((p[:, 2:] - p[:, :-2]) / (2 * K.DT), (0, 0, 1, 1))
+            v[:, 0], v[:, -1] = v[:, 1], v[:, -2]
+            w = (t >= beam[i, None] - LEAD) & (t <= o['exit'][:, None]) & (beam[i, None] >= 0) & (t < O['end'][i, None])
+            real, plan = O['v'][i][..., :2].norm(dim=-1), v.norm(dim=-1)
+            low = lambda x: torch.where(w.any(1), torch.where(w, x, 99.).amin(1), torch.nan)
+            o |= dict(low_plan=low(plan), low_real=low(real), dip=torch.where(w, plan - real, -9.).amax(1).clamp_min(0))
     return {k: torch.cat([o[k] for o in out]) for k in out[0]}
 
 
@@ -51,8 +69,10 @@ def short(j):
 
 
 def slowest(j):
+    """Measured, 0 without an exit or if the hold broke for more than GAP ticks on the way."""
     x = torch.stack([torch.nan_to_num(j[f'low_{k}'], nan=99.) for k in ('grasp', 'board', 'way')], 1).amin(1)
-    return torch.where(j['exit'] >= 0, x, 0.)
+    ok = j['exit'] >= 0
+    return torch.where(ok & (j['gap'] <= GAP) if 'gap' in j else ok, x, 0.)
 
 
 def flow(j):

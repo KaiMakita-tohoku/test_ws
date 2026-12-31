@@ -81,6 +81,9 @@ class World(TR.World):
             more.update(both=both, vz_low=torch.where(w, vz, 9.).amin(1), vz_high=torch.where(w, vz, -9.).amax(1), pitch_beam=O['p'].to(DEV)[torch.arange(len(b), device=DEV), b.clamp_min(0), 4])
             if self.leaving:
                 more.update(LV.of_run(O, h['ax'], s, j['beam'], j['hold']))
+                m = (t >= b[:, None]) & (t <= torch.where(both >= 0, both, j['hold'].to(DEV))[:, None]) & (b >= 0)[:, None]
+                x, obj = O['obj'].to(DEV), s['obj'][:, None]
+                more.update(sunk_mm=1000 * torch.where(m, obj[..., 2] - x[..., 2], 0.).amax(1), taken_along_mm=1000 * torch.where(m, (x - obj).norm(dim=-1), 0.).amax(1), pushed_mm=1000 * torch.where(t < b[:, None], (x - obj).norm(dim=-1), 0.).amax(1))
             if field is not None:
                 q, ok, _ = field.local(O['p'].to(DEV), O['v'].to(DEV), tg, s)
                 more.update(field_measured=field.m(field.inputs(q)), field_measured_ok=ok)
@@ -241,9 +244,23 @@ def spread(q, j):
         o['pitch_rate_over_the_limit'] = dict(share=share(j['over_ticks'] > 0), ticks=qs(j['over_ticks'], f & (j['over_ticks'] > 0)))
     if 'exit' in j:
         w = LV.slowest(j)
-        o['until_the_exit'] = dict(never_below={str(v): round(float((got & (w >= v)).float().mean()), 4) for v in F.SPEEDS}, flow=round(float((LV.flow(j) * f).mean()), 4), slowest=qs(w, got), missing_seconds=qs(LV.short(j), got), slowest_by_section={k: qs(torch.nan_to_num(j[f'low_{k}'], nan=9.), got & torch.isfinite(j[f'low_{k}'])) for k in ('grasp', 'board', 'way')})
+        o['until_the_exit'] = dict(never_below={str(v): round(float((got & (w >= v)).float().mean()), 4) for v in F.SPEEDS}, flow=round(float((LV.flow(j) * f).mean()), 4), slowest=qs(w, got), missing_seconds=qs(LV.short(j), got), **(dict(slowest_real_minus_plan=qs(j['low_real'] - j['low_plan'], got & (j['exit'] >= 0)), slower_than_planned_by_0_02=share(j['low_real'] < j['low_plan'] - .02, got & (j['exit'] >= 0)), largest_dip_below_the_plan=qs(j['dip'], got & (j['exit'] >= 0))) if 'dip' in j else {}), slowest_by_section={k: qs(torch.nan_to_num(j[f'low_{k}'], nan=9.), got & torch.isfinite(j[f'low_{k}'])) for k in ('grasp', 'board', 'way')})
     if 'held_after_also' in j:
         o['judgements'] = dict(strict=round(float(got.float().mean()), 4), forgiving=round(float((f & j['held_after_also'].bool()).float().mean()), 4), only_forgiving=int((f & j['held_after_also'].bool() & ~got).sum()), only_strict=int((got & ~j['held_after_also'].bool()).sum()))
+    return o
+
+
+def by_place(shares, u, fine, j, r):
+    """The motions of a round by the place of the object."""
+    k = PL.places(K.STARTS, shares, u)[0].repeat_interleave(K.GROUP).to(DEV)
+    o, got = {}, fine & j['held_after'].bool()
+    for i, e in enumerate(shares):
+        m = k == i
+        n = lambda x: round(float(x[m].float().mean()), 4) if bool(m.any()) else None
+        o[e] = dict(motions=int(m.sum()), not_allowed=n(~fine), grasp=n(got), closed_on_nothing=n(fine & (j['why'] == 3)), lost=n(fine & (j['why'] == 4)), pushed=n(fine & (j['why'] == 2)), table=n(fine & (j['contact'] > 2.)), reward=n(r))
+        if 'sunk_mm' in j:
+            w = LV.slowest(j)
+            o[e] |= dict(sunk_more_than_2_mm=n(fine & (j['sunk_mm'] > 2)), sunk_and_not_held=n(fine & (j['sunk_mm'] > 2) & ~got), moved_before_the_beam=n(fine & (j['pushed_mm'] > 2)), hold_broken_on_the_way=n(got & (j['gap'] > LV.GAP)), **{f'to_the_exit_{v}': n(got & (w >= v)) for v in (.2, .5)})
     return o
 
 
@@ -310,6 +327,8 @@ def learn(run, variants, until=25):
                     top = [round(float(((T.M.groups(z).amax(1) / lim[:, h]).amax(1) * q['plan']['fine']).max()), 3) for h, z in enumerate(q['plan']['R'][1:])]
                     assert max(top) < 1.1, top
                     fig = TR.figures(dict(o=o, k=q['k'], c=q['c'], x=q['x'], plan=q['plan'], geo=geo, j=j, r=r, part=part, side=side), l.actor)
+                    if l.conf.get('place'):
+                        fig['places'] = by_place(l.conf['place'], u, q['plan']['fine'], j, r)
                     fig |= dict(largest_share_of_the_limits=top, distribution=spread(q, j))
                     Z[l.variant] = dict(update=u, starts=(f'main_starts_{u // 25}.pt', u % 25), variant=l.variant, form=l.conf['form'], kind=q['k'].cpu(), part_of_the_mixture=q['c'].cpu(), action=q['x'].cpu(), r=r.cpu(), part=cpu(part), judged=cpu(j), geo=cpu(geo), fine=q['plan']['fine'].cpu(), tg=q['plan']['tg'].cpu(), ticks=q['plan']['ticks'].cpu(), grasp=q['plan']['grasp'].cpu(), alpha=q['plan']['alpha'].cpu(), side=side.cpu(), gen=q['gen'], figures=fig)
                 clock('rewards')
