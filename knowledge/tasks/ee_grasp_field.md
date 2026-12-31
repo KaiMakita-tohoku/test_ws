@@ -255,7 +255,7 @@ Source: src/ee_grasp_field/results/explore_pilot/report.json
 
 ## 13. 本番の探索の結果（2026-12-31〜2027-01-01）
 
-Source: `src/ee_grasp_field/results/explore_main/final.json`
+Source: src/ee_grasp_field/results/explore_main/final.json
 
 ### 13.1 経過（事実）
 
@@ -299,7 +299,7 @@ Source: `src/ee_grasp_field/results/explore_main/final.json`
 
 ### 13.4 狙いの自由度
 
-Source: `src/ee_grasp_field/results/explore_main/analysis.json`
+Source: src/ee_grasp_field/results/explore_main/analysis.json
 
 狙い＝TCPの通り道と対象物の軸の距離（移動方向の側が正）。許容幅は、予測の成功率90%以上が続く幅（閉鎖0.40 m/s、最下点の高さ1.5 cm）。各行は他の変数を変えた中央値で、難しい条件も含む。
 
