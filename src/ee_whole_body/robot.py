@@ -17,6 +17,8 @@ import torch
 from . import HERE, REACH
 
 ROUND = True                                                                # wheels roll on a ball of the radius of the tyre instead of the hull of its mesh
+SHAPE, WIDTH = 'ball', .03                                                  # 'ball' or 'cylinder' (smooth, WIDTH wide): compared in wheels.py
+CONTACTS = False                                                            # force sensors between wheels, caster and the ground
 DEV, DT, SUB = 'cuda:0', .002, 5                                             # 500 Hz physics and drives, 100 Hz records
 SPEC = {
     'wheel': dict(kd=20., limit=19.8, armature=.00905842278, friction=.51, speed=40.8, status='model', source='MJCF kv 20, 0.9 x 22 N m peak, AK80-9 V3 with gear 9'),
@@ -42,6 +44,14 @@ def quaternion(R):
     Q = torch.stack((torch.stack((t[:, 0], a[3], a[4], a[0]), 1), torch.stack((a[3], t[:, 1], a[5], a[1]), 1), torch.stack((a[4], a[5], t[:, 2], a[2]), 1), torch.stack((a[0], a[1], a[2], t[:, 3]), 1)), 1)
     q = Q[torch.arange(len(R), device=R.device), t.argmax(1)]
     return (q / q.norm(dim=1, keepdim=True)).float()
+
+
+def isaac_path(usd, link):
+    """Path of a link below the root of the robot."""
+    from pxr import Usd
+    st = Usd.Stage.Open(str(usd))
+    root = st.GetDefaultPrim().GetPath()
+    return next(str(p.GetPath().MakeRelativePath(root)) for p in Usd.PrimRange(st.GetDefaultPrim(), Usd.TraverseInstanceProxies()) if p.GetName() == link)
 
 
 class World:
@@ -78,6 +88,9 @@ class World:
                                                  elbow=Drive(joint_names_expr=['Elbow_Bend', 'Elbow_Twist'], **two('elbow_motor', 2.)), wrist=Drive(joint_names_expr=['Wrist_Twist'], **two('wrist')),
                                                  rotors=Drive(joint_names_expr=list(MOTORS), stiffness=50., damping=1., effort_limit_sim=5.), crank=Drive(joint_names_expr=['Gripper_Robate'], stiffness=50., damping=1., effort_limit_sim=4.),
                                                  fingers=Drive(joint_names_expr=list(FINGERS), stiffness=S['finger']['kp'], damping=S['finger']['kd'], effort_limit_sim=S['finger']['limit']), caster=Drive(joint_names_expr=['Caster_.*'], stiffness=0., damping=0., armature=0., friction=0.)))
+        if CONTACTS:
+            for k, l in (('touch_l', 'Left_Wheel_Link'), ('touch_r', 'Right_Wheel_Link')):
+                setattr(c, k, ContactSensorCfg(prim_path='{ENV_REGEX_NS}/Robot/' + isaac_path(isaac.usd(True), l), update_period=0., history_length=0, track_friction_forces=True, max_contact_data_count_per_prim=16, filter_prim_paths_expr=['/World/ground/GroundPlane/CollisionPlane']))
         cp = su.CollisionPropertiesCfg(contact_offset=.003, rest_offset=0.)
         if scenes is not None:
             c.table = RigidObjectCfg(prim_path='{ENV_REGEX_NS}/Table', spawn=su.CuboidCfg(size=(1., 1., 1.), rigid_props=su.RigidBodyPropertiesCfg(kinematic_enabled=True), collision_props=cp, physics_material=mat(.8), visual_material=su.PreviewSurfaceCfg(diffuse_color=(.6, .45, .3))), init_state=RigidObjectCfg.InitialStateCfg(pos=(0, 0, .5)))
@@ -133,9 +146,13 @@ class World:
                         self.found['wheels'] += 1
                 if p.GetName() in ('Left_Wheel_Link', 'Right_Wheel_Link') and p.HasAPI(UsdPhysics.RigidBodyAPI) and ROUND:
                     hubs.append(str(p.GetPath()))
+                    if CONTACTS:                                             # the spawner stops at the first body of the chain
+                        PhysxSchema.PhysxContactReportAPI.Apply(p).CreateThresholdAttr(0.)
             for at in hubs:
-                ball = UsdGeom.Sphere.Define(st, at + '/rolling_surface')
+                ball = (UsdGeom.Sphere if SHAPE == 'ball' else UsdGeom.Cylinder).Define(st, at + '/rolling_surface')
                 ball.CreateRadiusAttr(float(self.model.wheel_r)), ball.CreatePurposeAttr('guide')
+                if SHAPE != 'ball':
+                    ball.CreateHeightAttr(WIDTH), ball.CreateAxisAttr('Y')
                 UsdPhysics.CollisionAPI.Apply(ball.GetPrim())
                 PhysxSchema.PhysxCollisionAPI.Apply(ball.GetPrim()).CreateContactOffsetAttr(.004)
                 UsdShade.MaterialBindingAPI.Apply(ball.GetPrim()).Bind(UsdShade.Material(st.GetPrimAtPath('/World/tyre')), UsdShade.Tokens.strongerThanDescendants, 'physics')

@@ -61,13 +61,36 @@ def forces(r, x, last, t):
     return torch.stack((F / 2 - N_ / (2 * k), F / 2 + N_ / (2 * k)), 1) * float(r.wheel_r)
 
 
-def run(items=None, camera=None, soft=False):
+class Hand:
+    """Diagnosis added after the results of resolve.py: the arm gives way to what base, slides and body do. The joints asked for are moved from the plan so that the hand, on the body as it stands NOW, is where the plan wants it: place and yaw, tilt less strictly (damped Newton, 100 Hz)."""
+
+    def __init__(self, r, N):
+        self.r, self.d = r, torch.zeros(N, 5, device=DEV)
+        self.w = torch.tensor([1., 1, 1, .1, .1, .3], device=DEV)             # m, rad about x, y, z
+
+    def step(self, B, y, most=.08):
+        from model import log3
+        r, old = self.r, self.d
+        T = r.stand(y[:, :3], y[:, 3:5].clamp(0, .252)) @ r.arm(y[:, 5:])
+        d = old.clone()
+        for _ in range(2):
+            q = (y[:, 5:] + d).clamp(r.lo, r.hi)
+            A, J = r.arm(q, True)
+            H = B @ A
+            e = torch.cat((T[:, :3, 3] - H[:, :3, 3], log3(T[:, :3, :3] @ H[:, :3, :3].transpose(1, 2))), 1) * self.w
+            J = torch.cat((B[:, :3, :3] @ J[:, :3], B[:, :3, :3] @ J[:, 3:]), 1) * self.w[None, :, None]
+            d = d + torch.linalg.solve(J.transpose(1, 2) @ J + 1e-3 * torch.eye(5, device=DEV), (J.transpose(1, 2) @ e[..., None])[..., 0] - 1e-3 * d)
+        self.d = (old + (d - old).clamp(-most, most)).clamp(-.8, .8)          # at most 8 rad/s, 0.8 rad away from the plan
+        return old, (self.d - old) / .01
+
+
+def run(items=None, camera=None, soft=False, data=None, out=None, hand=False):
     """items: numbers of the 64 (film: with correction only). soft: C, added after the result of A and B: the correction of B, wheel drive with gain 3 instead of 20 and the torque the motion needs known beforehand (`forces`)."""
-    d = torch.load(HERE / 'cache/chosen.pt', map_location=DEV, weights_only=False)
+    d = torch.load(HERE / 'cache/chosen.pt', map_location=DEV, weights_only=False) if data is None else {k: v.to(DEV) if torch.is_tensor(v) else {h: z.to(DEV) for h, z in v.items()} if isinstance(v, dict) else v for k, v in data.items()}
     film_ = items is not None
-    i = torch.tensor(items, device=DEV) if film_ else torch.arange(len(d['last']), device=DEV).repeat(1 if soft else 2)
+    i = torch.tensor(items, device=DEV) if film_ else torch.arange(len(d['last']), device=DEV).repeat(1 if soft or data else 2)
     N = len(i)
-    mode = torch.ones(N, dtype=torch.bool, device=DEV) if film_ or soft else torch.arange(N, device=DEV) >= N // 2       # True: B
+    mode = torch.ones(N, dtype=torch.bool, device=DEV) if film_ or soft or data else torch.arange(N, device=DEV) >= N // 2       # True: B
     x, last, scene = d['x'][i], d['last'][i], {k: v[i] for k, v in d['scene'].items()}
     W = R.World(N, scenes=scene, camera=camera)
     import gripper as G
@@ -84,7 +107,7 @@ def run(items=None, camera=None, soft=False):
     end = last.float() * P.H
     finger = torch.full((N,), G.TRAVEL, device=DEV)
     ir = torch.zeros(N, dtype=torch.bool, device=DEV)
-    shots = []
+    shots, give = [], Hand(W.model, N) if hand else None
     for n in range(int(Tmax * 100)):
         t0 = n * .01
         st = W.state()
@@ -93,6 +116,9 @@ def run(items=None, camera=None, soft=False):
         cmd = grip.tick(ir, fq)
         big = torch.zeros(N, 9, device=DEV)
         tw = forces(W.model, x, last, torch.minimum(torch.full((N,), t0 + .005, device=DEV), end)) * (t0 < end)[:, None] if soft else None
+        if hand:
+            y, _, _ = P.at(x, last, torch.minimum(torch.full((N,), t0, device=DEV), end))
+            d0, d1 = give.step(st['B'], torch.where((t0 >= end)[:, None], torch.cat((st['base'], y[:, 3:]), 1), y))
         for k in range(R.SUB):
             t = torch.minimum(torch.full((N,), t0 + (k + 1) * R.DT, device=DEV), end)
             y, dy, _ = P.at(x, last, t)
@@ -102,7 +128,10 @@ def run(items=None, camera=None, soft=False):
             y[:, :2] += torch.where(stop[:, None], dy[:, :2] * (t0 + (k + 1) * R.DT - end)[:, None], 0.)
             now = W.state()['base'] if k else st['base']
             v, w = steer(y[:, :3], dy[:, :3], now, mode)
-            ask, got = W.drive(v, w, y[:, 3:5].clamp(0, .252), dy[:, 3:5], y[:, 5:], dy[:, 5:], cmd, tw)
+            q, dq = y[:, 5:], dy[:, 5:]
+            if hand:
+                q, dq = (q + d0 + d1 * .01 * (k + 1) / R.SUB).clamp(W.model.lo, W.model.hi), dq + d1
+            ask, got = W.drive(v, w, y[:, 3:5].clamp(0, .252), dy[:, 3:5], q, dq, cmd, tw)
             big = torch.maximum(big, ask.abs())
         s2 = W.state()
         roll = (s2['qd'][:, W.jw] * W.sign * W.radius)
@@ -111,10 +140,10 @@ def run(items=None, camera=None, soft=False):
             shots.append(camera(W, s2, L[-1], n, end))
         if n % 300 == 0:
             print('t', t0, 'upright', int((s2['up'] > .8).sum()), 'of', N, flush=True)
-    out = {k: torch.stack([l[k] for l in L], 1).cpu() for k in L[0]}
+    O = {k: torch.stack([l[k] for l in L], 1).cpu() for k in L[0]}
     if film_:
-        return out, shots
-    torch.save(dict(out, item=i.cpu(), B=mode.cpu()), HERE / ('cache/track_soft.pt' if soft else 'cache/track.pt'))
+        return O, shots
+    torch.save(dict(O, item=i.cpu(), B=mode.cpu()), HERE / (f'cache/{out}.pt' if out else 'cache/track_soft.pt' if soft else 'cache/track.pt'))
     print('DONE', flush=True)
 
 

@@ -26,10 +26,24 @@ def at(x, last, t):
     c2 = torch.where((k + 2 <= last[:, None])[..., None], d, 2 * c - b)
     a2 = torch.where((k >= 1)[..., None], a, 2 * b - c)
     m0, m1 = (c - a2) / 2, (c2 - b) / 2
+    if x.shape[2] == 20:                                                     # with slopes (`smooth`): acceleration continuous
+        m0, m1, b, c = b[..., 10:], c[..., 10:], b[..., :10], c[..., :10]
     p = (2 * u ** 3 - 3 * u ** 2 + 1) * b + (u ** 3 - 2 * u ** 2 + u) * m0 + (-2 * u ** 3 + 3 * u ** 2) * c + (u ** 3 - u ** 2) * m1
     v = ((6 * u ** 2 - 6 * u) * b + (3 * u ** 2 - 4 * u + 1) * m0 + (-6 * u ** 2 + 6 * u) * c + (3 * u ** 2 - 2 * u) * m1) / H
     w = ((12 * u - 6) * b + (6 * u - 4) * m0 + (-12 * u + 6) * c + (6 * u - 2) * m1) / H ** 2
-    return tuple(z.view(*sh, x.shape[2]) for z in (p, v, w))
+    return tuple(z.view(*sh, 10) for z in (p, v, w))
+
+
+def smooth(x, last):
+    """[N, K, 10] -> [N, K, 20] with the slopes (per knot step) of the natural cubic spline through the same knots."""
+    out = torch.zeros_like(x)
+    for i, n in enumerate(last.tolist()):
+        y = x[i, :n + 1].double()
+        A = torch.diag(torch.full((n + 1,), 4., dtype=y.dtype, device=y.device)) + torch.diag(torch.ones(n, dtype=y.dtype, device=y.device), 1) + torch.diag(torch.ones(n, dtype=y.dtype, device=y.device), -1)
+        A[0, 0] = A[-1, -1] = 2.
+        b = torch.cat((3 * (y[1:2] - y[:1]), 3 * (y[2:] - y[:-2]), 3 * (y[-1:] - y[-2:-1])))
+        out[i, :n + 1] = torch.linalg.solve(A, b).to(x)
+    return torch.cat((x, out), 2)
 
 
 def pool():

@@ -22,7 +22,7 @@ def distances(X, scene, end):
     out, own = [], []
     for n in range(0, X['base'].shape[1], 10):
         q, s = X['arm'][:, n].to(DEV), X['slides'][:, n].to(DEV).clamp(0, .252)
-        W = S.robot.stand(X['base'][:, n].to(DEV), s) if hasattr(S, 'robot') else tables.Reach().r.stand(X['base'][:, n].to(DEV), s)
+        W = S.r.stand(X['base'][:, n].to(DEV), s)
         d, _ = S.box_distance(W, q, s, (T, h), each=True)
         live = (n * .01 <= end)[:, None]
         out.append(torch.where(live, d, 9.)), own.append(torch.where(live[:, 0], S.self_distance(q, s), 9.))

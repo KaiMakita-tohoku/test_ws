@@ -1,0 +1,3110 @@
+{
+ "note": "Step 2 of knowledge/tasks/ee_parallel.md: what can the hand do while the base drives along the table? A straight edge (table 1.2 x 3 m with legs), object `depth` behind it.\n\n  python -m ee_whole_body.parallel poses     -> cache/parallel_poses.pt   whole-body poses by yaw (all round), pitch (-30 .. 30), depth, height, heading of the base against the edge\n  python -m ee_whole_body.parallel speed     -> cache/parallel_speed.pt   speeds of the hand there, base 0 .. 3 m/s (linear programmes)\n  python -m ee_whole_body.parallel window    -> cache/parallel_window.pt  base exactly parallel, straight past the object: over what length can the hand keep one pose in the world?\n  python -m ee_whole_body.parallel report    -> results/parallel.json, results/figures/parallel_*.png\nPitch > 0: finger tips down. Roll 0. Yaw of the hand against the direction into the table: 0 = straight in, 180 = out of it. Heading 'parallel' in both directions of travel. Nothing found is not 'impossible'.",
+ "library": 6000,
+ "tcp_above_the_board_m": [
+  0.101,
+  0.094,
+  0.087,
+  0.079,
+  0.07,
+  0.062,
+  0.054,
+  0.052,
+  0.052,
+  0.052,
+  0.052,
+  0.052,
+  0.052
+ ],
+ "grasp_height": {
+  "-30": {
+   "yaws_with_a_pose": {
+    "P00": 0.0,
+    "P15": 0.0,
+    "P30": 0.0,
+    "free": 0.0
+   },
+   "by_depth_parallel": {
+    "0.05": 0.21,
+    "0.1": 0.0,
+    "0.15": 0.0,
+    "0.2": 0.0,
+    "0.25": 0.0,
+    "0.3": 0.0,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.0,
+    "P15": 0.0,
+    "P30": 0.0,
+    "free": 0.0
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": null
+  },
+  "-25": {
+   "yaws_with_a_pose": {
+    "P00": 0.0,
+    "P15": 0.0,
+    "P30": 0.0,
+    "free": 0.0
+   },
+   "by_depth_parallel": {
+    "0.05": 0.29,
+    "0.1": 0.0,
+    "0.15": 0.0,
+    "0.2": 0.0,
+    "0.25": 0.0,
+    "0.3": 0.0,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.0,
+    "P15": 0.0,
+    "P30": 0.0,
+    "free": 0.0
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": null
+  },
+  "-20": {
+   "yaws_with_a_pose": {
+    "P00": 0.009,
+    "P15": 0.014,
+    "P30": 0.014,
+    "free": 0.019
+   },
+   "by_depth_parallel": {
+    "0.05": 0.29,
+    "0.1": 0.03,
+    "0.15": 0.0,
+    "0.2": 0.0,
+    "0.25": 0.0,
+    "0.3": 0.0,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.0,
+    "P15": 0.0,
+    "P30": 0.0,
+    "free": 0.0
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": null,
+   "joint_margin_rad_P00": 0.09,
+   "most_room_of_each_part_cm_P00": {
+    "base": 32.5,
+    "lidar": 41.8,
+    "slides": 25.5,
+    "shoulder": 24.1,
+    "upper_arm": 19.7,
+    "elbow": 31.6,
+    "wrist": 32.5,
+    "forearm": 1.0,
+    "gripper": 1.4,
+    "camera": 11.6
+   },
+   "axle_from_the_edge_m_P00": [
+    0.05,
+    0.09
+   ],
+   "joint_margin_rad_free": 0.26,
+   "most_room_of_each_part_cm_free": {
+    "base": 48.3,
+    "lidar": 81.0,
+    "slides": 58.8,
+    "shoulder": 57.1,
+    "upper_arm": 35.1,
+    "elbow": 35.5,
+    "wrist": 33.0,
+    "forearm": 1.1,
+    "gripper": 1.5,
+    "camera": 11.8
+   },
+   "axle_from_the_edge_m_free": [
+    -0.19,
+    0.78
+   ]
+  },
+  "-15": {
+   "yaws_with_a_pose": {
+    "P00": 0.042,
+    "P15": 0.042,
+    "P30": 0.042,
+    "free": 0.042
+   },
+   "by_depth_parallel": {
+    "0.05": 0.29,
+    "0.1": 0.12,
+    "0.15": 0.0,
+    "0.2": 0.0,
+    "0.25": 0.0,
+    "0.3": 0.0,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.041,
+    "P15": 0.041,
+    "P30": 0.041,
+    "free": 0.041
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": null,
+   "joint_margin_rad_P00": 0.59,
+   "most_room_of_each_part_cm_P00": {
+    "base": 55.7,
+    "lidar": 75.1,
+    "slides": 41.4,
+    "shoulder": 62.2,
+    "upper_arm": 35.9,
+    "elbow": 36.1,
+    "wrist": 32.0,
+    "forearm": 1.1,
+    "gripper": 1.4,
+    "camera": 11.7
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.09,
+    0.82
+   ],
+   "joint_margin_rad_free": 0.77,
+   "most_room_of_each_part_cm_free": {
+    "base": 57.7,
+    "lidar": 100.6,
+    "slides": 76.0,
+    "shoulder": 67.7,
+    "upper_arm": 36.1,
+    "elbow": 36.2,
+    "wrist": 32.0,
+    "forearm": 1.3,
+    "gripper": 1.5,
+    "camera": 11.8
+   },
+   "axle_from_the_edge_m_free": [
+    -0.29,
+    1.05
+   ]
+  },
+  "-10": {
+   "yaws_with_a_pose": {
+    "P00": 0.074,
+    "P15": 0.167,
+    "P30": 0.208,
+    "free": 0.25
+   },
+   "by_depth_parallel": {
+    "0.05": 0.35,
+    "0.1": 0.18,
+    "0.15": 0.03,
+    "0.2": 0.01,
+    "0.25": 0.0,
+    "0.3": 0.0,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.041,
+    "P15": 0.041,
+    "P30": 0.041,
+    "free": 0.041
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -15,
+    -15
+   ],
+   "joint_margin_rad_P00": 0.4,
+   "most_room_of_each_part_cm_P00": {
+    "base": 44.6,
+    "lidar": 70.6,
+    "slides": 38.9,
+    "shoulder": 59.0,
+    "upper_arm": 35.7,
+    "elbow": 36.7,
+    "wrist": 32.8,
+    "forearm": 1.2,
+    "gripper": 1.3,
+    "camera": 11.8
+   },
+   "axle_from_the_edge_m_P00": [
+    0.02,
+    0.76
+   ],
+   "joint_margin_rad_free": 0.0,
+   "most_room_of_each_part_cm_free": {
+    "base": 32.3,
+    "lidar": 58.9,
+    "slides": 29.0,
+    "shoulder": 42.0,
+    "upper_arm": 26.0,
+    "elbow": 27.6,
+    "wrist": 22.8,
+    "forearm": 1.1,
+    "gripper": 1.4,
+    "camera": 11.9
+   },
+   "axle_from_the_edge_m_free": [
+    -0.04,
+    0.47
+   ]
+  },
+  "-5": {
+   "yaws_with_a_pose": {
+    "P00": 0.319,
+    "P15": 0.319,
+    "P30": 0.319,
+    "free": 0.319
+   },
+   "by_depth_parallel": {
+    "0.05": 0.42,
+    "0.1": 0.38,
+    "0.15": 0.29,
+    "0.2": 0.29,
+    "0.25": 0.21,
+    "0.3": 0.12,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.255,
+    "P15": 0.256,
+    "P30": 0.256,
+    "free": 0.261
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -45,
+    45
+   ],
+   "joint_margin_rad_P00": 0.76,
+   "most_room_of_each_part_cm_P00": {
+    "base": 48.1,
+    "lidar": 66.5,
+    "slides": 34.7,
+    "shoulder": 54.2,
+    "upper_arm": 28.0,
+    "elbow": 28.6,
+    "wrist": 23.2,
+    "forearm": 1.2,
+    "gripper": 1.3,
+    "camera": 11.9
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.1,
+    0.73
+   ],
+   "joint_margin_rad_free": 0.84,
+   "most_room_of_each_part_cm_free": {
+    "base": 54.1,
+    "lidar": 90.3,
+    "slides": 68.3,
+    "shoulder": 58.4,
+    "upper_arm": 28.2,
+    "elbow": 28.6,
+    "wrist": 23.2,
+    "forearm": 1.3,
+    "gripper": 1.4,
+    "camera": 12.0
+   },
+   "axle_from_the_edge_m_free": [
+    -0.35,
+    0.96
+   ]
+  },
+  "0": {
+   "yaws_with_a_pose": {
+    "P00": 0.347,
+    "P15": 0.347,
+    "P30": 0.352,
+    "free": 0.366
+   },
+   "by_depth_parallel": {
+    "0.05": 0.46,
+    "0.1": 0.38,
+    "0.15": 0.38,
+    "0.2": 0.29,
+    "0.25": 0.26,
+    "0.3": 0.21,
+    "0.35": 0.07
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.269,
+    "P15": 0.269,
+    "P30": 0.27,
+    "free": 0.275
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -60,
+    60
+   ],
+   "joint_margin_rad_P00": 0.79,
+   "most_room_of_each_part_cm_P00": {
+    "base": 50.2,
+    "lidar": 67.1,
+    "slides": 35.3,
+    "shoulder": 53.8,
+    "upper_arm": 27.9,
+    "elbow": 28.6,
+    "wrist": 23.8,
+    "forearm": 1.4,
+    "gripper": 1.3,
+    "camera": 12.0
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.09,
+    0.73
+   ],
+   "joint_margin_rad_free": 0.91,
+   "most_room_of_each_part_cm_free": {
+    "base": 54.1,
+    "lidar": 89.5,
+    "slides": 68.7,
+    "shoulder": 59.3,
+    "upper_arm": 28.0,
+    "elbow": 28.6,
+    "wrist": 20.9,
+    "forearm": 1.5,
+    "gripper": 1.4,
+    "camera": 12.1
+   },
+   "axle_from_the_edge_m_free": [
+    -0.33,
+    0.96
+   ]
+  },
+  "5": {
+   "yaws_with_a_pose": {
+    "P00": 0.542,
+    "P15": 0.551,
+    "P30": 0.551,
+    "free": 0.551
+   },
+   "by_depth_parallel": {
+    "0.05": 0.6,
+    "0.1": 0.56,
+    "0.15": 0.54,
+    "0.2": 0.53,
+    "0.25": 0.46,
+    "0.3": 0.46,
+    "0.35": 0.38
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.308,
+    "P15": 0.313,
+    "P30": 0.313,
+    "free": 0.32
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -90,
+    90
+   ],
+   "joint_margin_rad_P00": 0.85,
+   "most_room_of_each_part_cm_P00": {
+    "base": 43.9,
+    "lidar": 60.9,
+    "slides": 31.2,
+    "shoulder": 49.0,
+    "upper_arm": 22.8,
+    "elbow": 23.2,
+    "wrist": 13.0,
+    "forearm": 2.2,
+    "gripper": 1.6,
+    "camera": 12.6
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.02,
+    0.67
+   ],
+   "joint_margin_rad_free": 0.98,
+   "most_room_of_each_part_cm_free": {
+    "base": 48.5,
+    "lidar": 83.7,
+    "slides": 63.7,
+    "shoulder": 50.6,
+    "upper_arm": 22.8,
+    "elbow": 23.1,
+    "wrist": 13.0,
+    "forearm": 2.2,
+    "gripper": 1.6,
+    "camera": 12.7
+   },
+   "axle_from_the_edge_m_free": [
+    -0.26,
+    0.89
+   ]
+  },
+  "10": {
+   "yaws_with_a_pose": {
+    "P00": 0.546,
+    "P15": 0.551,
+    "P30": 0.551,
+    "free": 0.551
+   },
+   "by_depth_parallel": {
+    "0.05": 0.6,
+    "0.1": 0.56,
+    "0.15": 0.54,
+    "0.2": 0.54,
+    "0.25": 0.46,
+    "0.3": 0.46,
+    "0.35": 0.4
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.312,
+    "P15": 0.314,
+    "P30": 0.315,
+    "free": 0.324
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -90,
+    90
+   ],
+   "joint_margin_rad_P00": 0.89,
+   "most_room_of_each_part_cm_P00": {
+    "base": 45.1,
+    "lidar": 60.0,
+    "slides": 31.9,
+    "shoulder": 48.7,
+    "upper_arm": 23.9,
+    "elbow": 24.7,
+    "wrist": 15.3,
+    "forearm": 3.1,
+    "gripper": 2.0,
+    "camera": 13.3
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.02,
+    0.66
+   ],
+   "joint_margin_rad_free": 1.1,
+   "most_room_of_each_part_cm_free": {
+    "base": 48.0,
+    "lidar": 82.6,
+    "slides": 64.5,
+    "shoulder": 49.8,
+    "upper_arm": 24.5,
+    "elbow": 24.9,
+    "wrist": 15.3,
+    "forearm": 3.2,
+    "gripper": 2.1,
+    "camera": 13.4
+   },
+   "axle_from_the_edge_m_free": [
+    -0.24,
+    0.91
+   ]
+  },
+  "15": {
+   "yaws_with_a_pose": {
+    "P00": 0.532,
+    "P15": 0.546,
+    "P30": 0.546,
+    "free": 0.551
+   },
+   "by_depth_parallel": {
+    "0.05": 0.6,
+    "0.1": 0.54,
+    "0.15": 0.54,
+    "0.2": 0.51,
+    "0.25": 0.46,
+    "0.3": 0.46,
+    "0.35": 0.39
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.32,
+    "P15": 0.323,
+    "P30": 0.324,
+    "free": 0.332
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -90,
+    90
+   ],
+   "joint_margin_rad_P00": 1.01,
+   "most_room_of_each_part_cm_P00": {
+    "base": 43.2,
+    "lidar": 58.2,
+    "slides": 30.8,
+    "shoulder": 48.3,
+    "upper_arm": 25.1,
+    "elbow": 25.9,
+    "wrist": 18.1,
+    "forearm": 4.1,
+    "gripper": 2.5,
+    "camera": 14.0
+   },
+   "axle_from_the_edge_m_P00": [
+    0.02,
+    0.64
+   ],
+   "joint_margin_rad_free": 1.18,
+   "most_room_of_each_part_cm_free": {
+    "base": 45.0,
+    "lidar": 80.9,
+    "slides": 64.4,
+    "shoulder": 47.4,
+    "upper_arm": 25.2,
+    "elbow": 25.6,
+    "wrist": 17.9,
+    "forearm": 4.2,
+    "gripper": 2.6,
+    "camera": 14.1
+   },
+   "axle_from_the_edge_m_free": [
+    -0.26,
+    0.9
+   ]
+  },
+  "20": {
+   "yaws_with_a_pose": {
+    "P00": 0.519,
+    "P15": 0.532,
+    "P30": 0.532,
+    "free": 0.542
+   },
+   "by_depth_parallel": {
+    "0.05": 0.6,
+    "0.1": 0.54,
+    "0.15": 0.54,
+    "0.2": 0.47,
+    "0.25": 0.46,
+    "0.3": 0.44,
+    "0.35": 0.38
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.328,
+    "P15": 0.329,
+    "P30": 0.329,
+    "free": 0.337
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -90,
+    90
+   ],
+   "joint_margin_rad_P00": 1.19,
+   "most_room_of_each_part_cm_P00": {
+    "base": 41.8,
+    "lidar": 54.4,
+    "slides": 29.8,
+    "shoulder": 44.0,
+    "upper_arm": 25.9,
+    "elbow": 27.7,
+    "wrist": 23.0,
+    "forearm": 5.1,
+    "gripper": 3.0,
+    "camera": 14.6
+   },
+   "axle_from_the_edge_m_P00": [
+    0.01,
+    0.58
+   ],
+   "joint_margin_rad_free": 1.29,
+   "most_room_of_each_part_cm_free": {
+    "base": 42.0,
+    "lidar": 77.9,
+    "slides": 61.2,
+    "shoulder": 45.4,
+    "upper_arm": 25.9,
+    "elbow": 27.4,
+    "wrist": 20.8,
+    "forearm": 5.2,
+    "gripper": 3.1,
+    "camera": 14.7
+   },
+   "axle_from_the_edge_m_free": [
+    -0.25,
+    0.87
+   ]
+  },
+  "25": {
+   "yaws_with_a_pose": {
+    "P00": 0.398,
+    "P15": 0.444,
+    "P30": 0.472,
+    "free": 0.495
+   },
+   "by_depth_parallel": {
+    "0.05": 0.46,
+    "0.1": 0.43,
+    "0.15": 0.42,
+    "0.2": 0.35,
+    "0.25": 0.35,
+    "0.3": 0.33,
+    "0.35": 0.28
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.237,
+    "P15": 0.278,
+    "P30": 0.307,
+    "free": 0.332
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -90,
+    90
+   ],
+   "joint_margin_rad_P00": 1.05,
+   "most_room_of_each_part_cm_P00": {
+    "base": 36.3,
+    "lidar": 50.8,
+    "slides": 26.8,
+    "shoulder": 42.9,
+    "upper_arm": 25.9,
+    "elbow": 28.7,
+    "wrist": 23.3,
+    "forearm": 6.1,
+    "gripper": 2.7,
+    "camera": 15.1
+   },
+   "axle_from_the_edge_m_P00": [
+    0.02,
+    0.59
+   ],
+   "joint_margin_rad_free": 1.19,
+   "most_room_of_each_part_cm_free": {
+    "base": 37.6,
+    "lidar": 71.5,
+    "slides": 55.6,
+    "shoulder": 39.3,
+    "upper_arm": 26.3,
+    "elbow": 29.2,
+    "wrist": 25.7,
+    "forearm": 6.2,
+    "gripper": 2.8,
+    "camera": 15.1
+   },
+   "axle_from_the_edge_m_free": [
+    -0.23,
+    0.82
+   ]
+  },
+  "30": {
+   "yaws_with_a_pose": {
+    "P00": 0.356,
+    "P15": 0.361,
+    "P30": 0.361,
+    "free": 0.361
+   },
+   "by_depth_parallel": {
+    "0.05": 0.39,
+    "0.1": 0.39,
+    "0.15": 0.35,
+    "0.2": 0.33,
+    "0.25": 0.33,
+    "0.3": 0.28,
+    "0.35": 0.26
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.199,
+    "P15": 0.199,
+    "P30": 0.2,
+    "free": 0.211
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -75,
+    75
+   ],
+   "joint_margin_rad_P00": 1.1,
+   "most_room_of_each_part_cm_P00": {
+    "base": 33.9,
+    "lidar": 48.7,
+    "slides": 23.3,
+    "shoulder": 41.9,
+    "upper_arm": 27.1,
+    "elbow": 30.2,
+    "wrist": 26.6,
+    "forearm": 7.1,
+    "gripper": 2.5,
+    "camera": 15.5
+   },
+   "axle_from_the_edge_m_P00": [
+    0.01,
+    0.56
+   ],
+   "joint_margin_rad_free": 1.21,
+   "most_room_of_each_part_cm_free": {
+    "base": 34.4,
+    "lidar": 74.7,
+    "slides": 56.0,
+    "shoulder": 41.8,
+    "upper_arm": 27.9,
+    "elbow": 31.4,
+    "wrist": 26.7,
+    "forearm": 7.2,
+    "gripper": 2.6,
+    "camera": 15.6
+   },
+   "axle_from_the_edge_m_free": [
+    -0.24,
+    0.86
+   ]
+  }
+ },
+ "carry_height": {
+  "-30": {
+   "yaws_with_a_pose": {
+    "P00": 0.382,
+    "P15": 0.382,
+    "P30": 0.382,
+    "free": 0.382
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.71,
+    "-0.15": 0.54,
+    "0.0": 0.46,
+    "0.1": 0.38,
+    "0.2": 0.21,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.318,
+    "P15": 0.32,
+    "P30": 0.321,
+    "free": 0.329
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -75,
+    75
+   ],
+   "joint_margin_rad_P00": 0.62,
+   "most_room_of_each_part_cm_P00": {
+    "base": 60.3,
+    "lidar": 79.6,
+    "slides": 48.7,
+    "shoulder": 67.3,
+    "upper_arm": 36.5,
+    "elbow": 34.2,
+    "wrist": 26.8,
+    "forearm": 13.3,
+    "gripper": 19.3,
+    "camera": 25.1
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.09,
+    0.87
+   ],
+   "joint_margin_rad_free": 0.76,
+   "most_room_of_each_part_cm_free": {
+    "base": 63.5,
+    "lidar": 101.2,
+    "slides": 82.6,
+    "shoulder": 68.5,
+    "upper_arm": 37.0,
+    "elbow": 34.5,
+    "wrist": 26.8,
+    "forearm": 13.4,
+    "gripper": 19.4,
+    "camera": 25.3
+   },
+   "axle_from_the_edge_m_free": [
+    -0.29,
+    1.12
+   ]
+  },
+  "-25": {
+   "yaws_with_a_pose": {
+    "P00": 0.382,
+    "P15": 0.382,
+    "P30": 0.382,
+    "free": 0.382
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.62,
+    "-0.15": 0.54,
+    "0.0": 0.46,
+    "0.1": 0.38,
+    "0.2": 0.29,
+    "0.35": 0.0
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.314,
+    "P15": 0.316,
+    "P30": 0.317,
+    "free": 0.325
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -75,
+    75
+   ],
+   "joint_margin_rad_P00": 0.68,
+   "most_room_of_each_part_cm_P00": {
+    "base": 59.5,
+    "lidar": 78.0,
+    "slides": 47.8,
+    "shoulder": 68.5,
+    "upper_arm": 37.5,
+    "elbow": 35.7,
+    "wrist": 28.6,
+    "forearm": 14.3,
+    "gripper": 18.9,
+    "camera": 24.8
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.05,
+    0.86
+   ],
+   "joint_margin_rad_free": 0.84,
+   "most_room_of_each_part_cm_free": {
+    "base": 62.9,
+    "lidar": 100.8,
+    "slides": 82.5,
+    "shoulder": 68.9,
+    "upper_arm": 37.9,
+    "elbow": 36.0,
+    "wrist": 28.6,
+    "forearm": 14.4,
+    "gripper": 19.0,
+    "camera": 25.0
+   },
+   "axle_from_the_edge_m_free": [
+    -0.28,
+    1.11
+   ]
+  },
+  "-20": {
+   "yaws_with_a_pose": {
+    "P00": 0.403,
+    "P15": 0.403,
+    "P30": 0.403,
+    "free": 0.403
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.62,
+    "-0.15": 0.54,
+    "0.0": 0.46,
+    "0.1": 0.38,
+    "0.2": 0.29,
+    "0.35": 0.12
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.326,
+    "P15": 0.327,
+    "P30": 0.327,
+    "free": 0.332
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -75,
+    75
+   ],
+   "joint_margin_rad_P00": 0.72,
+   "most_room_of_each_part_cm_P00": {
+    "base": 57.3,
+    "lidar": 76.9,
+    "slides": 46.5,
+    "shoulder": 64.9,
+    "upper_arm": 37.0,
+    "elbow": 37.0,
+    "wrist": 28.3,
+    "forearm": 14.7,
+    "gripper": 14.9,
+    "camera": 25.3
+   },
+   "axle_from_the_edge_m_P00": [
+    -0.04,
+    0.84
+   ],
+   "joint_margin_rad_free": 0.84,
+   "most_room_of_each_part_cm_free": {
+    "base": 60.6,
+    "lidar": 99.8,
+    "slides": 81.1,
+    "shoulder": 67.6,
+    "upper_arm": 37.5,
+    "elbow": 37.2,
+    "wrist": 28.3,
+    "forearm": 14.9,
+    "gripper": 14.9,
+    "camera": 25.5
+   },
+   "axle_from_the_edge_m_free": [
+    -0.28,
+    1.08
+   ]
+  },
+  "-15": {
+   "yaws_with_a_pose": {
+    "P00": 0.525,
+    "P15": 0.542,
+    "P30": 0.546,
+    "free": 0.558
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.72,
+    "-0.15": 0.64,
+    "0.0": 0.53,
+    "0.1": 0.49,
+    "0.2": 0.43,
+    "0.35": 0.35
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.352,
+    "P15": 0.351,
+    "P30": 0.352,
+    "free": 0.358
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -75,
+    90
+   ],
+   "joint_margin_rad_P00": 0.85,
+   "most_room_of_each_part_cm_P00": {
+    "base": 51.8,
+    "lidar": 68.4,
+    "slides": 37.6,
+    "shoulder": 57.1,
+    "upper_arm": 30.3,
+    "elbow": 30.5,
+    "wrist": 22.3,
+    "forearm": 13.4,
+    "gripper": 15.1,
+    "camera": 24.9
+   },
+   "axle_from_the_edge_m_P00": [
+    0.01,
+    0.75
+   ],
+   "joint_margin_rad_free": 0.98,
+   "most_room_of_each_part_cm_free": {
+    "base": 52.5,
+    "lidar": 89.1,
+    "slides": 70.6,
+    "shoulder": 55.9,
+    "upper_arm": 29.5,
+    "elbow": 29.7,
+    "wrist": 20.6,
+    "forearm": 13.5,
+    "gripper": 15.1,
+    "camera": 24.9
+   },
+   "axle_from_the_edge_m_free": [
+    -0.22,
+    0.97
+   ]
+  },
+  "-10": {
+   "yaws_with_a_pose": {
+    "P00": 0.593,
+    "P15": 0.606,
+    "P30": 0.606,
+    "free": 0.609
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.76,
+    "-0.15": 0.69,
+    "0.0": 0.62,
+    "0.1": 0.56,
+    "0.2": 0.54,
+    "0.35": 0.38
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.366,
+    "P15": 0.367,
+    "P30": 0.368,
+    "free": 0.377
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -105,
+    105
+   ],
+   "joint_margin_rad_P00": 0.91,
+   "most_room_of_each_part_cm_P00": {
+    "base": 48.5,
+    "lidar": 63.9,
+    "slides": 35.0,
+    "shoulder": 52.2,
+    "upper_arm": 28.0,
+    "elbow": 28.5,
+    "wrist": 21.7,
+    "forearm": 14.2,
+    "gripper": 15.3,
+    "camera": 25.2
+   },
+   "axle_from_the_edge_m_P00": [
+    0.01,
+    0.71
+   ],
+   "joint_margin_rad_free": 1.01,
+   "most_room_of_each_part_cm_free": {
+    "base": 49.9,
+    "lidar": 86.0,
+    "slides": 67.2,
+    "shoulder": 53.6,
+    "upper_arm": 27.7,
+    "elbow": 28.5,
+    "wrist": 20.0,
+    "forearm": 14.3,
+    "gripper": 15.3,
+    "camera": 25.3
+   },
+   "axle_from_the_edge_m_free": [
+    -0.23,
+    0.94
+   ]
+  },
+  "-5": {
+   "yaws_with_a_pose": {
+    "P00": 0.593,
+    "P15": 0.609,
+    "P30": 0.609,
+    "free": 0.609
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.76,
+    "-0.15": 0.71,
+    "0.0": 0.62,
+    "0.1": 0.54,
+    "0.2": 0.53,
+    "0.35": 0.39
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.37,
+    "P15": 0.37,
+    "P30": 0.372,
+    "free": 0.381
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -105,
+    105
+   ],
+   "joint_margin_rad_P00": 0.97,
+   "most_room_of_each_part_cm_P00": {
+    "base": 47.2,
+    "lidar": 62.0,
+    "slides": 33.6,
+    "shoulder": 51.7,
+    "upper_arm": 29.2,
+    "elbow": 29.5,
+    "wrist": 23.6,
+    "forearm": 15.1,
+    "gripper": 15.7,
+    "camera": 26.1
+   },
+   "axle_from_the_edge_m_P00": [
+    0.02,
+    0.67
+   ],
+   "joint_margin_rad_free": 1.11,
+   "most_room_of_each_part_cm_free": {
+    "base": 49.1,
+    "lidar": 85.0,
+    "slides": 66.4,
+    "shoulder": 52.3,
+    "upper_arm": 29.4,
+    "elbow": 29.4,
+    "wrist": 22.5,
+    "forearm": 15.2,
+    "gripper": 15.8,
+    "camera": 26.2
+   },
+   "axle_from_the_edge_m_free": [
+    -0.23,
+    0.94
+   ]
+  },
+  "0": {
+   "yaws_with_a_pose": {
+    "P00": 0.59,
+    "P15": 0.6,
+    "P30": 0.602,
+    "free": 0.604
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.78,
+    "-0.15": 0.69,
+    "0.0": 0.61,
+    "0.1": 0.54,
+    "0.2": 0.53,
+    "0.35": 0.39
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.376,
+    "P15": 0.376,
+    "P30": 0.378,
+    "free": 0.388
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -105,
+    105
+   ],
+   "joint_margin_rad_P00": 1.09,
+   "most_room_of_each_part_cm_P00": {
+    "base": 44.9,
+    "lidar": 60.1,
+    "slides": 32.8,
+    "shoulder": 50.0,
+    "upper_arm": 30.3,
+    "elbow": 31.7,
+    "wrist": 26.2,
+    "forearm": 16.2,
+    "gripper": 16.2,
+    "camera": 26.9
+   },
+   "axle_from_the_edge_m_P00": [
+    0.02,
+    0.65
+   ],
+   "joint_margin_rad_free": 1.25,
+   "most_room_of_each_part_cm_free": {
+    "base": 46.8,
+    "lidar": 84.0,
+    "slides": 65.3,
+    "shoulder": 50.8,
+    "upper_arm": 30.4,
+    "elbow": 30.9,
+    "wrist": 25.3,
+    "forearm": 16.3,
+    "gripper": 16.2,
+    "camera": 27.0
+   },
+   "axle_from_the_edge_m_free": [
+    -0.23,
+    0.93
+   ]
+  },
+  "5": {
+   "yaws_with_a_pose": {
+    "P00": 0.581,
+    "P15": 0.593,
+    "P30": 0.6,
+    "free": 0.604
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.81,
+    "-0.15": 0.68,
+    "0.0": 0.62,
+    "0.1": 0.54,
+    "0.2": 0.46,
+    "0.35": 0.38
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.384,
+    "P15": 0.384,
+    "P30": 0.386,
+    "free": 0.397
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -105,
+    105
+   ],
+   "joint_margin_rad_P00": 1.22,
+   "most_room_of_each_part_cm_P00": {
+    "base": 41.2,
+    "lidar": 55.5,
+    "slides": 30.9,
+    "shoulder": 47.1,
+    "upper_arm": 31.2,
+    "elbow": 33.5,
+    "wrist": 28.9,
+    "forearm": 18.7,
+    "gripper": 16.8,
+    "camera": 27.9
+   },
+   "axle_from_the_edge_m_P00": [
+    0.04,
+    0.6
+   ],
+   "joint_margin_rad_free": 1.39,
+   "most_room_of_each_part_cm_free": {
+    "base": 42.0,
+    "lidar": 79.8,
+    "slides": 62.7,
+    "shoulder": 47.7,
+    "upper_arm": 30.7,
+    "elbow": 32.8,
+    "wrist": 28.0,
+    "forearm": 18.4,
+    "gripper": 16.8,
+    "camera": 27.9
+   },
+   "axle_from_the_edge_m_free": [
+    -0.23,
+    0.89
+   ]
+  },
+  "10": {
+   "yaws_with_a_pose": {
+    "P00": 0.407,
+    "P15": 0.417,
+    "P30": 0.419,
+    "free": 0.424
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.56,
+    "-0.15": 0.46,
+    "0.0": 0.43,
+    "0.1": 0.39,
+    "0.2": 0.33,
+    "0.35": 0.28
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.243,
+    "P15": 0.243,
+    "P30": 0.245,
+    "free": 0.257
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -90,
+    90
+   ],
+   "joint_margin_rad_P00": 1.07,
+   "most_room_of_each_part_cm_P00": {
+    "base": 37.7,
+    "lidar": 55.7,
+    "slides": 28.7,
+    "shoulder": 48.4,
+    "upper_arm": 32.4,
+    "elbow": 35.6,
+    "wrist": 30.7,
+    "forearm": 18.8,
+    "gripper": 17.2,
+    "camera": 28.3
+   },
+   "axle_from_the_edge_m_P00": [
+    0.04,
+    0.66
+   ],
+   "joint_margin_rad_free": 1.18,
+   "most_room_of_each_part_cm_free": {
+    "base": 38.3,
+    "lidar": 81.7,
+    "slides": 62.3,
+    "shoulder": 49.8,
+    "upper_arm": 32.7,
+    "elbow": 35.0,
+    "wrist": 29.0,
+    "forearm": 19.3,
+    "gripper": 17.3,
+    "camera": 28.6
+   },
+   "axle_from_the_edge_m_free": [
+    -0.23,
+    0.92
+   ]
+  },
+  "15": {
+   "yaws_with_a_pose": {
+    "P00": 0.391,
+    "P15": 0.398,
+    "P30": 0.4,
+    "free": 0.405
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.51,
+    "-0.15": 0.44,
+    "0.0": 0.39,
+    "0.1": 0.39,
+    "0.2": 0.33,
+    "0.35": 0.28
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.243,
+    "P15": 0.243,
+    "P30": 0.244,
+    "free": 0.256
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -90,
+    90
+   ],
+   "joint_margin_rad_P00": 1.25,
+   "most_room_of_each_part_cm_P00": {
+    "base": 36.1,
+    "lidar": 51.3,
+    "slides": 25.8,
+    "shoulder": 45.5,
+    "upper_arm": 33.3,
+    "elbow": 38.1,
+    "wrist": 34.8,
+    "forearm": 19.8,
+    "gripper": 17.7,
+    "camera": 29.0
+   },
+   "axle_from_the_edge_m_P00": [
+    0.03,
+    0.62
+   ],
+   "joint_margin_rad_free": 1.25,
+   "most_room_of_each_part_cm_free": {
+    "base": 35.7,
+    "lidar": 78.2,
+    "slides": 60.2,
+    "shoulder": 46.3,
+    "upper_arm": 33.7,
+    "elbow": 37.2,
+    "wrist": 33.6,
+    "forearm": 20.7,
+    "gripper": 17.8,
+    "camera": 29.2
+   },
+   "axle_from_the_edge_m_free": [
+    -0.24,
+    0.89
+   ]
+  },
+  "20": {
+   "yaws_with_a_pose": {
+    "P00": 0.368,
+    "P15": 0.377,
+    "P30": 0.382,
+    "free": 0.384
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.51,
+    "-0.15": 0.44,
+    "0.0": 0.39,
+    "0.1": 0.33,
+    "0.2": 0.29,
+    "0.35": 0.24
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.237,
+    "P15": 0.237,
+    "P30": 0.238,
+    "free": 0.251
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": [
+    -75,
+    75
+   ],
+   "joint_margin_rad_P00": 1.29,
+   "most_room_of_each_part_cm_P00": {
+    "base": 29.8,
+    "lidar": 46.5,
+    "slides": 21.9,
+    "shoulder": 41.0,
+    "upper_arm": 33.7,
+    "elbow": 40.0,
+    "wrist": 38.1,
+    "forearm": 21.6,
+    "gripper": 18.5,
+    "camera": 29.7
+   },
+   "axle_from_the_edge_m_P00": [
+    0.09,
+    0.56
+   ],
+   "joint_margin_rad_free": 1.44,
+   "most_room_of_each_part_cm_free": {
+    "base": 30.2,
+    "lidar": 73.9,
+    "slides": 55.4,
+    "shoulder": 42.6,
+    "upper_arm": 34.1,
+    "elbow": 39.9,
+    "wrist": 37.8,
+    "forearm": 21.6,
+    "gripper": 18.5,
+    "camera": 29.7
+   },
+   "axle_from_the_edge_m_free": [
+    -0.22,
+    0.85
+   ]
+  },
+  "25": {
+   "yaws_with_a_pose": {
+    "P00": 0.19,
+    "P15": 0.199,
+    "P30": 0.199,
+    "free": 0.204
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.28,
+    "-0.15": 0.22,
+    "0.0": 0.19,
+    "0.1": 0.17,
+    "0.2": 0.15,
+    "0.35": 0.12
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.097,
+    "P15": 0.098,
+    "P30": 0.099,
+    "free": 0.112
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": null,
+   "joint_margin_rad_P00": 1.37,
+   "most_room_of_each_part_cm_P00": {
+    "base": 29.9,
+    "lidar": 49.4,
+    "slides": 25.7,
+    "shoulder": 46.9,
+    "upper_arm": 37.5,
+    "elbow": 42.4,
+    "wrist": 40.8,
+    "forearm": 22.5,
+    "gripper": 18.3,
+    "camera": 30.1
+   },
+   "axle_from_the_edge_m_P00": [
+    0.04,
+    0.6
+   ],
+   "joint_margin_rad_free": 1.5,
+   "most_room_of_each_part_cm_free": {
+    "base": 30.1,
+    "lidar": 75.7,
+    "slides": 57.6,
+    "shoulder": 45.3,
+    "upper_arm": 35.3,
+    "elbow": 41.9,
+    "wrist": 39.7,
+    "forearm": 22.5,
+    "gripper": 18.4,
+    "camera": 30.1
+   },
+   "axle_from_the_edge_m_free": [
+    -0.23,
+    0.88
+   ]
+  },
+  "30": {
+   "yaws_with_a_pose": {
+    "P00": 0.178,
+    "P15": 0.185,
+    "P30": 0.185,
+    "free": 0.185
+   },
+   "by_depth_parallel": {
+    "-0.3": 0.25,
+    "-0.15": 0.21,
+    "0.0": 0.18,
+    "0.1": 0.17,
+    "0.2": 0.15,
+    "0.35": 0.11
+   },
+   "share_of_the_poses_that_fit": {
+    "P00": 0.096,
+    "P15": 0.096,
+    "P30": 0.098,
+    "free": 0.11
+   },
+   "yaws_with_a_pose_in_half_of_the_cases_parallel": null,
+   "joint_margin_rad_P00": 1.29,
+   "most_room_of_each_part_cm_P00": {
+    "base": 23.1,
+    "lidar": 43.7,
+    "slides": 20.2,
+    "shoulder": 40.7,
+    "upper_arm": 37.6,
+    "elbow": 44.2,
+    "wrist": 44.2,
+    "forearm": 23.3,
+    "gripper": 18.0,
+    "camera": 30.5
+   },
+   "axle_from_the_edge_m_P00": [
+    0.07,
+    0.52
+   ],
+   "joint_margin_rad_free": 1.4,
+   "most_room_of_each_part_cm_free": {
+    "base": 23.1,
+    "lidar": 73.4,
+    "slides": 55.5,
+    "shoulder": 41.5,
+    "upper_arm": 38.4,
+    "elbow": 43.4,
+    "wrist": 44.0,
+    "forearm": 23.4,
+    "gripper": 18.1,
+    "camera": 30.5
+   },
+   "axle_from_the_edge_m_free": [
+    -0.25,
+    0.85
+   ]
+  }
+ },
+ "speed_of_the_hand": {
+  "-10 P00": {
+   "poses": 23,
+   "base": {
+    "0.0": {
+     "with the travel": 2.96,
+     "against the travel": 2.96,
+     "into the table": 4.46,
+     "out of the table": 4.46,
+     "where the fingers point": 4.38,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.07
+    },
+    "0.5": {
+     "with the travel": 3.47,
+     "against the travel": 2.45,
+     "into the table": 4.29,
+     "out of the table": 4.7,
+     "where the fingers point": 4.27,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.11
+    },
+    "1.0": {
+     "with the travel": 3.91,
+     "against the travel": 1.85,
+     "into the table": 3.46,
+     "out of the table": 4.18,
+     "where the fingers point": 3.9,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.33
+    },
+    "2.0": {
+     "with the travel": 4.9,
+     "against the travel": 0.78,
+     "into the table": 2.44,
+     "out of the table": 2.98,
+     "where the fingers point": 2.53,
+     "half_a_m_s_where_the_fingers_point": 0.83,
+     "share_of_the_joint_speeds_it_needs": 0.78
+    },
+    "3.0": {
+     "with the travel": 5.89,
+     "against the travel": 0.0,
+     "into the table": 0.0,
+     "out of the table": 1.43,
+     "where the fingers point": 0.64,
+     "half_a_m_s_where_the_fingers_point": 0.43,
+     "share_of_the_joint_speeds_it_needs": 1.2
+    }
+   }
+  },
+  "-10 P15": {
+   "poses": 43,
+   "base": {
+    "0.0": {
+     "with the travel": 2.98,
+     "against the travel": 2.98,
+     "into the table": 4.46,
+     "out of the table": 4.46,
+     "where the fingers point": 3.48,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.05
+    },
+    "0.5": {
+     "with the travel": 3.5,
+     "against the travel": 2.44,
+     "into the table": 4.29,
+     "out of the table": 4.25,
+     "where the fingers point": 3.64,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "1.0": {
+     "with the travel": 3.73,
+     "against the travel": 1.76,
+     "into the table": 3.78,
+     "out of the table": 3.61,
+     "where the fingers point": 3.88,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.25
+    },
+    "2.0": {
+     "with the travel": 4.65,
+     "against the travel": 0.66,
+     "into the table": 3.34,
+     "out of the table": 2.26,
+     "where the fingers point": 4.18,
+     "half_a_m_s_where_the_fingers_point": 0.81,
+     "share_of_the_joint_speeds_it_needs": 0.69
+    },
+    "3.0": {
+     "with the travel": 5.72,
+     "against the travel": 0.0,
+     "into the table": 1.91,
+     "out of the table": 0.21,
+     "where the fingers point": 3.69,
+     "half_a_m_s_where_the_fingers_point": 0.42,
+     "share_of_the_joint_speeds_it_needs": 1.15
+    }
+   }
+  },
+  "-10 free": {
+   "poses": 84,
+   "base": {
+    "0.0": {
+     "with the travel": 3.33,
+     "against the travel": 3.33,
+     "into the table": 3.63,
+     "out of the table": 3.63,
+     "where the fingers point": 3.29,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.08
+    },
+    "0.5": {
+     "with the travel": 3.79,
+     "against the travel": 3.06,
+     "into the table": 3.81,
+     "out of the table": 3.5,
+     "where the fingers point": 3.38,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.06
+    },
+    "1.0": {
+     "with the travel": 3.61,
+     "against the travel": 2.41,
+     "into the table": 3.65,
+     "out of the table": 3.26,
+     "where the fingers point": 3.78,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.23
+    },
+    "2.0": {
+     "with the travel": 3.98,
+     "against the travel": 1.19,
+     "into the table": 3.83,
+     "out of the table": 3.09,
+     "where the fingers point": 4.31,
+     "half_a_m_s_where_the_fingers_point": 0.85,
+     "share_of_the_joint_speeds_it_needs": 0.59
+    },
+    "3.0": {
+     "with the travel": 4.73,
+     "against the travel": 0.15,
+     "into the table": 3.61,
+     "out of the table": 0.77,
+     "where the fingers point": 4.26,
+     "half_a_m_s_where_the_fingers_point": 0.55,
+     "share_of_the_joint_speeds_it_needs": 0.93
+    }
+   }
+  },
+  "-5 P00": {
+   "poses": 96,
+   "base": {
+    "0.0": {
+     "with the travel": 2.62,
+     "against the travel": 2.62,
+     "into the table": 4.05,
+     "out of the table": 4.05,
+     "where the fingers point": 3.35,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "0.5": {
+     "with the travel": 3.13,
+     "against the travel": 2.12,
+     "into the table": 3.95,
+     "out of the table": 4.05,
+     "where the fingers point": 3.4,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.13
+    },
+    "1.0": {
+     "with the travel": 3.52,
+     "against the travel": 1.51,
+     "into the table": 3.54,
+     "out of the table": 3.55,
+     "where the fingers point": 3.36,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.33
+    },
+    "2.0": {
+     "with the travel": 4.43,
+     "against the travel": 0.44,
+     "into the table": 1.81,
+     "out of the table": 1.96,
+     "where the fingers point": 3.16,
+     "half_a_m_s_where_the_fingers_point": 0.8,
+     "share_of_the_joint_speeds_it_needs": 0.75
+    },
+    "3.0": {
+     "with the travel": 5.43,
+     "against the travel": 0.0,
+     "into the table": 0.0,
+     "out of the table": 0.0,
+     "where the fingers point": 0.79,
+     "half_a_m_s_where_the_fingers_point": 0.31,
+     "share_of_the_joint_speeds_it_needs": 1.19
+    }
+   }
+  },
+  "-5 P15": {
+   "poses": 96,
+   "base": {
+    "0.0": {
+     "with the travel": 2.84,
+     "against the travel": 2.84,
+     "into the table": 3.86,
+     "out of the table": 3.86,
+     "where the fingers point": 3.53,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "0.5": {
+     "with the travel": 3.34,
+     "against the travel": 2.34,
+     "into the table": 3.91,
+     "out of the table": 3.76,
+     "where the fingers point": 3.27,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.13
+    },
+    "1.0": {
+     "with the travel": 3.67,
+     "against the travel": 1.69,
+     "into the table": 3.27,
+     "out of the table": 3.34,
+     "where the fingers point": 3.06,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.35
+    },
+    "2.0": {
+     "with the travel": 4.46,
+     "against the travel": 0.54,
+     "into the table": 2.18,
+     "out of the table": 1.85,
+     "where the fingers point": 2.33,
+     "half_a_m_s_where_the_fingers_point": 0.81,
+     "share_of_the_joint_speeds_it_needs": 0.76
+    },
+    "3.0": {
+     "with the travel": 5.41,
+     "against the travel": 0.0,
+     "into the table": 0.0,
+     "out of the table": 0.0,
+     "where the fingers point": 0.64,
+     "half_a_m_s_where_the_fingers_point": 0.34,
+     "share_of_the_joint_speeds_it_needs": 1.16
+    }
+   }
+  },
+  "-5 free": {
+   "poses": 96,
+   "base": {
+    "0.0": {
+     "with the travel": 3.39,
+     "against the travel": 3.39,
+     "into the table": 3.47,
+     "out of the table": 3.47,
+     "where the fingers point": 3.57,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 3.8,
+     "against the travel": 3.09,
+     "into the table": 3.57,
+     "out of the table": 3.53,
+     "where the fingers point": 3.56,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.14
+    },
+    "1.0": {
+     "with the travel": 3.91,
+     "against the travel": 2.39,
+     "into the table": 3.22,
+     "out of the table": 3.31,
+     "where the fingers point": 3.42,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.3
+    },
+    "2.0": {
+     "with the travel": 4.32,
+     "against the travel": 1.19,
+     "into the table": 2.77,
+     "out of the table": 3.27,
+     "where the fingers point": 3.24,
+     "half_a_m_s_where_the_fingers_point": 0.84,
+     "share_of_the_joint_speeds_it_needs": 0.69
+    },
+    "3.0": {
+     "with the travel": 4.74,
+     "against the travel": 0.0,
+     "into the table": 1.46,
+     "out of the table": 1.56,
+     "where the fingers point": 1.95,
+     "half_a_m_s_where_the_fingers_point": 0.45,
+     "share_of_the_joint_speeds_it_needs": 1.11
+    }
+   }
+  },
+  "0 P00": {
+   "poses": 96,
+   "base": {
+    "0.0": {
+     "with the travel": 3.11,
+     "against the travel": 3.11,
+     "into the table": 4.2,
+     "out of the table": 4.2,
+     "where the fingers point": 3.63,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.08
+    },
+    "0.5": {
+     "with the travel": 3.61,
+     "against the travel": 2.62,
+     "into the table": 3.8,
+     "out of the table": 4.21,
+     "where the fingers point": 3.52,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.16
+    },
+    "1.0": {
+     "with the travel": 3.95,
+     "against the travel": 1.97,
+     "into the table": 3.32,
+     "out of the table": 3.63,
+     "where the fingers point": 3.13,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.33
+    },
+    "2.0": {
+     "with the travel": 4.87,
+     "against the travel": 0.89,
+     "into the table": 2.07,
+     "out of the table": 2.34,
+     "where the fingers point": 2.26,
+     "half_a_m_s_where_the_fingers_point": 0.77,
+     "share_of_the_joint_speeds_it_needs": 0.7
+    },
+    "3.0": {
+     "with the travel": 5.84,
+     "against the travel": 0.0,
+     "into the table": 0.0,
+     "out of the table": 0.58,
+     "where the fingers point": 0.83,
+     "half_a_m_s_where_the_fingers_point": 0.45,
+     "share_of_the_joint_speeds_it_needs": 1.09
+    }
+   }
+  },
+  "0 P15": {
+   "poses": 96,
+   "base": {
+    "0.0": {
+     "with the travel": 2.84,
+     "against the travel": 2.84,
+     "into the table": 3.8,
+     "out of the table": 3.8,
+     "where the fingers point": 3.4,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 3.34,
+     "against the travel": 2.33,
+     "into the table": 3.74,
+     "out of the table": 3.91,
+     "where the fingers point": 3.44,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.13
+    },
+    "1.0": {
+     "with the travel": 3.59,
+     "against the travel": 1.7,
+     "into the table": 3.12,
+     "out of the table": 3.28,
+     "where the fingers point": 3.02,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.35
+    },
+    "2.0": {
+     "with the travel": 4.46,
+     "against the travel": 0.61,
+     "into the table": 1.55,
+     "out of the table": 1.87,
+     "where the fingers point": 1.83,
+     "half_a_m_s_where_the_fingers_point": 0.71,
+     "share_of_the_joint_speeds_it_needs": 0.78
+    },
+    "3.0": {
+     "with the travel": 5.4,
+     "against the travel": 0.0,
+     "into the table": 0.0,
+     "out of the table": 0.2,
+     "where the fingers point": 0.0,
+     "half_a_m_s_where_the_fingers_point": 0.34,
+     "share_of_the_joint_speeds_it_needs": 1.2
+    }
+   }
+  },
+  "0 free": {
+   "poses": 97,
+   "base": {
+    "0.0": {
+     "with the travel": 3.24,
+     "against the travel": 3.24,
+     "into the table": 3.4,
+     "out of the table": 3.4,
+     "where the fingers point": 3.25,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.11
+    },
+    "0.5": {
+     "with the travel": 3.61,
+     "against the travel": 2.88,
+     "into the table": 3.57,
+     "out of the table": 3.38,
+     "where the fingers point": 3.18,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.14
+    },
+    "1.0": {
+     "with the travel": 3.77,
+     "against the travel": 2.15,
+     "into the table": 3.08,
+     "out of the table": 2.9,
+     "where the fingers point": 2.84,
+     "half_a_m_s_where_the_fingers_point": 0.98,
+     "share_of_the_joint_speeds_it_needs": 0.34
+    },
+    "2.0": {
+     "with the travel": 4.17,
+     "against the travel": 0.95,
+     "into the table": 2.25,
+     "out of the table": 2.85,
+     "where the fingers point": 2.31,
+     "half_a_m_s_where_the_fingers_point": 0.73,
+     "share_of_the_joint_speeds_it_needs": 0.78
+    },
+    "3.0": {
+     "with the travel": 4.69,
+     "against the travel": 0.0,
+     "into the table": 0.91,
+     "out of the table": 1.09,
+     "where the fingers point": 0.68,
+     "half_a_m_s_where_the_fingers_point": 0.36,
+     "share_of_the_joint_speeds_it_needs": 1.24
+    }
+   }
+  },
+  "5 P00": {
+   "poses": 148,
+   "base": {
+    "0.0": {
+     "with the travel": 3.07,
+     "against the travel": 3.07,
+     "into the table": 4.57,
+     "out of the table": 4.57,
+     "where the fingers point": 3.4,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "0.5": {
+     "with the travel": 3.57,
+     "against the travel": 2.57,
+     "into the table": 4.5,
+     "out of the table": 4.54,
+     "where the fingers point": 3.26,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.17
+    },
+    "1.0": {
+     "with the travel": 3.91,
+     "against the travel": 1.92,
+     "into the table": 3.82,
+     "out of the table": 3.8,
+     "where the fingers point": 3.0,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.36
+    },
+    "2.0": {
+     "with the travel": 4.82,
+     "against the travel": 0.79,
+     "into the table": 2.8,
+     "out of the table": 2.53,
+     "where the fingers point": 1.76,
+     "half_a_m_s_where_the_fingers_point": 0.77,
+     "share_of_the_joint_speeds_it_needs": 0.75
+    },
+    "3.0": {
+     "with the travel": 5.77,
+     "against the travel": 0.0,
+     "into the table": 0.0,
+     "out of the table": 0.31,
+     "where the fingers point": 0.22,
+     "half_a_m_s_where_the_fingers_point": 0.39,
+     "share_of_the_joint_speeds_it_needs": 1.12
+    }
+   }
+  },
+  "5 P15": {
+   "poses": 153,
+   "base": {
+    "0.0": {
+     "with the travel": 3.11,
+     "against the travel": 3.11,
+     "into the table": 4.41,
+     "out of the table": 4.41,
+     "where the fingers point": 3.3,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.11
+    },
+    "0.5": {
+     "with the travel": 3.62,
+     "against the travel": 2.62,
+     "into the table": 4.38,
+     "out of the table": 4.34,
+     "where the fingers point": 3.49,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "1.0": {
+     "with the travel": 3.92,
+     "against the travel": 1.92,
+     "into the table": 3.78,
+     "out of the table": 3.66,
+     "where the fingers point": 3.6,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.29
+    },
+    "2.0": {
+     "with the travel": 4.82,
+     "against the travel": 0.87,
+     "into the table": 2.81,
+     "out of the table": 2.43,
+     "where the fingers point": 3.67,
+     "half_a_m_s_where_the_fingers_point": 0.8,
+     "share_of_the_joint_speeds_it_needs": 0.67
+    },
+    "3.0": {
+     "with the travel": 5.81,
+     "against the travel": 0.0,
+     "into the table": 0.25,
+     "out of the table": 0.0,
+     "where the fingers point": 3.09,
+     "half_a_m_s_where_the_fingers_point": 0.48,
+     "share_of_the_joint_speeds_it_needs": 1.04
+    }
+   }
+  },
+  "5 free": {
+   "poses": 156,
+   "base": {
+    "0.0": {
+     "with the travel": 3.44,
+     "against the travel": 3.44,
+     "into the table": 3.47,
+     "out of the table": 3.47,
+     "where the fingers point": 3.44,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 3.82,
+     "against the travel": 3.04,
+     "into the table": 3.49,
+     "out of the table": 3.52,
+     "where the fingers point": 3.49,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.11
+    },
+    "1.0": {
+     "with the travel": 3.88,
+     "against the travel": 2.23,
+     "into the table": 3.42,
+     "out of the table": 3.21,
+     "where the fingers point": 3.23,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.31
+    },
+    "2.0": {
+     "with the travel": 4.27,
+     "against the travel": 1.14,
+     "into the table": 3.02,
+     "out of the table": 2.97,
+     "where the fingers point": 2.69,
+     "half_a_m_s_where_the_fingers_point": 0.83,
+     "share_of_the_joint_speeds_it_needs": 0.68
+    },
+    "3.0": {
+     "with the travel": 4.78,
+     "against the travel": 0.0,
+     "into the table": 1.93,
+     "out of the table": 0.98,
+     "where the fingers point": 1.37,
+     "half_a_m_s_where_the_fingers_point": 0.45,
+     "share_of_the_joint_speeds_it_needs": 1.05
+    }
+   }
+  },
+  "10 P00": {
+   "poses": 150,
+   "base": {
+    "0.0": {
+     "with the travel": 3.44,
+     "against the travel": 3.44,
+     "into the table": 4.37,
+     "out of the table": 4.37,
+     "where the fingers point": 3.73,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.08
+    },
+    "0.5": {
+     "with the travel": 3.94,
+     "against the travel": 2.93,
+     "into the table": 4.04,
+     "out of the table": 4.38,
+     "where the fingers point": 3.92,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "1.0": {
+     "with the travel": 4.24,
+     "against the travel": 2.23,
+     "into the table": 3.53,
+     "out of the table": 3.83,
+     "where the fingers point": 3.88,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.22
+    },
+    "2.0": {
+     "with the travel": 5.15,
+     "against the travel": 1.12,
+     "into the table": 3.01,
+     "out of the table": 2.95,
+     "where the fingers point": 3.81,
+     "half_a_m_s_where_the_fingers_point": 0.87,
+     "share_of_the_joint_speeds_it_needs": 0.52
+    },
+    "3.0": {
+     "with the travel": 6.13,
+     "against the travel": 0.11,
+     "into the table": 1.26,
+     "out of the table": 1.55,
+     "where the fingers point": 3.14,
+     "half_a_m_s_where_the_fingers_point": 0.61,
+     "share_of_the_joint_speeds_it_needs": 0.86
+    }
+   }
+  },
+  "10 P15": {
+   "poses": 156,
+   "base": {
+    "0.0": {
+     "with the travel": 3.32,
+     "against the travel": 3.32,
+     "into the table": 4.38,
+     "out of the table": 4.38,
+     "where the fingers point": 3.48,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "0.5": {
+     "with the travel": 3.8,
+     "against the travel": 2.8,
+     "into the table": 4.29,
+     "out of the table": 4.33,
+     "where the fingers point": 3.73,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "1.0": {
+     "with the travel": 4.18,
+     "against the travel": 2.17,
+     "into the table": 3.62,
+     "out of the table": 3.59,
+     "where the fingers point": 3.51,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.24
+    },
+    "2.0": {
+     "with the travel": 5.04,
+     "against the travel": 1.1,
+     "into the table": 2.83,
+     "out of the table": 2.76,
+     "where the fingers point": 3.43,
+     "half_a_m_s_where_the_fingers_point": 0.85,
+     "share_of_the_joint_speeds_it_needs": 0.57
+    },
+    "3.0": {
+     "with the travel": 6.0,
+     "against the travel": 0.02,
+     "into the table": 1.68,
+     "out of the table": 1.08,
+     "where the fingers point": 2.86,
+     "half_a_m_s_where_the_fingers_point": 0.57,
+     "share_of_the_joint_speeds_it_needs": 0.9
+    }
+   }
+  },
+  "10 free": {
+   "poses": 156,
+   "base": {
+    "0.0": {
+     "with the travel": 3.51,
+     "against the travel": 3.51,
+     "into the table": 3.87,
+     "out of the table": 3.87,
+     "where the fingers point": 3.64,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 3.93,
+     "against the travel": 3.14,
+     "into the table": 3.9,
+     "out of the table": 4.02,
+     "where the fingers point": 3.69,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.11
+    },
+    "1.0": {
+     "with the travel": 4.0,
+     "against the travel": 2.39,
+     "into the table": 3.55,
+     "out of the table": 3.73,
+     "where the fingers point": 3.51,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.27
+    },
+    "2.0": {
+     "with the travel": 4.46,
+     "against the travel": 1.22,
+     "into the table": 3.53,
+     "out of the table": 3.11,
+     "where the fingers point": 3.69,
+     "half_a_m_s_where_the_fingers_point": 0.81,
+     "share_of_the_joint_speeds_it_needs": 0.63
+    },
+    "3.0": {
+     "with the travel": 4.99,
+     "against the travel": 0.01,
+     "into the table": 3.0,
+     "out of the table": 2.48,
+     "where the fingers point": 2.76,
+     "half_a_m_s_where_the_fingers_point": 0.5,
+     "share_of_the_joint_speeds_it_needs": 0.99
+    }
+   }
+  },
+  "15 P00": {
+   "poses": 152,
+   "base": {
+    "0.0": {
+     "with the travel": 3.62,
+     "against the travel": 3.62,
+     "into the table": 4.19,
+     "out of the table": 4.19,
+     "where the fingers point": 3.77,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 4.11,
+     "against the travel": 3.11,
+     "into the table": 4.19,
+     "out of the table": 4.38,
+     "where the fingers point": 3.9,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.12
+    },
+    "1.0": {
+     "with the travel": 4.43,
+     "against the travel": 2.41,
+     "into the table": 3.76,
+     "out of the table": 4.18,
+     "where the fingers point": 3.66,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.25
+    },
+    "2.0": {
+     "with the travel": 5.32,
+     "against the travel": 1.38,
+     "into the table": 2.92,
+     "out of the table": 3.45,
+     "where the fingers point": 3.31,
+     "half_a_m_s_where_the_fingers_point": 0.92,
+     "share_of_the_joint_speeds_it_needs": 0.56
+    },
+    "3.0": {
+     "with the travel": 6.29,
+     "against the travel": 0.33,
+     "into the table": 1.78,
+     "out of the table": 1.92,
+     "where the fingers point": 2.95,
+     "half_a_m_s_where_the_fingers_point": 0.59,
+     "share_of_the_joint_speeds_it_needs": 0.87
+    }
+   }
+  },
+  "15 P15": {
+   "poses": 156,
+   "base": {
+    "0.0": {
+     "with the travel": 3.67,
+     "against the travel": 3.67,
+     "into the table": 4.21,
+     "out of the table": 4.21,
+     "where the fingers point": 3.81,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "0.5": {
+     "with the travel": 4.15,
+     "against the travel": 3.17,
+     "into the table": 4.13,
+     "out of the table": 4.04,
+     "where the fingers point": 3.79,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.11
+    },
+    "1.0": {
+     "with the travel": 4.46,
+     "against the travel": 2.39,
+     "into the table": 3.6,
+     "out of the table": 3.47,
+     "where the fingers point": 3.57,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.24
+    },
+    "2.0": {
+     "with the travel": 5.22,
+     "against the travel": 1.36,
+     "into the table": 2.98,
+     "out of the table": 2.54,
+     "where the fingers point": 3.29,
+     "half_a_m_s_where_the_fingers_point": 0.88,
+     "share_of_the_joint_speeds_it_needs": 0.56
+    },
+    "3.0": {
+     "with the travel": 6.13,
+     "against the travel": 0.26,
+     "into the table": 2.01,
+     "out of the table": 1.34,
+     "where the fingers point": 2.32,
+     "half_a_m_s_where_the_fingers_point": 0.63,
+     "share_of_the_joint_speeds_it_needs": 0.87
+    }
+   }
+  },
+  "15 free": {
+   "poses": 156,
+   "base": {
+    "0.0": {
+     "with the travel": 3.68,
+     "against the travel": 3.68,
+     "into the table": 3.88,
+     "out of the table": 3.88,
+     "where the fingers point": 3.91,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 4.06,
+     "against the travel": 3.24,
+     "into the table": 3.87,
+     "out of the table": 3.89,
+     "where the fingers point": 3.82,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.13
+    },
+    "1.0": {
+     "with the travel": 4.14,
+     "against the travel": 2.59,
+     "into the table": 3.68,
+     "out of the table": 3.55,
+     "where the fingers point": 3.48,
+     "half_a_m_s_where_the_fingers_point": 0.97,
+     "share_of_the_joint_speeds_it_needs": 0.3
+    },
+    "2.0": {
+     "with the travel": 4.56,
+     "against the travel": 1.53,
+     "into the table": 3.52,
+     "out of the table": 2.77,
+     "where the fingers point": 2.88,
+     "half_a_m_s_where_the_fingers_point": 0.83,
+     "share_of_the_joint_speeds_it_needs": 0.64
+    },
+    "3.0": {
+     "with the travel": 5.09,
+     "against the travel": 0.34,
+     "into the table": 3.3,
+     "out of the table": 1.41,
+     "where the fingers point": 1.71,
+     "half_a_m_s_where_the_fingers_point": 0.52,
+     "share_of_the_joint_speeds_it_needs": 0.95
+    }
+   }
+  },
+  "20 P00": {
+   "poses": 146,
+   "base": {
+    "0.0": {
+     "with the travel": 3.95,
+     "against the travel": 3.95,
+     "into the table": 4.19,
+     "out of the table": 4.19,
+     "where the fingers point": 3.93,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 4.45,
+     "against the travel": 3.45,
+     "into the table": 4.13,
+     "out of the table": 4.12,
+     "where the fingers point": 4.09,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "1.0": {
+     "with the travel": 4.8,
+     "against the travel": 2.81,
+     "into the table": 3.58,
+     "out of the table": 3.69,
+     "where the fingers point": 3.75,
+     "half_a_m_s_where_the_fingers_point": 0.98,
+     "share_of_the_joint_speeds_it_needs": 0.22
+    },
+    "2.0": {
+     "with the travel": 5.7,
+     "against the travel": 1.67,
+     "into the table": 2.96,
+     "out of the table": 3.06,
+     "where the fingers point": 3.46,
+     "half_a_m_s_where_the_fingers_point": 0.87,
+     "share_of_the_joint_speeds_it_needs": 0.5
+    },
+    "3.0": {
+     "with the travel": 6.65,
+     "against the travel": 0.63,
+     "into the table": 2.15,
+     "out of the table": 2.01,
+     "where the fingers point": 3.12,
+     "half_a_m_s_where_the_fingers_point": 0.67,
+     "share_of_the_joint_speeds_it_needs": 0.78
+    }
+   }
+  },
+  "20 P15": {
+   "poses": 154,
+   "base": {
+    "0.0": {
+     "with the travel": 3.87,
+     "against the travel": 3.87,
+     "into the table": 4.23,
+     "out of the table": 4.23,
+     "where the fingers point": 3.89,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.08
+    },
+    "0.5": {
+     "with the travel": 4.36,
+     "against the travel": 3.36,
+     "into the table": 4.08,
+     "out of the table": 4.2,
+     "where the fingers point": 4.19,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "1.0": {
+     "with the travel": 4.68,
+     "against the travel": 2.7,
+     "into the table": 3.69,
+     "out of the table": 3.64,
+     "where the fingers point": 3.98,
+     "half_a_m_s_where_the_fingers_point": 0.97,
+     "share_of_the_joint_speeds_it_needs": 0.24
+    },
+    "2.0": {
+     "with the travel": 5.56,
+     "against the travel": 1.6,
+     "into the table": 3.14,
+     "out of the table": 3.06,
+     "where the fingers point": 3.98,
+     "half_a_m_s_where_the_fingers_point": 0.84,
+     "share_of_the_joint_speeds_it_needs": 0.52
+    },
+    "3.0": {
+     "with the travel": 6.48,
+     "against the travel": 0.49,
+     "into the table": 2.27,
+     "out of the table": 1.72,
+     "where the fingers point": 3.57,
+     "half_a_m_s_where_the_fingers_point": 0.66,
+     "share_of_the_joint_speeds_it_needs": 0.78
+    }
+   }
+  },
+  "20 free": {
+   "poses": 156,
+   "base": {
+    "0.0": {
+     "with the travel": 4.1,
+     "against the travel": 4.1,
+     "into the table": 3.83,
+     "out of the table": 3.83,
+     "where the fingers point": 3.96,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "0.5": {
+     "with the travel": 4.4,
+     "against the travel": 3.72,
+     "into the table": 3.84,
+     "out of the table": 3.81,
+     "where the fingers point": 3.97,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "1.0": {
+     "with the travel": 4.35,
+     "against the travel": 3.0,
+     "into the table": 3.53,
+     "out of the table": 3.42,
+     "where the fingers point": 3.66,
+     "half_a_m_s_where_the_fingers_point": 0.97,
+     "share_of_the_joint_speeds_it_needs": 0.23
+    },
+    "2.0": {
+     "with the travel": 4.9,
+     "against the travel": 1.84,
+     "into the table": 3.54,
+     "out of the table": 3.32,
+     "where the fingers point": 3.21,
+     "half_a_m_s_where_the_fingers_point": 0.83,
+     "share_of_the_joint_speeds_it_needs": 0.59
+    },
+    "3.0": {
+     "with the travel": 5.28,
+     "against the travel": 0.43,
+     "into the table": 3.95,
+     "out of the table": 1.72,
+     "where the fingers point": 3.42,
+     "half_a_m_s_where_the_fingers_point": 0.58,
+     "share_of_the_joint_speeds_it_needs": 0.93
+    }
+   }
+  },
+  "25 P00": {
+   "poses": 144,
+   "base": {
+    "0.0": {
+     "with the travel": 4.28,
+     "against the travel": 4.28,
+     "into the table": 4.49,
+     "out of the table": 4.49,
+     "where the fingers point": 4.19,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.07
+    },
+    "0.5": {
+     "with the travel": 4.77,
+     "against the travel": 3.78,
+     "into the table": 4.42,
+     "out of the table": 4.35,
+     "where the fingers point": 4.25,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "1.0": {
+     "with the travel": 4.89,
+     "against the travel": 2.91,
+     "into the table": 4.24,
+     "out of the table": 3.95,
+     "where the fingers point": 4.08,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.23
+    },
+    "2.0": {
+     "with the travel": 5.8,
+     "against the travel": 1.82,
+     "into the table": 3.68,
+     "out of the table": 3.41,
+     "where the fingers point": 3.76,
+     "half_a_m_s_where_the_fingers_point": 0.85,
+     "share_of_the_joint_speeds_it_needs": 0.48
+    },
+    "3.0": {
+     "with the travel": 6.75,
+     "against the travel": 0.79,
+     "into the table": 2.86,
+     "out of the table": 2.27,
+     "where the fingers point": 3.2,
+     "half_a_m_s_where_the_fingers_point": 0.68,
+     "share_of_the_joint_speeds_it_needs": 0.75
+    }
+   }
+  },
+  "25 P15": {
+   "poses": 144,
+   "base": {
+    "0.0": {
+     "with the travel": 4.2,
+     "against the travel": 4.2,
+     "into the table": 4.11,
+     "out of the table": 4.11,
+     "where the fingers point": 3.91,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.08
+    },
+    "0.5": {
+     "with the travel": 4.69,
+     "against the travel": 3.75,
+     "into the table": 4.28,
+     "out of the table": 4.2,
+     "where the fingers point": 3.89,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "1.0": {
+     "with the travel": 4.86,
+     "against the travel": 2.97,
+     "into the table": 3.87,
+     "out of the table": 3.83,
+     "where the fingers point": 3.53,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.22
+    },
+    "2.0": {
+     "with the travel": 5.82,
+     "against the travel": 1.79,
+     "into the table": 3.11,
+     "out of the table": 3.25,
+     "where the fingers point": 3.59,
+     "half_a_m_s_where_the_fingers_point": 0.86,
+     "share_of_the_joint_speeds_it_needs": 0.54
+    },
+    "3.0": {
+     "with the travel": 6.63,
+     "against the travel": 0.75,
+     "into the table": 2.49,
+     "out of the table": 2.4,
+     "where the fingers point": 3.2,
+     "half_a_m_s_where_the_fingers_point": 0.61,
+     "share_of_the_joint_speeds_it_needs": 0.8
+    }
+   }
+  },
+  "25 free": {
+   "poses": 144,
+   "base": {
+    "0.0": {
+     "with the travel": 4.48,
+     "against the travel": 4.48,
+     "into the table": 4.47,
+     "out of the table": 4.47,
+     "where the fingers point": 4.22,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.07
+    },
+    "0.5": {
+     "with the travel": 4.77,
+     "against the travel": 4.01,
+     "into the table": 4.31,
+     "out of the table": 4.43,
+     "where the fingers point": 4.17,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "1.0": {
+     "with the travel": 4.86,
+     "against the travel": 3.29,
+     "into the table": 3.95,
+     "out of the table": 4.05,
+     "where the fingers point": 3.98,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.24
+    },
+    "2.0": {
+     "with the travel": 5.48,
+     "against the travel": 2.12,
+     "into the table": 3.58,
+     "out of the table": 3.89,
+     "where the fingers point": 3.62,
+     "half_a_m_s_where_the_fingers_point": 0.85,
+     "share_of_the_joint_speeds_it_needs": 0.54
+    },
+    "3.0": {
+     "with the travel": 5.97,
+     "against the travel": 0.79,
+     "into the table": 3.22,
+     "out of the table": 3.47,
+     "where the fingers point": 3.33,
+     "half_a_m_s_where_the_fingers_point": 0.65,
+     "share_of_the_joint_speeds_it_needs": 0.86
+    }
+   }
+  },
+  "30 P00": {
+   "poses": 135,
+   "base": {
+    "0.0": {
+     "with the travel": 4.6,
+     "against the travel": 4.6,
+     "into the table": 4.79,
+     "out of the table": 4.79,
+     "where the fingers point": 4.4,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.06
+    },
+    "0.5": {
+     "with the travel": 5.1,
+     "against the travel": 4.1,
+     "into the table": 4.89,
+     "out of the table": 4.82,
+     "where the fingers point": 4.43,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.1
+    },
+    "1.0": {
+     "with the travel": 5.37,
+     "against the travel": 3.34,
+     "into the table": 4.05,
+     "out of the table": 4.27,
+     "where the fingers point": 4.07,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.22
+    },
+    "2.0": {
+     "with the travel": 6.23,
+     "against the travel": 2.21,
+     "into the table": 3.7,
+     "out of the table": 3.8,
+     "where the fingers point": 3.79,
+     "half_a_m_s_where_the_fingers_point": 0.91,
+     "share_of_the_joint_speeds_it_needs": 0.46
+    },
+    "3.0": {
+     "with the travel": 7.21,
+     "against the travel": 1.18,
+     "into the table": 2.99,
+     "out of the table": 3.0,
+     "where the fingers point": 3.57,
+     "half_a_m_s_where_the_fingers_point": 0.71,
+     "share_of_the_joint_speeds_it_needs": 0.7
+    }
+   }
+  },
+  "30 P15": {
+   "poses": 144,
+   "base": {
+    "0.0": {
+     "with the travel": 4.46,
+     "against the travel": 4.46,
+     "into the table": 4.58,
+     "out of the table": 4.58,
+     "where the fingers point": 4.65,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.07
+    },
+    "0.5": {
+     "with the travel": 4.97,
+     "against the travel": 3.99,
+     "into the table": 4.73,
+     "out of the table": 4.54,
+     "where the fingers point": 4.55,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.08
+    },
+    "1.0": {
+     "with the travel": 5.26,
+     "against the travel": 3.34,
+     "into the table": 4.27,
+     "out of the table": 4.01,
+     "where the fingers point": 4.27,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.17
+    },
+    "2.0": {
+     "with the travel": 6.03,
+     "against the travel": 2.21,
+     "into the table": 4.16,
+     "out of the table": 3.43,
+     "where the fingers point": 4.26,
+     "half_a_m_s_where_the_fingers_point": 0.91,
+     "share_of_the_joint_speeds_it_needs": 0.44
+    },
+    "3.0": {
+     "with the travel": 6.88,
+     "against the travel": 1.16,
+     "into the table": 3.39,
+     "out of the table": 2.68,
+     "where the fingers point": 4.29,
+     "half_a_m_s_where_the_fingers_point": 0.74,
+     "share_of_the_joint_speeds_it_needs": 0.69
+    }
+   }
+  },
+  "30 free": {
+   "poses": 144,
+   "base": {
+    "0.0": {
+     "with the travel": 4.86,
+     "against the travel": 4.86,
+     "into the table": 4.39,
+     "out of the table": 4.39,
+     "where the fingers point": 4.63,
+     "half_a_m_s_where_the_fingers_point": 1.0,
+     "share_of_the_joint_speeds_it_needs": 0.07
+    },
+    "0.5": {
+     "with the travel": 5.27,
+     "against the travel": 4.47,
+     "into the table": 4.34,
+     "out of the table": 4.53,
+     "where the fingers point": 4.57,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.09
+    },
+    "1.0": {
+     "with the travel": 5.21,
+     "against the travel": 3.63,
+     "into the table": 3.99,
+     "out of the table": 4.29,
+     "where the fingers point": 4.38,
+     "half_a_m_s_where_the_fingers_point": 0.99,
+     "share_of_the_joint_speeds_it_needs": 0.22
+    },
+    "2.0": {
+     "with the travel": 5.5,
+     "against the travel": 2.49,
+     "into the table": 3.86,
+     "out of the table": 4.42,
+     "where the fingers point": 4.29,
+     "half_a_m_s_where_the_fingers_point": 0.84,
+     "share_of_the_joint_speeds_it_needs": 0.48
+    },
+    "3.0": {
+     "with the travel": 5.92,
+     "against the travel": 1.32,
+     "into the table": 3.71,
+     "out of the table": 4.26,
+     "where the fingers point": 3.89,
+     "half_a_m_s_where_the_fingers_point": 0.69,
+     "share_of_the_joint_speeds_it_needs": 0.74
+    }
+   }
+  }
+ },
+ "window": {
+  "note": "length [m] over which a base that drives straight and exactly parallel can keep the pose of the hand (best distance from the edge; lower bound: 12 beginnings per place)",
+  "by_pitch": {
+   "-30": {
+    "-180": 0.0,
+    "-150": 0.0,
+    "-120": 0.0,
+    "-90": 0.0,
+    "-60": 0.0,
+    "-30": 0.0,
+    "0": 0.0,
+    "30": 0.0,
+    "60": 0.0,
+    "90": 0.0,
+    "120": 0.0,
+    "150": 0.0
+   },
+   "-15": {
+    "-180": 0.0,
+    "-150": 0.0,
+    "-120": 0.0,
+    "-90": 0.0,
+    "-60": 0.0,
+    "-30": 0.0,
+    "0": 0.15,
+    "30": 0.0,
+    "60": 0.0,
+    "90": 0.0,
+    "120": 0.0,
+    "150": 0.0
+   },
+   "0": {
+    "-180": 0.0,
+    "-150": 0.0,
+    "-120": 0.0,
+    "-90": 0.0,
+    "-60": 0.11,
+    "-30": 0.32,
+    "0": 0.37,
+    "30": 0.37,
+    "60": 0.13,
+    "90": 0.0,
+    "120": 0.0,
+    "150": 0.0
+   },
+   "5": {
+    "-180": 0.0,
+    "-150": 0.0,
+    "-120": 0.0,
+    "-90": 0.04,
+    "-60": 0.33,
+    "-30": 0.43,
+    "0": 0.35,
+    "30": 0.34,
+    "60": 0.26,
+    "90": 0.05,
+    "120": 0.0,
+    "150": 0.0
+   },
+   "10": {
+    "-180": 0.0,
+    "-150": 0.0,
+    "-120": 0.0,
+    "-90": 0.03,
+    "-60": 0.32,
+    "-30": 0.44,
+    "0": 0.42,
+    "30": 0.36,
+    "60": 0.28,
+    "90": 0.04,
+    "120": 0.0,
+    "150": 0.0
+   },
+   "15": {
+    "-180": 0.0,
+    "-150": 0.0,
+    "-120": 0.0,
+    "-90": 0.04,
+    "-60": 0.28,
+    "-30": 0.43,
+    "0": 0.35,
+    "30": 0.38,
+    "60": 0.31,
+    "90": 0.04,
+    "120": 0.0,
+    "150": 0.0
+   },
+   "30": {
+    "-180": 0.0,
+    "-150": 0.0,
+    "-120": 0.0,
+    "-90": 0.01,
+    "-60": 0.21,
+    "-30": 0.27,
+    "0": 0.25,
+    "30": 0.3,
+    "60": 0.22,
+    "90": 0.01,
+    "120": 0.0,
+    "150": 0.0
+   }
+  }
+ },
+ "fastest_parallel_base_estimated": {
+  "note": "the hand goes on at its speed for 0.35 s while the base passes: |V - u cos| x 0.35 s = length of the window; mean over depths and heights; estimate, not simulated",
+  "rows": {
+   "pitch -30, hand 0.5 m/s": {
+    "fastest_base_m_s": 0.0,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.0
+   },
+   "pitch -30, hand 0.75 m/s": {
+    "fastest_base_m_s": 0.0,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.0
+   },
+   "pitch -30, hand 1.0 m/s": {
+    "fastest_base_m_s": 0.0,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.0
+   },
+   "pitch -30, hand 1.5 m/s": {
+    "fastest_base_m_s": 0.0,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.0
+   },
+   "pitch -15, hand 0.5 m/s": {
+    "fastest_base_m_s": 0.38,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.38
+   },
+   "pitch -15, hand 0.75 m/s": {
+    "fastest_base_m_s": 0.38,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.38
+   },
+   "pitch -15, hand 1.0 m/s": {
+    "fastest_base_m_s": 0.38,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.38
+   },
+   "pitch -15, hand 1.5 m/s": {
+    "fastest_base_m_s": 0.38,
+    "yaw_against_the_travel_deg": 90,
+    "straight_in": 0.38
+   },
+   "pitch 0, hand 0.5 m/s": {
+    "fastest_base_m_s": 1.28,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 1.0
+   },
+   "pitch 0, hand 0.75 m/s": {
+    "fastest_base_m_s": 1.41,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 1.0
+   },
+   "pitch 0, hand 1.0 m/s": {
+    "fastest_base_m_s": 1.53,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 1.0
+   },
+   "pitch 0, hand 1.5 m/s": {
+    "fastest_base_m_s": 1.78,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 1.0
+   },
+   "pitch 5, hand 0.5 m/s": {
+    "fastest_base_m_s": 1.44,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 0.95
+   },
+   "pitch 5, hand 0.75 m/s": {
+    "fastest_base_m_s": 1.57,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 0.95
+   },
+   "pitch 5, hand 1.0 m/s": {
+    "fastest_base_m_s": 1.77,
+    "yaw_against_the_travel_deg": 30,
+    "straight_in": 0.95
+   },
+   "pitch 5, hand 1.5 m/s": {
+    "fastest_base_m_s": 2.2,
+    "yaw_against_the_travel_deg": 30,
+    "straight_in": 0.95
+   },
+   "pitch 10, hand 0.5 m/s": {
+    "fastest_base_m_s": 1.5,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 1.17
+   },
+   "pitch 10, hand 0.75 m/s": {
+    "fastest_base_m_s": 1.63,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 1.17
+   },
+   "pitch 10, hand 1.0 m/s": {
+    "fastest_base_m_s": 1.79,
+    "yaw_against_the_travel_deg": 30,
+    "straight_in": 1.17
+   },
+   "pitch 10, hand 1.5 m/s": {
+    "fastest_base_m_s": 2.22,
+    "yaw_against_the_travel_deg": 30,
+    "straight_in": 1.17
+   },
+   "pitch 15, hand 0.5 m/s": {
+    "fastest_base_m_s": 1.49,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 0.98
+   },
+   "pitch 15, hand 0.75 m/s": {
+    "fastest_base_m_s": 1.61,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 0.98
+   },
+   "pitch 15, hand 1.0 m/s": {
+    "fastest_base_m_s": 1.74,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 0.98
+   },
+   "pitch 15, hand 1.5 m/s": {
+    "fastest_base_m_s": 2.04,
+    "yaw_against_the_travel_deg": 30,
+    "straight_in": 0.98
+   },
+   "pitch 30, hand 0.5 m/s": {
+    "fastest_base_m_s": 1.02,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 0.63
+   },
+   "pitch 30, hand 0.75 m/s": {
+    "fastest_base_m_s": 1.11,
+    "yaw_against_the_travel_deg": 60,
+    "straight_in": 0.63
+   },
+   "pitch 30, hand 1.0 m/s": {
+    "fastest_base_m_s": 1.2,
+    "yaw_against_the_travel_deg": 30,
+    "straight_in": 0.63
+   },
+   "pitch 30, hand 1.5 m/s": {
+    "fastest_base_m_s": 1.49,
+    "yaw_against_the_travel_deg": 30,
+    "straight_in": 0.63
+   }
+  }
+ }
+}

@@ -31,6 +31,7 @@
 | 一体の軌道の学習方式（軌道単位のPPO、候補のActorと評価器） | `tasks/ee_learning_design.md` `tasks/ee_motion_plan.md` |
 | EE軌道生成の簡素化（幾何条件と強化学習だけ、src/ee_geometry_rl） | `tasks/ee_geometry_rl.md` `tasks/ee_learning_design.md` |
 | 保持イベントで離脱を決める方法C | `tasks/ee_event.md` `tasks/ee_geometry_rl.md` |
+| 机と平行な走行、車輪の摩擦、Pitchの到達可能性 | `tasks/ee_parallel.md` `tasks/ee_whole_body.md` |
 | 全身ロボットの物理追従（src/ee_whole_body） | `tasks/ee_whole_body.md` `tasks/ee_reachability.md` |
 | Mobile PPOと把持後の退避 | `tasks/paper_reproduction_retreat.md` `tasks/paper_reproduction_gpu.md` |
 | A-I・B-Iの報酬重みOptuna探索 | `tasks/paper_reproduction_retreat.md` |
