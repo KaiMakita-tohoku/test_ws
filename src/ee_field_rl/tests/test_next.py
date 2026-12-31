@@ -104,10 +104,13 @@ def test_leave_from_records():
         s, c, p = A.load('f1', 25, v, e)
         S, j, m = p['series'], p['judged'], A.measured(s, c, p)
         O_ = dict(v=S['v'].to(DEV), obj=S['obj'].to(DEV), end=c['ticks'].to(DEV))
-        q = LV.of_run(O_, S['ax'].to(DEV), s, j['beam'].to(DEV), j['hold'].to(DEV))
+        O_ |= dict(held=S['held'].to(DEV), pref=S['pref'].to(DEV))
+        q = LV.of_run(O_, S['ax'].to(DEV), s, j['beam'].cpu(), j['hold'].cpu())      # as judge5 hands them over
         g = m['grasp'] & m['reached']
         w = LV.slowest(q | dict(held_after=j['held_after'], turn=j['turn'])).cpu()
         assert ((w - m['low_all']).abs()[g] < .02).float().mean() > .99 and torch.equal(q['exit'].cpu()[g], m['exit'][g]) and g.sum() > 110
+        lo, pl = q['low_real'].cpu()[g], q['low_plan'].cpu()[g]
+        assert (lo - m['low_all'][g]).abs().max() < 2e-3 and (lo - pl).abs().median() < .005 and (q['gap'].cpu()[g] <= LV.GAP).all()
 
 
 def test_shortcut():

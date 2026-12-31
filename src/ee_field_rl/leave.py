@@ -44,7 +44,7 @@ def longest_gap(m, on):
 def of_run(O, axis, s, beam, hold, part=1024):
     """From what the simulator recorded (judge5) and the direction of the axis of the object."""
     from map_provider import OracleMap
-    out = []
+    out, beam, hold = [], beam.to(O['v'].device), hold.to(O['v'].device)      # judge5 answers on the CPU
     for i in torch.arange(len(beam), device=beam.device).split(part):
         m = OracleMap(*(s[k][i] for k in ('centre', 'tyaw', 'half', 'top', 'thick')))
         z = axis[i, :, 2].float().abs().clamp_max(1)

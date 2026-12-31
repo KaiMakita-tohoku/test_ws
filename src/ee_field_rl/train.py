@@ -297,6 +297,8 @@ def learn(run, variants, until=25):
                 if world is None:
                     t1, s1 = time.time(), TR.tiled(first, K.STARTS)
                     two = {k: woven([v] * m) if torch.is_tensor(v) and v.dim() and len(v) == n else v for k, v in s1.items()}
+                    import subprocess
+                    assert subprocess.run(['nvidia-smi'], capture_output=True).returncode == 0, 'driver not usable: PhysX would go on with the CPU'
                     world = World(two)
                     world.leaving = any(l.conf.get('flow') for l in L)
                     print('READY', m * n, 'lanes', round(time.time() - t1), 's', flush=True)

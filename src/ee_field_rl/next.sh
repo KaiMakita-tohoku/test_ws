@@ -6,8 +6,11 @@ cd "$(dirname "$0")/.."; P="/home/makita/test_ws/env/isaaclab_venv/bin/python -W
 step() { # name, file that proves it, command ..
   local n=$1 f=$2; shift 2
   [ -e "$f" ] && { echo "$(date +%T) $n: done before"; return 0; }
+  # PhysX falls back to the CPU without stopping when the driver cannot be used (2027-01-01: the driver was updated by the system between two runs)
+  nvidia-smi > /dev/null 2>&1 || { echo "$(date +%T) STOPPED before $n: nvidia-smi does not work, GPU not usable"; exit 4; }
   local t=$SECONDS r
   for try in 1 2 3; do "$@" > "$L/$n.log" 2>&1; r=$?; [ $r -eq 3 ] || break; echo "$(date +%T) $n: self check of the simulator failed, once more"; done
+  grep -q "forcing CPU simulation" "$L/$n.log" && { echo "$(date +%T) STOPPED $n: the simulator ran on the CPU, its results must not be used"; exit 4; }
   [ -e "$f" ] || { echo "$(date +%T) FAILED $n (code $r)"; tail -n 4 "$L/$n.log"; exit 1; }
   echo "$(date +%T) $n $((SECONDS - t)) s"
 }
