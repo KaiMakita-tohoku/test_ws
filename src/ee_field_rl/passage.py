@@ -34,7 +34,7 @@ def ci(v):
 
 def load(run, u, v, e, physics=True):
     """-> scene on the GPU, cand, phys or None"""
-    c, p = (K.OLD_CACHE / f'{k}_G_{run}_{v}_{u}.pt' if e == 'E0' else F.CACHE / f'{k}_{run}_{v}_{u}_{e}.pt' for k in ('cand', 'phys'))
+    c, p = (K.OLD_CACHE / f'{k}_G_{run}_{v}_{u}.pt' if e == 'E0' and not (F.CACHE / f'cand_{run}_{v}_{u}_E0.pt').exists() else F.CACHE / f'{k}_{run}_{v}_{u}_{e}.pt' for k in ('cand', 'phys'))
     c = torch.load(c, map_location='cpu', weights_only=False)
     return L.scene(e), c, torch.load(p, map_location='cpu', weights_only=False) if physics and p.exists() else None
 

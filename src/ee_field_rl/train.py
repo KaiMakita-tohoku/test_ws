@@ -16,6 +16,11 @@ from ee_grasp_field import sim as S
 
 from . import config as F
 from . import field as Q
+from . import leave as LV
+from . import outline as OL
+from . import place as PL
+from . import sense as SE
+from . import shortcut as SC
 from . import physics as PH
 from . import policy as PO
 from . import trajectory as T
@@ -35,7 +40,7 @@ class World(TR.World):
         self.N, self.grip = len(s['top']), grip
         fast = S.GRIPS[grip]['kind'] == 'crank' if fast is None else fast
         self.back, self.cfg = PH.make(grip, self.N, {k: s[k] for k in ('half', 'thick', 'd', 'h', 'm')}, T5.SIZES, F.SPACING if spacing is None else spacing, fast)
-        self.series, self.record, self.fast = None, False, fast
+        self.series, self.record, self.fast, self.leaving = None, False, fast, False      # leaving: also measure the way to the exit (leave.py)
 
     def run(self, s, R, ticks, field=None, tg=None):
         """field, tg: the numbers of the field from what the gripper really did (reports only, never reward or observation). Besides: when both fingers touch, vertical speed from the beam until then. self.record: everything for verify.py -> self.kept."""
@@ -74,6 +79,8 @@ class World(TR.World):
             w = (t >= b[:, None]) & (t <= torch.where(both >= 0, both, b + 9)[:, None]) & (b >= 0)[:, None]
             vz = O['v'].to(DEV)[..., 2]
             more.update(both=both, vz_low=torch.where(w, vz, 9.).amin(1), vz_high=torch.where(w, vz, -9.).amax(1), pitch_beam=O['p'].to(DEV)[torch.arange(len(b), device=DEV), b.clamp_min(0), 4])
+            if self.leaving:
+                more.update(LV.of_run(O, h['ax'], s, j['beam'], j['hold']))
             if field is not None:
                 q, ok, _ = field.local(O['p'].to(DEV), O['v'].to(DEV), tg, s)
                 more.update(field_measured=field.m(field.inputs(q)), field_measured_ok=ok)
@@ -133,6 +140,15 @@ class Clock:
         self.s[name], self.t = self.s.get(name, 0.) + now - self.t, now
 
 
+def observe(conf, s):
+    return SE.observe(SE.truth(s), conf['sense']) if conf.get('sense') else T.observe(s)
+
+
+def drawn(conf, s, u):
+    """The starts of round u for a variant: where the object lies is a matter of the variant, everything else is the same for all."""
+    return PL.mixed(s, conf['place'], u) if conf.get('place') else s
+
+
 def store(x, f):
     """Whole or not at all: a stop while writing leaves the old file."""
     torch.save(x, f.with_suffix('.tmp'))
@@ -155,6 +171,7 @@ class Learner:
         if self.file.exists():
             z = torch.load(self.file, map_location=DEV, weights_only=False)
             assert z['variant'] == variant and z['setting'] == setting(), 'made with other settings'
+            assert z.get('conf') in (None, plain(self.conf)), 'made with another variant of this name'
             self.actor, _ = PO.load(z)
             self.opt = torch.optim.Adam(self.actor.parameters(), K.PPO['lr'])
             self.opt.load_state_dict(z['opt']), self.gen.set_state(z['gen'].cpu())
@@ -166,7 +183,7 @@ class Learner:
             self.save(f'{run}_{variant}_u0.pt')
 
     def save(self, name=None):
-        store(PO.save(self.actor, self.opt, self.gen, self.u, self.variant, dict(setting=setting(), next_starts=(f'main_starts_{self.u // 25}.pt', self.u % 25))), F.CACHE / name if name else self.file)
+        store(PO.save(self.actor, self.opt, self.gen, self.u, self.variant, dict(setting=setting(), conf=plain(self.conf), next_starts=(f'main_starts_{self.u // 25}.pt', self.u % 25))), F.CACHE / name if name else self.file)
 
     def propose(self, s, o):
         with torch.no_grad():
@@ -187,6 +204,10 @@ class Learner:
         clock('ppo')
         self.u += 1
         return l
+
+
+def plain(x):
+    return json.loads(json.dumps(x))
 
 
 def setting():
@@ -218,6 +239,9 @@ def spread(q, j):
     o = dict(pitch_deg=qs(P['grasp'][:, 4] * d), alpha_deg=qs(P['alpha'] * d), alpha_size_deg=qs(P['alpha'].abs() * d), across_number=qs(y[:, T.G0 + 1]), height_number=qs(y[:, T.G0 + 2]), speed_planned=qs(P['R'][1][n, i, :2].norm(dim=-1)), v_hold=qs(j['v_hold'], got), slowest=qs(j['slowest'], got), grasp_and_never_below={str(v): round(float((got & (j['slowest'] >= v) & (j['turn'] <= 90)).float().mean()), 4) for v in F.SPEEDS}, seconds=qs(P['ticks'] * F.DT))
     if 'over_ticks' in j:
         o['pitch_rate_over_the_limit'] = dict(share=share(j['over_ticks'] > 0), ticks=qs(j['over_ticks'], f & (j['over_ticks'] > 0)))
+    if 'exit' in j:
+        w = LV.slowest(j)
+        o['until_the_exit'] = dict(never_below={str(v): round(float((got & (w >= v)).float().mean()), 4) for v in F.SPEEDS}, flow=round(float((LV.flow(j) * f).mean()), 4), slowest=qs(w, got), missing_seconds=qs(LV.short(j), got), slowest_by_section={k: qs(torch.nan_to_num(j[f'low_{k}'], nan=9.), got & torch.isfinite(j[f'low_{k}'])) for k in ('grasp', 'board', 'way')})
     if 'held_after_also' in j:
         o['judgements'] = dict(strict=round(float(got.float().mean()), 4), forgiving=round(float((f & j['held_after_also'].bool()).float().mean()), 4), only_forgiving=int((f & j['held_after_also'].bool() & ~got).sum()), only_strict=int((got & ~j['held_after_also'].bool()).sum()))
     return o
@@ -238,7 +262,8 @@ def learn(run, variants, until=25):
     n = K.STARTS * K.GROUP
     pool = {g: torch.load(K.OLD_CACHE / f'main_starts_{g}.pt', weights_only=False) for g in range((until - 1) // 25 + 1)}
     m, first = len(variants), T5.ready(pool[0][0])
-    L = [Learner(run, v, T.observe(first).shape[1]) for v in variants]
+    assert all(F.VARIANTS[v].get('ready', True) for v in variants), 'designed only, not to be trained'
+    L = [Learner(run, v, observe(F.VARIANTS[v], first).shape[1]) for v in variants]
     assert max(q.u for q in L) - min(q.u for q in L) <= 1, 'the variants are more than one round apart'
     rounds = F.CACHE / f'{run}_rounds'
     rounds.mkdir(exist_ok=True)
@@ -247,23 +272,25 @@ def learn(run, variants, until=25):
         while min(q.u for q in L) < until:
             u, f = min(q.u for q in L), rounds / f'{min(q.u for q in L)}.pt'
             clock, t0, seen = Clock(), time.time(), (len(look.gpu), len(look.cpu))
-            s = TR.tiled(T5.ready(pool[u // 25][u % 25]), K.STARTS)
-            o = T.observe(s)
+            s = T5.ready(pool[u // 25][u % 25])
+            S_ = [TR.tiled(drawn(l.conf, s, u), K.STARTS) for l in L]
+            O_ = [observe(l.conf, x) for l, x in zip(L, S_)]
             if not f.exists():
                 assert all(q.u == u for q in L), 'the round of a finished update is missing'
                 if world is None:
                     t1, s1 = time.time(), TR.tiled(first, K.STARTS)
                     two = {k: woven([v] * m) if torch.is_tensor(v) and v.dim() and len(v) == n else v for k, v in s1.items()}
                     world = World(two)
+                    world.leaving = any(l.conf.get('flow') for l in L)
                     print('READY', m * n, 'lanes', round(time.time() - t1), 's', flush=True)
                     clock, t0 = Clock(), time.time()
-                Q_ = [q.propose(s, o) for q in L]
+                Q_ = [q.propose(s, o) for q, s, o in zip(L, S_, O_)]
                 clock('plans')
-                G_ = [G.costs(q['plan'], s) for q in Q_]
+                G_ = [G.costs(q['plan'], s) for q, s in zip(Q_, S_)]
                 clock('geometry')
                 T_ = max(q['plan']['R'][0].shape[1] for q in Q_)
                 R = [woven([torch.nn.functional.pad(q['plan']['R'][i], (0, 0, 0, T_ - q['plan']['R'][i].shape[1])) for q in Q_]) for i in range(4)]
-                two = {k: woven([v] * m) if torch.is_tensor(v) and v.dim() and len(v) == n else v for k, v in s.items()}
+                two = {k: woven([s[k] for s in S_]) if torch.is_tensor(v) and v.dim() and len(v) == n else v for k, v in S_[0].items()}
                 world.series = worth_seeing(n, m, u) if u % F.KEEP['every'] == 0 else None
                 J = {k: v.to(DEV) for k, v in world.run(two, R, woven([q['plan']['ticks'] for q in Q_])).items()}
                 torch.cuda.synchronize()
@@ -271,10 +298,11 @@ def learn(run, variants, until=25):
                 clock.t = time.time()
                 del R
                 Z = {}
-                for i, (l, q, geo) in enumerate(zip(L, Q_, G_)):
+                for i, (l, q, geo, s, o) in enumerate(zip(L, Q_, G_, S_, O_)):
                     j = {k: v[i::m] for k, v in J.items()}
                     said = Q.Field()(q['plan'], s)[:2] if l.conf['field'] else None
-                    r, part = reward(j, q['plan'], geo, l.conf['field'], said)
+                    way = SC.measure(q['plan'], OL.rectangle(s), s) if l.conf.get('short') else None
+                    r, part = reward(j, q['plan'], geo, l.conf['field'], said, l.conf.get('flow'), way, l.conf.get('short', 0.))
                     assert bool(torch.isfinite(r).all()), 'rewards not finite'
                     cpu = lambda d: {h: v.cpu() for h, v in d.items() if torch.is_tensor(v)}
                     side = M5.side_of(s)
@@ -294,7 +322,7 @@ def learn(run, variants, until=25):
                 print('ROUND', u, 'was run before the stop', flush=True)
             Z = torch.load(f, map_location='cpu', weights_only=False)
             assert Z['variants'] == list(variants)
-            for q in L:
+            for q, o in zip(L, O_):
                 if q.u > u:
                     continue
                 z = Z['rounds'][q.variant]

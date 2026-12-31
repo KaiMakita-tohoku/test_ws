@@ -19,6 +19,14 @@ LEVEL = dict(ALPHA=0.,                                                       # d
              VZ=0., FLAT=0)                                                  # only for the comparison of vertical motions: m/s at the grasp; 1: height stands still around the grasp
 FREE = dict(ALPHA=50., AIM=.042, ACROSS=.010, FAST=(.2, 1.5), PITCH=(0., 30.), CLEAR=(.003, .020), VZ=0., FLAT=0)
 VARIANTS = dict(V0=dict(form=LEVEL, field=0.), V1=dict(form=FREE, field=0.), V2=dict(form=FREE, field=.05))
+# What V3 .. V5 add to V1, one thing each; a key that is missing means `as V1`.
+#   place   shares of the places of the object (place.py): E0 as drawn, E1 0 mm, E2 5 mm, E3 5 .. 20 mm between the object and the edge
+#   flow    'exit': `flow` of g2 is replaced by leave.flow, which looks until the exit is reached.   Missing: until 0.5 s after the fingers rest
+#   short   weight of shortcut.cost (ways), which takes the place of `deep` of g2 (a time, weight 0.2)
+#   sense   number of rays: observation of sense.py instead of trajectory.observe
+#   ready   False: must not be trained
+EDGE = dict(E0=.5, E3=.5)
+VARIANTS |= dict(V3=dict(form=FREE, field=0., place=EDGE), V4=dict(form=FREE, field=0., place=EDGE, flow='exit'), V5=dict(form=FREE, field=0., place=EDGE, flow='exit', short=.4, ready=False))
 BEFORE, BEHIND = (.05, .040), (.25, .030)                                    # s, m: pitch stands still from a + b / v before to a + b / v behind the planned grasp. From the times beam .. fingers still of the search (99.9 %) and +-15 mm along the way
 HOLD = dict(press='last', gap_ms=0)                                          # what counts as holding on (train.held). This one: the judgement of g1 .. g3; with 400 Hz and near lanes it misjudged none of 3,090 (verify.json)
 HOLD_ALSO = dict(press=.5, gap_ms=0)                                         # counted besides, never paid: both fingers press for half of the 10 ms

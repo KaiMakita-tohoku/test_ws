@@ -1,10 +1,12 @@
 """The object nearer to the edge of the board, everything else as before. No training.
 
+  E3  5 .. 20 mm further inside, drawn per start
   E0  as drawn     E1  the outline of the cylinder touches the outline of the board (d = r)     E2  5 mm further inside (d = r + 5 mm)          d: middle of the object to the edge it belongs to (`edge_n`)
 
   python -m ee_field_rl.place starts         -> cache/starts_T_E1.pt, _E2.pt, results/place_starts.json: what was checked, how many starts are not valid any more
-  python -m ee_field_rl.place cands f1 25    -> cache/cand_f1_<V>_25_<E>.pt: the most likely motion of the trained models for the new starts (no old motion is moved)
-  python -m ee_field_rl.place phys f1 25     -> cache/phys_f1_<V>_25_<E>.pt: 512 trials of the gripper alone in one simulator, once"""
+  python -m ee_field_rl.place starts_E3      -> cache/starts_T_E3.pt
+  python -m ee_field_rl.place cands f1 25 [V0,V1 E1,E2]    -> cache/cand_f1_<V>_25_<E>.pt: the most likely motion of the trained models for the new starts (no old motion is moved)
+  python -m ee_field_rl.place phys f1 25 [V0,V1 E1,E2]     -> cache/phys_f1_<V>_25_<E>.pt: 512 trials of the gripper alone in one simulator, once"""
 import json
 import sys
 
@@ -18,6 +20,7 @@ from . import policy as PO
 from . import trajectory as T
 
 DEV, ROOM = F.DEV, dict(E1=0., E2=.005)                                      # m between the outline of the object and the edge
+SPAN = dict(E1=(0., 0.), E2=(.005, .005), E3=(.005, .020))                   # the same as intervals, for mixtures and E3. Touching (0) is allowed everywhere
 
 
 def turn(a, v):
@@ -34,6 +37,20 @@ def move(s, room):
     l[i, ax] = n[i, ax] * (s['half'][i, ax] - s['d'] / 2 - room)
     o = s['obj'].clone()
     o[:, :2] = s['centre'] + turn(s['tyaw'], l)
+    return s | dict(obj=o)
+
+
+def mixed(s, shares, round_):
+    """Starts of a training round [N] with the object at one of the places E0 .. E3, drawn with the given shares. Its own random numbers, fixed by the round: a stop and a second variant get the same. The lane keeps its board and object."""
+    assert abs(sum(shares.values()) - 1) < 1e-9 and set(shares) <= {'E0', *SPAN}, shares
+    N, g = len(s['top']), torch.Generator().manual_seed(770077 + round_)
+    u, w = torch.rand(N, generator=g).to(s['top'].device), torch.rand(N, generator=g).to(s['top'].device)
+    o, at = s['obj'].clone(), 0.
+    for e, p in shares.items():
+        m = (u >= at) & (u < at + p)
+        at += p
+        if e != 'E0':
+            o = torch.where(m[:, None], move(s, SPAN[e][0] + (SPAN[e][1] - SPAN[e][0]) * w)['obj'], o)
     return s | dict(obj=o)
 
 
@@ -68,22 +85,37 @@ def starts():
     print(json.dumps(out, indent=1))
 
 
+def starts_E3():
+    """The 128 development starts with 5 .. 20 mm."""
+    s0 = {k: v.to(DEV) for k, v in torch.load(K.OLD_CACHE / 'starts_T.pt', weights_only=False).items()}
+    f = F.CACHE / 'starts_T_E3.pt'
+    assert not f.exists(), f
+    s = mixed(s0, dict(E3=1.), 1000)
+    ok, x = check(s, s0)
+    torch.save({k: v.cpu() for k, v in s.items()}, f)
+    o = dict(starts=128, not_valid={k: int((~v).sum()) for k, v in ok.items()}, least_median_most={k: [round(float(q), 2) for q in torch.quantile(v.double(), torch.tensor([0, .5, 1.], device=DEV).double())] for k, v in x.items()})
+    json.dump(o, open(F.RESULTS / 'place_starts_E3.json', 'w'), indent=1)
+    print(json.dumps(o))
+
+
 def scene(e):
     import train5 as T5
     return T5.ready(torch.load(K.OLD_CACHE / 'starts_T.pt' if e == 'E0' else F.CACHE / f'starts_T_{e}.pt', weights_only=False))
 
 
-def cands(run, u):
-    for v in ('V0', 'V1'):
-        a, form = PO.load(torch.load(F.CACHE / f'{run}_{v}_u{u}.pt', map_location=DEV, weights_only=False))
-        for e in ('E0', *ROOM):
+def cands(run, u, variants='V0,V1', places='E1,E2'):
+    from .train import observe
+    for v in variants.split(','):
+        z = torch.load(F.CACHE / f'{run}_{v}_u{u}.pt', map_location=DEV, weights_only=False)
+        a, form = PO.load(z)
+        old = K.OLD_CACHE / f'cand_G_{run}_{v}_{u}.pt'
+        for e in (*(['E0'] if old.exists() and 'E0' not in places else []), *places.split(',')):
             s = scene(e)
             with torch.no_grad():
-                k, _, x = a.most_likely(T.observe(s))
+                k, _, x = a.most_likely(observe(F.VARIANTS[v], s))
                 P = T.plans(s, k, x, form)
-            if e == 'E0':                                                    # the way from the start to the motion is the one of the evaluation
-                old = torch.load(K.OLD_CACHE / f'cand_G_{run}_{v}_{u}.pt', weights_only=False)
-                print('E0 again', v, 'largest difference of the reference [m, rad]', float((old['motion']['pref'].to(DEV) - P['R'][0]).abs().max()))
+            if e == 'E0' and old.exists():                                   # the way from the start to the motion is the one of the evaluation
+                print('E0 again', v, 'largest difference of the reference [m, rad]', float((torch.load(old, weights_only=False)['motion']['pref'].to(DEV) - P['R'][0]).abs().max()))
                 continue
             f = F.CACHE / f'cand_{run}_{v}_{u}_{e}.pt'
             assert not f.exists(), f
@@ -91,11 +123,11 @@ def cands(run, u):
             print('CANDS', v, e, 'within the limits', int(P['fine'].sum()), 'of 128', flush=True)
 
 
-def phys(run, u):
+def phys(run, u, variants='V0,V1', places='E1,E2'):
     from ee_grasp_field import sim as S
     from .train import World
     import train5 as T5
-    names = [f'{run}_{v}_{u}_{e}' for v in ('V0', 'V1') for e in ROOM]
+    names = [f'{run}_{v}_{u}_{e}' for v in variants.split(',') for e in places.split(',')]
     assert not any((F.CACHE / f'phys_{n}.pt').exists() for n in names)
     C = [torch.load(F.CACHE / f'cand_{n}.pt', weights_only=False) for n in names]
     s = T5.ready({k: torch.cat([c['scene'][k] for c in C]) for k in C[0]['scene'] if k != 'room'})
@@ -112,4 +144,4 @@ def phys(run, u):
 
 
 if __name__ == '__main__':
-    dict(starts=starts, cands=cands, phys=phys)[sys.argv[1]](*[int(a) if a.isdigit() else a for a in sys.argv[2:]])
+    dict(starts=starts, starts_E3=starts_E3, cands=cands, phys=phys)[sys.argv[1]](*[int(a) if a.isdigit() else a for a in sys.argv[2:]])
