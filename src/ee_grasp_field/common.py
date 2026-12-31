@@ -1,4 +1,4 @@
-"""Where the gripper can grasp AND a whole-body pose exists: tables of ee_whole_body/parallel.py (static poses, URDF, collision-free, limits; one straight edge) with the table of field.py.
+"""Where the gripper can grasp AND a whole-body pose exists: tables of ee_whole_body/parallel.py (static poses, URDF, collision-free, limits; one straight edge) with the fine map of fine.py.
 
   python -m ee_grasp_field.common      -> results/common.json, figures/{reach,common,ways,around}.png
 Yaw to the edge: 0 = straight into the table, +-90 along it. A pose is static: no statement about a motion; counts and rates are never multiplied. Not found is not 'impossible'."""
@@ -8,7 +8,7 @@ import math
 import torch
 
 from . import HERE, WHOLE
-from .lookup import Field
+from .lookup import Fine
 
 CONDS = {'P15': 'base within 15 deg of the edge', 'P30': 'within 30 deg', 'free': 'any heading'}
 r3 = lambda v: round(float(v), 3)
@@ -22,7 +22,7 @@ def tables():
 
 def report():
     A, G, C = tables()
-    f = Field()
+    f = Fine()
     yaws, pit = torch.tensor(A.YAWS, dtype=torch.float32), torch.tensor(A.PITCHES, dtype=torch.float32)
     use = [k for k, p in enumerate(A.PITCHES) if p >= -15]                   # pitches with physical trials
     names, there = list(A.CONDS), G['count'] > 0                             # [pitch, board, depth, yaw, heading of the base]

@@ -43,7 +43,7 @@ def of_travel(q):
 
 def torque_left(w, limit=RATED):
     """Largest torque in the direction of the motion at the speed w >= 0 [rad/s] (0 beyond the speed that 24 V allow)."""
-    return (GEAR * KT * (VOLT - KE * GEAR * w) / OHM).clamp(0, limit)
+    return torch.minimum((GEAR * KT * (VOLT - KE * GEAR * w) / OHM).clamp_min(0), limit * torch.ones_like(w))
 
 
 def force(q, dq, w_ask, kd, limit=RATED):
@@ -51,7 +51,7 @@ def force(q, dq, w_ask, kd, limit=RATED):
     _, J = of_travel(q)
     w = dq / J
     tau = kd * (w_ask - w)
-    most = torch.where(tau * w > 0, torque_left(w.abs(), limit), torch.full_like(w, limit))      # against the motion the motor brakes: only the current limit
+    most = torch.where(tau * w > 0, torque_left(w.abs(), limit), limit * torch.ones_like(w))      # against the motion the motor brakes: only the current limit
     tau = torch.minimum(torch.maximum(tau, -most), most)
     drag = FRICTION * torch.tanh(w / .5)
     return (tau - drag) / (2 * J), tau, w

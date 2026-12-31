@@ -1,0 +1,1 @@
+"""Large automatic search: where, how fast and in which direction does the gripper grasp? Grid -> Sobol -> places in question again and again -> independent check. Can be stopped and goes on. Commands: README.md of ee_grasp_field."""

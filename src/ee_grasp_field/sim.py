@@ -37,6 +37,8 @@ def backend(grip, cfg, dims, mu=None, camera=None):
 
         def ask(self, q):
             _, J = C.of_travel(q)
+            if getattr(self, 'v_lane', None) is not None:                    # a closing speed for every lane (explore/)
+                return -self.v_lane / J
             return -(torch.full_like(q, g['w']) if 'w' in g else g['v'] / J)
 
         def advance(self, p, v, a, q_cmd):

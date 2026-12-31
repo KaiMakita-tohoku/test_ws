@@ -1,0 +1,3078 @@
+{
+ "note": "The field in fine angles (rules: knowledge/tasks/ee_grasp_field.md, 9). Every trial has its own object, table, yaw and small error; angles are not cells but places of a smooth map.\n\n  python -m ee_grasp_field.fine first            -> cache/fine_first.pt    2 deg lattice twice + random angles\n  python -m ee_grasp_field.fine second           -> cache/fine_second.pt   0.5 deg places where the border lies or the estimate is uncertain\n  python -m ee_grasp_field.fine fit              -> cache/fine_map.pt      1 deg map, bandwidths by cross-validation\n  python -m ee_grasp_field.fine check            -> cache/fine_check.pt    angles, speeds, diameters that were never used, 64 trials each\n  python -m ee_grasp_field.fine report           -> results/fine.json, figures/fine_*.png",
+ "source": "simulation; provisional friction, control and delay",
+ "trials": {
+  "first": 58920,
+  "second": 40000
+ },
+ "aim_mm": "c sin|al|, c by diameter: {\"30\": 36.0, \"40\": 46.5, \"50\": 47.5}",
+ "bandwidths": {
+  "30 mm, 0.25 m/s": {
+   "narrow": [
+    2.5,
+    7.0
+   ],
+   "wide": [
+    2.5,
+    7.0
+   ],
+   "slope": 9.0,
+   "loss": 0.3620166778564453,
+   "loss_one_pair": 0.3620166778564453,
+   "one": [
+    2.5,
+    7.0
+   ]
+  },
+  "30 mm, 0.5 m/s": {
+   "narrow": [
+    4.0,
+    3.0
+   ],
+   "wide": [
+    4.0,
+    4.5
+   ],
+   "slope": 0.01,
+   "loss": 0.3684549629688263,
+   "loss_one_pair": 0.36873745918273926,
+   "one": [
+    4.0,
+    4.5
+   ]
+  },
+  "30 mm, 0.75 m/s": {
+   "narrow": [
+    4.0,
+    3.0
+   ],
+   "wide": [
+    4.0,
+    3.0
+   ],
+   "slope": 9.0,
+   "loss": 0.4218522608280182,
+   "loss_one_pair": 0.4218522608280182,
+   "one": [
+    4.0,
+    3.0
+   ]
+  },
+  "30 mm, 1.0 m/s": {
+   "narrow": [
+    4.0,
+    4.5
+   ],
+   "wide": [
+    4.0,
+    4.5
+   ],
+   "slope": 9.0,
+   "loss": 0.4613187313079834,
+   "loss_one_pair": 0.4613187313079834,
+   "one": [
+    4.0,
+    4.5
+   ]
+  },
+  "30 mm, 1.25 m/s": {
+   "narrow": [
+    4.0,
+    4.5
+   ],
+   "wide": [
+    4.0,
+    7.0
+   ],
+   "slope": 0.01,
+   "loss": 0.4896577298641205,
+   "loss_one_pair": 0.4898124635219574,
+   "one": [
+    4.0,
+    4.5
+   ]
+  },
+  "40 mm, 0.25 m/s": {
+   "narrow": [
+    1.5,
+    7.0
+   ],
+   "wide": [
+    4.0,
+    7.0
+   ],
+   "slope": 0.04,
+   "loss": 0.2945210039615631,
+   "loss_one_pair": 0.2953377366065979,
+   "one": [
+    2.5,
+    7.0
+   ]
+  },
+  "40 mm, 0.5 m/s": {
+   "narrow": [
+    2.5,
+    7.0
+   ],
+   "wide": [
+    2.5,
+    7.0
+   ],
+   "slope": 9.0,
+   "loss": 0.30231767892837524,
+   "loss_one_pair": 0.30231767892837524,
+   "one": [
+    2.5,
+    7.0
+   ]
+  },
+  "40 mm, 0.75 m/s": {
+   "narrow": [
+    2.5,
+    7.0
+   ],
+   "wide": [
+    2.5,
+    7.0
+   ],
+   "slope": 9.0,
+   "loss": 0.34098777174949646,
+   "loss_one_pair": 0.34098777174949646,
+   "one": [
+    2.5,
+    7.0
+   ]
+  },
+  "40 mm, 1.0 m/s": {
+   "narrow": [
+    2.5,
+    7.0
+   ],
+   "wide": [
+    4.0,
+    7.0
+   ],
+   "slope": 0.01,
+   "loss": 0.34755226969718933,
+   "loss_one_pair": 0.34771814942359924,
+   "one": [
+    2.5,
+    7.0
+   ]
+  },
+  "40 mm, 1.25 m/s": {
+   "narrow": [
+    1.5,
+    7.0
+   ],
+   "wide": [
+    2.5,
+    7.0
+   ],
+   "slope": 0.02,
+   "loss": 0.3674924969673157,
+   "loss_one_pair": 0.3676277995109558,
+   "one": [
+    1.5,
+    7.0
+   ]
+  },
+  "50 mm, 0.25 m/s": {
+   "narrow": [
+    2.5,
+    10.0
+   ],
+   "wide": [
+    2.5,
+    10.0
+   ],
+   "slope": 9.0,
+   "loss": 0.32397398352622986,
+   "loss_one_pair": 0.32397398352622986,
+   "one": [
+    2.5,
+    10.0
+   ]
+  },
+  "50 mm, 0.5 m/s": {
+   "narrow": [
+    1.5,
+    4.5
+   ],
+   "wide": [
+    2.5,
+    7.0
+   ],
+   "slope": 0.04,
+   "loss": 0.31972536444664,
+   "loss_one_pair": 0.3198324739933014,
+   "one": [
+    2.5,
+    7.0
+   ]
+  },
+  "50 mm, 0.75 m/s": {
+   "narrow": [
+    1.5,
+    7.0
+   ],
+   "wide": [
+    1.5,
+    7.0
+   ],
+   "slope": 9.0,
+   "loss": 0.3215189278125763,
+   "loss_one_pair": 0.3215189278125763,
+   "one": [
+    1.5,
+    7.0
+   ]
+  },
+  "50 mm, 1.0 m/s": {
+   "narrow": [
+    1.5,
+    7.0
+   ],
+   "wide": [
+    2.5,
+    7.0
+   ],
+   "slope": 0.02,
+   "loss": 0.35701891779899597,
+   "loss_one_pair": 0.3571512997150421,
+   "one": [
+    1.5,
+    7.0
+   ]
+  },
+  "50 mm, 1.25 m/s": {
+   "narrow": [
+    2.5,
+    2.0
+   ],
+   "wide": [
+    4.0,
+    3.0
+   ],
+   "slope": 0.02,
+   "loss": 0.39816296100616455,
+   "loss_one_pair": 0.39836955070495605,
+   "one": [
+    2.5,
+    3.0
+   ]
+  }
+ },
+ "region": {
+  "30 mm, 0.25 m/s": {
+   "share_at_least_90": 0.67,
+   "sure": 0.616,
+   "open": 0.097,
+   "median_error": 0.011,
+   "largest_error": 0.083
+  },
+  "30 mm, 0.5 m/s": {
+   "share_at_least_90": 0.575,
+   "sure": 0.43,
+   "open": 0.204,
+   "median_error": 0.017,
+   "largest_error": 0.105
+  },
+  "30 mm, 0.75 m/s": {
+   "share_at_least_90": 0.283,
+   "sure": 0.172,
+   "open": 0.23,
+   "median_error": 0.032,
+   "largest_error": 0.093
+  },
+  "30 mm, 1.0 m/s": {
+   "share_at_least_90": 0.094,
+   "sure": 0.048,
+   "open": 0.143,
+   "median_error": 0.033,
+   "largest_error": 0.085
+  },
+  "30 mm, 1.25 m/s": {
+   "share_at_least_90": 0.006,
+   "sure": 0.0,
+   "open": 0.05,
+   "median_error": 0.029,
+   "largest_error": 0.081
+  },
+  "40 mm, 0.25 m/s": {
+   "share_at_least_90": 0.582,
+   "sure": 0.541,
+   "open": 0.08,
+   "median_error": 0.013,
+   "largest_error": 0.09
+  },
+  "40 mm, 0.5 m/s": {
+   "share_at_least_90": 0.587,
+   "sure": 0.549,
+   "open": 0.068,
+   "median_error": 0.013,
+   "largest_error": 0.073
+  },
+  "40 mm, 0.75 m/s": {
+   "share_at_least_90": 0.564,
+   "sure": 0.525,
+   "open": 0.072,
+   "median_error": 0.016,
+   "largest_error": 0.074
+  },
+  "40 mm, 1.0 m/s": {
+   "share_at_least_90": 0.526,
+   "sure": 0.435,
+   "open": 0.141,
+   "median_error": 0.017,
+   "largest_error": 0.083
+  },
+  "40 mm, 1.25 m/s": {
+   "share_at_least_90": 0.51,
+   "sure": 0.388,
+   "open": 0.17,
+   "median_error": 0.019,
+   "largest_error": 0.098
+  },
+  "50 mm, 0.25 m/s": {
+   "share_at_least_90": 0.622,
+   "sure": 0.599,
+   "open": 0.047,
+   "median_error": 0.01,
+   "largest_error": 0.055
+  },
+  "50 mm, 0.5 m/s": {
+   "share_at_least_90": 0.629,
+   "sure": 0.598,
+   "open": 0.069,
+   "median_error": 0.011,
+   "largest_error": 0.086
+  },
+  "50 mm, 0.75 m/s": {
+   "share_at_least_90": 0.629,
+   "sure": 0.601,
+   "open": 0.055,
+   "median_error": 0.011,
+   "largest_error": 0.09
+  },
+  "50 mm, 1.0 m/s": {
+   "share_at_least_90": 0.613,
+   "sure": 0.575,
+   "open": 0.071,
+   "median_error": 0.013,
+   "largest_error": 0.065
+  },
+  "50 mm, 1.25 m/s": {
+   "share_at_least_90": 0.545,
+   "sure": 0.444,
+   "open": 0.187,
+   "median_error": 0.019,
+   "largest_error": 0.117
+  }
+ },
+ "travel_minus_yaw": {
+  "30 mm, 0.25 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -49.0,
+     46.0
+    ]
+   ],
+   "2": [
+    [
+     -53.0,
+     53.0
+    ]
+   ],
+   "5": [
+    [
+     -54.0,
+     57.0
+    ]
+   ],
+   "10": [
+    [
+     -58.0,
+     59.0
+    ]
+   ],
+   "15": [
+    [
+     -59.0,
+     59.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     56.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     59.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "30 mm, 0.5 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -35.0,
+     -16.0
+    ],
+    [
+     -3.0,
+     4.0
+    ],
+    [
+     17.0,
+     28.0
+    ],
+    [
+     33.0,
+     41.0
+    ]
+   ],
+   "2": [
+    [
+     -40.0,
+     -10.0
+    ],
+    [
+     -8.0,
+     44.0
+    ]
+   ],
+   "5": [
+    [
+     -43.0,
+     47.0
+    ]
+   ],
+   "10": [
+    [
+     -51.0,
+     2.0
+    ],
+    [
+     8.0,
+     52.0
+    ]
+   ],
+   "15": [
+    [
+     -54.0,
+     3.0
+    ],
+    [
+     7.0,
+     54.0
+    ]
+   ],
+   "20": [
+    [
+     -56.0,
+     55.0
+    ]
+   ],
+   "25": [
+    [
+     -57.0,
+     56.0
+    ]
+   ],
+   "30": [
+    [
+     -57.0,
+     60.0
+    ]
+   ]
+  },
+  "30 mm, 0.75 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -26.0,
+     -24.0
+    ]
+   ],
+   "2": [
+    [
+     -29.0,
+     -21.0
+    ],
+    [
+     22.0,
+     27.0
+    ]
+   ],
+   "5": [
+    [
+     -29.0,
+     -22.0
+    ],
+    [
+     22.0,
+     30.0
+    ]
+   ],
+   "10": [
+    [
+     -45.0,
+     -35.0
+    ],
+    [
+     -30.0,
+     -27.0
+    ],
+    [
+     23.0,
+     26.0
+    ],
+    [
+     37.0,
+     48.0
+    ]
+   ],
+   "15": [
+    [
+     -52.0,
+     -18.0
+    ],
+    [
+     20.0,
+     52.0
+    ]
+   ],
+   "20": [
+    [
+     -54.0,
+     -15.0
+    ],
+    [
+     21.0,
+     54.0
+    ]
+   ],
+   "25": [
+    [
+     -55.0,
+     -14.0
+    ],
+    [
+     23.0,
+     55.0
+    ]
+   ],
+   "30": [
+    [
+     -58.0,
+     -13.0
+    ],
+    [
+     23.0,
+     56.0
+    ]
+   ]
+  },
+  "30 mm, 1.0 m/s": {
+   "-5": [],
+   "0": [],
+   "2": [],
+   "5": [],
+   "10": [],
+   "15": [
+    [
+     -47.0,
+     -41.0
+    ],
+    [
+     38.0,
+     48.0
+    ]
+   ],
+   "20": [
+    [
+     -51.0,
+     -37.0
+    ],
+    [
+     36.0,
+     52.0
+    ]
+   ],
+   "25": [
+    [
+     -53.0,
+     -38.0
+    ],
+    [
+     26.0,
+     33.0
+    ],
+    [
+     37.0,
+     53.0
+    ]
+   ],
+   "30": [
+    [
+     -56.0,
+     -38.0
+    ],
+    [
+     42.0,
+     55.0
+    ]
+   ]
+  },
+  "30 mm, 1.25 m/s": {
+   "-5": [],
+   "0": [],
+   "2": [],
+   "5": [],
+   "10": [],
+   "15": [
+    [
+     47.0,
+     48.0
+    ]
+   ],
+   "20": [
+    [
+     43.0,
+     43.0
+    ],
+    [
+     50.0,
+     50.0
+    ]
+   ],
+   "25": [],
+   "30": [
+    [
+     -54.0,
+     -49.0
+    ],
+    [
+     -46.0,
+     -46.0
+    ]
+   ]
+  },
+  "40 mm, 0.25 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -30.0,
+     3.0
+    ],
+    [
+     8.0,
+     29.0
+    ]
+   ],
+   "2": [
+    [
+     -34.0,
+     34.0
+    ]
+   ],
+   "5": [
+    [
+     -39.0,
+     39.0
+    ]
+   ],
+   "10": [
+    [
+     -59.0,
+     -57.0
+    ],
+    [
+     -46.0,
+     45.0
+    ]
+   ],
+   "15": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "40 mm, 0.5 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -28.0,
+     28.0
+    ]
+   ],
+   "2": [
+    [
+     -31.0,
+     32.0
+    ]
+   ],
+   "5": [
+    [
+     -35.0,
+     38.0
+    ]
+   ],
+   "10": [
+    [
+     -47.0,
+     48.0
+    ]
+   ],
+   "15": [
+    [
+     -59.0,
+     59.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -59.0,
+     60.0
+    ]
+   ]
+  },
+  "40 mm, 0.75 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -19.0,
+     20.0
+    ]
+   ],
+   "2": [
+    [
+     -24.0,
+     24.0
+    ]
+   ],
+   "5": [
+    [
+     -32.0,
+     31.0
+    ]
+   ],
+   "10": [
+    [
+     -48.0,
+     51.0
+    ]
+   ],
+   "15": [
+    [
+     -57.0,
+     60.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "40 mm, 1.0 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -16.0,
+     11.0
+    ]
+   ],
+   "2": [
+    [
+     -20.0,
+     17.0
+    ]
+   ],
+   "5": [
+    [
+     -23.0,
+     25.0
+    ]
+   ],
+   "10": [
+    [
+     -46.0,
+     47.0
+    ]
+   ],
+   "15": [
+    [
+     -59.0,
+     60.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     -15.0
+    ],
+    [
+     19.0,
+     60.0
+    ]
+   ]
+  },
+  "40 mm, 1.25 m/s": {
+   "-5": [],
+   "0": [
+    [
+     1.0,
+     11.0
+    ]
+   ],
+   "2": [
+    [
+     -15.0,
+     11.0
+    ]
+   ],
+   "5": [
+    [
+     -19.0,
+     16.0
+    ]
+   ],
+   "10": [
+    [
+     -47.0,
+     53.0
+    ]
+   ],
+   "15": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     -6.0
+    ],
+    [
+     24.0,
+     60.0
+    ]
+   ]
+  },
+  "50 mm, 0.25 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -16.0,
+     19.0
+    ]
+   ],
+   "2": [
+    [
+     -29.0,
+     26.0
+    ]
+   ],
+   "5": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "10": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "15": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "50 mm, 0.5 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -24.0,
+     21.0
+    ]
+   ],
+   "2": [
+    [
+     -28.0,
+     32.0
+    ]
+   ],
+   "5": [
+    [
+     -60.0,
+     47.0
+    ],
+    [
+     60.0,
+     60.0
+    ]
+   ],
+   "10": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "15": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "50 mm, 0.75 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -20.0,
+     26.0
+    ]
+   ],
+   "2": [
+    [
+     -30.0,
+     35.0
+    ]
+   ],
+   "5": [
+    [
+     -51.0,
+     60.0
+    ]
+   ],
+   "10": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "15": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "50 mm, 1.0 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -22.0,
+     21.0
+    ]
+   ],
+   "2": [
+    [
+     -31.0,
+     29.0
+    ]
+   ],
+   "5": [
+    [
+     -60.0,
+     -53.0
+    ],
+    [
+     -39.0,
+     47.0
+    ]
+   ],
+   "10": [
+    [
+     -59.0,
+     55.0
+    ]
+   ],
+   "15": [
+    [
+     -60.0,
+     59.0
+    ]
+   ],
+   "20": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "25": [
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "50 mm, 1.25 m/s": {
+   "-5": [],
+   "0": [
+    [
+     -20.0,
+     1.0
+    ],
+    [
+     18.0,
+     19.0
+    ]
+   ],
+   "2": [
+    [
+     -28.0,
+     5.0
+    ],
+    [
+     12.0,
+     26.0
+    ]
+   ],
+   "5": [
+    [
+     -49.0,
+     -48.0
+    ],
+    [
+     -41.0,
+     51.0
+    ]
+   ],
+   "10": [
+    [
+     -57.0,
+     56.0
+    ]
+   ],
+   "15": [
+    [
+     -57.0,
+     56.0
+    ]
+   ],
+   "20": [
+    [
+     -58.0,
+     -8.0
+    ],
+    [
+     -1.0,
+     57.0
+    ]
+   ],
+   "25": [
+    [
+     -58.0,
+     -10.0
+    ],
+    [
+     15.0,
+     58.0
+    ]
+   ],
+   "30": [
+    [
+     -60.0,
+     -12.0
+    ],
+    [
+     11.0,
+     60.0
+    ]
+   ]
+  }
+ },
+ "steepness": {
+  "30 mm, 0.25 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.022,
+   "per_deg_of_al": 0.006
+  },
+  "30 mm, 0.5 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.019,
+   "per_deg_of_al": 0.011
+  },
+  "30 mm, 0.75 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.018,
+   "per_deg_of_al": 0.018
+  },
+  "30 mm, 1.0 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.017,
+   "per_deg_of_al": 0.016
+  },
+  "30 mm, 1.25 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.013,
+   "per_deg_of_al": 0.014
+  },
+  "40 mm, 0.25 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.023,
+   "per_deg_of_al": 0.006
+  },
+  "40 mm, 0.5 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.027,
+   "per_deg_of_al": 0.007
+  },
+  "40 mm, 0.75 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.026,
+   "per_deg_of_al": 0.008
+  },
+  "40 mm, 1.0 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.024,
+   "per_deg_of_al": 0.007
+  },
+  "40 mm, 1.25 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.021,
+   "per_deg_of_al": 0.006
+  },
+  "50 mm, 0.25 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.027,
+   "per_deg_of_al": 0.003
+  },
+  "50 mm, 0.5 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.024,
+   "per_deg_of_al": 0.003
+  },
+  "50 mm, 0.75 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.029,
+   "per_deg_of_al": 0.004
+  },
+  "50 mm, 1.0 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.023,
+   "per_deg_of_al": 0.006
+  },
+  "50 mm, 1.25 m/s": {
+   "per_deg_of_pitch_90_per_cent_quantile_at_the_border": 0.022,
+   "per_deg_of_al": 0.013
+  }
+ },
+ "missed": {
+  "lattice says 0 .. 0.1": {
+   "random_trials": 605,
+   "expected": 0.038,
+   "grasped": 0.028,
+   "interval": [
+    0.018,
+    0.045
+   ]
+  },
+  "lattice says 0.1 .. 0.3": {
+   "random_trials": 957,
+   "expected": 0.205,
+   "grasped": 0.199,
+   "interval": [
+    0.174,
+    0.225
+   ]
+  },
+  "lattice says 0.3 .. 0.6": {
+   "random_trials": 2080,
+   "expected": 0.46,
+   "grasped": 0.476,
+   "interval": [
+    0.455,
+    0.498
+   ]
+  },
+  "lattice says 0.6 .. 0.8": {
+   "random_trials": 2165,
+   "expected": 0.713,
+   "grasped": 0.745,
+   "interval": [
+    0.726,
+    0.762
+   ]
+  },
+  "lattice says 0.8 .. 0.9": {
+   "random_trials": 1777,
+   "expected": 0.852,
+   "grasped": 0.877,
+   "interval": [
+    0.861,
+    0.891
+   ]
+  },
+  "lattice says 0.9 .. 0.95": {
+   "random_trials": 1666,
+   "expected": 0.927,
+   "grasped": 0.948,
+   "interval": [
+    0.937,
+    0.958
+   ]
+  },
+  "lattice says 0.95 .. 1": {
+   "random_trials": 5735,
+   "expected": 0.988,
+   "grasped": 0.99,
+   "interval": [
+    0.988,
+    0.993
+   ]
+  },
+  "places where the lattice says below 30 % and at least 4 random trials within 3 deg were mostly grasped": 9
+ },
+ "sides": {
+  "mean_difference_left_minus_right": 0.002,
+  "root_mean_square": 0.041,
+  "expected_from_the_errors_alone": 0.037,
+  "share_beyond_two_errors": 0.047,
+  "log_loss_own_side": 0.359,
+  "log_loss_other_side": 0.37
+ },
+ "lattice_enough": {
+  "1 deg": {
+   "root_mean_square_at_the_border": 0.0,
+   "largest": 0.0,
+   "another_verdict_at_90": 0.0
+  },
+  "2 deg": {
+   "root_mean_square_at_the_border": 0.004,
+   "largest": 0.065,
+   "another_verdict_at_90": 0.002
+  },
+  "3 deg": {
+   "root_mean_square_at_the_border": 0.007,
+   "largest": 0.083,
+   "another_verdict_at_90": 0.006
+  },
+  "5 deg": {
+   "root_mean_square_at_the_border": 0.013,
+   "largest": 0.126,
+   "another_verdict_at_90": 0.013
+  },
+  "10 deg": {
+   "root_mean_square_at_the_border": 0.039,
+   "largest": 0.272,
+   "another_verdict_at_90": 0.047
+  },
+  "20 deg": {
+   "root_mean_square_at_the_border": 0.094,
+   "largest": 0.461,
+   "another_verdict_at_90": 0.098
+  }
+ },
+ "check": {
+  "a: tested diameters and speeds, other angles": {
+   "points": 100,
+   "error_without_the_noise": 0.038,
+   "raw_error": 0.059,
+   "noise_of_64_trials": 0.044,
+   "mean_difference_measured_minus_map": 0.006,
+   "coarse_table_error": 0.109,
+   "same_verdict_at_90": 0.88,
+   "coarse_same_verdict": 0.8,
+   "map_says_90_measured": [
+    0.963,
+    36
+   ],
+   "worst": 0.146
+  },
+  "b: new speed, tested diameter": {
+   "points": 30,
+   "error_without_the_noise": 0.0,
+   "raw_error": 0.042,
+   "noise_of_64_trials": 0.047,
+   "mean_difference_measured_minus_map": 0.01,
+   "coarse_table_error": 0.077,
+   "same_verdict_at_90": 0.967,
+   "coarse_same_verdict": 0.9,
+   "map_says_90_measured": [
+    0.955,
+    10
+   ],
+   "worst": 0.1
+  },
+  "b: new diameter, tested speed": {
+   "points": 22,
+   "error_without_the_noise": 0.071,
+   "raw_error": 0.081,
+   "noise_of_64_trials": 0.04,
+   "mean_difference_measured_minus_map": 0.042,
+   "coarse_table_error": 0.106,
+   "same_verdict_at_90": 0.591,
+   "coarse_same_verdict": 0.682,
+   "map_says_90_measured": [
+    0.964,
+    3
+   ],
+   "worst": 0.15
+  },
+  "b: new diameter and new speed": {
+   "points": 48,
+   "error_without_the_noise": 0.044,
+   "raw_error": 0.063,
+   "noise_of_64_trials": 0.046,
+   "mean_difference_measured_minus_map": 0.02,
+   "coarse_table_error": 0.094,
+   "same_verdict_at_90": 0.854,
+   "coarse_same_verdict": 0.917,
+   "map_says_90_measured": [
+    0.981,
+    15
+   ],
+   "worst": 0.172
+  },
+  "b: all": {
+   "points": 100,
+   "error_without_the_noise": 0.043,
+   "raw_error": 0.062,
+   "noise_of_64_trials": 0.045,
+   "mean_difference_measured_minus_map": 0.022,
+   "coarse_table_error": 0.092,
+   "same_verdict_at_90": 0.83,
+   "coarse_same_verdict": 0.86,
+   "map_says_90_measured": [
+    0.97,
+    28
+   ],
+   "worst": 0.172
+  }
+ },
+ "check_points": [
+  {
+   "diameter": 30.0,
+   "pitch": 9.338,
+   "al": -45.417,
+   "speed": 1.0,
+   "map": 0.823,
+   "measured": 0.797
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -9.739,
+   "al": 9.224,
+   "speed": 0.5,
+   "map": 0.531,
+   "measured": 0.516
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 0.172,
+   "al": -48.374,
+   "speed": 1.0,
+   "map": 0.547,
+   "measured": 0.453
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 28.145,
+   "al": -13.393,
+   "speed": 1.25,
+   "map": 0.938,
+   "measured": 0.922
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 4.499,
+   "al": -50.633,
+   "speed": 1.0,
+   "map": 0.581,
+   "measured": 0.516
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -2.22,
+   "al": 0.278,
+   "speed": 1.0,
+   "map": 0.888,
+   "measured": 0.922
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 25.402,
+   "al": 5.374,
+   "speed": 1.25,
+   "map": 0.949,
+   "measured": 0.938
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 3.455,
+   "al": -56.791,
+   "speed": 0.25,
+   "map": 0.852,
+   "measured": 0.906
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 16.049,
+   "al": 12.601,
+   "speed": 0.75,
+   "map": 0.754,
+   "measured": 0.75
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -12.048,
+   "al": 46.404,
+   "speed": 0.25,
+   "map": 0.334,
+   "measured": 0.328
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 6.485,
+   "al": 44.412,
+   "speed": 0.5,
+   "map": 0.961,
+   "measured": 0.906
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 16.475,
+   "al": -18.326,
+   "speed": 1.25,
+   "map": 0.814,
+   "measured": 0.859
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 10.653,
+   "al": 53.51,
+   "speed": 1.25,
+   "map": 0.912,
+   "measured": 0.953
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 6.29,
+   "al": 36.599,
+   "speed": 0.75,
+   "map": 0.874,
+   "measured": 0.844
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -13.595,
+   "al": 13.07,
+   "speed": 0.25,
+   "map": 0.427,
+   "measured": 0.484
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 21.242,
+   "al": -3.31,
+   "speed": 0.75,
+   "map": 0.74,
+   "measured": 0.75
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -2.731,
+   "al": 4.478,
+   "speed": 0.25,
+   "map": 0.83,
+   "measured": 0.969
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 25.777,
+   "al": 57.336,
+   "speed": 1.25,
+   "map": 0.703,
+   "measured": 0.828
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -4.268,
+   "al": -15.668,
+   "speed": 1.25,
+   "map": 0.856,
+   "measured": 0.844
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 1.73,
+   "al": 49.778,
+   "speed": 0.25,
+   "map": 0.561,
+   "measured": 0.609
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 26.699,
+   "al": 17.441,
+   "speed": 1.0,
+   "map": 0.793,
+   "measured": 0.703
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 11.203,
+   "al": -46.953,
+   "speed": 0.5,
+   "map": 0.954,
+   "measured": 0.969
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -13.534,
+   "al": 34.608,
+   "speed": 0.5,
+   "map": 0.371,
+   "measured": 0.422
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 8.068,
+   "al": -58.833,
+   "speed": 1.0,
+   "map": 0.459,
+   "measured": 0.391
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 17.202,
+   "al": -23.068,
+   "speed": 0.75,
+   "map": 0.934,
+   "measured": 0.953
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 0.791,
+   "al": -13.533,
+   "speed": 0.5,
+   "map": 0.958,
+   "measured": 0.984
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 8.089,
+   "al": -41.129,
+   "speed": 1.0,
+   "map": 0.962,
+   "measured": 1.0
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -12.283,
+   "al": -23.121,
+   "speed": 1.0,
+   "map": 0.414,
+   "measured": 0.391
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 13.547,
+   "al": -22.658,
+   "speed": 1.0,
+   "map": 0.792,
+   "measured": 0.734
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 6.648,
+   "al": -13.59,
+   "speed": 1.0,
+   "map": 0.808,
+   "measured": 0.688
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 6.392,
+   "al": -45.4,
+   "speed": 1.0,
+   "map": 0.756,
+   "measured": 0.625
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 8.624,
+   "al": -41.18,
+   "speed": 1.25,
+   "map": 0.67,
+   "measured": 0.734
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -4.214,
+   "al": 11.759,
+   "speed": 1.25,
+   "map": 0.71,
+   "measured": 0.766
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 12.59,
+   "al": 8.987,
+   "speed": 1.25,
+   "map": 0.957,
+   "measured": 0.953
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 2.022,
+   "al": -10.616,
+   "speed": 1.25,
+   "map": 0.926,
+   "measured": 0.938
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -11.978,
+   "al": 3.358,
+   "speed": 0.5,
+   "map": 0.513,
+   "measured": 0.438
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 1.561,
+   "al": -3.627,
+   "speed": 1.0,
+   "map": 0.965,
+   "measured": 0.984
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 0.194,
+   "al": -53.333,
+   "speed": 1.25,
+   "map": 0.339,
+   "measured": 0.344
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -5.641,
+   "al": -10.577,
+   "speed": 1.0,
+   "map": 0.57,
+   "measured": 0.469
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -8.384,
+   "al": -26.695,
+   "speed": 0.75,
+   "map": 0.61,
+   "measured": 0.609
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 22.421,
+   "al": 11.43,
+   "speed": 1.25,
+   "map": 0.881,
+   "measured": 0.922
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 13.447,
+   "al": -36.423,
+   "speed": 1.25,
+   "map": 0.946,
+   "measured": 0.984
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 28.477,
+   "al": -25.752,
+   "speed": 1.25,
+   "map": 0.938,
+   "measured": 0.953
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -12.319,
+   "al": 2.38,
+   "speed": 0.5,
+   "map": 0.454,
+   "measured": 0.375
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 23.728,
+   "al": -53.572,
+   "speed": 1.0,
+   "map": 0.882,
+   "measured": 0.984
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -9.63,
+   "al": -14.348,
+   "speed": 1.25,
+   "map": 0.486,
+   "measured": 0.562
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 11.612,
+   "al": -0.952,
+   "speed": 1.25,
+   "map": 0.964,
+   "measured": 0.984
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 1.512,
+   "al": -15.585,
+   "speed": 0.25,
+   "map": 0.94,
+   "measured": 0.984
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 14.004,
+   "al": -5.423,
+   "speed": 0.5,
+   "map": 0.942,
+   "measured": 0.859
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 16.652,
+   "al": -30.659,
+   "speed": 1.0,
+   "map": 0.861,
+   "measured": 0.875
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -1.797,
+   "al": -34.401,
+   "speed": 1.0,
+   "map": 0.671,
+   "measured": 0.781
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 12.359,
+   "al": -19.569,
+   "speed": 1.25,
+   "map": 0.935,
+   "measured": 0.969
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 10.029,
+   "al": 46.782,
+   "speed": 1.25,
+   "map": 0.751,
+   "measured": 0.781
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 18.47,
+   "al": -12.632,
+   "speed": 1.0,
+   "map": 0.694,
+   "measured": 0.688
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -0.645,
+   "al": -13.708,
+   "speed": 0.25,
+   "map": 0.924,
+   "measured": 0.984
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 28.639,
+   "al": -19.507,
+   "speed": 0.5,
+   "map": 0.956,
+   "measured": 0.938
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 15.552,
+   "al": -22.444,
+   "speed": 1.25,
+   "map": 0.816,
+   "measured": 0.844
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -3.573,
+   "al": 7.429,
+   "speed": 1.0,
+   "map": 0.818,
+   "measured": 0.812
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 7.891,
+   "al": 19.132,
+   "speed": 1.0,
+   "map": 0.785,
+   "measured": 0.906
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -9.89,
+   "al": -31.232,
+   "speed": 0.5,
+   "map": 0.546,
+   "measured": 0.656
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 8.639,
+   "al": -3.475,
+   "speed": 1.0,
+   "map": 0.95,
+   "measured": 0.953
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 29.311,
+   "al": -7.06,
+   "speed": 1.25,
+   "map": 0.814,
+   "measured": 0.75
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -6.289,
+   "al": -13.777,
+   "speed": 1.0,
+   "map": 0.738,
+   "measured": 0.656
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 17.527,
+   "al": 46.9,
+   "speed": 0.75,
+   "map": 0.967,
+   "measured": 0.969
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -3.732,
+   "al": 23.672,
+   "speed": 1.25,
+   "map": 0.659,
+   "measured": 0.656
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 13.907,
+   "al": 5.52,
+   "speed": 1.25,
+   "map": 0.942,
+   "measured": 0.891
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -9.64,
+   "al": -55.48,
+   "speed": 0.5,
+   "map": 0.321,
+   "measured": 0.312
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 24.357,
+   "al": -56.492,
+   "speed": 1.0,
+   "map": 0.803,
+   "measured": 0.875
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 13.925,
+   "al": 40.357,
+   "speed": 0.25,
+   "map": 0.97,
+   "measured": 1.0
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 27.365,
+   "al": 1.501,
+   "speed": 1.0,
+   "map": 0.599,
+   "measured": 0.672
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 24.021,
+   "al": 57.198,
+   "speed": 1.0,
+   "map": 0.801,
+   "measured": 0.906
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 8.755,
+   "al": 27.473,
+   "speed": 0.5,
+   "map": 0.993,
+   "measured": 1.0
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 3.557,
+   "al": -46.759,
+   "speed": 0.5,
+   "map": 0.836,
+   "measured": 0.938
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -7.577,
+   "al": -26.387,
+   "speed": 0.5,
+   "map": 0.645,
+   "measured": 0.719
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 22.578,
+   "al": 40.848,
+   "speed": 1.25,
+   "map": 0.87,
+   "measured": 0.922
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -7.434,
+   "al": 58.219,
+   "speed": 0.5,
+   "map": 0.037,
+   "measured": 0.062
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 26.324,
+   "al": -46.973,
+   "speed": 0.5,
+   "map": 0.99,
+   "measured": 1.0
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -9.732,
+   "al": 16.715,
+   "speed": 1.25,
+   "map": 0.43,
+   "measured": 0.531
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -13.775,
+   "al": -34.579,
+   "speed": 1.0,
+   "map": 0.092,
+   "measured": 0.109
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 25.977,
+   "al": 9.778,
+   "speed": 1.25,
+   "map": 0.797,
+   "measured": 0.844
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -11.975,
+   "al": 3.271,
+   "speed": 0.25,
+   "map": 0.419,
+   "measured": 0.391
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 15.651,
+   "al": 16.664,
+   "speed": 1.0,
+   "map": 0.999,
+   "measured": 1.0
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 13.457,
+   "al": 54.788,
+   "speed": 1.0,
+   "map": 0.945,
+   "measured": 0.969
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 16.04,
+   "al": 48.7,
+   "speed": 0.5,
+   "map": 0.997,
+   "measured": 1.0
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 6.586,
+   "al": -35.111,
+   "speed": 0.75,
+   "map": 0.99,
+   "measured": 1.0
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -3.722,
+   "al": -28.725,
+   "speed": 0.75,
+   "map": 0.63,
+   "measured": 0.625
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 4.104,
+   "al": 23.258,
+   "speed": 1.25,
+   "map": 0.946,
+   "measured": 0.969
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 20.57,
+   "al": 44.548,
+   "speed": 0.5,
+   "map": 1.0,
+   "measured": 0.984
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 9.274,
+   "al": -54.447,
+   "speed": 0.5,
+   "map": 0.816,
+   "measured": 0.828
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -9.989,
+   "al": 30.276,
+   "speed": 1.0,
+   "map": 0.267,
+   "measured": 0.219
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -5.405,
+   "al": -6.621,
+   "speed": 0.75,
+   "map": 0.63,
+   "measured": 0.484
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 14.125,
+   "al": -40.368,
+   "speed": 0.75,
+   "map": 0.989,
+   "measured": 1.0
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -3.822,
+   "al": 48.76,
+   "speed": 0.75,
+   "map": 0.26,
+   "measured": 0.25
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 29.354,
+   "al": 18.31,
+   "speed": 1.25,
+   "map": 0.983,
+   "measured": 0.938
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 24.439,
+   "al": -32.676,
+   "speed": 1.0,
+   "map": 0.989,
+   "measured": 0.984
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 18.522,
+   "al": -18.685,
+   "speed": 0.75,
+   "map": 0.933,
+   "measured": 0.984
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -8.177,
+   "al": 56.84,
+   "speed": 0.25,
+   "map": 0.132,
+   "measured": 0.078
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 22.503,
+   "al": 8.807,
+   "speed": 1.25,
+   "map": 0.968,
+   "measured": 0.859
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -13.753,
+   "al": 38.831,
+   "speed": 0.75,
+   "map": 0.186,
+   "measured": 0.125
+  },
+  {
+   "diameter": 50.0,
+   "pitch": 21.652,
+   "al": -3.292,
+   "speed": 1.25,
+   "map": 0.882,
+   "measured": 0.891
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 10.531,
+   "al": -8.95,
+   "speed": 1.25,
+   "map": 0.953,
+   "measured": 0.969
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -13.306,
+   "al": -26.276,
+   "speed": 0.85,
+   "map": 0.342,
+   "measured": 0.375
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 12.635,
+   "al": -21.599,
+   "speed": 0.85,
+   "map": 0.968,
+   "measured": 0.984
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -5.695,
+   "al": 33.321,
+   "speed": 0.6,
+   "map": 0.541,
+   "measured": 0.5
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -1.543,
+   "al": 8.664,
+   "speed": 0.6,
+   "map": 0.905,
+   "measured": 0.938
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 5.821,
+   "al": -48.758,
+   "speed": 0.85,
+   "map": 0.739,
+   "measured": 0.719
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -12.669,
+   "al": 20.948,
+   "speed": 0.6,
+   "map": 0.452,
+   "measured": 0.531
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 18.049,
+   "al": 59.089,
+   "speed": 0.75,
+   "map": 0.81,
+   "measured": 0.953
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -8.024,
+   "al": -28.925,
+   "speed": 0.6,
+   "map": 0.49,
+   "measured": 0.5
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -4.665,
+   "al": -31.032,
+   "speed": 0.85,
+   "map": 0.695,
+   "measured": 0.75
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 8.776,
+   "al": -11.306,
+   "speed": 1.0,
+   "map": 0.87,
+   "measured": 1.0
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -3.23,
+   "al": -34.205,
+   "speed": 0.6,
+   "map": 0.656,
+   "measured": 0.484
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -6.338,
+   "al": 30.539,
+   "speed": 0.6,
+   "map": 0.56,
+   "measured": 0.438
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 8.522,
+   "al": -16.769,
+   "speed": 1.0,
+   "map": 0.867,
+   "measured": 0.922
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 24.482,
+   "al": 23.379,
+   "speed": 1.1,
+   "map": 0.966,
+   "measured": 0.984
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 12.756,
+   "al": 24.947,
+   "speed": 1.0,
+   "map": 0.858,
+   "measured": 0.891
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 6.061,
+   "al": 14.761,
+   "speed": 1.1,
+   "map": 0.885,
+   "measured": 0.922
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 24.312,
+   "al": 49.363,
+   "speed": 1.25,
+   "map": 0.928,
+   "measured": 0.969
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 23.538,
+   "al": -57.782,
+   "speed": 1.0,
+   "map": 0.858,
+   "measured": 0.984
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -3.662,
+   "al": -30.688,
+   "speed": 0.6,
+   "map": 0.754,
+   "measured": 0.719
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 4.243,
+   "al": -46.992,
+   "speed": 1.25,
+   "map": 0.741,
+   "measured": 0.75
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -1.315,
+   "al": 51.504,
+   "speed": 1.25,
+   "map": 0.373,
+   "measured": 0.406
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 0.277,
+   "al": -43.594,
+   "speed": 0.6,
+   "map": 0.663,
+   "measured": 0.719
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -5.238,
+   "al": -10.74,
+   "speed": 0.85,
+   "map": 0.613,
+   "measured": 0.547
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -2.282,
+   "al": 7.325,
+   "speed": 0.85,
+   "map": 0.79,
+   "measured": 0.875
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 9.657,
+   "al": 46.633,
+   "speed": 1.25,
+   "map": 0.944,
+   "measured": 0.953
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 28.234,
+   "al": 21.767,
+   "speed": 1.25,
+   "map": 0.811,
+   "measured": 0.953
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -3.511,
+   "al": -4.721,
+   "speed": 0.6,
+   "map": 0.803,
+   "measured": 0.875
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -7.362,
+   "al": 18.765,
+   "speed": 1.1,
+   "map": 0.556,
+   "measured": 0.594
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 28.484,
+   "al": 37.432,
+   "speed": 1.1,
+   "map": 0.871,
+   "measured": 0.844
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 4.464,
+   "al": -44.268,
+   "speed": 0.85,
+   "map": 0.822,
+   "measured": 0.859
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 5.87,
+   "al": 38.456,
+   "speed": 0.6,
+   "map": 0.928,
+   "measured": 0.984
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -3.635,
+   "al": 38.221,
+   "speed": 0.85,
+   "map": 0.461,
+   "measured": 0.375
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 1.348,
+   "al": 9.461,
+   "speed": 1.1,
+   "map": 0.783,
+   "measured": 0.781
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 12.026,
+   "al": 4.243,
+   "speed": 1.1,
+   "map": 0.885,
+   "measured": 0.984
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 1.864,
+   "al": -45.036,
+   "speed": 0.85,
+   "map": 0.702,
+   "measured": 0.703
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 12.121,
+   "al": -10.2,
+   "speed": 1.1,
+   "map": 0.792,
+   "measured": 0.812
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -0.59,
+   "al": -23.694,
+   "speed": 1.0,
+   "map": 0.759,
+   "measured": 0.875
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 5.834,
+   "al": 17.16,
+   "speed": 1.1,
+   "map": 0.88,
+   "measured": 1.0
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -11.638,
+   "al": -9.194,
+   "speed": 1.1,
+   "map": 0.41,
+   "measured": 0.484
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 9.773,
+   "al": -4.674,
+   "speed": 0.85,
+   "map": 0.851,
+   "measured": 0.922
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 24.153,
+   "al": -12.642,
+   "speed": 1.1,
+   "map": 0.938,
+   "measured": 0.906
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 19.765,
+   "al": 28.521,
+   "speed": 0.6,
+   "map": 0.961,
+   "measured": 0.969
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 13.946,
+   "al": 34.263,
+   "speed": 1.1,
+   "map": 0.904,
+   "measured": 0.969
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 12.227,
+   "al": 48.836,
+   "speed": 0.85,
+   "map": 0.921,
+   "measured": 1.0
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 2.793,
+   "al": 43.764,
+   "speed": 0.6,
+   "map": 0.774,
+   "measured": 0.75
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -1.229,
+   "al": 41.518,
+   "speed": 0.85,
+   "map": 0.543,
+   "measured": 0.438
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -1.635,
+   "al": -29.523,
+   "speed": 1.1,
+   "map": 0.679,
+   "measured": 0.719
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 29.459,
+   "al": -35.329,
+   "speed": 1.1,
+   "map": 0.825,
+   "measured": 0.891
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 10.64,
+   "al": -13.511,
+   "speed": 0.75,
+   "map": 0.889,
+   "measured": 0.922
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 3.665,
+   "al": 0.358,
+   "speed": 0.6,
+   "map": 0.913,
+   "measured": 0.984
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -2.17,
+   "al": 46.572,
+   "speed": 0.85,
+   "map": 0.531,
+   "measured": 0.516
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 2.467,
+   "al": -7.162,
+   "speed": 1.0,
+   "map": 0.882,
+   "measured": 0.906
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 21.686,
+   "al": -26.308,
+   "speed": 1.1,
+   "map": 0.966,
+   "measured": 0.953
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -8.186,
+   "al": 19.424,
+   "speed": 1.25,
+   "map": 0.426,
+   "measured": 0.422
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -11.396,
+   "al": 4.657,
+   "speed": 1.0,
+   "map": 0.475,
+   "measured": 0.453
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 9.915,
+   "al": 45.117,
+   "speed": 0.6,
+   "map": 0.939,
+   "measured": 0.969
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -4.405,
+   "al": -0.764,
+   "speed": 1.1,
+   "map": 0.79,
+   "measured": 0.766
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 27.986,
+   "al": -1.766,
+   "speed": 0.6,
+   "map": 0.892,
+   "measured": 0.922
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -10.375,
+   "al": -15.475,
+   "speed": 0.85,
+   "map": 0.483,
+   "measured": 0.453
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -14.308,
+   "al": -23.444,
+   "speed": 0.6,
+   "map": 0.351,
+   "measured": 0.391
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 28.613,
+   "al": -15.09,
+   "speed": 1.1,
+   "map": 0.824,
+   "measured": 0.906
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 2.304,
+   "al": 9.201,
+   "speed": 0.75,
+   "map": 0.886,
+   "measured": 0.969
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -2.412,
+   "al": 29.587,
+   "speed": 0.85,
+   "map": 0.759,
+   "measured": 0.859
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 8.416,
+   "al": -33.533,
+   "speed": 0.85,
+   "map": 0.933,
+   "measured": 0.922
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 7.383,
+   "al": -14.584,
+   "speed": 0.85,
+   "map": 0.952,
+   "measured": 0.969
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 0.693,
+   "al": -53.398,
+   "speed": 0.85,
+   "map": 0.529,
+   "measured": 0.484
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -8.017,
+   "al": 11.602,
+   "speed": 0.85,
+   "map": 0.577,
+   "measured": 0.625
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 14.062,
+   "al": -7.104,
+   "speed": 1.1,
+   "map": 0.945,
+   "measured": 0.969
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 28.054,
+   "al": -6.333,
+   "speed": 0.6,
+   "map": 0.942,
+   "measured": 0.969
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 24.188,
+   "al": -32.344,
+   "speed": 1.1,
+   "map": 0.99,
+   "measured": 1.0
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -2.513,
+   "al": -8.521,
+   "speed": 0.85,
+   "map": 0.873,
+   "measured": 0.922
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 4.505,
+   "al": -33.06,
+   "speed": 0.85,
+   "map": 0.908,
+   "measured": 0.938
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -0.656,
+   "al": 8.552,
+   "speed": 0.85,
+   "map": 0.776,
+   "measured": 0.688
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 24.743,
+   "al": -55.5,
+   "speed": 1.1,
+   "map": 0.906,
+   "measured": 1.0
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 25.253,
+   "al": -10.56,
+   "speed": 1.0,
+   "map": 0.758,
+   "measured": 0.797
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 16.146,
+   "al": -26.72,
+   "speed": 0.85,
+   "map": 0.941,
+   "measured": 1.0
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 1.361,
+   "al": -55.279,
+   "speed": 0.6,
+   "map": 0.333,
+   "measured": 0.391
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -11.284,
+   "al": 56.454,
+   "speed": 0.75,
+   "map": 0.004,
+   "measured": 0.0
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 3.46,
+   "al": -52.457,
+   "speed": 0.85,
+   "map": 0.681,
+   "measured": 0.609
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -0.113,
+   "al": 48.452,
+   "speed": 1.1,
+   "map": 0.352,
+   "measured": 0.391
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 17.711,
+   "al": -20.262,
+   "speed": 0.6,
+   "map": 0.997,
+   "measured": 1.0
+  },
+  {
+   "diameter": 35.0,
+   "pitch": -2.518,
+   "al": 46.69,
+   "speed": 0.6,
+   "map": 0.561,
+   "measured": 0.594
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 0.404,
+   "al": 54.837,
+   "speed": 1.0,
+   "map": 0.289,
+   "measured": 0.234
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 24.218,
+   "al": -18.578,
+   "speed": 1.1,
+   "map": 0.961,
+   "measured": 0.969
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 2.283,
+   "al": 27.339,
+   "speed": 0.85,
+   "map": 0.892,
+   "measured": 0.922
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -5.967,
+   "al": 3.5,
+   "speed": 1.1,
+   "map": 0.684,
+   "measured": 0.734
+  },
+  {
+   "diameter": 45.0,
+   "pitch": -7.344,
+   "al": -43.211,
+   "speed": 0.6,
+   "map": 0.281,
+   "measured": 0.25
+  },
+  {
+   "diameter": 30.0,
+   "pitch": 10.187,
+   "al": 50.944,
+   "speed": 0.6,
+   "map": 0.903,
+   "measured": 0.922
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 5.601,
+   "al": 23.78,
+   "speed": 0.85,
+   "map": 0.958,
+   "measured": 1.0
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -1.279,
+   "al": -53.499,
+   "speed": 0.85,
+   "map": 0.542,
+   "measured": 0.594
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 3.292,
+   "al": 59.552,
+   "speed": 0.75,
+   "map": 0.587,
+   "measured": 0.438
+  },
+  {
+   "diameter": 45.0,
+   "pitch": 15.862,
+   "al": 43.635,
+   "speed": 0.85,
+   "map": 0.993,
+   "measured": 1.0
+  },
+  {
+   "diameter": 30.0,
+   "pitch": -9.647,
+   "al": -38.658,
+   "speed": 0.6,
+   "map": 0.579,
+   "measured": 0.547
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -6.339,
+   "al": -10.894,
+   "speed": 1.1,
+   "map": 0.71,
+   "measured": 0.703
+  },
+  {
+   "diameter": 50.0,
+   "pitch": -3.515,
+   "al": 28.381,
+   "speed": 0.6,
+   "map": 0.693,
+   "measured": 0.641
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 13.532,
+   "al": -26.774,
+   "speed": 0.85,
+   "map": 0.929,
+   "measured": 0.969
+  },
+  {
+   "diameter": 35.0,
+   "pitch": 15.368,
+   "al": 4.846,
+   "speed": 1.0,
+   "map": 0.848,
+   "measured": 0.969
+  },
+  {
+   "diameter": 40.0,
+   "pitch": -5.958,
+   "al": -25.507,
+   "speed": 0.6,
+   "map": 0.686,
+   "measured": 0.719
+  },
+  {
+   "diameter": 40.0,
+   "pitch": 5.597,
+   "al": 45.013,
+   "speed": 0.6,
+   "map": 0.791,
+   "measured": 0.828
+  }
+ ]
+}

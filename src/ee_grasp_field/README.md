@@ -10,8 +10,27 @@
 | `field.py` `field_report.py` | `run|edge|offset|wide|aim|aimed|aimed_edge GRIP 直径`、`report`：把持可能領域 |
 | `lookup.py` | 表の補間（未計測と範囲外はNaN）、将来の費用の案 |
 | `common.py` | 全身の静的な姿勢（`ee_whole_body/cache/parallel_*.pt`）との共通部分、図 |
+| `fine.py` `fine_report.py` | `first|second|fit|check|report`：角度2°格子＋境界0.5°の地図と検証。参照は `lookup.Fine` |
+| `explore/` | 16変数の自動探索（下） |
 | `replay.py` | g2・g3の軌道を別のグリッパで再実行 |
 | `film.py` | 動画と時系列 |
-| `tests/` | `test_crank`（CPU）、`test_field` |
+| `tests/` | `test_crank`（CPU）、`test_field`、`test_fine`、`test_explore` |
+
+## 多次元の自動探索
+
+```bash
+cd src; P=/home/makita/test_ws/env/isaaclab_venv/bin/python
+$P -m ee_grasp_field.explore.speed 4096 15680          # 並列数ごとの速度とGPUメモリ
+$P -m ee_grasp_field.explore.run 名前 --config ee_grasp_field/explore/pilot.json   # 開始。同じコマンドで再開
+$P -m ee_grasp_field.explore.run 名前 --max-trials 5000000 --max-seconds 20000      # 予算を変えて続ける
+$P -m ee_grasp_field.explore.report 名前                # 途中・最後の集計、関数、図
+$P -m ee_grasp_field.explore.region plan 名前           # 「90%以上」の領域を新しい試行で確かめる（表示された区分を worker で実行し、region report）
+$P -m ee_grasp_field.explore.film 名前                  # 代表的な成功・失敗の動画
+```
+
+- 結果は `cache/explore/名前/`：`config.json`、`shards/`（計画）、`data/区分/バッチ.pt`（条件・乱数・結果）、`function.pt`、`report.json`、`figures/`、`log.txt`。止めるには `touch cache/explore/名前/STOP`。
+- 設定：`explore/default.json`（本番、300万試行）、`explore/pilot.json`（42万試行、約35分）。範囲・並列数・割合・予算はここで変える。始めた後の設定は変えられない（別の名前にする）。
+- 停止する異常：自己診断の不合格（起動時に時々起きる。同じコマンドで再開）、有限でない値、摩擦の設定失敗、1000 Hzとの一致95%未満。
+- 関数の使い方：`explore.model.read_json('.../results/explore_pilot/function.json')(X)`。X の列は `config.json` の変数の順。
 
 `cache/`（試行の記録、表）と `results/videos/` はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_grasp_field`）。

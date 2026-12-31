@@ -1,0 +1,214 @@
+{
+ "note": "ranges of the search. Nothing prefers a level gripper or a direction; limits come from the motor, the crank, the drive of the gripper and the table",
+ "variables": {
+  "pitch": {
+   "range": [
+    -45,
+    90
+   ],
+   "unit": "deg",
+   "what": "> 0: fingers down, 90: straight down"
+  },
+  "al": {
+   "range": [
+    -180,
+    180
+   ],
+   "unit": "deg",
+   "what": "horizontal direction of travel minus yaw of the gripper",
+   "circle": true
+  },
+  "v": {
+   "range": [
+    0.1,
+    2.0
+   ],
+   "unit": "m/s",
+   "what": "horizontal speed"
+  },
+  "vz": {
+   "range": [
+    -0.5,
+    0.5
+   ],
+   "unit": "m/s",
+   "what": "vertical speed when the TCP passes the object"
+  },
+  "clear": {
+   "range": [
+    0.0,
+    0.08
+   ],
+   "unit": "m",
+   "what": "room between the lowest corner of the open gripper and the table at the lowest point of the way"
+  },
+  "side": {
+   "range": [
+    -0.05,
+    0.05
+   ],
+   "unit": "m",
+   "what": "TCP passes this far to the left of the axis of the object"
+  },
+  "d": {
+   "range": [
+    0.015,
+    0.068
+   ],
+   "unit": "m",
+   "what": "diameter (largest opening 0.0718)"
+  },
+  "h": {
+   "range": [
+    0.04,
+    0.15
+   ],
+   "unit": "m",
+   "what": "height of the object"
+  },
+  "m": {
+   "range": [
+    0.03,
+    0.4
+   ],
+   "unit": "kg",
+   "what": "mass",
+   "log": true
+  },
+  "mu_f": {
+   "range": [
+    0.3,
+    1.0
+   ],
+   "unit": "",
+   "what": "friction object - finger"
+  },
+  "mu_t": {
+   "range": [
+    0.3,
+    0.9
+   ],
+   "unit": "",
+   "what": "friction object - table"
+  },
+  "edge": {
+   "range": [
+    -180,
+    180
+   ],
+   "unit": "deg",
+   "what": "direction of travel against the way into the table over the nearest edge",
+   "circle": true
+  },
+  "depth": {
+   "range": [
+    0.03,
+    0.3
+   ],
+   "unit": "m",
+   "what": "axis of the object behind that edge"
+  },
+  "close": {
+   "range": [
+    0.1,
+    1.6
+   ],
+   "unit": "m/s",
+   "what": "speed asked of each finger; the motor may give less",
+   "log": true
+  },
+  "delay": {
+   "range": [
+    0.0,
+    0.06
+   ],
+   "unit": "s",
+   "what": "beam to command beyond the first 10 ms (steps of 10 ms)"
+  },
+  "torque": {
+   "range": [
+    0.5,
+    2.6
+   ],
+   "unit": "N m",
+   "what": "current limit of the motor as torque (rated 1.3, peak 4.1)",
+   "log": true
+  }
+ },
+ "sizes_of_a_lane": [
+  "d",
+  "h",
+  "m"
+ ],
+ "grid": {
+  "pitch": [
+   -30,
+   -15,
+   0,
+   15,
+   30,
+   45,
+   60,
+   90
+  ],
+  "al": [
+   -150,
+   -120,
+   -90,
+   -60,
+   -30,
+   0,
+   30,
+   60,
+   90,
+   120,
+   150,
+   180
+  ],
+  "v": [
+   0.25,
+   0.5,
+   1.0,
+   1.5
+  ],
+  "d": [
+   0.03,
+   0.04,
+   0.05
+  ],
+  "repeat": 6,
+  "nominal": {
+   "vz": 0.0,
+   "mu_f": 0.7,
+   "mu_t": 0.7,
+   "close": 0.4,
+   "delay": 0.01,
+   "torque": 1.3
+  },
+  "aim": "side = 0.045 sin(al) for |al| < 90"
+ },
+ "lanes": 15680,
+ "batches_per_shard": 12,
+ "physics_hz": 400,
+ "stages": {
+  "sobol_shards": 1,
+  "adapt_shards_per_round": 1,
+  "check_every_rounds": 3,
+  "candidates_per_lane": 48
+ },
+ "adapt": {
+  "border": 0.55,
+  "misfit": 0.2,
+  "thin": 0.15,
+  "fine_angle": 0.1,
+  "angle_step_deg": [
+   0.5,
+   1.0,
+   2.0
+  ]
+ },
+ "report_every_shards": 2,
+ "max_trials": 3000000,
+ "max_seconds": 10800,
+ "seed": 1
+}
