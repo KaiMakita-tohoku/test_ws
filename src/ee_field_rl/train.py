@@ -31,6 +31,7 @@ import main5 as M5
 import train5 as T5
 
 DEV = F.DEV
+TIDY = False                                                                 # give memory that PyTorch keeps but does not use back after every round (after_n1.py loop). No number of a training depends on it
 
 
 class World(TR.World):
@@ -339,6 +340,9 @@ def learn(run, variants, until=25):
                     store(dict(world.kept, variants=list(variants), update=u), rounds / f'{u}_series.pt')
                 clock('saving')
                 del Q_, G_, J
+                if TIDY:
+                    del Z, q, geo, s, o, j, r, part, said, way, side, lim, fig, two
+                    torch.cuda.empty_cache()
             else:
                 print('ROUND', u, 'was run before the stop', flush=True)
             Z = torch.load(f, map_location='cpu', weights_only=False)

@@ -1,0 +1,3774 @@
+{
+ "note": "Why the leaving of V4 is slow, and what other ways of drawing it could do. Stored plans only: no training, no simulator. A changed curve has NOT been tried: nothing here says that the object is held on it.\n\n  python -m ee_field_rl.leaving_study why n1 25      -> results/leaving_why.json\n  python -m ee_field_rl.leaving_study forms n1 25    -> results/leaving_forms.json, results/figures/leaving_forms.png\n\nTime of a piece of the curve (motion.build) = shortest time of a raster of factors (.5 .. 6) that keeps the limits with acceleration 0 at both knots  x  1 .. 1.3 chosen by the policy  x  1.06^k where the smooth curve broke a limit.\nThe policy never gives a time. Yaw and height come to rest at the leaving knot and share the time of the level motion, so the slowest of the three decides.\n\n  ideal       straight distance / mean speed of both knots\n  spline      + what the quintic needs to keep the level limits if the direction at the leaving knot points half way between the way there and the way on\n  direction   + what the direction chosen by the policy adds to it\n  pose        + what yaw and height add (the largest of them, if longer than the level motion)\n  raster      + the next coarser factor            policy   + slowness 1 .. 1.3            smooth   + growth by 6 % steps",
+ "limits": "one seed, 128 starts, four places of each; numbers are 10, 50, 90 % unless said otherwise",
+ "runs": {
+  "V0": {
+   "held": {
+    "motions": 483,
+    "starts": 121,
+    "low": [
+     0.201,
+     0.449,
+     0.635
+    ],
+    "when_s": [
+     0.409,
+     1.689,
+     2.605
+    ],
+    "share_of_the_way": [
+     0.063,
+     0.379,
+     0.948
+    ],
+    "seconds": [
+     2.895,
+     3.838,
+     4.934
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.043,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     12.552,
+     66.657,
+     140.494
+    ],
+    "knot_angle_against_the_travel": [
+     9.13,
+     39.674,
+     98.837
+    ],
+    "straight_1": [
+     1.039,
+     1.197,
+     1.201
+    ],
+    "straight_2": [
+     0.755,
+     1.954,
+     3.224
+    ],
+    "curve_1": [
+     1.208,
+     1.348,
+     1.628
+    ],
+    "curve_2": [
+     0.822,
+     2.009,
+     3.424
+    ],
+    "seconds_1": [
+     1.649,
+     1.884,
+     2.222
+    ],
+    "seconds_2": [
+     1.42,
+     2.086,
+     3.153
+    ],
+    "slowness_1": [
+     1.187,
+     1.235,
+     1.273
+    ],
+    "slowness_2": [
+     1.05,
+     1.082,
+     1.127
+    ],
+    "speed_grasp": [
+     0.626,
+     0.698,
+     0.75
+    ],
+    "speed_knot": [
+     0.378,
+     0.625,
+     0.876
+    ],
+    "speed_exit": [
+     0.476,
+     0.615,
+     0.77
+    ],
+    "direction_off_at_the_knot": [
+     4.979,
+     28.521,
+     54.175
+    ],
+    "direction_off_at_the_exit": [
+     3.356,
+     14.491,
+     28.429
+    ],
+    "direction_off_at_the_grasp": [
+     9.13,
+     39.674,
+     98.837
+    ],
+    "yaw_1": [
+     3.351,
+     14.488,
+     30.801
+    ],
+    "yaw_2": [
+     3.722,
+     20.386,
+     53.972
+    ],
+    "pitch_1": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "up_1": [
+     0.207,
+     0.242,
+     0.277
+    ],
+    "up_2": [
+     -0.053,
+     -0.007,
+     0.05
+    ],
+    "speed_level": [
+     0.427,
+     0.65,
+     0.82
+    ],
+    "speed_vertical": [
+     0.371,
+     0.45,
+     0.554
+    ],
+    "speed_yaw": [
+     0.112,
+     0.247,
+     0.435
+    ],
+    "acceleration_level": [
+     0.385,
+     0.577,
+     0.687
+    ],
+    "acceleration_vertical": [
+     0.172,
+     0.244,
+     0.335
+    ],
+    "acceleration_yaw": [
+     0.08,
+     0.202,
+     0.362
+    ],
+    "jerk_level": [
+     0.173,
+     0.288,
+     0.424
+    ],
+    "jerk_vertical": [
+     0.106,
+     0.172,
+     0.272
+    ],
+    "jerk_yaw": [
+     0.083,
+     0.202,
+     0.474
+    ],
+    "ideal_1_s": [
+     1.421,
+     1.794,
+     2.205
+    ],
+    "ideal_2_s": [
+     1.273,
+     3.127,
+     5.117
+    ],
+    "spline_1_s": [
+     -0.814,
+     -0.436,
+     0.123
+    ],
+    "spline_2_s": [
+     -2.437,
+     -1.3,
+     -0.184
+    ],
+    "direction_1_s": [
+     -0.089,
+     0.047,
+     0.25
+    ],
+    "direction_2_s": [
+     -0.18,
+     0.0,
+     0.232
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.182
+    ],
+    "raster_1_s": [
+     0.006,
+     0.067,
+     0.151
+    ],
+    "raster_2_s": [
+     0.006,
+     0.129,
+     0.345
+    ],
+    "policy_1_s": [
+     0.289,
+     0.353,
+     0.442
+    ],
+    "policy_2_s": [
+     0.084,
+     0.162,
+     0.299
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     25.508,
+     95.422,
+     166.392
+    ],
+    "exit_against_the_line_from_the_start": [
+     19.653,
+     77.013,
+     154.947
+    ]
+   },
+   "slow": {
+    "motions": 300,
+    "starts": 88,
+    "low": [
+     0.146,
+     0.353,
+     0.478
+    ],
+    "when_s": [
+     0.657,
+     1.73,
+     2.518
+    ],
+    "share_of_the_way": [
+     0.092,
+     0.395,
+     0.866
+    ],
+    "seconds": [
+     2.93,
+     3.894,
+     4.968
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.03,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     13.091,
+     58.075,
+     130.696
+    ],
+    "knot_angle_against_the_travel": [
+     7.429,
+     36.669,
+     124.567
+    ],
+    "straight_1": [
+     1.031,
+     1.196,
+     1.201
+    ],
+    "straight_2": [
+     0.565,
+     1.839,
+     3.04
+    ],
+    "curve_1": [
+     1.2,
+     1.332,
+     1.625
+    ],
+    "curve_2": [
+     0.696,
+     1.915,
+     3.266
+    ],
+    "seconds_1": [
+     1.672,
+     1.935,
+     2.278
+    ],
+    "seconds_2": [
+     1.414,
+     2.085,
+     3.089
+    ],
+    "slowness_1": [
+     1.195,
+     1.236,
+     1.267
+    ],
+    "slowness_2": [
+     1.045,
+     1.079,
+     1.124
+    ],
+    "speed_grasp": [
+     0.627,
+     0.699,
+     0.75
+    ],
+    "speed_knot": [
+     0.343,
+     0.541,
+     0.773
+    ],
+    "speed_exit": [
+     0.471,
+     0.607,
+     0.767
+    ],
+    "direction_off_at_the_knot": [
+     7.352,
+     33.182,
+     63.782
+    ],
+    "direction_off_at_the_exit": [
+     3.645,
+     14.064,
+     28.469
+    ],
+    "direction_off_at_the_grasp": [
+     7.429,
+     36.669,
+     124.567
+    ],
+    "yaw_1": [
+     2.331,
+     14.419,
+     31.791
+    ],
+    "yaw_2": [
+     3.587,
+     20.532,
+     54.018
+    ],
+    "pitch_1": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "up_1": [
+     0.21,
+     0.242,
+     0.278
+    ],
+    "up_2": [
+     -0.051,
+     -0.012,
+     0.037
+    ],
+    "speed_level": [
+     0.401,
+     0.657,
+     0.824
+    ],
+    "speed_vertical": [
+     0.364,
+     0.441,
+     0.55
+    ],
+    "speed_yaw": [
+     0.095,
+     0.24,
+     0.419
+    ],
+    "acceleration_level": [
+     0.352,
+     0.556,
+     0.679
+    ],
+    "acceleration_vertical": [
+     0.167,
+     0.233,
+     0.332
+    ],
+    "acceleration_yaw": [
+     0.072,
+     0.195,
+     0.361
+    ],
+    "jerk_level": [
+     0.165,
+     0.283,
+     0.415
+    ],
+    "jerk_vertical": [
+     0.099,
+     0.163,
+     0.258
+    ],
+    "jerk_yaw": [
+     0.072,
+     0.196,
+     0.473
+    ],
+    "ideal_1_s": [
+     1.555,
+     1.862,
+     2.262
+    ],
+    "ideal_2_s": [
+     0.929,
+     3.193,
+     5.249
+    ],
+    "spline_1_s": [
+     -0.887,
+     -0.511,
+     0.153
+    ],
+    "spline_2_s": [
+     -2.605,
+     -1.351,
+     -0.096
+    ],
+    "direction_1_s": [
+     -0.096,
+     0.053,
+     0.268
+    ],
+    "direction_2_s": [
+     -0.181,
+     0.0,
+     0.253
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.208
+    ],
+    "raster_1_s": [
+     0.011,
+     0.079,
+     0.155
+    ],
+    "raster_2_s": [
+     0.013,
+     0.145,
+     0.357
+    ],
+    "policy_1_s": [
+     0.294,
+     0.366,
+     0.451
+    ],
+    "policy_2_s": [
+     0.082,
+     0.146,
+     0.296
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     28.645,
+     88.33,
+     167.823
+    ],
+    "exit_against_the_line_from_the_start": [
+     16.812,
+     68.749,
+     125.855
+    ]
+   },
+   "fast": {
+    "motions": 183,
+    "starts": 58,
+    "low": [
+     0.516,
+     0.579,
+     0.704
+    ],
+    "when_s": [
+     0.158,
+     1.569,
+     3.5
+    ],
+    "share_of_the_way": [
+     0.024,
+     0.377,
+     1.0
+    ],
+    "seconds": [
+     2.833,
+     3.715,
+     4.884
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.059,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     11.374,
+     81.298,
+     151.871
+    ],
+    "knot_angle_against_the_travel": [
+     14.081,
+     47.816,
+     80.984
+    ],
+    "straight_1": [
+     1.055,
+     1.198,
+     1.201
+    ],
+    "straight_2": [
+     0.987,
+     2.09,
+     3.469
+    ],
+    "curve_1": [
+     1.217,
+     1.385,
+     1.628
+    ],
+    "curve_2": [
+     1.079,
+     2.16,
+     3.675
+    ],
+    "seconds_1": [
+     1.609,
+     1.832,
+     2.105
+    ],
+    "seconds_2": [
+     1.425,
+     2.1,
+     3.235
+    ],
+    "slowness_1": [
+     1.178,
+     1.231,
+     1.288
+    ],
+    "slowness_2": [
+     1.058,
+     1.087,
+     1.128
+    ],
+    "speed_grasp": [
+     0.621,
+     0.698,
+     0.75
+    ],
+    "speed_knot": [
+     0.582,
+     0.712,
+     0.951
+    ],
+    "speed_exit": [
+     0.492,
+     0.624,
+     0.785
+    ],
+    "direction_off_at_the_knot": [
+     1.359,
+     21.41,
+     40.933
+    ],
+    "direction_off_at_the_exit": [
+     2.556,
+     15.278,
+     28.319
+    ],
+    "direction_off_at_the_grasp": [
+     14.081,
+     47.816,
+     80.984
+    ],
+    "yaw_1": [
+     4.016,
+     15.277,
+     30.552
+    ],
+    "yaw_2": [
+     4.575,
+     20.272,
+     53.054
+    ],
+    "pitch_1": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "up_1": [
+     0.205,
+     0.24,
+     0.269
+    ],
+    "up_2": [
+     -0.055,
+     0.001,
+     0.061
+    ],
+    "speed_level": [
+     0.457,
+     0.646,
+     0.814
+    ],
+    "speed_vertical": [
+     0.387,
+     0.468,
+     0.557
+    ],
+    "speed_yaw": [
+     0.14,
+     0.252,
+     0.46
+    ],
+    "acceleration_level": [
+     0.458,
+     0.603,
+     0.699
+    ],
+    "acceleration_vertical": [
+     0.2,
+     0.265,
+     0.339
+    ],
+    "acceleration_yaw": [
+     0.111,
+     0.214,
+     0.376
+    ],
+    "jerk_level": [
+     0.189,
+     0.295,
+     0.454
+    ],
+    "jerk_vertical": [
+     0.133,
+     0.191,
+     0.293
+    ],
+    "jerk_yaw": [
+     0.12,
+     0.206,
+     0.488
+    ],
+    "ideal_1_s": [
+     1.365,
+     1.677,
+     1.896
+    ],
+    "ideal_2_s": [
+     1.437,
+     3.089,
+     4.999
+    ],
+    "spline_1_s": [
+     -0.601,
+     -0.297,
+     0.104
+    ],
+    "spline_2_s": [
+     -2.068,
+     -1.117,
+     -0.329
+    ],
+    "direction_1_s": [
+     -0.074,
+     0.044,
+     0.206
+    ],
+    "direction_2_s": [
+     -0.178,
+     -0.022,
+     0.189
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.154
+    ],
+    "raster_1_s": [
+     0.003,
+     0.058,
+     0.132
+    ],
+    "raster_2_s": [
+     0.003,
+     0.11,
+     0.329
+    ],
+    "policy_1_s": [
+     0.268,
+     0.338,
+     0.417
+    ],
+    "policy_2_s": [
+     0.089,
+     0.172,
+     0.305
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     20.611,
+     99.136,
+     162.99
+    ],
+    "exit_against_the_line_from_the_start": [
+     24.66,
+     98.054,
+     166.28
+    ]
+   },
+   "mean_seconds": {
+    "all": {
+     "ideal_1": 1.792,
+     "spline_1": -0.392,
+     "direction_1": 0.071,
+     "pose_1": 0.009,
+     "raster_1": 0.074,
+     "policy_1": 0.359,
+     "smooth_1": 0.0,
+     "ideal_2": 3.184,
+     "spline_2": -1.34,
+     "direction_2": 0.002,
+     "pose_2": 0.055,
+     "raster_2": 0.15,
+     "policy_2": 0.177,
+     "smooth_2": 0.001
+    },
+    "slow": {
+     "ideal_1": 1.878,
+     "spline_1": -0.461,
+     "direction_1": 0.079,
+     "pose_1": 0.01,
+     "raster_1": 0.081,
+     "policy_1": 0.369,
+     "smooth_1": 0.0,
+     "ideal_2": 3.213,
+     "spline_2": -1.41,
+     "direction_2": 0.014,
+     "pose_2": 0.069,
+     "raster_2": 0.164,
+     "policy_2": 0.172,
+     "smooth_2": 0.0
+    },
+    "fast": {
+     "ideal_1": 1.652,
+     "spline_1": -0.279,
+     "direction_1": 0.057,
+     "pose_1": 0.006,
+     "raster_1": 0.064,
+     "policy_1": 0.341,
+     "smooth_1": 0.0,
+     "ideal_2": 3.137,
+     "spline_2": -1.226,
+     "direction_2": -0.018,
+     "pose_2": 0.032,
+     "raster_2": 0.126,
+     "policy_2": 0.184,
+     "smooth_2": 0.002
+    }
+   },
+   "who_decides_the_time": {
+    "all": {
+     "piece_1": {
+      "level": 445,
+      "vertical": 2,
+      "yaw": 36
+     },
+     "piece_2": {
+      "level": 407,
+      "vertical": 0,
+      "yaw": 76
+     }
+    },
+    "slow": {
+     "piece_1": {
+      "level": 278,
+      "vertical": 0,
+      "yaw": 22
+     },
+     "piece_2": {
+      "level": 251,
+      "vertical": 0,
+      "yaw": 49
+     }
+    }
+   },
+   "slowest_place": {
+    "at_the_grasp": 0,
+    "piece_1": 200,
+    "at_the_leaving_knot": 34,
+    "piece_2": 66,
+    "knot_itself_asked_below_05": 127
+   },
+   "largest_error_of_the_time_again": 0.0,
+   "by_exit_against_the_edge": {
+    "0 .. 60 deg": {
+     "starts": 40,
+     "motions": 154,
+     "fast": 0.435,
+     "low": [
+      0.182,
+      0.466,
+      0.628
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 49,
+     "motions": 187,
+     "fast": 0.353,
+     "low": [
+      0.239,
+      0.431,
+      0.664
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 36,
+     "motions": 142,
+     "fast": 0.352,
+     "low": [
+      0.158,
+      0.448,
+      0.589
+     ]
+    }
+   },
+   "by_exit_against_the_line_from_the_start": {
+    "0 .. 60 deg": {
+     "starts": 49,
+     "motions": 189,
+     "fast": 0.302,
+     "low": [
+      0.197,
+      0.372,
+      0.611
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 46,
+     "motions": 171,
+     "fast": 0.246,
+     "low": [
+      0.145,
+      0.42,
+      0.603
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 32,
+     "motions": 123,
+     "fast": 0.683,
+     "low": [
+      0.4,
+      0.535,
+      0.735
+     ]
+    }
+   }
+  },
+  "V1": {
+   "held": {
+    "motions": 485,
+    "starts": 123,
+    "low": [
+     0.072,
+     0.314,
+     0.495
+    ],
+    "when_s": [
+     0.877,
+     1.175,
+     2.394
+    ],
+    "share_of_the_way": [
+     0.168,
+     0.253,
+     0.6
+    ],
+    "seconds": [
+     3.55,
+     4.625,
+     5.868
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.053,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     23.429,
+     72.777,
+     149.986
+    ],
+    "knot_angle_against_the_travel": [
+     18.08,
+     61.003,
+     123.309
+    ],
+    "straight_1": [
+     1.043,
+     1.182,
+     1.208
+    ],
+    "straight_2": [
+     0.935,
+     2.108,
+     3.25
+    ],
+    "curve_1": [
+     1.32,
+     1.8,
+     2.899
+    ],
+    "curve_2": [
+     1.088,
+     2.25,
+     3.523
+    ],
+    "seconds_1": [
+     1.781,
+     2.39,
+     3.233
+    ],
+    "seconds_2": [
+     1.599,
+     2.324,
+     3.487
+    ],
+    "slowness_1": [
+     1.237,
+     1.262,
+     1.292
+    ],
+    "slowness_2": [
+     1.059,
+     1.088,
+     1.117
+    ],
+    "speed_grasp": [
+     1.125,
+     1.41,
+     1.5
+    ],
+    "speed_knot": [
+     0.46,
+     0.658,
+     0.853
+    ],
+    "speed_exit": [
+     0.436,
+     0.59,
+     0.76
+    ],
+    "direction_off_at_the_knot": [
+     3.152,
+     24.319,
+     55.745
+    ],
+    "direction_off_at_the_exit": [
+     2.107,
+     12.153,
+     29.347
+    ],
+    "direction_off_at_the_grasp": [
+     18.08,
+     61.003,
+     123.309
+    ],
+    "yaw_1": [
+     4.492,
+     33.439,
+     66.664
+    ],
+    "yaw_2": [
+     5.164,
+     30.519,
+     72.255
+    ],
+    "pitch_1": [
+     12.879,
+     15.202,
+     18.657
+    ],
+    "up_1": [
+     0.24,
+     0.282,
+     0.325
+    ],
+    "up_2": [
+     -0.03,
+     0.022,
+     0.072
+    ],
+    "speed_level": [
+     0.556,
+     0.735,
+     0.9
+    ],
+    "speed_vertical": [
+     0.306,
+     0.419,
+     0.554
+    ],
+    "speed_yaw": [
+     0.095,
+     0.359,
+     0.592
+    ],
+    "acceleration_level": [
+     0.477,
+     0.644,
+     0.737
+    ],
+    "acceleration_vertical": [
+     0.1,
+     0.175,
+     0.321
+    ],
+    "acceleration_yaw": [
+     0.05,
+     0.286,
+     0.475
+    ],
+    "jerk_level": [
+     0.211,
+     0.322,
+     0.439
+    ],
+    "jerk_vertical": [
+     0.044,
+     0.105,
+     0.24
+    ],
+    "jerk_yaw": [
+     0.039,
+     0.259,
+     0.456
+    ],
+    "ideal_1_s": [
+     0.99,
+     1.126,
+     1.329
+    ],
+    "ideal_2_s": [
+     1.514,
+     3.405,
+     4.888
+    ],
+    "spline_1_s": [
+     -0.03,
+     0.577,
+     1.378
+    ],
+    "spline_2_s": [
+     -2.247,
+     -1.39,
+     -0.359
+    ],
+    "direction_1_s": [
+     -0.266,
+     -0.033,
+     0.107
+    ],
+    "direction_2_s": [
+     -0.077,
+     0.098,
+     0.349
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.45
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.272
+    ],
+    "raster_1_s": [
+     0.009,
+     0.108,
+     0.274
+    ],
+    "raster_2_s": [
+     0.008,
+     0.122,
+     0.33
+    ],
+    "policy_1_s": [
+     0.356,
+     0.503,
+     0.688
+    ],
+    "policy_2_s": [
+     0.119,
+     0.184,
+     0.308
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     26.164,
+     95.02,
+     166.274
+    ],
+    "exit_against_the_line_from_the_start": [
+     21.133,
+     78.827,
+     154.823
+    ]
+   },
+   "slow": {
+    "motions": 438,
+    "starts": 116,
+    "low": [
+     0.063,
+     0.288,
+     0.454
+    ],
+    "when_s": [
+     0.873,
+     1.163,
+     2.357
+    ],
+    "share_of_the_way": [
+     0.165,
+     0.249,
+     0.587
+    ],
+    "seconds": [
+     3.606,
+     4.677,
+     5.927
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.046,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     23.317,
+     70.479,
+     143.121
+    ],
+    "knot_angle_against_the_travel": [
+     18.066,
+     63.157,
+     125.218
+    ],
+    "straight_1": [
+     1.04,
+     1.181,
+     1.207
+    ],
+    "straight_2": [
+     0.886,
+     2.105,
+     3.158
+    ],
+    "curve_1": [
+     1.315,
+     1.844,
+     2.905
+    ],
+    "curve_2": [
+     1.034,
+     2.232,
+     3.509
+    ],
+    "seconds_1": [
+     1.904,
+     2.428,
+     3.25
+    ],
+    "seconds_2": [
+     1.602,
+     2.325,
+     3.534
+    ],
+    "slowness_1": [
+     1.236,
+     1.262,
+     1.294
+    ],
+    "slowness_2": [
+     1.058,
+     1.087,
+     1.117
+    ],
+    "speed_grasp": [
+     1.113,
+     1.42,
+     1.5
+    ],
+    "speed_knot": [
+     0.457,
+     0.653,
+     0.85
+    ],
+    "speed_exit": [
+     0.432,
+     0.584,
+     0.75
+    ],
+    "direction_off_at_the_knot": [
+     3.378,
+     25.576,
+     56.321
+    ],
+    "direction_off_at_the_exit": [
+     3.006,
+     12.804,
+     29.279
+    ],
+    "direction_off_at_the_grasp": [
+     18.066,
+     63.157,
+     125.218
+    ],
+    "yaw_1": [
+     4.424,
+     35.81,
+     67.091
+    ],
+    "yaw_2": [
+     6.103,
+     30.028,
+     72.297
+    ],
+    "pitch_1": [
+     12.958,
+     15.196,
+     18.637
+    ],
+    "up_1": [
+     0.242,
+     0.283,
+     0.327
+    ],
+    "up_2": [
+     -0.032,
+     0.021,
+     0.071
+    ],
+    "speed_level": [
+     0.557,
+     0.738,
+     0.9
+    ],
+    "speed_vertical": [
+     0.303,
+     0.409,
+     0.538
+    ],
+    "speed_yaw": [
+     0.101,
+     0.37,
+     0.592
+    ],
+    "acceleration_level": [
+     0.48,
+     0.646,
+     0.738
+    ],
+    "acceleration_vertical": [
+     0.098,
+     0.173,
+     0.291
+    ],
+    "acceleration_yaw": [
+     0.048,
+     0.289,
+     0.483
+    ],
+    "jerk_level": [
+     0.212,
+     0.32,
+     0.436
+    ],
+    "jerk_vertical": [
+     0.043,
+     0.098,
+     0.203
+    ],
+    "jerk_yaw": [
+     0.036,
+     0.261,
+     0.462
+    ],
+    "ideal_1_s": [
+     0.99,
+     1.124,
+     1.327
+    ],
+    "ideal_2_s": [
+     1.482,
+     3.347,
+     4.933
+    ],
+    "spline_1_s": [
+     -0.027,
+     0.622,
+     1.397
+    ],
+    "spline_2_s": [
+     -2.262,
+     -1.379,
+     -0.298
+    ],
+    "direction_1_s": [
+     -0.271,
+     -0.036,
+     0.105
+    ],
+    "direction_2_s": [
+     -0.058,
+     0.107,
+     0.359
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.51
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.31
+    ],
+    "raster_1_s": [
+     0.01,
+     0.122,
+     0.278
+    ],
+    "raster_2_s": [
+     0.009,
+     0.115,
+     0.311
+    ],
+    "policy_1_s": [
+     0.374,
+     0.514,
+     0.707
+    ],
+    "policy_2_s": [
+     0.118,
+     0.183,
+     0.306
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     28.576,
+     95.419,
+     166.355
+    ],
+    "exit_against_the_line_from_the_start": [
+     19.531,
+     73.507,
+     152.661
+    ]
+   },
+   "fast": {
+    "motions": 47,
+    "starts": 16,
+    "low": [
+     0.511,
+     0.587,
+     0.7
+    ],
+    "when_s": [
+     0.92,
+     1.603,
+     3.972
+    ],
+    "share_of_the_way": [
+     0.21,
+     0.36,
+     1.0
+    ],
+    "seconds": [
+     3.148,
+     4.511,
+     4.817
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.136,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     26.173,
+     84.227,
+     169.543
+    ],
+    "knot_angle_against_the_travel": [
+     18.74,
+     54.698,
+     107.584
+    ],
+    "straight_1": [
+     1.12,
+     1.19,
+     1.212
+    ],
+    "straight_2": [
+     1.486,
+     2.648,
+     3.339
+    ],
+    "curve_1": [
+     1.335,
+     1.556,
+     2.742
+    ],
+    "curve_2": [
+     1.543,
+     2.658,
+     3.565
+    ],
+    "seconds_1": [
+     1.585,
+     1.803,
+     3.026
+    ],
+    "seconds_2": [
+     1.571,
+     2.29,
+     3.193
+    ],
+    "slowness_1": [
+     1.247,
+     1.265,
+     1.29
+    ],
+    "slowness_2": [
+     1.074,
+     1.091,
+     1.115
+    ],
+    "speed_grasp": [
+     1.158,
+     1.296,
+     1.5
+    ],
+    "speed_knot": [
+     0.586,
+     0.702,
+     0.888
+    ],
+    "speed_exit": [
+     0.477,
+     0.647,
+     0.867
+    ],
+    "direction_off_at_the_knot": [
+     2.013,
+     19.479,
+     42.573
+    ],
+    "direction_off_at_the_exit": [
+     0.815,
+     4.576,
+     31.658
+    ],
+    "direction_off_at_the_grasp": [
+     18.74,
+     54.698,
+     107.584
+    ],
+    "yaw_1": [
+     4.793,
+     18.711,
+     46.115
+    ],
+    "yaw_2": [
+     1.835,
+     31.732,
+     56.539
+    ],
+    "pitch_1": [
+     12.664,
+     15.335,
+     19.028
+    ],
+    "up_1": [
+     0.219,
+     0.281,
+     0.3
+    ],
+    "up_2": [
+     -0.009,
+     0.028,
+     0.075
+    ],
+    "speed_level": [
+     0.55,
+     0.701,
+     0.841
+    ],
+    "speed_vertical": [
+     0.37,
+     0.504,
+     0.627
+    ],
+    "speed_yaw": [
+     0.091,
+     0.301,
+     0.521
+    ],
+    "acceleration_level": [
+     0.459,
+     0.593,
+     0.712
+    ],
+    "acceleration_vertical": [
+     0.123,
+     0.282,
+     0.414
+    ],
+    "acceleration_yaw": [
+     0.053,
+     0.248,
+     0.405
+    ],
+    "jerk_level": [
+     0.168,
+     0.343,
+     0.461
+    ],
+    "jerk_vertical": [
+     0.058,
+     0.225,
+     0.328
+    ],
+    "jerk_yaw": [
+     0.063,
+     0.256,
+     0.43
+    ],
+    "ideal_1_s": [
+     0.989,
+     1.167,
+     1.347
+    ],
+    "ideal_2_s": [
+     2.291,
+     3.484,
+     4.868
+    ],
+    "spline_1_s": [
+     -0.082,
+     0.165,
+     1.074
+    ],
+    "spline_2_s": [
+     -2.178,
+     -1.63,
+     -0.832
+    ],
+    "direction_1_s": [
+     -0.135,
+     0.0,
+     0.113
+    ],
+    "direction_2_s": [
+     -0.163,
+     -0.025,
+     0.163
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.142
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "raster_1_s": [
+     -0.002,
+     0.039,
+     0.128
+    ],
+    "raster_2_s": [
+     -0.002,
+     0.178,
+     0.342
+    ],
+    "policy_1_s": [
+     0.325,
+     0.375,
+     0.631
+    ],
+    "policy_2_s": [
+     0.128,
+     0.188,
+     0.328
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     16.982,
+     75.46,
+     157.293
+    ],
+    "exit_against_the_line_from_the_start": [
+     30.528,
+     135.056,
+     159.935
+    ]
+   },
+   "mean_seconds": {
+    "all": {
+     "ideal_1": 1.157,
+     "spline_1": 0.612,
+     "direction_1": -0.056,
+     "pose_1": 0.112,
+     "raster_1": 0.125,
+     "policy_1": 0.516,
+     "smooth_1": 0.0,
+     "ideal_2": 3.339,
+     "spline_2": -1.369,
+     "direction_2": 0.109,
+     "pose_2": 0.065,
+     "raster_2": 0.144,
+     "policy_2": 0.2,
+     "smooth_2": 0.0
+    },
+    "slow": {
+     "ideal_1": 1.155,
+     "spline_1": 0.647,
+     "direction_1": -0.061,
+     "pose_1": 0.12,
+     "raster_1": 0.132,
+     "policy_1": 0.527,
+     "smooth_1": 0.0,
+     "ideal_2": 3.316,
+     "spline_2": -1.351,
+     "direction_2": 0.12,
+     "pose_2": 0.072,
+     "raster_2": 0.139,
+     "policy_2": 0.198,
+     "smooth_2": 0.0
+    },
+    "fast": {
+     "ideal_1": 1.174,
+     "spline_1": 0.288,
+     "direction_1": -0.008,
+     "pose_1": 0.039,
+     "raster_1": 0.06,
+     "policy_1": 0.415,
+     "smooth_1": 0.0,
+     "ideal_2": 3.556,
+     "spline_2": -1.536,
+     "direction_2": -0.002,
+     "pose_2": 0.005,
+     "raster_2": 0.192,
+     "policy_2": 0.212,
+     "smooth_2": 0.0
+    }
+   },
+   "who_decides_the_time": {
+    "all": {
+     "piece_1": {
+      "level": 333,
+      "vertical": 11,
+      "yaw": 141
+     },
+     "piece_2": {
+      "level": 396,
+      "vertical": 0,
+      "yaw": 89
+     }
+    },
+    "slow": {
+     "piece_1": {
+      "level": 302,
+      "vertical": 7,
+      "yaw": 129
+     },
+     "piece_2": {
+      "level": 350,
+      "vertical": 0,
+      "yaw": 88
+     }
+    }
+   },
+   "slowest_place": {
+    "at_the_grasp": 0,
+    "piece_1": 377,
+    "at_the_leaving_knot": 4,
+    "piece_2": 57,
+    "knot_itself_asked_below_05": 77
+   },
+   "largest_error_of_the_time_again": 0.0,
+   "by_exit_against_the_edge": {
+    "0 .. 60 deg": {
+     "starts": 42,
+     "motions": 157,
+     "fast": 0.134,
+     "low": [
+      0.037,
+      0.3,
+      0.594
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 49,
+     "motions": 187,
+     "fast": 0.102,
+     "low": [
+      0.078,
+      0.306,
+      0.495
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 36,
+     "motions": 141,
+     "fast": 0.05,
+     "low": [
+      0.065,
+      0.335,
+      0.486
+     ]
+    }
+   },
+   "by_exit_against_the_line_from_the_start": {
+    "0 .. 60 deg": {
+     "starts": 50,
+     "motions": 188,
+     "fast": 0.043,
+     "low": [
+      0.055,
+      0.31,
+      0.481
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 46,
+     "motions": 170,
+     "fast": 0.065,
+     "low": [
+      0.081,
+      0.286,
+      0.455
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 33,
+     "motions": 127,
+     "fast": 0.22,
+     "low": [
+      0.074,
+      0.397,
+      0.617
+     ]
+    }
+   }
+  },
+  "V3": {
+   "held": {
+    "motions": 489,
+    "starts": 123,
+    "low": [
+     0.096,
+     0.34,
+     0.576
+    ],
+    "when_s": [
+     0.854,
+     1.19,
+     2.894
+    ],
+    "share_of_the_way": [
+     0.164,
+     0.276,
+     0.831
+    ],
+    "seconds": [
+     3.583,
+     4.527,
+     6.036
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.012,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     11.487,
+     68.419,
+     145.893
+    ],
+    "knot_angle_against_the_travel": [
+     14.518,
+     58.503,
+     125.937
+    ],
+    "straight_1": [
+     1.01,
+     1.182,
+     1.199
+    ],
+    "straight_2": [
+     0.689,
+     1.955,
+     3.332
+    ],
+    "curve_1": [
+     1.331,
+     1.818,
+     2.832
+    ],
+    "curve_2": [
+     0.954,
+     2.103,
+     3.668
+    ],
+    "seconds_1": [
+     1.857,
+     2.316,
+     3.233
+    ],
+    "seconds_2": [
+     1.698,
+     2.249,
+     3.439
+    ],
+    "slowness_1": [
+     1.214,
+     1.247,
+     1.278
+    ],
+    "slowness_2": [
+     1.059,
+     1.092,
+     1.118
+    ],
+    "speed_grasp": [
+     1.029,
+     1.42,
+     1.5
+    ],
+    "speed_knot": [
+     0.501,
+     0.739,
+     0.946
+    ],
+    "speed_exit": [
+     0.473,
+     0.642,
+     0.772
+    ],
+    "direction_off_at_the_knot": [
+     1.725,
+     14.55,
+     41.646
+    ],
+    "direction_off_at_the_exit": [
+     1.985,
+     12.93,
+     28.492
+    ],
+    "direction_off_at_the_grasp": [
+     14.518,
+     58.503,
+     125.937
+    ],
+    "yaw_1": [
+     17.83,
+     40.451,
+     70.201
+    ],
+    "yaw_2": [
+     11.624,
+     40.985,
+     83.462
+    ],
+    "pitch_1": [
+     9.341,
+     13.184,
+     17.695
+    ],
+    "up_1": [
+     0.255,
+     0.282,
+     0.317
+    ],
+    "up_2": [
+     -0.055,
+     -0.01,
+     0.047
+    ],
+    "speed_level": [
+     0.552,
+     0.709,
+     0.9
+    ],
+    "speed_vertical": [
+     0.305,
+     0.441,
+     0.556
+    ],
+    "speed_yaw": [
+     0.167,
+     0.445,
+     0.693
+    ],
+    "acceleration_level": [
+     0.456,
+     0.634,
+     0.718
+    ],
+    "acceleration_vertical": [
+     0.098,
+     0.196,
+     0.304
+    ],
+    "acceleration_yaw": [
+     0.114,
+     0.355,
+     0.521
+    ],
+    "jerk_level": [
+     0.202,
+     0.315,
+     0.447
+    ],
+    "jerk_vertical": [
+     0.043,
+     0.115,
+     0.217
+    ],
+    "jerk_yaw": [
+     0.082,
+     0.329,
+     0.493
+    ],
+    "ideal_1_s": [
+     0.966,
+     1.083,
+     1.323
+    ],
+    "ideal_2_s": [
+     0.933,
+     2.912,
+     4.87
+    ],
+    "spline_1_s": [
+     -0.045,
+     0.489,
+     1.367
+    ],
+    "spline_2_s": [
+     -2.099,
+     -1.126,
+     0.022
+    ],
+    "direction_1_s": [
+     -0.204,
+     0.0,
+     0.107
+    ],
+    "direction_2_s": [
+     -0.101,
+     0.033,
+     0.296
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.549
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.603
+    ],
+    "raster_1_s": [
+     0.007,
+     0.097,
+     0.316
+    ],
+    "raster_2_s": [
+     0.014,
+     0.13,
+     0.317
+    ],
+    "policy_1_s": [
+     0.35,
+     0.465,
+     0.663
+    ],
+    "policy_2_s": [
+     0.119,
+     0.188,
+     0.303
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     25.79,
+     94.871,
+     166.347
+    ],
+    "exit_against_the_line_from_the_start": [
+     19.68,
+     77.013,
+     154.576
+    ]
+   },
+   "slow": {
+    "motions": 393,
+    "starts": 109,
+    "low": [
+     0.073,
+     0.293,
+     0.451
+    ],
+    "when_s": [
+     0.896,
+     1.186,
+     2.711
+    ],
+    "share_of_the_way": [
+     0.168,
+     0.267,
+     0.773
+    ],
+    "seconds": [
+     3.647,
+     4.58,
+     6.108
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     0.983,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     10.191,
+     57.399,
+     143.722
+    ],
+    "knot_angle_against_the_travel": [
+     13.793,
+     57.548,
+     132.925
+    ],
+    "straight_1": [
+     0.977,
+     1.181,
+     1.199
+    ],
+    "straight_2": [
+     0.585,
+     1.893,
+     3.221
+    ],
+    "curve_1": [
+     1.316,
+     1.814,
+     3.0
+    ],
+    "curve_2": [
+     0.9,
+     1.963,
+     3.663
+    ],
+    "seconds_1": [
+     1.915,
+     2.413,
+     3.287
+    ],
+    "seconds_2": [
+     1.708,
+     2.202,
+     3.638
+    ],
+    "slowness_1": [
+     1.216,
+     1.248,
+     1.28
+    ],
+    "slowness_2": [
+     1.059,
+     1.091,
+     1.115
+    ],
+    "speed_grasp": [
+     1.014,
+     1.42,
+     1.5
+    ],
+    "speed_knot": [
+     0.486,
+     0.74,
+     0.94
+    ],
+    "speed_exit": [
+     0.476,
+     0.642,
+     0.762
+    ],
+    "direction_off_at_the_knot": [
+     1.758,
+     14.158,
+     43.509
+    ],
+    "direction_off_at_the_exit": [
+     2.443,
+     13.805,
+     28.798
+    ],
+    "direction_off_at_the_grasp": [
+     13.793,
+     57.548,
+     132.925
+    ],
+    "yaw_1": [
+     19.161,
+     41.488,
+     71.625
+    ],
+    "yaw_2": [
+     12.64,
+     41.414,
+     80.188
+    ],
+    "pitch_1": [
+     9.396,
+     13.154,
+     17.523
+    ],
+    "up_1": [
+     0.254,
+     0.281,
+     0.319
+    ],
+    "up_2": [
+     -0.056,
+     -0.011,
+     0.05
+    ],
+    "speed_level": [
+     0.557,
+     0.71,
+     0.9
+    ],
+    "speed_vertical": [
+     0.295,
+     0.417,
+     0.546
+    ],
+    "speed_yaw": [
+     0.184,
+     0.448,
+     0.706
+    ],
+    "acceleration_level": [
+     0.452,
+     0.626,
+     0.711
+    ],
+    "acceleration_vertical": [
+     0.09,
+     0.182,
+     0.281
+    ],
+    "acceleration_yaw": [
+     0.116,
+     0.355,
+     0.528
+    ],
+    "jerk_level": [
+     0.199,
+     0.307,
+     0.446
+    ],
+    "jerk_vertical": [
+     0.042,
+     0.103,
+     0.195
+    ],
+    "jerk_yaw": [
+     0.08,
+     0.33,
+     0.493
+    ],
+    "ideal_1_s": [
+     0.959,
+     1.075,
+     1.338
+    ],
+    "ideal_2_s": [
+     0.827,
+     2.742,
+     4.858
+    ],
+    "spline_1_s": [
+     -0.043,
+     0.614,
+     1.419
+    ],
+    "spline_2_s": [
+     -2.002,
+     -1.046,
+     0.224
+    ],
+    "direction_1_s": [
+     -0.209,
+     0.0,
+     0.096
+    ],
+    "direction_2_s": [
+     -0.085,
+     0.052,
+     0.329
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.59
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.621
+    ],
+    "raster_1_s": [
+     0.01,
+     0.11,
+     0.33
+    ],
+    "raster_2_s": [
+     0.014,
+     0.127,
+     0.317
+    ],
+    "policy_1_s": [
+     0.366,
+     0.489,
+     0.675
+    ],
+    "policy_2_s": [
+     0.118,
+     0.185,
+     0.3
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     21.879,
+     85.204,
+     167.895
+    ],
+    "exit_against_the_line_from_the_start": [
+     19.004,
+     73.111,
+     146.89
+    ]
+   },
+   "fast": {
+    "motions": 96,
+    "starts": 32,
+    "low": [
+     0.515,
+     0.577,
+     0.707
+    ],
+    "when_s": [
+     0.805,
+     1.271,
+     4.842
+    ],
+    "share_of_the_way": [
+     0.163,
+     0.313,
+     1.0
+    ],
+    "seconds": [
+     3.384,
+     4.29,
+     5.16
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.156,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     25.097,
+     91.028,
+     171.893
+    ],
+    "knot_angle_against_the_travel": [
+     24.765,
+     61.039,
+     94.523
+    ],
+    "straight_1": [
+     1.137,
+     1.183,
+     1.2
+    ],
+    "straight_2": [
+     1.343,
+     2.571,
+     3.578
+    ],
+    "curve_1": [
+     1.385,
+     1.833,
+     2.317
+    ],
+    "curve_2": [
+     1.387,
+     2.697,
+     3.682
+    ],
+    "seconds_1": [
+     1.7,
+     2.06,
+     2.427
+    ],
+    "seconds_2": [
+     1.673,
+     2.427,
+     3.172
+    ],
+    "slowness_1": [
+     1.211,
+     1.241,
+     1.272
+    ],
+    "slowness_2": [
+     1.059,
+     1.097,
+     1.126
+    ],
+    "speed_grasp": [
+     1.13,
+     1.42,
+     1.5
+    ],
+    "speed_knot": [
+     0.613,
+     0.726,
+     0.985
+    ],
+    "speed_exit": [
+     0.462,
+     0.637,
+     0.785
+    ],
+    "direction_off_at_the_knot": [
+     1.858,
+     15.142,
+     35.243
+    ],
+    "direction_off_at_the_exit": [
+     1.303,
+     10.905,
+     23.327
+    ],
+    "direction_off_at_the_grasp": [
+     24.765,
+     61.039,
+     94.523
+    ],
+    "yaw_1": [
+     9.564,
+     37.736,
+     62.873
+    ],
+    "yaw_2": [
+     9.557,
+     39.218,
+     84.698
+    ],
+    "pitch_1": [
+     9.319,
+     13.846,
+     17.978
+    ],
+    "up_1": [
+     0.261,
+     0.288,
+     0.314
+    ],
+    "up_2": [
+     -0.05,
+     -0.009,
+     0.04
+    ],
+    "speed_level": [
+     0.536,
+     0.697,
+     0.842
+    ],
+    "speed_vertical": [
+     0.403,
+     0.506,
+     0.591
+    ],
+    "speed_yaw": [
+     0.148,
+     0.42,
+     0.634
+    ],
+    "acceleration_level": [
+     0.527,
+     0.651,
+     0.727
+    ],
+    "acceleration_vertical": [
+     0.18,
+     0.255,
+     0.34
+    ],
+    "acceleration_yaw": [
+     0.111,
+     0.349,
+     0.507
+    ],
+    "jerk_level": [
+     0.221,
+     0.335,
+     0.45
+    ],
+    "jerk_vertical": [
+     0.102,
+     0.163,
+     0.269
+    ],
+    "jerk_yaw": [
+     0.099,
+     0.325,
+     0.484
+    ],
+    "ideal_1_s": [
+     0.979,
+     1.12,
+     1.3
+    ],
+    "ideal_2_s": [
+     2.138,
+     3.629,
+     4.778
+    ],
+    "spline_1_s": [
+     -0.036,
+     0.403,
+     0.744
+    ],
+    "spline_2_s": [
+     -2.214,
+     -1.346,
+     -0.633
+    ],
+    "direction_1_s": [
+     -0.126,
+     0.0,
+     0.161
+    ],
+    "direction_2_s": [
+     -0.17,
+     -0.023,
+     0.135
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.312
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.088
+    ],
+    "raster_1_s": [
+     -0.002,
+     0.06,
+     0.126
+    ],
+    "raster_2_s": [
+     0.016,
+     0.139,
+     0.309
+    ],
+    "policy_1_s": [
+     0.334,
+     0.403,
+     0.475
+    ],
+    "policy_2_s": [
+     0.121,
+     0.217,
+     0.318
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     25.951,
+     100.874,
+     158.108
+    ],
+    "exit_against_the_line_from_the_start": [
+     26.294,
+     106.226,
+     166.951
+    ]
+   },
+   "mean_seconds": {
+    "all": {
+     "ideal_1": 1.123,
+     "spline_1": 0.597,
+     "direction_1": -0.029,
+     "pose_1": 0.14,
+     "raster_1": 0.131,
+     "policy_1": 0.487,
+     "smooth_1": 0.0,
+     "ideal_2": 2.983,
+     "spline_2": -1.07,
+     "direction_2": 0.06,
+     "pose_2": 0.148,
+     "raster_2": 0.149,
+     "policy_2": 0.203,
+     "smooth_2": 0.0
+    },
+    "slow": {
+     "ideal_1": 1.122,
+     "spline_1": 0.647,
+     "direction_1": -0.038,
+     "pose_1": 0.153,
+     "raster_1": 0.146,
+     "policy_1": 0.506,
+     "smooth_1": 0.0,
+     "ideal_2": 2.858,
+     "spline_2": -0.986,
+     "direction_2": 0.079,
+     "pose_2": 0.17,
+     "raster_2": 0.147,
+     "policy_2": 0.198,
+     "smooth_2": 0.0
+    },
+    "fast": {
+     "ideal_1": 1.125,
+     "spline_1": 0.394,
+     "direction_1": 0.007,
+     "pose_1": 0.091,
+     "raster_1": 0.068,
+     "policy_1": 0.407,
+     "smooth_1": 0.0,
+     "ideal_2": 3.496,
+     "spline_2": -1.415,
+     "direction_2": -0.018,
+     "pose_2": 0.057,
+     "raster_2": 0.159,
+     "policy_2": 0.22,
+     "smooth_2": 0.0
+    }
+   },
+   "who_decides_the_time": {
+    "all": {
+     "piece_1": {
+      "level": 298,
+      "vertical": 4,
+      "yaw": 187
+     },
+     "piece_2": {
+      "level": 328,
+      "vertical": 0,
+      "yaw": 161
+     }
+    },
+    "slow": {
+     "piece_1": {
+      "level": 245,
+      "vertical": 4,
+      "yaw": 144
+     },
+     "piece_2": {
+      "level": 248,
+      "vertical": 0,
+      "yaw": 145
+     }
+    }
+   },
+   "slowest_place": {
+    "at_the_grasp": 0,
+    "piece_1": 333,
+    "at_the_leaving_knot": 1,
+    "piece_2": 59,
+    "knot_itself_asked_below_05": 48
+   },
+   "largest_error_of_the_time_again": 0.0,
+   "by_exit_against_the_edge": {
+    "0 .. 60 deg": {
+     "starts": 42,
+     "motions": 161,
+     "fast": 0.155,
+     "low": [
+      0.111,
+      0.313,
+      0.566
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 49,
+     "motions": 186,
+     "fast": 0.242,
+     "low": [
+      0.051,
+      0.381,
+      0.605
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 36,
+     "motions": 142,
+     "fast": 0.183,
+     "low": [
+      0.158,
+      0.339,
+      0.563
+     ]
+    }
+   },
+   "by_exit_against_the_line_from_the_start": {
+    "0 .. 60 deg": {
+     "starts": 50,
+     "motions": 193,
+     "fast": 0.119,
+     "low": [
+      0.07,
+      0.3,
+      0.517
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 46,
+     "motions": 170,
+     "fast": 0.171,
+     "low": [
+      0.091,
+      0.347,
+      0.558
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 33,
+     "motions": 126,
+     "fast": 0.349,
+     "low": [
+      0.137,
+      0.385,
+      0.598
+     ]
+    }
+   }
+  },
+  "V4": {
+   "held": {
+    "motions": 491,
+    "starts": 123,
+    "low": [
+     0.207,
+     0.534,
+     0.694
+    ],
+    "when_s": [
+     0.478,
+     1.232,
+     4.734
+    ],
+    "share_of_the_way": [
+     0.051,
+     0.198,
+     1.0
+    ],
+    "seconds": [
+     3.651,
+     4.602,
+     6.018
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.163,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     65.636,
+     131.404,
+     169.96
+    ],
+    "knot_angle_against_the_travel": [
+     11.167,
+     55.069,
+     145.139
+    ],
+    "straight_1": [
+     1.159,
+     1.192,
+     1.204
+    ],
+    "straight_2": [
+     1.902,
+     2.766,
+     3.74
+    ],
+    "curve_1": [
+     1.308,
+     1.561,
+     2.221
+    ],
+    "curve_2": [
+     2.03,
+     3.125,
+     4.149
+    ],
+    "seconds_1": [
+     1.636,
+     2.025,
+     2.684
+    ],
+    "seconds_2": [
+     1.979,
+     2.751,
+     4.098
+    ],
+    "slowness_1": [
+     1.163,
+     1.194,
+     1.235
+    ],
+    "slowness_2": [
+     1.048,
+     1.079,
+     1.106
+    ],
+    "speed_grasp": [
+     0.64,
+     0.829,
+     1.094
+    ],
+    "speed_knot": [
+     0.736,
+     0.977,
+     1.086
+    ],
+    "speed_exit": [
+     0.437,
+     0.591,
+     0.746
+    ],
+    "direction_off_at_the_knot": [
+     1.19,
+     8.253,
+     19.426
+    ],
+    "direction_off_at_the_exit": [
+     1.8,
+     9.67,
+     25.785
+    ],
+    "direction_off_at_the_grasp": [
+     11.167,
+     55.069,
+     145.139
+    ],
+    "yaw_1": [
+     2.193,
+     9.289,
+     20.541
+    ],
+    "yaw_2": [
+     3.606,
+     17.917,
+     38.279
+    ],
+    "pitch_1": [
+     11.08,
+     13.744,
+     16.771
+    ],
+    "up_1": [
+     0.224,
+     0.258,
+     0.294
+    ],
+    "up_2": [
+     -0.026,
+     0.018,
+     0.065
+    ],
+    "speed_level": [
+     0.553,
+     0.728,
+     0.838
+    ],
+    "speed_vertical": [
+     0.349,
+     0.44,
+     0.576
+    ],
+    "speed_yaw": [
+     0.064,
+     0.159,
+     0.302
+    ],
+    "acceleration_level": [
+     0.538,
+     0.655,
+     0.738
+    ],
+    "acceleration_vertical": [
+     0.136,
+     0.228,
+     0.355
+    ],
+    "acceleration_yaw": [
+     0.045,
+     0.108,
+     0.214
+    ],
+    "jerk_level": [
+     0.209,
+     0.313,
+     0.422
+    ],
+    "jerk_vertical": [
+     0.067,
+     0.152,
+     0.281
+    ],
+    "jerk_yaw": [
+     0.037,
+     0.101,
+     0.242
+    ],
+    "ideal_1_s": [
+     1.135,
+     1.312,
+     1.59
+    ],
+    "ideal_2_s": [
+     2.585,
+     3.547,
+     4.929
+    ],
+    "spline_1_s": [
+     -0.054,
+     0.273,
+     0.874
+    ],
+    "spline_2_s": [
+     -1.878,
+     -1.051,
+     -0.546
+    ],
+    "direction_1_s": [
+     -0.114,
+     0.0,
+     0.119
+    ],
+    "direction_2_s": [
+     -0.176,
+     0.0,
+     0.163
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "raster_1_s": [
+     0.002,
+     0.071,
+     0.175
+    ],
+    "raster_2_s": [
+     0.013,
+     0.16,
+     0.306
+    ],
+    "policy_1_s": [
+     0.253,
+     0.325,
+     0.482
+    ],
+    "policy_2_s": [
+     0.114,
+     0.196,
+     0.29
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     25.884,
+     93.45,
+     166.332
+    ],
+    "exit_against_the_line_from_the_start": [
+     19.689,
+     77.013,
+     154.452
+    ]
+   },
+   "slow": {
+    "motions": 205,
+    "starts": 67,
+    "low": [
+     0.1,
+     0.406,
+     0.486
+    ],
+    "when_s": [
+     0.515,
+     0.739,
+     6.325
+    ],
+    "share_of_the_way": [
+     0.052,
+     0.111,
+     1.0
+    ],
+    "seconds": [
+     3.845,
+     4.973,
+     6.841
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.068,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     51.316,
+     129.33,
+     171.308
+    ],
+    "knot_angle_against_the_travel": [
+     13.585,
+     73.539,
+     164.065
+    ],
+    "straight_1": [
+     1.07,
+     1.194,
+     1.205
+    ],
+    "straight_2": [
+     1.675,
+     2.705,
+     3.594
+    ],
+    "curve_1": [
+     1.316,
+     1.679,
+     2.397
+    ],
+    "curve_2": [
+     1.846,
+     3.045,
+     4.208
+    ],
+    "seconds_1": [
+     1.83,
+     2.324,
+     2.931
+    ],
+    "seconds_2": [
+     1.917,
+     2.766,
+     4.891
+    ],
+    "slowness_1": [
+     1.167,
+     1.197,
+     1.245
+    ],
+    "slowness_2": [
+     1.047,
+     1.078,
+     1.111
+    ],
+    "speed_grasp": [
+     0.634,
+     0.825,
+     1.112
+    ],
+    "speed_knot": [
+     0.64,
+     0.953,
+     1.073
+    ],
+    "speed_exit": [
+     0.377,
+     0.541,
+     0.747
+    ],
+    "direction_off_at_the_knot": [
+     0.984,
+     6.515,
+     16.716
+    ],
+    "direction_off_at_the_exit": [
+     1.862,
+     10.18,
+     28.529
+    ],
+    "direction_off_at_the_grasp": [
+     13.585,
+     73.539,
+     164.065
+    ],
+    "yaw_1": [
+     2.445,
+     10.794,
+     22.306
+    ],
+    "yaw_2": [
+     3.46,
+     16.66,
+     37.04
+    ],
+    "pitch_1": [
+     11.124,
+     13.591,
+     17.077
+    ],
+    "up_1": [
+     0.226,
+     0.258,
+     0.292
+    ],
+    "up_2": [
+     -0.02,
+     0.015,
+     0.063
+    ],
+    "speed_level": [
+     0.54,
+     0.764,
+     0.875
+    ],
+    "speed_vertical": [
+     0.321,
+     0.385,
+     0.536
+    ],
+    "speed_yaw": [
+     0.054,
+     0.151,
+     0.316
+    ],
+    "acceleration_level": [
+     0.449,
+     0.662,
+     0.738
+    ],
+    "acceleration_vertical": [
+     0.11,
+     0.171,
+     0.289
+    ],
+    "acceleration_yaw": [
+     0.037,
+     0.099,
+     0.238
+    ],
+    "jerk_level": [
+     0.227,
+     0.326,
+     0.4
+    ],
+    "jerk_vertical": [
+     0.056,
+     0.101,
+     0.211
+    ],
+    "jerk_yaw": [
+     0.034,
+     0.086,
+     0.239
+    ],
+    "ideal_1_s": [
+     1.115,
+     1.337,
+     1.645
+    ],
+    "ideal_2_s": [
+     2.402,
+     3.53,
+     5.458
+    ],
+    "spline_1_s": [
+     -0.06,
+     0.496,
+     0.989
+    ],
+    "spline_2_s": [
+     -1.735,
+     -1.014,
+     -0.497
+    ],
+    "direction_1_s": [
+     -0.114,
+     0.0,
+     0.066
+    ],
+    "direction_2_s": [
+     -0.109,
+     0.0,
+     0.231
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "raster_1_s": [
+     0.007,
+     0.077,
+     0.25
+    ],
+    "raster_2_s": [
+     0.007,
+     0.131,
+     0.285
+    ],
+    "policy_1_s": [
+     0.29,
+     0.38,
+     0.532
+    ],
+    "policy_2_s": [
+     0.116,
+     0.204,
+     0.326
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     28.573,
+     87.404,
+     171.829
+    ],
+    "exit_against_the_line_from_the_start": [
+     8.804,
+     55.083,
+     132.154
+    ]
+   },
+   "fast": {
+    "motions": 286,
+    "starts": 87,
+    "low": [
+     0.521,
+     0.597,
+     0.718
+    ],
+    "when_s": [
+     0.348,
+     1.398,
+     4.595
+    ],
+    "share_of_the_way": [
+     0.04,
+     0.233,
+     1.0
+    ],
+    "seconds": [
+     3.599,
+     4.438,
+     5.324
+    ],
+    "growth": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "knot_distance_from_the_object": [
+     1.199,
+     1.2,
+     1.2
+    ],
+    "knot_angle_against_the_exit": [
+     79.344,
+     131.877,
+     169.288
+    ],
+    "knot_angle_against_the_travel": [
+     10.412,
+     45.177,
+     109.327
+    ],
+    "straight_1": [
+     1.179,
+     1.191,
+     1.203
+    ],
+    "straight_2": [
+     1.968,
+     2.829,
+     3.749
+    ],
+    "curve_1": [
+     1.305,
+     1.523,
+     1.9
+    ],
+    "curve_2": [
+     2.193,
+     3.14,
+     4.141
+    ],
+    "seconds_1": [
+     1.591,
+     1.879,
+     2.295
+    ],
+    "seconds_2": [
+     2.04,
+     2.733,
+     3.502
+    ],
+    "slowness_1": [
+     1.152,
+     1.193,
+     1.228
+    ],
+    "slowness_2": [
+     1.048,
+     1.079,
+     1.103
+    ],
+    "speed_grasp": [
+     0.641,
+     0.83,
+     1.08
+    ],
+    "speed_knot": [
+     0.829,
+     0.987,
+     1.094
+    ],
+    "speed_exit": [
+     0.489,
+     0.603,
+     0.743
+    ],
+    "direction_off_at_the_knot": [
+     1.228,
+     9.296,
+     20.808
+    ],
+    "direction_off_at_the_exit": [
+     1.713,
+     9.304,
+     22.821
+    ],
+    "direction_off_at_the_grasp": [
+     10.412,
+     45.177,
+     109.327
+    ],
+    "yaw_1": [
+     2.152,
+     8.602,
+     18.601
+    ],
+    "yaw_2": [
+     3.749,
+     19.037,
+     39.304
+    ],
+    "pitch_1": [
+     10.954,
+     13.889,
+     16.604
+    ],
+    "up_1": [
+     0.224,
+     0.257,
+     0.294
+    ],
+    "up_2": [
+     -0.038,
+     0.019,
+     0.065
+    ],
+    "speed_level": [
+     0.569,
+     0.71,
+     0.81
+    ],
+    "speed_vertical": [
+     0.391,
+     0.479,
+     0.586
+    ],
+    "speed_yaw": [
+     0.074,
+     0.164,
+     0.292
+    ],
+    "acceleration_level": [
+     0.573,
+     0.653,
+     0.736
+    ],
+    "acceleration_vertical": [
+     0.188,
+     0.256,
+     0.38
+    ],
+    "acceleration_yaw": [
+     0.048,
+     0.115,
+     0.209
+    ],
+    "jerk_level": [
+     0.206,
+     0.3,
+     0.436
+    ],
+    "jerk_vertical": [
+     0.111,
+     0.184,
+     0.308
+    ],
+    "jerk_yaw": [
+     0.041,
+     0.111,
+     0.246
+    ],
+    "ideal_1_s": [
+     1.156,
+     1.296,
+     1.488
+    ],
+    "ideal_2_s": [
+     2.651,
+     3.602,
+     4.683
+    ],
+    "spline_1_s": [
+     -0.051,
+     0.204,
+     0.573
+    ],
+    "spline_2_s": [
+     -1.962,
+     -1.076,
+     -0.59
+    ],
+    "direction_1_s": [
+     -0.113,
+     0.0,
+     0.155
+    ],
+    "direction_2_s": [
+     -0.192,
+     0.0,
+     0.155
+    ],
+    "pose_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "pose_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "raster_1_s": [
+     -0.001,
+     0.063,
+     0.157
+    ],
+    "raster_2_s": [
+     0.027,
+     0.18,
+     0.309
+    ],
+    "policy_1_s": [
+     0.245,
+     0.293,
+     0.395
+    ],
+    "policy_2_s": [
+     0.112,
+     0.194,
+     0.276
+    ],
+    "smooth_1_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "smooth_2_s": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "exit_against_the_edge": [
+     23.08,
+     95.667,
+     154.004
+    ],
+    "exit_against_the_line_from_the_start": [
+     30.167,
+     97.356,
+     161.065
+    ]
+   },
+   "mean_seconds": {
+    "all": {
+     "ideal_1": 1.338,
+     "spline_1": 0.347,
+     "direction_1": -0.001,
+     "pose_1": 0.003,
+     "raster_1": 0.086,
+     "policy_1": 0.348,
+     "smooth_1": 0.0,
+     "ideal_2": 3.643,
+     "spline_2": -1.127,
+     "direction_2": 0.006,
+     "pose_2": 0.004,
+     "raster_2": 0.158,
+     "policy_2": 0.203,
+     "smooth_2": 0.0
+    },
+    "slow": {
+     "ideal_1": 1.374,
+     "spline_1": 0.517,
+     "direction_1": -0.02,
+     "pose_1": 0.0,
+     "raster_1": 0.106,
+     "policy_1": 0.397,
+     "smooth_1": 0.0,
+     "ideal_2": 3.744,
+     "spline_2": -1.052,
+     "direction_2": 0.034,
+     "pose_2": 0.008,
+     "raster_2": 0.134,
+     "policy_2": 0.211,
+     "smooth_2": 0.0
+    },
+    "fast": {
+     "ideal_1": 1.312,
+     "spline_1": 0.226,
+     "direction_1": 0.013,
+     "pose_1": 0.005,
+     "raster_1": 0.072,
+     "policy_1": 0.314,
+     "smooth_1": 0.0,
+     "ideal_2": 3.571,
+     "spline_2": -1.18,
+     "direction_2": -0.013,
+     "pose_2": 0.001,
+     "raster_2": 0.175,
+     "policy_2": 0.198,
+     "smooth_2": 0.0
+    }
+   },
+   "who_decides_the_time": {
+    "all": {
+     "piece_1": {
+      "level": 478,
+      "vertical": 12,
+      "yaw": 1
+     },
+     "piece_2": {
+      "level": 483,
+      "vertical": 0,
+      "yaw": 8
+     }
+    },
+    "slow": {
+     "piece_1": {
+      "level": 205,
+      "vertical": 0,
+      "yaw": 0
+     },
+     "piece_2": {
+      "level": 199,
+      "vertical": 0,
+      "yaw": 6
+     }
+    }
+   },
+   "slowest_place": {
+    "at_the_grasp": 0,
+    "piece_1": 166,
+    "at_the_leaving_knot": 0,
+    "piece_2": 39,
+    "knot_itself_asked_below_05": 0
+   },
+   "largest_error_of_the_time_again": 0.0,
+   "by_exit_against_the_edge": {
+    "0 .. 60 deg": {
+     "starts": 42,
+     "motions": 162,
+     "fast": 0.599,
+     "low": [
+      0.301,
+      0.543,
+      0.673
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 49,
+     "motions": 188,
+     "fast": 0.617,
+     "low": [
+      0.164,
+      0.559,
+      0.718
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 36,
+     "motions": 141,
+     "fast": 0.518,
+     "low": [
+      0.206,
+      0.505,
+      0.61
+     ]
+    }
+   },
+   "by_exit_against_the_line_from_the_start": {
+    "0 .. 60 deg": {
+     "starts": 50,
+     "motions": 193,
+     "fast": 0.43,
+     "low": [
+      0.12,
+      0.453,
+      0.615
+     ]
+    },
+    "60 .. 120 deg": {
+     "starts": 46,
+     "motions": 171,
+     "fast": 0.585,
+     "low": [
+      0.381,
+      0.542,
+      0.721
+     ]
+    },
+    "120 .. 181 deg": {
+     "starts": 33,
+     "motions": 127,
+     "fast": 0.811,
+     "low": [
+      0.465,
+      0.591,
+      0.7
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "note": "Every form gets the SAME draws (places E0 and E1). Allowed = limits, no jump at the grasp, gripper and object clear of the board, exit reached, work space; a nominal grasp is assumed, NO physics. how: policy (drawn from V4, as trained) | even (leaving and direction of the grasp evenly from -1 .. 1).",
+ "draws": 40,
+ "tables": {
+  "policy": {
+   "A as planned": {
+    "allowed": 92.48,
+    "share_of_the_draws_never_below_05": 16.56,
+    "share_of_the_draws_and_detour_below_05": 0.35,
+    "share_of_the_draws_and_no_short_cut": 0.19,
+    "starts_with_one_never_below_05": 91.4,
+    "starts_with_one_never_below_075": 23.8,
+    "starts_with_one_and_detour_below_05": 10.2,
+    "starts_with_one_and_no_short_cut": 5.5,
+    "starts_with_one_and_075": 0.4
+   },
+   "B0 wish of the policy taken away": {
+    "allowed": 92.32,
+    "share_of_the_draws_never_below_05": 23.69,
+    "share_of_the_draws_and_detour_below_05": 0.51,
+    "share_of_the_draws_and_no_short_cut": 0.31,
+    "starts_with_one_never_below_05": 93.8,
+    "starts_with_one_never_below_075": 41.8,
+    "starts_with_one_and_detour_below_05": 10.9,
+    "starts_with_one_and_no_short_cut": 7.4,
+    "starts_with_one_and_075": 1.2
+   },
+   "B0 + D2": {
+    "allowed": 92.55,
+    "share_of_the_draws_never_below_05": 30.92,
+    "share_of_the_draws_and_detour_below_05": 13.06,
+    "share_of_the_draws_and_no_short_cut": 9.41,
+    "starts_with_one_never_below_05": 91.0,
+    "starts_with_one_never_below_075": 53.1,
+    "starts_with_one_and_detour_below_05": 59.0,
+    "starts_with_one_and_no_short_cut": 47.3,
+    "starts_with_one_and_075": 25.0
+   },
+   "B0 + D2, any exit speed": {
+    "allowed": 92.5,
+    "share_of_the_draws_never_below_05": 28.65,
+    "share_of_the_draws_and_detour_below_05": 12.46,
+    "share_of_the_draws_and_no_short_cut": 9.04,
+    "starts_with_one_never_below_05": 87.5,
+    "starts_with_one_never_below_075": 61.7,
+    "starts_with_one_and_detour_below_05": 57.0,
+    "starts_with_one_and_no_short_cut": 45.7,
+    "starts_with_one_and_075": 26.2
+   },
+   "knot at most half way, B0": {
+    "allowed": 92.63,
+    "share_of_the_draws_never_below_05": 20.28,
+    "share_of_the_draws_and_detour_below_05": 0.72,
+    "share_of_the_draws_and_no_short_cut": 0.51,
+    "starts_with_one_never_below_05": 89.8,
+    "starts_with_one_never_below_075": 30.5,
+    "starts_with_one_and_detour_below_05": 12.5,
+    "starts_with_one_and_no_short_cut": 9.8,
+    "starts_with_one_and_075": 0.8
+   }
+  }
+ }
+}

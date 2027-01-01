@@ -1,0 +1,873 @@
+{
+ "note": "How much longer than necessary is a motion? For any outline (outline.py), from the start conditions alone: nothing of the motion that is judged goes into the yardstick. Design and stored motions only, no policy was trained with it.\n\n  around(a, b)   shortest way a -> b that never lies deeper over the board than the object does + SPARE (that much is needed to fetch it). Corners of the board are the only places where it bends; flying over the board is not forbidden, it is only not taken as a reference\n  turning        the same way for something that cannot turn on the spot: circle of radius R at the object, then straight on. R = .3 m is 0.95 m/s at the 3 m/s2 of the limits; provisional\n  yardstick      start -> object -> exit with the direction of travel at the object that makes the whole way shortest (36 tried; those that lead deep over the board right before or behind the object are left out). So going round the board and a smooth turn cost nothing\n  excess         [m] way really made - yardstick. What a grasp in an unfavourable direction costs is in it",
+ "sets": {
+  "V0": {
+   "motions": 483,
+   "low": [
+    0.2,
+    0.446,
+    0.618
+   ],
+   "saved": [
+    0.003,
+    0.025,
+    0.368
+   ],
+   "way": [
+    4.872,
+    7.014,
+    9.359
+   ],
+   "excess": [
+    0.59,
+    1.621,
+    3.125
+   ],
+   "excess_in": [
+    -0.023,
+    0.291,
+    1.471
+   ],
+   "excess_out": [
+    0.241,
+    1.133,
+    2.501
+   ],
+   "yardstick": [
+    3.806,
+    5.29,
+    7.089
+   ],
+   "seconds": [
+    5.84,
+    7.54,
+    9.676
+   ],
+   "yardstick_around_only": [
+    3.666,
+    4.944,
+    6.731
+   ],
+   "yardstick_straight": [
+    3.544,
+    4.918,
+    6.693
+   ],
+   "approach_way": [
+    1.86,
+    3.689,
+    5.671
+   ],
+   "approach_straight": [
+    1.569,
+    2.96,
+    4.612
+   ],
+   "approach_around": [
+    1.605,
+    2.975,
+    4.613
+   ],
+   "approach_seconds": [
+    2.2,
+    3.61,
+    5.328
+   ],
+   "approach_turned_deg": [
+    58.878,
+    140.718,
+    203.011
+   ],
+   "approach_tightest_radius_m": [
+    0.024,
+    0.139,
+    0.791
+   ],
+   "approach_beyond_around": [
+    0.049,
+    0.306,
+    1.478
+   ],
+   "until_off_the_board_way": [
+    0.129,
+    0.348,
+    0.959
+   ],
+   "until_off_the_board_straight": [
+    0.127,
+    0.324,
+    0.891
+   ],
+   "until_off_the_board_around": [
+    0.127,
+    0.324,
+    1.049
+   ],
+   "until_off_the_board_seconds": [
+    0.18,
+    0.5,
+    1.29
+   ],
+   "until_off_the_board_turned_deg": [
+    3.13,
+    22.437,
+    78.995
+   ],
+   "until_off_the_board_tightest_radius_m": [
+    0.186,
+    0.549,
+    2.176
+   ],
+   "until_off_the_board_beyond_around": [
+    -0.068,
+    0.0,
+    0.03
+   ],
+   "leaving_way": [
+    1.538,
+    2.778,
+    4.519
+   ],
+   "leaving_straight": [
+    1.055,
+    1.916,
+    2.695
+   ],
+   "leaving_around": [
+    1.055,
+    1.924,
+    2.731
+   ],
+   "leaving_seconds": [
+    2.18,
+    3.19,
+    4.45
+   ],
+   "leaving_turned_deg": [
+    110.653,
+    161.23,
+    237.677
+   ],
+   "leaving_tightest_radius_m": [
+    0.039,
+    0.159,
+    0.339
+   ],
+   "leaving_beyond_around": [
+    0.097,
+    0.733,
+    2.168
+   ],
+   "detour_over_05_m": 0.93,
+   "detour_over_1_m": 0.752,
+   "fast_05": 0.36,
+   "fast_and_detour_over_1_m": 0.308,
+   "fast_detour_below_05_m_and_no_short_cut": 0.019,
+   "excess_by_side": {
+    "front": [
+     0.34,
+     1.676,
+     3.295
+    ],
+    "side": [
+     0.635,
+     1.509,
+     3.092
+    ],
+    "behind": [
+     0.586,
+     1.844,
+     2.889
+    ]
+   },
+   "mean_speed": [
+    0.68,
+    0.952,
+    1.162
+   ]
+  },
+  "V1": {
+   "motions": 485,
+   "low": [
+    0.071,
+    0.314,
+    0.495
+   ],
+   "saved": [
+    0.004,
+    0.072,
+    0.428
+   ],
+   "way": [
+    5.365,
+    8.029,
+    10.413
+   ],
+   "excess": [
+    1.258,
+    2.478,
+    4.21
+   ],
+   "excess_in": [
+    -0.005,
+    0.321,
+    1.597
+   ],
+   "excess_out": [
+    0.805,
+    1.886,
+    3.5
+   ],
+   "yardstick": [
+    3.793,
+    5.267,
+    7.098
+   ],
+   "seconds": [
+    6.51,
+    7.95,
+    10.028
+   ],
+   "yardstick_around_only": [
+    3.654,
+    4.936,
+    6.758
+   ],
+   "yardstick_straight": [
+    3.509,
+    4.91,
+    6.705
+   ],
+   "approach_way": [
+    1.931,
+    3.72,
+    5.654
+   ],
+   "approach_straight": [
+    1.563,
+    2.957,
+    4.572
+   ],
+   "approach_around": [
+    1.598,
+    2.96,
+    4.596
+   ],
+   "approach_seconds": [
+    2.044,
+    3.35,
+    5.092
+   ],
+   "approach_turned_deg": [
+    54.302,
+    136.287,
+    194.919
+   ],
+   "approach_tightest_radius_m": [
+    0.022,
+    0.142,
+    1.504
+   ],
+   "approach_beyond_around": [
+    0.041,
+    0.433,
+    1.594
+   ],
+   "until_off_the_board_way": [
+    0.214,
+    0.275,
+    0.843
+   ],
+   "until_off_the_board_straight": [
+    0.211,
+    0.275,
+    0.662
+   ],
+   "until_off_the_board_around": [
+    0.211,
+    0.275,
+    0.675
+   ],
+   "until_off_the_board_seconds": [
+    0.17,
+    0.19,
+    0.916
+   ],
+   "until_off_the_board_turned_deg": [
+    0.257,
+    1.384,
+    58.154
+   ],
+   "until_off_the_board_tightest_radius_m": [
+    0.303,
+    5.274,
+    31.179
+   ],
+   "until_off_the_board_beyond_around": [
+    -0.003,
+    -0.0,
+    -0.0
+   ],
+   "leaving_way": [
+    2.179,
+    3.672,
+    5.375
+   ],
+   "leaving_straight": [
+    1.082,
+    1.942,
+    2.746
+   ],
+   "leaving_around": [
+    1.082,
+    1.971,
+    2.825
+   ],
+   "leaving_seconds": [
+    3.088,
+    4.32,
+    5.646
+   ],
+   "leaving_turned_deg": [
+    145.76,
+    255.972,
+    344.786
+   ],
+   "leaving_tightest_radius_m": [
+    0.011,
+    0.08,
+    0.235
+   ],
+   "leaving_beyond_around": [
+    0.382,
+    1.552,
+    3.32
+   ],
+   "detour_over_05_m": 0.986,
+   "detour_over_1_m": 0.938,
+   "fast_05": 0.097,
+   "fast_and_detour_over_1_m": 0.089,
+   "fast_detour_below_05_m_and_no_short_cut": 0.0,
+   "excess_by_side": {
+    "front": [
+     1.573,
+     2.93,
+     4.495
+    ],
+    "side": [
+     1.216,
+     2.477,
+     4.13
+    ],
+    "behind": [
+     1.2,
+     1.957,
+     4.019
+    ]
+   },
+   "mean_speed": [
+    0.724,
+    0.977,
+    1.206
+   ]
+  },
+  "V3": {
+   "motions": 489,
+   "low": [
+    0.096,
+    0.34,
+    0.576
+   ],
+   "saved": [
+    0.001,
+    0.061,
+    0.398
+   ],
+   "way": [
+    5.409,
+    7.972,
+    10.277
+   ],
+   "excess": [
+    0.947,
+    2.381,
+    4.214
+   ],
+   "excess_in": [
+    0.0,
+    0.371,
+    1.789
+   ],
+   "excess_out": [
+    0.553,
+    1.803,
+    3.472
+   ],
+   "yardstick": [
+    3.795,
+    5.29,
+    7.097
+   ],
+   "seconds": [
+    6.356,
+    8.13,
+    10.45
+   ],
+   "yardstick_around_only": [
+    3.655,
+    4.944,
+    6.744
+   ],
+   "yardstick_straight": [
+    3.514,
+    4.918,
+    6.696
+   ],
+   "approach_way": [
+    1.978,
+    3.702,
+    5.681
+   ],
+   "approach_straight": [
+    1.567,
+    2.957,
+    4.6
+   ],
+   "approach_around": [
+    1.606,
+    2.971,
+    4.609
+   ],
+   "approach_seconds": [
+    1.956,
+    3.42,
+    5.64
+   ],
+   "approach_turned_deg": [
+    50.238,
+    133.329,
+    200.08
+   ],
+   "approach_tightest_radius_m": [
+    0.017,
+    0.147,
+    1.588
+   ],
+   "approach_beyond_around": [
+    0.054,
+    0.424,
+    1.874
+   ],
+   "until_off_the_board_way": [
+    0.218,
+    0.279,
+    0.767
+   ],
+   "until_off_the_board_straight": [
+    0.216,
+    0.279,
+    0.696
+   ],
+   "until_off_the_board_around": [
+    0.216,
+    0.279,
+    0.753
+   ],
+   "until_off_the_board_seconds": [
+    0.17,
+    0.2,
+    0.892
+   ],
+   "until_off_the_board_turned_deg": [
+    0.358,
+    1.872,
+    43.073
+   ],
+   "until_off_the_board_tightest_radius_m": [
+    0.432,
+    4.304,
+    20.124
+   ],
+   "until_off_the_board_beyond_around": [
+    -0.021,
+    -0.0,
+    -0.0
+   ],
+   "leaving_way": [
+    2.047,
+    3.347,
+    5.307
+   ],
+   "leaving_straight": [
+    1.065,
+    1.931,
+    2.693
+   ],
+   "leaving_around": [
+    1.065,
+    1.941,
+    2.774
+   ],
+   "leaving_seconds": [
+    3.0,
+    4.15,
+    5.662
+   ],
+   "leaving_turned_deg": [
+    152.121,
+    250.26,
+    390.747
+   ],
+   "leaving_tightest_radius_m": [
+    0.015,
+    0.084,
+    0.272
+   ],
+   "leaving_beyond_around": [
+    0.381,
+    1.49,
+    3.092
+   ],
+   "detour_over_05_m": 0.984,
+   "detour_over_1_m": 0.888,
+   "fast_05": 0.2,
+   "fast_and_detour_over_1_m": 0.174,
+   "fast_detour_below_05_m_and_no_short_cut": 0.0,
+   "excess_by_side": {
+    "front": [
+     0.859,
+     2.677,
+     4.526
+    ],
+    "side": [
+     1.071,
+     2.458,
+     4.292
+    ],
+    "behind": [
+     0.806,
+     2.182,
+     3.756
+    ]
+   },
+   "mean_speed": [
+    0.733,
+    0.963,
+    1.211
+   ]
+  },
+  "V4": {
+   "motions": 491,
+   "low": [
+    0.207,
+    0.529,
+    0.692
+   ],
+   "saved": [
+    0.003,
+    0.033,
+    0.367
+   ],
+   "way": [
+    6.352,
+    8.503,
+    10.626
+   ],
+   "excess": [
+    1.303,
+    3.199,
+    4.633
+   ],
+   "excess_in": [
+    -0.007,
+    0.336,
+    1.509
+   ],
+   "excess_out": [
+    1.24,
+    2.651,
+    3.61
+   ],
+   "yardstick": [
+    3.795,
+    5.268,
+    7.096
+   ],
+   "seconds": [
+    6.62,
+    8.34,
+    10.71
+   ],
+   "yardstick_around_only": [
+    3.653,
+    4.944,
+    6.737
+   ],
+   "yardstick_straight": [
+    3.503,
+    4.918,
+    6.7
+   ],
+   "approach_way": [
+    1.849,
+    3.706,
+    5.706
+   ],
+   "approach_straight": [
+    1.572,
+    2.96,
+    4.608
+   ],
+   "approach_around": [
+    1.599,
+    2.964,
+    4.608
+   ],
+   "approach_seconds": [
+    2.19,
+    3.7,
+    5.54
+   ],
+   "approach_turned_deg": [
+    63.953,
+    152.041,
+    205.373
+   ],
+   "approach_tightest_radius_m": [
+    0.026,
+    0.139,
+    1.096
+   ],
+   "approach_beyond_around": [
+    0.051,
+    0.359,
+    1.506
+   ],
+   "until_off_the_board_way": [
+    0.156,
+    0.28,
+    1.009
+   ],
+   "until_off_the_board_straight": [
+    0.145,
+    0.234,
+    0.88
+   ],
+   "until_off_the_board_around": [
+    0.145,
+    0.234,
+    0.976
+   ],
+   "until_off_the_board_seconds": [
+    0.16,
+    0.34,
+    1.39
+   ],
+   "until_off_the_board_turned_deg": [
+    2.148,
+    12.553,
+    145.266
+   ],
+   "until_off_the_board_tightest_radius_m": [
+    0.095,
+    0.716,
+    2.693
+   ],
+   "until_off_the_board_beyond_around": [
+    -0.024,
+    -0.0,
+    0.32
+   ],
+   "leaving_way": [
+    2.888,
+    4.224,
+    5.445
+   ],
+   "leaving_straight": [
+    1.245,
+    2.19,
+    2.912
+   ],
+   "leaving_around": [
+    1.245,
+    2.222,
+    2.98
+   ],
+   "leaving_seconds": [
+    2.98,
+    4.0,
+    5.54
+   ],
+   "leaving_turned_deg": [
+    137.12,
+    230.654,
+    351.855
+   ],
+   "leaving_tightest_radius_m": [
+    0.1,
+    0.269,
+    0.475
+   ],
+   "leaving_beyond_around": [
+    0.493,
+    2.032,
+    3.227
+   ],
+   "detour_over_05_m": 0.965,
+   "detour_over_1_m": 0.933,
+   "fast_05": 0.574,
+   "fast_and_detour_over_1_m": 0.536,
+   "fast_detour_below_05_m_and_no_short_cut": 0.008,
+   "excess_by_side": {
+    "front": [
+     2.354,
+     3.199,
+     4.635
+    ],
+    "side": [
+     1.295,
+     3.22,
+     4.117
+    ],
+    "behind": [
+     0.939,
+     3.077,
+     4.974
+    ]
+   },
+   "mean_speed": [
+    0.733,
+    1.033,
+    1.232
+   ]
+  }
+ },
+ "pairs": {
+  "V4 - V3": {
+   "way": [
+    0.566,
+    0.229
+   ],
+   "excess": [
+    0.566,
+    0.229
+   ],
+   "excess_in": [
+    -0.073,
+    0.043
+   ],
+   "excess_out": [
+    0.638,
+    0.222
+   ],
+   "seconds": [
+    0.24,
+    0.216
+   ],
+   "approach_way": [
+    -0.076,
+    0.043
+   ],
+   "until_off_the_board_way": [
+    0.06,
+    0.065
+   ],
+   "leaving_way": [
+    0.587,
+    0.217
+   ],
+   "leaving_turned_deg": [
+    -21.049,
+    15.726
+   ],
+   "until_off_the_board_turned_deg": [
+    26.118,
+    8.925
+   ]
+  },
+  "V4 - V1": {
+   "way": [
+    0.49,
+    0.219
+   ],
+   "excess": [
+    0.49,
+    0.219
+   ],
+   "excess_in": [
+    -0.049,
+    0.043
+   ],
+   "excess_out": [
+    0.539,
+    0.208
+   ],
+   "seconds": [
+    0.257,
+    0.206
+   ],
+   "approach_way": [
+    -0.051,
+    0.043
+   ],
+   "until_off_the_board_way": [
+    0.061,
+    0.069
+   ],
+   "leaving_way": [
+    0.478,
+    0.2
+   ],
+   "leaving_turned_deg": [
+    -12.672,
+    13.025
+   ],
+   "until_off_the_board_turned_deg": [
+    25.164,
+    8.546
+   ]
+  },
+  "V4 - V0": {
+   "way": [
+    1.35,
+    0.208
+   ],
+   "excess": [
+    1.35,
+    0.208
+   ],
+   "excess_in": [
+    0.054,
+    0.029
+   ],
+   "excess_out": [
+    1.296,
+    0.207
+   ],
+   "seconds": [
+    0.834,
+    0.203
+   ],
+   "approach_way": [
+    0.055,
+    0.029
+   ],
+   "until_off_the_board_way": [
+    -0.01,
+    0.064
+   ],
+   "leaving_way": [
+    1.308,
+    0.208
+   ],
+   "leaving_turned_deg": [
+    70.518,
+    14.706
+   ],
+   "until_off_the_board_turned_deg": [
+    4.551,
+    8.982
+   ]
+  }
+ }
+}

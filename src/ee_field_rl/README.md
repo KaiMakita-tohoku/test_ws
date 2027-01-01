@@ -18,11 +18,12 @@ g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い�
 | `outline.py` `sense.py` | 任意形状の机の共通幾何、LiDARの推定を前提にした観測（独立した設定） |
 | `study.py` `score.py` `next.sh` | 保存済みデータによる検証とf1の再現、方式・配置ごとの成績表、V3・V4の学習と評価（**要承認**） |
 | `next_report.py` | n1の図、経路の長さと減速箇所の分析、動画（保存済みの記録から） |
+| `detour.py` `leaving_study.py` `after_n1.py` | 必要な回り込みを除いた遠回り、離脱の減速の原因と曲線の変更、n1後の分析（学習・シミュレータなし） |
 | `verify.py` `verify_report.py` `verify_figure.py` | 学習前の検証：判定、配置、1000 Hzと400 Hz |
 | `bench.py` | 同時実行と単独実行の速度と一致、隣の環境との干渉 |
 | `film3d.py` | 記録した状態をIsaac Simで描画 |
 | `check.py` `check_report.py` `figures.py` `search_labels.py` | 最初の短時間確認（1000 Hz、間隔4 m） |
-| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` | 単体試験28項目（シミュレータなし） |
+| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` `test_detour.py` | 単体試験34項目（シミュレータなし） |
 
 ```bash
 P=/home/makita/test_ws/env/isaaclab_venv/bin/python
@@ -37,6 +38,8 @@ for c in plan report film; do $P -m ee_field_rl.passage $c f1 25; done         #
 for c in again leave shortcut sense board; do $P -m ee_field_rl.study $c; done      # 保存済みデータによる検証（シミュレータなし）
 APPROVED=1 bash ee_field_rl/next.sh n1 ログの場所     # V3・V4の学習と評価。承認後だけ
 for c in figures ways films; do $P -m ee_field_rl.next_report $c n1 25; done          # n1の図、分析、動画
+for c in why forms; do $P -m ee_field_rl.leaving_study $c; done      # 離脱の減速（シミュレータなし）
+for c in ways rewards starts lead memory views "reach policy" "reach even" "loop 12 0" "loop 12 1" figure; do $P -m ee_field_rl.after_n1 $c; done
 ```
 
 `cache/`（物理の記録、`verify_*.pt` は各0.5 GB前後）と動画はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_field_rl`）。

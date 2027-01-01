@@ -1,0 +1,1675 @@
+{
+ "note": "Why the leaving of V4 is slow, and what other ways of drawing it could do. Stored plans only: no training, no simulator. A changed curve has NOT been tried: nothing here says that the object is held on it.\n\n  python -m ee_field_rl.leaving_study why n1 25      -> results/leaving_why.json\n  python -m ee_field_rl.leaving_study forms n1 25    -> results/leaving_forms.json, results/figures/leaving_forms.png\n\nTime of a piece of the curve (motion.build) = shortest time of a raster of factors (.5 .. 6) that keeps the limits with acceleration 0 at both knots  x  1 .. 1.3 chosen by the policy  x  1.06^k where the smooth curve broke a limit.\nThe policy never gives a time. Yaw and height come to rest at the leaving knot and share the time of the level motion, so the slowest of the three decides.\n\n  ideal       straight distance / mean speed of both knots\n  spline      + what the quintic needs to keep the level limits if the direction at the leaving knot points half way between the way there and the way on\n  direction   + what the direction chosen by the policy adds to it\n  pose        + what yaw and height add (the largest of them, if longer than the level motion)\n  raster      + the next coarser factor            policy   + slowness 1 .. 1.3            smooth   + growth by 6 % steps",
+ "unit": "of the motions of V4 that physics grasped and held (base); a share counts only motions with all checks passed. Interval: the start (mean over its places). Changed curves were not run",
+ "base": 491,
+ "forms": {
+  "A as planned": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    89.8,
+    4.8
+   ],
+   "never_below_0.3": [
+    86.6,
+    5.6
+   ],
+   "never_below_0.5": [
+    57.3,
+    7.8
+   ],
+   "never_below_0.5_against_A": [
+    0.0,
+    0.0
+   ],
+   "never_below_0.75": [
+    2.2,
+    2.3
+   ],
+   "of_those_passed": {
+    "low": [
+     0.207,
+     0.53,
+     0.692
+    ],
+    "seconds": [
+     3.654,
+     4.605,
+     6.013
+    ],
+    "way": [
+     3.557,
+     4.844,
+     5.909
+    ],
+    "excess": [
+     1.301,
+     3.195,
+     4.601
+    ],
+    "excess_out": [
+     1.238,
+     2.647,
+     3.58
+    ],
+    "turned": [
+     193.278,
+     275.487,
+     373.268
+    ],
+    "jerk": [
+     3.587,
+     5.016,
+     6.635
+    ],
+    "jerk_yaw": [
+     0.334,
+     0.87,
+     1.934
+    ],
+    "tightest_bend_radius": [
+     0.037,
+     0.187,
+     0.417
+    ],
+    "moved_within_03_s_mm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "speed_share": [
+     0.711,
+     0.861,
+     0.942
+    ],
+    "acceleration_share": [
+     0.55,
+     0.688,
+     0.82
+    ],
+    "jerk_share": [
+     0.282,
+     0.409,
+     0.686
+    ]
+   },
+   "against_A_mean": {
+    "low": 0.0,
+    "seconds": 0.0,
+    "way": 0.0,
+    "excess_out": 0.0,
+    "turned": 0.0,
+    "jerk": 0.0,
+    "jerk_yaw": 0.0
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     59.5,
+     13.6
+    ],
+    "60 .. 120": [
+     61.9,
+     12.3
+    ],
+    "120 .. 181": [
+     49.5,
+     14.4
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     41.5,
+     12.3
+    ],
+    "60 .. 120": [
+     56.5,
+     13.0
+    ],
+    "120 .. 181": [
+     78.8,
+     12.1
+    ]
+   }
+  },
+  "B0 wish of the policy taken away": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    90.9,
+    4.5
+   ],
+   "never_below_0.3": [
+    87.0,
+    5.6
+   ],
+   "never_below_0.5": [
+    70.5,
+    7.6
+   ],
+   "never_below_0.5_against_A": [
+    13.2,
+    5.0
+   ],
+   "never_below_0.75": [
+    5.5,
+    3.5
+   ],
+   "of_those_passed": {
+    "low": [
+     0.223,
+     0.593,
+     0.726
+    ],
+    "seconds": [
+     3.187,
+     4.05,
+     5.353
+    ],
+    "way": [
+     3.428,
+     4.695,
+     5.64
+    ],
+    "excess": [
+     1.22,
+     3.065,
+     4.311
+    ],
+    "excess_out": [
+     1.169,
+     2.497,
+     3.385
+    ],
+    "turned": [
+     191.126,
+     263.054,
+     361.187
+    ],
+    "jerk": [
+     5.149,
+     6.757,
+     8.292
+    ],
+    "jerk_yaw": [
+     0.452,
+     1.18,
+     2.562
+    ],
+    "tightest_bend_radius": [
+     0.029,
+     0.191,
+     0.373
+    ],
+    "moved_within_03_s_mm": [
+     8.207,
+     12.824,
+     19.031
+    ],
+    "speed_share": [
+     0.744,
+     0.875,
+     0.951
+    ],
+    "acceleration_share": [
+     0.708,
+     0.836,
+     0.905
+    ],
+    "jerk_share": [
+     0.365,
+     0.527,
+     0.738
+    ]
+   },
+   "against_A_mean": {
+    "low": 0.043,
+    "seconds": -0.548,
+    "way": -0.161,
+    "excess_out": -0.161,
+    "turned": -9.594,
+    "jerk": 1.663,
+    "jerk_yaw": 0.397
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     72.0,
+     13.0
+    ],
+    "60 .. 120": [
+     71.9,
+     12.2
+    ],
+    "120 .. 181": [
+     67.4,
+     14.3
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     55.5,
+     13.3
+    ],
+    "60 .. 120": [
+     73.4,
+     12.2
+    ],
+    "120 .. 181": [
+     85.6,
+     10.7
+    ]
+   }
+  },
+  "B shortest time, same knots": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    90.0,
+    4.8
+   ],
+   "never_below_0.3": [
+    86.4,
+    5.7
+   ],
+   "never_below_0.5": [
+    74.2,
+    7.3
+   ],
+   "never_below_0.5_against_A": [
+    16.9,
+    5.6
+   ],
+   "never_below_0.75": [
+    14.4,
+    5.5
+   ],
+   "of_those_passed": {
+    "low": [
+     0.224,
+     0.626,
+     0.772
+    ],
+    "seconds": [
+     2.987,
+     3.67,
+     4.733
+    ],
+    "way": [
+     3.382,
+     4.567,
+     5.508
+    ],
+    "excess": [
+     1.199,
+     2.938,
+     4.175
+    ],
+    "excess_out": [
+     1.12,
+     2.414,
+     3.195
+    ],
+    "turned": [
+     185.283,
+     255.85,
+     349.076
+    ],
+    "jerk": [
+     6.198,
+     7.986,
+     9.626
+    ],
+    "jerk_yaw": [
+     0.596,
+     1.48,
+     3.042
+    ],
+    "tightest_bend_radius": [
+     0.023,
+     0.197,
+     0.341
+    ],
+    "moved_within_03_s_mm": [
+     12.572,
+     19.535,
+     29.476
+    ],
+    "speed_share": [
+     0.771,
+     0.938,
+     0.993
+    ],
+    "acceleration_share": [
+     0.816,
+     0.965,
+     0.997
+    ],
+    "jerk_share": [
+     0.423,
+     0.602,
+     0.814
+    ]
+   },
+   "against_A_mean": {
+    "low": 0.072,
+    "seconds": -0.981,
+    "way": -0.274,
+    "excess_out": -0.274,
+    "turned": -16.844,
+    "jerk": 2.883,
+    "jerk_yaw": 0.726
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     73.2,
+     12.8
+    ],
+    "60 .. 120": [
+     74.5,
+     11.8
+    ],
+    "120 .. 181": [
+     75.0,
+     13.4
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     58.5,
+     13.0
+    ],
+    "60 .. 120": [
+     77.7,
+     11.7
+    ],
+    "120 .. 181": [
+     88.6,
+     10.0
+    ]
+   }
+  },
+  "C1 direction at the knot": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    90.4,
+    4.6
+   ],
+   "never_below_0.3": [
+    86.4,
+    5.6
+   ],
+   "never_below_0.5": [
+    52.8,
+    8.0
+   ],
+   "never_below_0.5_against_A": [
+    -4.5,
+    3.0
+   ],
+   "never_below_0.75": [
+    2.0,
+    2.2
+   ],
+   "of_those_passed": {
+    "low": [
+     0.215,
+     0.513,
+     0.69
+    ],
+    "seconds": [
+     3.687,
+     4.61,
+     5.893
+    ],
+    "way": [
+     3.538,
+     4.828,
+     5.87
+    ],
+    "excess": [
+     1.297,
+     3.195,
+     4.597
+    ],
+    "excess_out": [
+     1.242,
+     2.696,
+     3.616
+    ],
+    "turned": [
+     197.414,
+     279.439,
+     373.463
+    ],
+    "jerk": [
+     3.603,
+     5.011,
+     6.415
+    ],
+    "jerk_yaw": [
+     0.321,
+     0.836,
+     2.067
+    ],
+    "tightest_bend_radius": [
+     0.032,
+     0.169,
+     0.451
+    ],
+    "moved_within_03_s_mm": [
+     0.303,
+     2.218,
+     5.389
+    ],
+    "speed_share": [
+     0.704,
+     0.861,
+     0.942
+    ],
+    "acceleration_share": [
+     0.552,
+     0.69,
+     0.82
+    ],
+    "jerk_share": [
+     0.287,
+     0.401,
+     0.686
+    ]
+   },
+   "against_A_mean": {
+    "low": -0.01,
+    "seconds": 0.012,
+    "way": -0.014,
+    "excess_out": -0.014,
+    "turned": 1.997,
+    "jerk": -0.03,
+    "jerk_yaw": 0.014
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     59.5,
+     13.9
+    ],
+    "60 .. 120": [
+     56.1,
+     13.0
+    ],
+    "120 .. 181": [
+     41.7,
+     14.1
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     40.5,
+     12.7
+    ],
+    "60 .. 120": [
+     50.5,
+     13.2
+    ],
+    "120 .. 181": [
+     71.2,
+     13.2
+    ]
+   }
+  },
+  "C direction at knot and exit": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    90.4,
+    4.6
+   ],
+   "never_below_0.3": [
+    86.6,
+    5.6
+   ],
+   "never_below_0.5": [
+    52.6,
+    7.9
+   ],
+   "never_below_0.5_against_A": [
+    -4.7,
+    3.1
+   ],
+   "never_below_0.75": [
+    2.0,
+    2.2
+   ],
+   "of_those_passed": {
+    "low": [
+     0.214,
+     0.513,
+     0.685
+    ],
+    "seconds": [
+     3.677,
+     4.64,
+     5.88
+    ],
+    "way": [
+     3.541,
+     4.838,
+     5.853
+    ],
+    "excess": [
+     1.291,
+     3.18,
+     4.569
+    ],
+    "excess_out": [
+     1.235,
+     2.662,
+     3.595
+    ],
+    "turned": [
+     198.608,
+     277.004,
+     371.054
+    ],
+    "jerk": [
+     3.536,
+     5.053,
+     6.498
+    ],
+    "jerk_yaw": [
+     0.318,
+     0.836,
+     2.052
+    ],
+    "tightest_bend_radius": [
+     0.035,
+     0.169,
+     0.449
+    ],
+    "moved_within_03_s_mm": [
+     0.466,
+     2.344,
+     5.398
+    ],
+    "speed_share": [
+     0.699,
+     0.861,
+     0.943
+    ],
+    "acceleration_share": [
+     0.552,
+     0.692,
+     0.82
+    ],
+    "jerk_share": [
+     0.287,
+     0.405,
+     0.686
+    ]
+   },
+   "against_A_mean": {
+    "low": -0.011,
+    "seconds": 0.011,
+    "way": -0.027,
+    "excess_out": -0.027,
+    "turned": 2.891,
+    "jerk": -0.002,
+    "jerk_yaw": 0.013
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     58.9,
+     13.8
+    ],
+    "60 .. 120": [
+     56.1,
+     13.0
+    ],
+    "120 .. 181": [
+     41.7,
+     14.1
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     40.5,
+     12.7
+    ],
+    "60 .. 120": [
+     50.5,
+     13.2
+    ],
+    "120 .. 181": [
+     70.5,
+     13.1
+    ]
+   }
+  },
+  "D no knot": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    73.0,
+    7.6
+   ],
+   "never_below_0.3": [
+    66.3,
+    8.2
+   ],
+   "never_below_0.5": [
+    44.9,
+    8.7
+   ],
+   "never_below_0.5_against_A": [
+    -12.4,
+    13.1
+   ],
+   "never_below_0.75": [
+    8.5,
+    4.5
+   ],
+   "of_those_passed": {
+    "low": [
+     0.055,
+     0.458,
+     0.73
+    ],
+    "seconds": [
+     1.57,
+     2.37,
+     3.257
+    ],
+    "way": [
+     1.524,
+     2.606,
+     3.367
+    ],
+    "excess": [
+     0.082,
+     0.687,
+     1.895
+    ],
+    "excess_out": [
+     0.003,
+     0.29,
+     0.727
+    ],
+    "turned": [
+     60.248,
+     134.276,
+     188.4
+    ],
+    "jerk": [
+     2.112,
+     4.505,
+     5.675
+    ],
+    "jerk_yaw": [
+     0.061,
+     0.627,
+     2.213
+    ],
+    "tightest_bend_radius": [
+     0.01,
+     0.132,
+     0.581
+    ],
+    "moved_within_03_s_mm": [
+     18.351,
+     38.799,
+     55.093
+    ],
+    "speed_share": [
+     0.713,
+     0.867,
+     0.942
+    ],
+    "acceleration_share": [
+     0.462,
+     0.748,
+     0.859
+    ],
+    "jerk_share": [
+     0.283,
+     0.46,
+     0.72
+    ]
+   },
+   "against_A_mean": {
+    "low": -0.072,
+    "seconds": -2.294,
+    "way": -2.261,
+    "excess_out": -2.261,
+    "turned": -148.495,
+    "jerk": -0.858,
+    "jerk_yaw": -0.085
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     31.5,
+     14.1
+    ],
+    "60 .. 120": [
+     47.4,
+     14.0
+    ],
+    "120 .. 181": [
+     60.4,
+     15.7
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     86.0,
+     9.1
+    ],
+    "60 .. 120": [
+     31.0,
+     13.4
+    ],
+    "120 .. 181": [
+     3.0,
+     5.9
+    ]
+   }
+  },
+  "D2 no knot, exit straight on": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    70.3,
+    7.8
+   ],
+   "never_below_0.3": [
+    61.2,
+    8.4
+   ],
+   "never_below_0.5": [
+    43.3,
+    8.5
+   ],
+   "never_below_0.5_against_A": [
+    -14.0,
+    13.1
+   ],
+   "never_below_0.75": [
+    8.1,
+    4.5
+   ],
+   "of_those_passed": {
+    "low": [
+     0.06,
+     0.428,
+     0.73
+    ],
+    "seconds": [
+     1.57,
+     2.355,
+     3.257
+    ],
+    "way": [
+     1.525,
+     2.577,
+     3.303
+    ],
+    "excess": [
+     0.07,
+     0.667,
+     1.869
+    ],
+    "excess_out": [
+     -0.024,
+     0.241,
+     0.676
+    ],
+    "turned": [
+     52.235,
+     136.308,
+     173.602
+    ],
+    "jerk": [
+     2.075,
+     4.406,
+     5.517
+    ],
+    "jerk_yaw": [
+     0.065,
+     0.643,
+     2.223
+    ],
+    "tightest_bend_radius": [
+     0.008,
+     0.103,
+     0.826
+    ],
+    "moved_within_03_s_mm": [
+     20.06,
+     38.332,
+     54.517
+    ],
+    "speed_share": [
+     0.715,
+     0.868,
+     0.943
+    ],
+    "acceleration_share": [
+     0.465,
+     0.748,
+     0.858
+    ],
+    "jerk_share": [
+     0.276,
+     0.456,
+     0.724
+    ]
+   },
+   "against_A_mean": {
+    "low": -0.086,
+    "seconds": -2.31,
+    "way": -2.296,
+    "excess_out": -2.296,
+    "turned": -156.326,
+    "jerk": -0.939,
+    "jerk_yaw": -0.068
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     27.4,
+     13.3
+    ],
+    "60 .. 120": [
+     48.0,
+     13.7
+    ],
+    "120 .. 181": [
+     59.0,
+     15.8
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     86.5,
+     8.8
+    ],
+    "60 .. 120": [
+     24.5,
+     12.1
+    ],
+    "120 .. 181": [
+     2.3,
+     4.5
+    ]
+   }
+  },
+  "E yaw and height apart": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    89.8,
+    4.8
+   ],
+   "never_below_0.3": [
+    86.6,
+    5.6
+   ],
+   "never_below_0.5": [
+    58.1,
+    7.7
+   ],
+   "never_below_0.5_against_A": [
+    0.8,
+    1.3
+   ],
+   "never_below_0.75": [
+    2.8,
+    2.6
+   ],
+   "of_those_passed": {
+    "low": [
+     0.207,
+     0.534,
+     0.692
+    ],
+    "seconds": [
+     3.654,
+     4.605,
+     6.013
+    ],
+    "way": [
+     3.547,
+     4.844,
+     5.909
+    ],
+    "excess": [
+     1.301,
+     3.195,
+     4.601
+    ],
+    "excess_out": [
+     1.238,
+     2.647,
+     3.58
+    ],
+    "turned": [
+     193.278,
+     275.487,
+     373.268
+    ],
+    "jerk": [
+     3.701,
+     5.024,
+     6.635
+    ],
+    "jerk_yaw": [
+     0.016,
+     0.121,
+     0.416
+    ],
+    "tightest_bend_radius": [
+     0.037,
+     0.187,
+     0.418
+    ],
+    "moved_within_03_s_mm": [
+     2.291,
+     5.061,
+     9.22
+    ],
+    "speed_share": [
+     0.711,
+     0.861,
+     0.942
+    ],
+    "acceleration_share": [
+     0.55,
+     0.688,
+     0.82
+    ],
+    "jerk_share": [
+     0.282,
+     0.405,
+     0.686
+    ]
+   },
+   "against_A_mean": {
+    "low": 0.002,
+    "seconds": -0.007,
+    "way": -0.001,
+    "excess_out": -0.001,
+    "turned": -0.149,
+    "jerk": 0.02,
+    "jerk_yaw": -0.823
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     59.5,
+     13.6
+    ],
+    "60 .. 120": [
+     63.9,
+     12.1
+    ],
+    "120 .. 181": [
+     49.5,
+     14.4
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     43.5,
+     12.3
+    ],
+    "60 .. 120": [
+     56.5,
+     13.0
+    ],
+    "120 .. 181": [
+     78.8,
+     12.1
+    ]
+   }
+  },
+  "B + C": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    90.0,
+    4.8
+   ],
+   "never_below_0.3": [
+    85.8,
+    5.8
+   ],
+   "never_below_0.5": [
+    72.2,
+    7.5
+   ],
+   "never_below_0.5_against_A": [
+    14.8,
+    5.2
+   ],
+   "never_below_0.75": [
+    12.4,
+    5.1
+   ],
+   "of_those_passed": {
+    "low": [
+     0.217,
+     0.616,
+     0.761
+    ],
+    "seconds": [
+     2.97,
+     3.66,
+     4.7
+    ],
+    "way": [
+     3.373,
+     4.549,
+     5.481
+    ],
+    "excess": [
+     1.191,
+     2.879,
+     4.144
+    ],
+    "excess_out": [
+     1.085,
+     2.379,
+     3.131
+    ],
+    "turned": [
+     187.542,
+     255.505,
+     349.822
+    ],
+    "jerk": [
+     6.041,
+     8.098,
+     9.682
+    ],
+    "jerk_yaw": [
+     0.589,
+     1.443,
+     3.182
+    ],
+    "tightest_bend_radius": [
+     0.023,
+     0.181,
+     0.355
+    ],
+    "moved_within_03_s_mm": [
+     12.7,
+     19.5,
+     29.119
+    ],
+    "speed_share": [
+     0.77,
+     0.939,
+     0.989
+    ],
+    "acceleration_share": [
+     0.795,
+     0.97,
+     0.997
+    ],
+    "jerk_share": [
+     0.448,
+     0.593,
+     0.807
+    ]
+   },
+   "against_A_mean": {
+    "low": 0.063,
+    "seconds": -0.99,
+    "way": -0.297,
+    "excess_out": -0.297,
+    "turned": -15.846,
+    "jerk": 2.946,
+    "jerk_yaw": 0.739
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     73.2,
+     12.8
+    ],
+    "60 .. 120": [
+     72.4,
+     12.0
+    ],
+    "120 .. 181": [
+     70.8,
+     14.0
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     55.5,
+     13.1
+    ],
+    "60 .. 120": [
+     75.5,
+     11.8
+    ],
+    "120 .. 181": [
+     88.6,
+     10.0
+    ]
+   }
+  },
+  "C + E": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    90.4,
+    4.6
+   ],
+   "never_below_0.3": [
+    86.6,
+    5.6
+   ],
+   "never_below_0.5": [
+    53.7,
+    7.9
+   ],
+   "never_below_0.5_against_A": [
+    -3.7,
+    3.4
+   ],
+   "never_below_0.75": [
+    2.2,
+    2.3
+   ],
+   "of_those_passed": {
+    "low": [
+     0.214,
+     0.517,
+     0.685
+    ],
+    "seconds": [
+     3.677,
+     4.64,
+     5.88
+    ],
+    "way": [
+     3.541,
+     4.838,
+     5.853
+    ],
+    "excess": [
+     1.291,
+     3.18,
+     4.569
+    ],
+    "excess_out": [
+     1.221,
+     2.662,
+     3.595
+    ],
+    "turned": [
+     198.292,
+     277.004,
+     371.054
+    ],
+    "jerk": [
+     3.696,
+     5.063,
+     6.505
+    ],
+    "jerk_yaw": [
+     0.015,
+     0.127,
+     0.406
+    ],
+    "tightest_bend_radius": [
+     0.035,
+     0.169,
+     0.45
+    ],
+    "moved_within_03_s_mm": [
+     2.893,
+     6.028,
+     9.823
+    ],
+    "speed_share": [
+     0.699,
+     0.861,
+     0.943
+    ],
+    "acceleration_share": [
+     0.552,
+     0.692,
+     0.82
+    ],
+    "jerk_share": [
+     0.285,
+     0.404,
+     0.686
+    ]
+   },
+   "against_A_mean": {
+    "low": -0.009,
+    "seconds": 0.004,
+    "way": -0.027,
+    "excess_out": -0.027,
+    "turned": 2.78,
+    "jerk": 0.018,
+    "jerk_yaw": -0.821
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     59.5,
+     13.6
+    ],
+    "60 .. 120": [
+     58.2,
+     12.9
+    ],
+    "120 .. 181": [
+     41.7,
+     14.1
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     43.0,
+     12.8
+    ],
+    "60 .. 120": [
+     50.5,
+     13.2
+    ],
+    "120 .. 181": [
+     70.5,
+     13.1
+    ]
+   }
+  },
+  "B + C + E": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    90.0,
+    4.8
+   ],
+   "never_below_0.3": [
+    85.8,
+    5.8
+   ],
+   "never_below_0.5": [
+    72.0,
+    7.5
+   ],
+   "never_below_0.5_against_A": [
+    14.6,
+    5.2
+   ],
+   "never_below_0.75": [
+    12.4,
+    5.1
+   ],
+   "of_those_passed": {
+    "low": [
+     0.217,
+     0.616,
+     0.761
+    ],
+    "seconds": [
+     2.97,
+     3.66,
+     4.7
+    ],
+    "way": [
+     3.371,
+     4.549,
+     5.481
+    ],
+    "excess": [
+     1.191,
+     2.879,
+     4.144
+    ],
+    "excess_out": [
+     1.085,
+     2.379,
+     3.131
+    ],
+    "turned": [
+     188.085,
+     255.505,
+     349.822
+    ],
+    "jerk": [
+     6.212,
+     8.129,
+     9.688
+    ],
+    "jerk_yaw": [
+     0.026,
+     0.213,
+     0.699
+    ],
+    "tightest_bend_radius": [
+     0.023,
+     0.181,
+     0.355
+    ],
+    "moved_within_03_s_mm": [
+     12.958,
+     19.193,
+     29.043
+    ],
+    "speed_share": [
+     0.77,
+     0.939,
+     0.99
+    ],
+    "acceleration_share": [
+     0.795,
+     0.97,
+     0.997
+    ],
+    "jerk_share": [
+     0.415,
+     0.584,
+     0.797
+    ]
+   },
+   "against_A_mean": {
+    "low": 0.063,
+    "seconds": -0.992,
+    "way": -0.297,
+    "excess_out": -0.297,
+    "turned": -15.867,
+    "jerk": 2.978,
+    "jerk_yaw": -0.698
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     73.2,
+     12.8
+    ],
+    "60 .. 120": [
+     71.9,
+     11.9
+    ],
+    "120 .. 181": [
+     70.8,
+     14.0
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     55.0,
+     13.0
+    ],
+    "60 .. 120": [
+     75.5,
+     11.8
+    ],
+    "120 .. 181": [
+     88.6,
+     10.0
+    ]
+   }
+  },
+  "D2 + E": {
+   "all_checks_passed": [
+    99.4,
+    0.7
+   ],
+   "failed": {
+    "limits": 0,
+    "place_and_speed_without_a_jump": 0,
+    "gripper_free_of_the_board": 0,
+    "object_free_of_the_board": 3,
+    "exit_reached": 0,
+    "in_the_work_space": 0,
+    "short_enough": 0
+   },
+   "never_below_0.2": [
+    70.3,
+    7.8
+   ],
+   "never_below_0.3": [
+    61.2,
+    8.4
+   ],
+   "never_below_0.5": [
+    43.3,
+    8.5
+   ],
+   "never_below_0.5_against_A": [
+    -14.0,
+    13.1
+   ],
+   "never_below_0.75": [
+    9.3,
+    4.8
+   ],
+   "of_those_passed": {
+    "low": [
+     0.06,
+     0.428,
+     0.735
+    ],
+    "seconds": [
+     1.56,
+     2.355,
+     3.257
+    ],
+    "way": [
+     1.525,
+     2.577,
+     3.303
+    ],
+    "excess": [
+     0.07,
+     0.667,
+     1.869
+    ],
+    "excess_out": [
+     -0.024,
+     0.241,
+     0.676
+    ],
+    "turned": [
+     47.899,
+     136.308,
+     173.602
+    ],
+    "jerk": [
+     2.089,
+     4.424,
+     5.543
+    ],
+    "jerk_yaw": [
+     0.065,
+     0.648,
+     2.266
+    ],
+    "tightest_bend_radius": [
+     0.008,
+     0.103,
+     0.816
+    ],
+    "moved_within_03_s_mm": [
+     20.534,
+     38.573,
+     55.416
+    ],
+    "speed_share": [
+     0.717,
+     0.871,
+     0.943
+    ],
+    "acceleration_share": [
+     0.465,
+     0.749,
+     0.858
+    ],
+    "jerk_share": [
+     0.276,
+     0.456,
+     0.753
+    ]
+   },
+   "against_A_mean": {
+    "low": -0.082,
+    "seconds": -2.316,
+    "way": -2.296,
+    "excess_out": -2.296,
+    "turned": -156.515,
+    "jerk": -0.9,
+    "jerk_yaw": -0.038
+   },
+   "never_below_0.5_by_exit_against_the_edge": {
+    "0 .. 60": [
+     27.4,
+     13.3
+    ],
+    "60 .. 120": [
+     48.0,
+     13.7
+    ],
+    "120 .. 181": [
+     59.0,
+     15.8
+    ]
+   },
+   "never_below_0.5_by_exit_against_the_line_from_the_start": {
+    "0 .. 60": [
+     86.5,
+     8.8
+    ],
+    "60 .. 120": [
+     24.5,
+     12.1
+    ],
+    "120 .. 181": [
+     2.3,
+     4.5
+    ]
+   }
+  }
+ }
+}

@@ -34,6 +34,7 @@
 | 把持可能領域（直径・Pitch・進入方向・速度）、グリッパの物理モデル、全身の静的到達可能領域（src/ee_grasp_field） | `tasks/ee_grasp_field.md` |
 | 把持可能領域を使うEE軌道の学習 V0・V1・V2（src/ee_field_rl） | `tasks/ee_field_rl.md` |
 | 同じ系列の次の段階 V3〜V5、任意形状の机、LiDARを前提とした観測 | `tasks/ee_field_general.md` |
+| V4採用後の分析：離脱の減速、遠回り、報酬候補、GPUメモリ、凹形の観測、n2の提案 | `tasks/ee_field_leaving.md` |
 | Pitchを含むEE軌道の学習（g3）、全身の標準評価B-F、g2の新しい基準値 | `tasks/ee_pitch.md` |
 | 前進だけの全身動作、連続走行の範囲、Pitch付き把持の速度限界、到達可能性の評価関数 | `tasks/ee_forward.md` |
 | 机と平行な走行、車輪の摩擦、Pitchの到達可能性 | `tasks/ee_parallel.md` `tasks/ee_whole_body.md` |
