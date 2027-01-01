@@ -69,7 +69,12 @@ def test_only_deep_is_replaced():
     _, c = reward(lost, P, g, flow='exit', short=way, weight=c8['short'])
     assert torch.equal(c['deep'], b['deep']) and float((c['grasp'] + c['flow']).abs().max()) == 0
     first = SC.measure(P, O.rectangle(s), s)
-    assert all(torch.equal(way[k], SC.measure(P, O.rectangle(s), s, part=300, whole=True)[k]) for k in way) and (way['before_while_saving'] <= way['before'] + 1e-4).all()
+    from ee_field_rl.train import ways_of
+    w = ways_of(way, b, z['action'].to(DEV), j, z['alpha'].to(DEV), SC.measure(P, O.rectangle(s), s))
+    json.dumps(w)
+    assert abs(w['saved']['mean'] + w['before']['mean'] + w['behind']['mean'] - w['paid_m']['mean']) < 1e-3 and 0 < w['short_cut'] < 1 and w['spread_within_a_start']['deep'] > 0 and .1 < w['alpha_at_the_limit'] < .3
+    again, other = (SC.measure(P, O.rectangle(s), s, whole=True, **q) for q in ({}, dict(part=300)))      # running sums on the GPU round otherwise with another number of lanes at once: 1e-7 m
+    assert all(torch.equal(way[k], again[k]) and float((way[k] - other[k]).abs().max()) < 1e-5 for k in way) and (way['before_while_saving'] <= way['before'] + 1e-4).all()
     assert 'paid_m' not in first and (way['paid_m'] >= 0).all() and torch.equal(first['behind'], way['behind'])
 
 
@@ -106,13 +111,19 @@ def test_V7_learns_the_same():
     assert all(torch.equal(v, w[k]) for k, v in l.actor.state_dict().items())
 
 
+class Fake(TN.Fake):
+    def run(self, s, R, ticks, field=None, tg=None):
+        j = super().run(s, R, ticks, field, tg)
+        return dict(v_beam=j['v_hold']) | j
+
+
 def test_learning():
     """V8 begins with the starts and draws of V7, a stop changes nothing, the cost reaches the stored reward, memory is given back."""
     was = F.VARIANTS['V8']
     F.VARIANTS['V8'] = was | dict(ready=True)
     try:
         with TA.Loop() as l:
-            l.TR.World = TN.Fake
+            l.TR.World = Fake
             l.TR.learn('a', ('V8',), 2), l.TR.learn('b', ('V8',), 1), l.TR.learn('b', ('V8',), 2), l.TR.learn('c', ('V7',), 1)
             assert l.same(l.net('a', 'V8'), l.net('b', 'V8'))
             a, c = (torch.load(l.d / f'{r}_rounds/0.pt', weights_only=False)['rounds'][v] for r, v in (('a', 'V8'), ('c', 'V7')))

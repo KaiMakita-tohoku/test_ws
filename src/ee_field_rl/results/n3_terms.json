@@ -1,0 +1,757 @@
+{
+ "note": "stored rounds of V7, weight .2; eight motions of one start side by side",
+ "parts": {
+  "all that were run": {
+   "motions": 51345,
+   "saved": {
+    "mean": 0.2008,
+    "q50_90_95_99": [
+     0.086,
+     0.557,
+     0.773,
+     1.215
+    ]
+   },
+   "before": {
+    "mean": 0.1274,
+    "q50_90_95_99": [
+     0.0,
+     0.514,
+     0.743,
+     1.21
+    ]
+   },
+   "behind": {
+    "mean": 0.1495,
+    "q50_90_95_99": [
+     0.0,
+     0.566,
+     0.744,
+     1.047
+    ]
+   },
+   "saved_over_5_cm": 58.91,
+   "before_over_5_cm": 26.79,
+   "behind_over_5_cm": 34.55,
+   "saved_and_before": 24.41,
+   "before_without_saved": 2.38,
+   "saved_without_before": 34.5,
+   "cost": {
+    "mean": 0.0953,
+    "q50_90_95_99": [
+     0.104,
+     0.159,
+     0.166,
+     0.175
+    ]
+   }
+  },
+  "good": {
+   "motions": 18365,
+   "saved": {
+    "mean": 0.0539,
+    "q50_90_95_99": [
+     0.031,
+     0.146,
+     0.172,
+     0.194
+    ]
+   },
+   "before": {
+    "mean": 0.0238,
+    "q50_90_95_99": [
+     0.0,
+     0.002,
+     0.049,
+     0.807
+    ]
+   },
+   "behind": {
+    "mean": 0.1914,
+    "q50_90_95_99": [
+     0.009,
+     0.643,
+     0.811,
+     1.085
+    ]
+   },
+   "saved_over_5_cm": 38.73,
+   "before_over_5_cm": 4.98,
+   "behind_over_5_cm": 43.32,
+   "saved_and_before": 2.92,
+   "before_without_saved": 2.06,
+   "saved_without_before": 35.8,
+   "cost": {
+    "mean": 0.0723,
+    "q50_90_95_99": [
+     0.066,
+     0.141,
+     0.149,
+     0.16
+    ]
+   }
+  },
+  "legitimate (good, never deeper than the object + 5 cm)": {
+   "motions": 6400,
+   "saved": {
+    "mean": 0.0652,
+    "q50_90_95_99": [
+     0.055,
+     0.145,
+     0.169,
+     0.194
+    ]
+   },
+   "before": {
+    "mean": 0.0,
+    "q50_90_95_99": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "behind": {
+    "mean": 0.0,
+    "q50_90_95_99": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "saved_over_5_cm": 52.64,
+   "before_over_5_cm": 0.0,
+   "behind_over_5_cm": 0.0,
+   "saved_and_before": 0.0,
+   "before_without_saved": 0.0,
+   "saved_without_before": 52.64,
+   "cost": {
+    "mean": 0.0324,
+    "q50_90_95_99": [
+     0.031,
+     0.065,
+     0.072,
+     0.079
+    ]
+   }
+  },
+  "fast with a short cut": {
+   "motions": 9377,
+   "saved": {
+    "mean": 0.4844,
+    "q50_90_95_99": [
+     0.402,
+     0.875,
+     1.063,
+     1.422
+    ]
+   },
+   "before": {
+    "mean": 0.2776,
+    "q50_90_95_99": [
+     0.168,
+     0.722,
+     0.892,
+     1.232
+    ]
+   },
+   "behind": {
+    "mean": 0.018,
+    "q50_90_95_99": [
+     0.0,
+     0.0,
+     0.047,
+     0.57
+    ]
+   },
+   "saved_over_5_cm": 99.58,
+   "before_over_5_cm": 63.08,
+   "behind_over_5_cm": 4.96,
+   "saved_and_before": 63.07,
+   "before_without_saved": 0.01,
+   "saved_without_before": 36.51,
+   "cost": {
+    "mean": 0.1325,
+    "q50_90_95_99": [
+     0.135,
+     0.167,
+     0.171,
+     0.177
+    ]
+   }
+  }
+ },
+ "correlation": {
+  "saved ~ before": {
+   "all": 0.535,
+   "within_a_start": 0.528
+  },
+  "saved ~ behind": {
+   "all": -0.242,
+   "within_a_start": -0.174
+  },
+  "before ~ behind": {
+   "all": -0.13,
+   "within_a_start": -0.147
+  }
+ },
+ "share_of_before_on_stretches_that_save_over_5_cm": 82.9,
+ "same_stretch": {
+  "motions_with_before": 13754,
+  "mostly_on_saving_stretches": 88.43
+ },
+ "R0": {
+  "good_above_short_cut": 63.56,
+  "slow_above_good": 12.22,
+  "failure_above_held": 0.0,
+  "deep_above_shallow": 10.68,
+  "best": {
+   "grasp": 98.32,
+   "fast": 81.7,
+   "good": 57.9,
+   "main": 34.09,
+   "short_cut": 28.58,
+   "held_but_slow": 16.62,
+   "beyond_the_object_m": 0.0992,
+   "detour_m": 1.122
+  },
+  "cost": {
+   "legitimate": {
+    "mean": 0.0,
+    "q50_90_95_99": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "slightly_deep": {
+    "mean": 0.0012,
+    "q50_90_95_99": [
+     0.0,
+     0.003,
+     0.005,
+     0.01
+    ]
+   },
+   "short_cut": {
+    "mean": 0.0478,
+    "q50_90_95_99": [
+     0.022,
+     0.137,
+     0.155,
+     0.177
+    ]
+   },
+   "short_cut_over_1_m": {
+    "mean": 0.0914,
+    "q50_90_95_99": [
+     0.097,
+     0.163,
+     0.171,
+     0.184
+    ]
+   }
+  },
+  "spread_within_a_start": {
+   "cost": 0.0447,
+   "reward": 0.1518,
+   "all_starts_cost": 0.0455,
+   "all_starts_reward": 0.4305
+  }
+ },
+ "forms": {
+  "C0": {
+   "good_above_short_cut": 78.6,
+   "slow_above_good": 11.95,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 8.69,
+   "best": {
+    "grasp": 98.32,
+    "fast": 80.56,
+    "good": 62.03,
+    "main": 35.92,
+    "short_cut": 22.55,
+    "held_but_slow": 17.76,
+    "beyond_the_object_m": 0.1007,
+    "detour_m": 1.136
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0324,
+     "q50_90_95_99": [
+      0.031,
+      0.065,
+      0.072,
+      0.079
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.0445,
+     "q50_90_95_99": [
+      0.045,
+      0.078,
+      0.083,
+      0.09
+     ]
+    },
+    "short_cut": {
+     "mean": 0.1325,
+     "q50_90_95_99": [
+      0.135,
+      0.167,
+      0.171,
+      0.177
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.1697,
+     "q50_90_95_99": [
+      0.17,
+      0.177,
+      0.18,
+      0.183
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0394,
+    "reward": 0.1486,
+    "all_starts_cost": 0.0412,
+    "all_starts_reward": 0.4253
+   }
+  },
+  "C1": {
+   "good_above_short_cut": 75.38,
+   "slow_above_good": 11.94,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 8.69,
+   "best": {
+    "grasp": 98.32,
+    "fast": 81.04,
+    "good": 61.3,
+    "main": 35.61,
+    "short_cut": 23.86,
+    "held_but_slow": 17.28,
+    "beyond_the_object_m": 0.1027,
+    "detour_m": 1.131
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0324,
+     "q50_90_95_99": [
+      0.031,
+      0.065,
+      0.072,
+      0.079
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.0429,
+     "q50_90_95_99": [
+      0.044,
+      0.074,
+      0.077,
+      0.083
+     ]
+    },
+    "short_cut": {
+     "mean": 0.1208,
+     "q50_90_95_99": [
+      0.121,
+      0.154,
+      0.16,
+      0.168
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.1609,
+     "q50_90_95_99": [
+      0.16,
+      0.168,
+      0.171,
+      0.177
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0368,
+    "reward": 0.1478,
+    "all_starts_cost": 0.0385,
+    "all_starts_reward": 0.4253
+   }
+  },
+  "C2": {
+   "good_above_short_cut": 75.92,
+   "slow_above_good": 11.29,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 10.57,
+   "best": {
+    "grasp": 98.32,
+    "fast": 81.34,
+    "good": 61.78,
+    "main": 35.65,
+    "short_cut": 23.62,
+    "held_but_slow": 16.98,
+    "beyond_the_object_m": 0.1054,
+    "detour_m": 1.137
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0324,
+     "q50_90_95_99": [
+      0.031,
+      0.065,
+      0.072,
+      0.079
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.0425,
+     "q50_90_95_99": [
+      0.043,
+      0.074,
+      0.077,
+      0.082
+     ]
+    },
+    "short_cut": {
+     "mean": 0.1172,
+     "q50_90_95_99": [
+      0.116,
+      0.151,
+      0.157,
+      0.166
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.1605,
+     "q50_90_95_99": [
+      0.16,
+      0.167,
+      0.17,
+      0.177
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0365,
+    "reward": 0.1456,
+    "all_starts_cost": 0.038,
+    "all_starts_reward": 0.4247
+   }
+  },
+  "C3": {
+   "good_above_short_cut": 67.55,
+   "slow_above_good": 12.74,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 4.52,
+   "best": {
+    "grasp": 98.32,
+    "fast": 81.19,
+    "good": 59.1,
+    "main": 34.39,
+    "short_cut": 26.97,
+    "held_but_slow": 17.13,
+    "beyond_the_object_m": 0.0939,
+    "detour_m": 1.133
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0,
+     "q50_90_95_99": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.0126,
+     "q50_90_95_99": [
+      0.008,
+      0.03,
+      0.04,
+      0.061
+     ]
+    },
+    "short_cut": {
+     "mean": 0.0709,
+     "q50_90_95_99": [
+      0.078,
+      0.143,
+      0.151,
+      0.163
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.1125,
+     "q50_90_95_99": [
+      0.121,
+      0.155,
+      0.163,
+      0.171
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0457,
+    "reward": 0.152,
+    "all_starts_cost": 0.0464,
+    "all_starts_reward": 0.4293
+   }
+  }
+ },
+ "halves": {
+  "0.15": {
+   "good_above_short_cut": 78.39,
+   "slow_above_good": 12.41,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 7.29,
+   "best": {
+    "grasp": 98.32,
+    "fast": 80.35,
+    "good": 61.78,
+    "main": 35.56,
+    "short_cut": 22.57,
+    "held_but_slow": 17.97,
+    "beyond_the_object_m": 0.1004,
+    "detour_m": 1.142
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0524,
+     "q50_90_95_99": [
+      0.053,
+      0.098,
+      0.106,
+      0.113
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.0691,
+     "q50_90_95_99": [
+      0.073,
+      0.113,
+      0.117,
+      0.124
+     ]
+    },
+    "short_cut": {
+     "mean": 0.1575,
+     "q50_90_95_99": [
+      0.161,
+      0.182,
+      0.184,
+      0.188
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.1836,
+     "q50_90_95_99": [
+      0.184,
+      0.188,
+      0.189,
+      0.191
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0413,
+    "reward": 0.1486,
+    "all_starts_cost": 0.0438,
+    "all_starts_reward": 0.423
+   }
+  },
+  "0.3": {
+   "good_above_short_cut": 78.6,
+   "slow_above_good": 11.95,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 8.69,
+   "best": {
+    "grasp": 98.32,
+    "fast": 80.56,
+    "good": 62.03,
+    "main": 35.92,
+    "short_cut": 22.55,
+    "held_but_slow": 17.76,
+    "beyond_the_object_m": 0.1007,
+    "detour_m": 1.136
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0324,
+     "q50_90_95_99": [
+      0.031,
+      0.065,
+      0.072,
+      0.079
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.0445,
+     "q50_90_95_99": [
+      0.045,
+      0.078,
+      0.083,
+      0.09
+     ]
+    },
+    "short_cut": {
+     "mean": 0.1325,
+     "q50_90_95_99": [
+      0.135,
+      0.167,
+      0.171,
+      0.177
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.1697,
+     "q50_90_95_99": [
+      0.17,
+      0.177,
+      0.18,
+      0.183
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0394,
+    "reward": 0.1486,
+    "all_starts_cost": 0.0412,
+    "all_starts_reward": 0.4253
+   }
+  },
+  "0.6": {
+   "good_above_short_cut": 76.66,
+   "slow_above_good": 11.34,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 12.5,
+   "best": {
+    "grasp": 98.32,
+    "fast": 81.13,
+    "good": 61.99,
+    "main": 36.39,
+    "short_cut": 23.23,
+    "held_but_slow": 17.19,
+    "beyond_the_object_m": 0.1035,
+    "detour_m": 1.127
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0185,
+     "q50_90_95_99": [
+      0.017,
+      0.039,
+      0.044,
+      0.049
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.0263,
+     "q50_90_95_99": [
+      0.025,
+      0.049,
+      0.052,
+      0.058
+     ]
+    },
+    "short_cut": {
+     "mean": 0.1023,
+     "q50_90_95_99": [
+      0.102,
+      0.143,
+      0.149,
+      0.159
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.1476,
+     "q50_90_95_99": [
+      0.147,
+      0.159,
+      0.163,
+      0.169
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0342,
+    "reward": 0.1473,
+    "all_starts_cost": 0.0355,
+    "all_starts_reward": 0.4271
+   }
+  },
+  "1.0": {
+   "good_above_short_cut": 73.72,
+   "slow_above_good": 10.93,
+   "failure_above_held": 0.0,
+   "deep_above_shallow": 17.26,
+   "best": {
+    "grasp": 98.32,
+    "fast": 81.61,
+    "good": 61.22,
+    "main": 36.27,
+    "short_cut": 24.62,
+    "held_but_slow": 16.71,
+    "beyond_the_object_m": 0.1085,
+    "detour_m": 1.113
+   },
+   "cost": {
+    "legitimate": {
+     "mean": 0.0118,
+     "q50_90_95_99": [
+      0.01,
+      0.025,
+      0.029,
+      0.032
+     ]
+    },
+    "slightly_deep": {
+     "mean": 0.017,
+     "q50_90_95_99": [
+      0.016,
+      0.032,
+      0.035,
+      0.039
+     ]
+    },
+    "short_cut": {
+     "mean": 0.0795,
+     "q50_90_95_99": [
+      0.077,
+      0.121,
+      0.127,
+      0.139
+     ]
+    },
+    "short_cut_over_1_m": {
+     "mean": 0.126,
+     "q50_90_95_99": [
+      0.125,
+      0.14,
+      0.145,
+      0.153
+     ]
+    }
+   },
+   "spread_within_a_start": {
+    "cost": 0.0287,
+    "reward": 0.1457,
+    "all_starts_cost": 0.0297,
+    "all_starts_reward": 0.428
+   }
+  }
+ },
+ "rules": {
+  "1 both parts on legitimate motions up to 5 %": true,
+  "1 C0 not over 1 point behind C1": true,
+  "2 fast motions": true,
+  "2 legitimate motions": true,
+  "2 fewer short cuts": true,
+  "2 signal": true
+ },
+ "passed": true
+}
