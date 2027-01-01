@@ -31,7 +31,8 @@ import main5 as M5
 import train5 as T5
 
 DEV = F.DEV
-TIDY = False                                                                 # give memory that PyTorch keeps but does not use back after every round (after_n1.py loop). No number of a training depends on it
+TIDY = True                                                                  # give memory that PyTorch keeps but does not use back after every round (after_n1.py loop). No number of a training depends on it. n1 and before: off
+ROOM = 7.                                                                    # GB that must be free (or reserved and unused) before a round: 5.4 are used at most within one
 
 
 class World(TR.World):
@@ -142,6 +143,13 @@ class Clock:
         torch.cuda.synchronize()
         now = time.time()
         self.s[name], self.t = self.s.get(name, 0.) + now - self.t, now
+
+
+def memory():
+    """GB. outside: everything on the card that is not PyTorch's: PhysX, renderer, CUDA itself, other programs."""
+    g, (free, total) = 2 ** 30, torch.cuda.mem_get_info()
+    o = dict(in_use=torch.cuda.memory_allocated(), reserved=torch.cuda.memory_reserved(), largest_in_use=torch.cuda.max_memory_allocated(), largest_reserved=torch.cuda.max_memory_reserved(), outside=total - free - torch.cuda.memory_reserved())
+    return {k: round(v / g, 2) for k, v in o.items()}
 
 
 def observe(conf, s):
@@ -308,6 +316,8 @@ def learn(run, variants, until=25):
                 clock('plans')
                 G_ = [G.costs(q['plan'], s) for q, s in zip(Q_, S_)]
                 clock('geometry')
+                free = (torch.cuda.mem_get_info()[0] + torch.cuda.memory_reserved() - torch.cuda.memory_allocated()) / 2 ** 30
+                assert free > ROOM, f'STOPPED before round {u}: only {free:.1f} GB of the GPU left; the last saved state is whole'
                 T_ = max(q['plan']['R'][0].shape[1] for q in Q_)
                 R = [woven([torch.nn.functional.pad(q['plan']['R'][i], (0, 0, 0, T_ - q['plan']['R'][i].shape[1])) for q in Q_]) for i in range(4)]
                 two = {k: woven([s[k] for s in S_]) if torch.is_tensor(v) and v.dim() and len(v) == n else v for k, v in S_[0].items()}
@@ -339,11 +349,15 @@ def learn(run, variants, until=25):
                 if world.kept:
                     store(dict(world.kept, variants=list(variants), update=u), rounds / f'{u}_series.pt')
                 clock('saving')
+                mem = memory()
                 del Q_, G_, J
                 if TIDY:
                     del Z, q, geo, s, o, j, r, part, said, way, side, lim, fig, two
                     torch.cuda.empty_cache()
+                mem |= {f'after_{k}': v for k, v in memory().items()}
+                torch.cuda.reset_peak_memory_stats()
             else:
+                mem = {}
                 print('ROUND', u, 'was run before the stop', flush=True)
             Z = torch.load(f, map_location='cpu', weights_only=False)
             assert Z['variants'] == list(variants)
@@ -363,7 +377,7 @@ def learn(run, variants, until=25):
                 print('UPDATE', q.variant, q.u, 'reward', a['reward'], 'grasp', a['strict_grasp'], 'no stop', a['grasp_no_stop'], 'v', a['v_hold'], 'rear', a['rear'], 'kl', l['update_']['kl'], 'alpha', l['mean_alpha'], 'pitch', l['mean_pitch'], flush=True)
                 clock('saving')
             g = torch.tensor(look.gpu[seen[0]:] or [[0., 0.]])
-            row = dict(update=u, all=round(time.time() - t0, 1), **{k: round(v, 2) for k, v in clock.s.items()}, gpu_percent=round(float(g[:, 0].mean()), 1), gpu_memory_gb=round(float(g[:, 1].max()) / 1024, 1), cores_percent=[round(float(x), 1) for x in torch.tensor(look.cpu[seen[1]:] or [[0.]]).mean(0)])
+            row = dict(update=u, all=round(time.time() - t0, 1), **{k: round(v, 2) for k, v in clock.s.items()}, gpu_percent=round(float(g[:, 0].mean()), 1), gpu_memory_gb=round(float(g[:, 1].max()) / 1024, 1), cores_percent=[round(float(x), 1) for x in torch.tensor(look.cpu[seen[1]:] or [[0.]]).mean(0)], memory_gb=mem)
             open(rounds / 'seconds.jsonl', 'a').write(json.dumps(row) + '\n')
             print('SECONDS', json.dumps(row), flush=True)
     print('DONE', until, flush=True)

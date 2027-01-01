@@ -457,6 +457,7 @@ def loop(rounds=7, tidy='0'):
     import tempfile
     from . import physics as PH
     from . import train as TR
+    was_tidy = TR.TIDY
     rounds, was = int(rounds), (F.CACHE, F.RESULTS, PH.between, TR.World.__init__, TR.S.leave, TR.Learner.propose, TR.store)
     gb = lambda x: round(x / 2 ** 30, 2)
     rows, mark = [], {}
@@ -491,6 +492,7 @@ def loop(rounds=7, tidy='0'):
             W_ = [torch.load(F.CACHE / f'mem_{v}_state.pt', map_location='cpu', weights_only=False) for v in ('V3', 'V4')]
         finally:
             F.CACHE, F.RESULTS, PH.between, TR.World.__init__, TR.S.leave, _, TR.store = was
+            TR.TIDY = was_tidy
     import hashlib
     h = hashlib.sha256()
 

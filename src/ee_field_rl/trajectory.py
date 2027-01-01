@@ -29,6 +29,11 @@ def used(form, dev=F.DEV):
     import actor5 as A
     m = A.used(False, dev)
     m[:, N_PITCH], m[:, N_ALPHA] = form['PITCH'] is not None, form['ALPHA'] > 0
+    if form.get('LEAVE'):
+        assert form['LEAVE'] in ('quick', 'single')
+        m[:, [2 * VIA + 7, E0 + 5]] = False                                  # slowness of both pieces of the leaving
+        if form['LEAVE'] == 'single':
+            m[:, 2 * VIA:3 * VIA] = False                                    # the whole via state
     return m
 
 
@@ -70,8 +75,8 @@ def knots(kind, x, p, v, s, pg, f):
     grasp, head_g = grasp_place(o, yaw_g, al, .015 * g[:, 0], (f['AIM'] * torch.sin(al) if f['AIM'] else 0.) + room * g[:, 1])
     lo, hi = heights(s, pg, f)
     ex = s['region']
-    lp = o + log(vias[2][:, 0], M.RADIUS_OUT)[:, None] * unit(angle(ex - o) + PI * vias[2][:, 1])
-    place = [p[:, :2], *at, grasp, lp, ex]
+    lp = [] if f.get('LEAVE') == 'single' else [o + log(vias[2][:, 0], M.RADIUS_OUT)[:, None] * unit(angle(ex - o) + PI * vias[2][:, 1])]
+    place = [p[:, :2], *at, grasp, *lp, ex]
     P, V, S, prev = [p], [v], [], p[:, 3]
     n = len(place)
     for k in range(1, n):
@@ -88,7 +93,7 @@ def knots(kind, x, p, v, s, pg, f):
         prev = prev + wrap(yaw - prev)
         P.append(torch.cat((place[k], z[:, None], prev[:, None], zero[:, None]), 1))
         V.append(torch.cat((sp[:, None] * unit(head), (zero + f['VZ'] * at_grasp)[:, None], torch.zeros(N, 2, device=x.device)), 1))
-        S.append(1 + (M.SLOWEST - 1) * (slow + 1) / 2)
+        S.append(torch.ones_like(slow) if out and f.get('LEAVE') else 1 + (M.SLOWEST - 1) * (slow + 1) / 2)
     return torch.stack(P, 1), torch.stack(V, 1), torch.stack(S, 1)
 
 

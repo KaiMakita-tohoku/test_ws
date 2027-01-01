@@ -10,6 +10,7 @@ from ee_geometry_rl import config as K
 from ee_geometry_rl import geometry as GE
 
 from . import config as F
+from . import detour as DT
 from . import leave as LV
 from . import outline as O
 from . import passage as A
@@ -23,7 +24,7 @@ from .passage_report import SIDES, diff
 LEVELS = (.2, .3, .5, .75)
 
 
-def rows(run, v, u, e):
+def rows(run, v, u, e, radius=DT.R):
     s, c, p = A.load(run, u, v, e)
     r, f, S, j = A.measured(s, c, p), c['some'], p['series'], p['judged']
     P = dict(R=[c['motion'][k].to(DEV) for k in ('pref', 'vref', 'aref', 'jref')], ticks=c['ticks'].to(DEV).long(), tg=c['t_grasp'].to(DEV))
@@ -45,7 +46,13 @@ def rows(run, v, u, e):
     for q in (.2, .5):
         o[f'around_and_to_the_exit_{q}'] = o[f'to_the_exit_{q}'] & ~o['short_cut']
     o['around_and_grasped'] = good & ~o['short_cut']
-    n = dict(v_beam=r['v_beam'], slowest=r['low_all'], slowest_planned=lp, largest_dip_below_the_plan=dip, **{f'mean_speed_{k}': mean(m) for k, m in sec.items()}, **{f'slowest_{k}': low(m) for k, m in sec.items()}, jerk=j['jerk'], jerk_yaw=j['jerk_yaw'], jerk_pitch=j['jerk_pitch'], seconds=c['ticks'] * K.DT, saved_m=w['saved'].cpu(), needless_way_behind_m=w['behind'].cpu(), deep=g['deep'].cpu(), deeper_than_the_object_m=(g['depth'] - g['object_depth']).cpu(), rear=g['rear'].cpu(), rear_inwards_s=g['rear_seconds'].cpu(), taken_along_mm=r['taken_along_mm'], alpha_deg=c['alpha'].abs() / A.D)
+    d = DT.measure(P, s, y=DT.yardstick(s, r=radius))
+    ex = d['excess'].cpu()
+    fast = kept & (r['low_all'] >= .5)
+    o['main'] = fast & (ex <= 1) & ~o['short_cut']                           # n2: held to the exit, never below 0.5 m/s, at most 1 m more way than the yardstick of detour.py, no short cut across the board
+    for q in (.5, 1, 2):
+        o[f'held_and_detour_up_to_{q}'], o[f'fast_and_detour_up_to_{q}'], o[f'fast_around_and_detour_up_to_{q}'] = kept & (ex <= q), fast & (ex <= q), fast & (ex <= q) & ~o['short_cut']
+    n = dict(v_beam=r['v_beam'], slowest=r['low_all'], slowest_planned=lp, largest_dip_below_the_plan=dip, **{f'mean_speed_{k}': mean(m) for k, m in sec.items()}, **{f'slowest_{k}': low(m) for k, m in sec.items()}, jerk=j['jerk'], jerk_yaw=j['jerk_yaw'], jerk_pitch=j['jerk_pitch'], seconds=c['ticks'] * K.DT, saved_m=w['saved'].cpu(), needless_way_behind_m=w['behind'].cpu(), deep=g['deep'].cpu(), deeper_than_the_object_m=(g['depth'] - g['object_depth']).cpu(), rear=g['rear'].cpu(), rear_inwards_s=g['rear_seconds'].cpu(), taken_along_mm=r['taken_along_mm'], alpha_deg=c['alpha'].abs() / A.D, **{f'detour_{k}_m': d[q].cpu() for k, q in dict(whole='excess', until_the_grasp='excess_in', behind_the_grasp='excess_out').items()}, way_whole_m=d['way'].cpu(), way_until_the_grasp_m=d['into'].cpu(), way_behind_the_grasp_m=d['out'].cpu(), seconds_until_the_exit=d['seconds'].cpu(), turned_behind_the_grasp_deg=d['turned_out'].cpu() / A.D)
     return o, {k: x_.float() for k, x_ in n.items()}, f
 
 
