@@ -101,6 +101,18 @@ def test_reading_changes_nothing():
     assert seen == [(1, 2, 3), (4,)] and b.advance is was and x['touch'].shape == (2, 2, 3) and x['force'].shape == (2, 2, 2, 3)
 
 
+def test_camera_is_where_the_urdf_has_it():
+    """Offset used in need.camera: behind and above the TCP (0.1076 m in front of Gripper_Base_Link, whose z axis points down in the level grasp); looks along the gripper."""
+    import json
+    from ee_field_rl import lidar as LI
+    tcp = json.load(open('ee_reachability/settings.json'))['tcp']['xyz']
+    M = LI.pose('Gripper_Base_Link').inverse() @ LI.pose('Camera_Link')
+    assert abs(float(M[0, 3]) - tcp[0] + .0886) < 1e-4 and abs(-float(M[2, 3]) - .070) < 1e-4 and float(M[0, 0]) > .9999
+    assert abs(float(LI.pose('Gripper_Base_Link')[2, 2]) + 1) < 1e-6
+    d, r = math.tan(27.5 * D), math.hypot(1280, 720)
+    assert abs(math.atan(d * 1280 / r) / D - 24.4) < .05 and abs(math.atan(d * 720 / r) / D - 14.3) < .05
+
+
 if __name__ == '__main__':
     for k, f in list(globals().items()):
         if k.startswith('test_'):

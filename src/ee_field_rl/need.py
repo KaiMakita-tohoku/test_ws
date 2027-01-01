@@ -391,5 +391,108 @@ def again(o):
     return {h: dict(then=100 * float(X[h][:N].float().mean()), now=100 * float(o[h].float().mean()), the_same=100 * float((X[h][:N].bool() == o[h].bool()).float().mean())) for h in ('ran', 'grasp', 'taken_in', 'held_to_the_exit', 'main', 'fell', 'sunk_more_than_2_mm')}
 
 
+def more():
+    """Looked up AFTER the trials had been seen, stored records only: why a board believed 5 mm too low costs more than the geometry said; what the trials say about normal errors; can the camera on the gripper see the object early enough?"""
+    Z, Y, W = (torch.load(F.CACHE / f'need_{k}.pt', map_location='cpu', weights_only=False) for k in ('plans', 'phys', 'rows'))
+    out = dict(note=more.__doc__, board={}, geometry_against_physics={}, normal_errors={}, camera={})
+    from ee_grasp_field.explore.space import lowest
+    for k in ('no error', 'board 5 mm too low', 'board 10 mm too high'):
+        c, p, o = Z['sets'][k], Y[k], W['O'][k]
+        j, f, b = p['judged'], c['some'], p['notes']['board']
+        t = torch.arange(b.shape[1])[None]
+        on = t < c['ticks'][:, None]
+        over = (b > 2) & on
+        first = torch.where(over.any(1), over.float().argmax(1), -1)
+        beam = torch.where(f, j['beam'].long(), -1)
+        P, Q = p['series']['p'].float(), p['series']['pref'].float()
+        h, hp = (x[..., 2] - lowest(x[..., 4]) - c['scene']['top'][:, None] for x in (P, Q))      # open gripper, real and asked for
+        from .outline import rectangle
+        s = {q: x.to(DEV) for q, x in c['scene'].items()}
+        above = rectangle(s).sdf(P[..., :2].to(DEV)).cpu() < .05
+        w = on & above & (beam >= 0)[:, None] & ((t - beam[:, None]).abs() <= 15)
+        least, asked = (1000 * torch.where(w, x, 9.).amin(1) for x in (h, hp))
+        hit = o['ran'] & over.any(1)
+        bins = {f'{a} .. {e} mm': [int(m.sum()), int((m & hit).sum()), int((m & o['grasp']).sum())] for a, e in ((-9, 0), (0, 1), (1, 2), (2, 3), (3, 5), (5, 8), (8, 30)) if int((m := o['ran'] & (asked >= a) & (asked < e)).sum())}
+        out['board'][k] = dict(on_the_board=int(hit.sum()), failed=int((o['ran'] & ~o['grasp']).sum()), failed_and_on_the_board=int((hit & ~o['grasp']).sum()), first_force_after_the_beam_ms=q3((10. * (first - beam))[hit & (beam >= 0)], 1) if int(hit.sum()) > 2 else None, least_clearance_asked__motions_on_the_board_grasped=bins, really_lower_than_asked_mm=q3((asked - least)[o['ran'] & (asked < 90)], 2),
+                               still_held_when_the_board_is_not_counted=int((hit & ~o['grasp'] & j['held_once']).sum()), deepest_by_the_geometry_mm=q3(Z['expected'][k]['board'][hit].float(), 2) if int(hit.sum()) > 2 else None)
+    way, a = W['way'], W['O']['no error']
+    side = way >= 2
+    D_ = {}
+    for h in ('grasp', 'held_to_the_exit', 'taken_in', 'contact_before', 'pushed_2', 'pushed_5', 'thrown_or_dropped'):
+        D_[h] = {q: [0.] + [100 * float((W['O'][f'object {x} mm'][h].float() - a[h].float())[m].mean()) for x in (5, 10, 15)] for q, m in (('left_or_right', side), ('travel', ~side))}
+    e0 = Z['expected']['no error']
+    for x in (5, 10, 15):
+        e = Z['expected'][f'object {x} mm']
+        out['geometry_against_physics'][f'{x} mm'] = {q: dict(contact=[100 * float((e['touched'].float() - e0['touched'].float())[m].mean()), D_['contact_before'][q][x // 5]], pushed_over_2_mm=[100 * float((e['pushed'].float() - e0['pushed'].float())[m].mean()), D_['pushed_2'][q][x // 5]], grasp=[100 * float((e['said'] - e0['said'])[m].mean()), D_['grasp'][q][x // 5]]) for q, m in (('left_or_right', side), ('travel', ~side))}
+    u = torch.linspace(-4, 4, 1601, dtype=torch.double)
+    g = torch.exp(-u.square() / 2)
+    for r in (2, 3, 4, 5, 7.5, 10, 12.5):                                    # straight lines between 0, 5, 10, 15 mm; more than 15 mm counts like the line goes on
+        x = (u * r / 1.96).abs()
+        i = (x / 5).floor().long().clamp(0, 2)
+        out['normal_errors'][str(r)] = {h: float((g * (torch.tensor(D_[h]['left_or_right'], dtype=torch.double)[i] + (x / 5 - i) * torch.tensor(D_[h]['left_or_right'], dtype=torch.double).diff()[i])).sum() / g.sum()) for h in D_}
+    out['camera'] = camera()
+    save('more', out)
+    for k, v in out.items():
+        print(k, json.dumps(FI.shown(v) if isinstance(v, dict) else v))
+
+
+def camera():
+    """Is the middle of the object inside the picture of the camera that is there (C270 on the gripper, from the URDF: 88.6 mm behind and 70 mm above the TCP, looks along the gripper, +-24.4 x +-14.3 deg)? Planned motions without error, 2,048 starts at E1. Sight only: no detection, blur, light, hidden parts."""
+    c = Case()
+    P, s = c.P0, c.s
+    p, f = P['R'][0], P['fine']
+    d = torch.cat((s['obj'][:, :2], (s['top'] + s['h'] / 2)[:, None]), 1)[:, None] - p[..., :3]
+    cy, sy, ct, st = p[..., 3].cos(), p[..., 3].sin(), p[..., 4].cos(), p[..., 4].sin()
+    a, l = cy * d[..., 0] + sy * d[..., 1], -sy * d[..., 0] + cy * d[..., 1]
+    x, z = ct * a - st * d[..., 2] + .0886, st * a + ct * d[..., 2] - .070    # place in the frame of the gripper, then of the camera (z up)
+    see = (x > .05) & ((l / x).abs() < math.tan(24.4 * D)) & ((z / x).abs() < math.tan(14.3 * D))
+    flat = (x > .05) & ((l / x).abs() < math.tan(24.4 * D))
+    t = (torch.arange(p.shape[1], device=DEV)[None] + 1) * .01 - P['tg'][:, None]
+    al = P['alpha'].abs() / D
+    G = {'all': f} | {f'alpha {u} .. {v}': f & (al >= u) & (al < v) for u, v in ((0, 15), (15, 30), (30, 45), (45, 51))}
+    far = d[..., :2].norm(dim=-1)
+    out = {}
+    for name, (u, v) in {'1.0 .. 0.5 s before the grasp': (-1., -.5), '0.5 .. 0.3 s': (-.5, -.3), '0.3 .. 0.1 s': (-.3, -.1)}.items():
+        w = (t >= u) & (t < v)
+        n = w.sum(1).clamp_min(1)
+        out[name] = dict(distance_m=q3(((far * w).sum(1) / n)[f], 2), **{g: dict(motions=int(m.sum()), seen_for_0_1_s=100 * float(((see & w).sum(1) >= 10)[m].float().mean()), seen_sideways_only=100 * float(((flat & w).sum(1) >= 10)[m].float().mean())) for g, m in G.items()})
+    w = (t >= -1.5) & (t < -.3)
+    out['any 0.1 s between 1.5 and 0.3 s before'] = {g: 100 * float(((see & w).sum(1) >= 10)[m].float().mean()) for g, m in G.items()}
+    return out
+
+
+def figure():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    S, Y, H, L = (json.load(open(F.RESULTS / f'need_{k}.json')) for k in ('split', 'physics', 'height', 'lidar'))
+    blue, orange, green, ink = '#2a78d6', '#eb6834', '#1baf7a', '#374151'
+    fig, ax = plt.subplots(1, 4, figsize=(21, 4.8), layout='constrained')
+    for k, c, m, l in (('travel: travel', blue, 'o', 'along the travel of the gripper'), ('travel: left', orange, 's', 'across it')):
+        q = sorted(S['frames'][k].items(), key=lambda x: float(x[0]))
+        ax[0].errorbar([float(x) for x, _ in q], [r['said'][0] for _, r in q], [r['said'][1] for _, r in q], color=c, marker=m, ms=7, lw=2, label=l)
+    ax[0].set_title('geometry: expected grasps against no error [points]', fontsize=10), ax[0].set_xlabel('error of the place of the object [mm]'), ax[0].legend(frameon=False, loc='lower center')
+    x = (0, 5, 10, 15)
+    for h, c, m, l in (('grasp', blue, 'o', 'grasped'), ('taken_in', green, 'D', 'taken in normally (moved and sunk at most 2 mm)'), ('contact_before', orange, 's', 'contact before the beam')):
+        q = [Y['differences'] and [0., 0.]] + [Y['by_direction'][f'object {v} mm']['left_or_right']['differences'][h] for v in x[1:]]
+        ax[1].errorbar(x, [v[0] for v in q], [v[1] for v in q], color=c, marker=m, ms=7, lw=2, label=l)
+    ax[1].set_title('physics, error across the travel (128 starts): against no error [points]', fontsize=10), ax[1].set_xlabel('distance of the error [mm]'), ax[1].set_xticks(x), ax[1].legend(frameon=False, loc='upper left')
+    q = [(float(k), v['said']) for k, v in H['table'].items() if -12 <= float(k) <= 20]
+    ax[2].errorbar([a for a, _ in q], [v[0] for _, v in q], [v[1] for _, v in q], color=blue, marker='o', ms=7, lw=2, label='geometry (2,048 starts)')
+    z = [(-5, Y['differences']['board 5 mm too low']['grasp']), (10, Y['differences']['board 10 mm too high']['grasp'])]
+    ax[2].errorbar([a for a, _ in z], [v[0] for _, v in z], [v[1] for _, v in z], color=orange, marker='s', ms=9, lw=0, elinewidth=2, label='physics (256 starts)')
+    ax[2].set_ylim(-60, 5), ax[2].set_title('board: grasps against no error [points]', fontsize=10), ax[2].set_xlabel('believed minus true height of the board [mm]'), ax[2].legend(frameon=False, loc='lower right')
+    names = {'front of the edge': 'from the front\nof the edge', 'front, 45 deg': '45 deg from\nthe front', 'behind the gripper (opposite to its travel)': 'behind the\ngripper', 'side of the edge': 'from the side\nof the edge'}
+    for i, (k, c, l) in enumerate((('travel', blue, 'along the travel'), ('left', orange, 'across the travel'))):
+        v = [L['ways'][f'{n}, looks 45 deg beside']['diameter unknown'][k]['mm_95'][1] for n in names]
+        b = ax[3].bar([j + .2 * (2 * i - 1) for j in range(4)], v, .37, color=c, label=l)
+        ax[3].bar_label(b, fmt='%.1f', fontsize=9, color=ink)
+    ax[3].axhline(10, color=ink, lw=1, ls='--'), ax[3].text(-.45, 10.3, '10 mm', fontsize=9, color=ink), ax[3].set_xticks(range(4), names.values())
+    ax[3].set_title('LiDAR, smallest possible 95 % error, median [mm]\n(base looks 45 deg beside, diameter unknown)', fontsize=10), ax[3].legend(frameon=False, loc='upper left')
+    for a in ax:
+        a.grid(alpha=.25, axis='y'), a.spines[['top', 'right']].set_visible(False), a.set_axisbelow(True)
+    fig.savefig(F.RESULTS / 'figures/need.png', dpi=85), plt.close(fig)
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]](*sys.argv[2:])

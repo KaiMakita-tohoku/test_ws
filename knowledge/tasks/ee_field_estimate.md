@@ -1,6 +1,7 @@
 # 真値と推定値の分離、V8の観測誤差への感度、LiDARの見え方
 
 状態：完了（2027-01-01）。1〜4章は感度の数値を見る前に固定（コミット `fb147fab`、試験の修正 `d85e4f56`）。新規学習・新規物理・全身探索なし。V8の重みと評価経路（`final.py`、`train.py`、`trajectory.py`）は変更しない。
+**必要な精度は [ee_field_need.md](ee_field_need.md) で更新（2027-01-02）：対象物の2 mmは横方向の接触を避ける値で、把持には10 mm。天板の−5 mmは物理では不可で、+5 mmの余裕が前提。**
 前提：[ee_field_edge.md](ee_field_edge.md)。コード：`src/ee_field_rl/estimate.py`、試験 `tests/test_estimate.py`
 
 ## 1. 現行実装で確かめたこと
