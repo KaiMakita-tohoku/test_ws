@@ -540,7 +540,7 @@ MOST = {1.: .04, .75: .04, .5: .02, .3: .0025}                               # m
 
 
 def chain(draws=3, delay=.05):
-    """From the first plan to the grasp. Plan: object from the LiDAR 3.6 s before the grasp (way B, 1 m/s, `usual`), board from it + 5 mm: height through the mounting or against the floor in the same points. Then over(), never more than MOST: LiDAR = place from the LiDAR again | picture = direction from the picture, distance from the LiDAR, nothing without a good picture | picture or LiDAR. Only across the travel. Delay 50 ms. Two times: the second correction starts when the first is complete (that one then ends 0.05 s before the second)."""
+    """REPLACED by loop.py: here the camera looks along the plan without error, the direction of the correction comes from it, and all errors are drawn anew at every look. Kept as it was run. From the first plan to the grasp. Plan: object from the LiDAR 3.6 s before the grasp (way B, 1 m/s, `usual`), board from it + 5 mm: height through the mounting or against the floor in the same points. Then over(), never more than MOST: LiDAR = place from the LiDAR again | picture = direction from the picture, distance from the LiDAR, nothing without a good picture | picture or LiDAR. Only across the travel. Delay 50 ms. Two times: the second correction starts when the first is complete (that one then ends 0.05 s before the second)."""
     c = ND.Case()
     M = mask(torch.cat(list(meshes().values())))
     N, f, s = len(c.s['top']), c.P0['fine'], c.s

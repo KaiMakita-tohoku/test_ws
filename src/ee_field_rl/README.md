@@ -29,11 +29,12 @@ g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い�
 | `need.py` | 必要な認識精度：誤差の方向、分布、天板の余裕、誤差つきの物理1,536本 |
 | `drive.py` | 差動二輪で走れる軌道でのLiDARの精度、取り付け・時刻などの許容値、天板の高さ |
 | `wrist.py` | 手首カメラの見え方、位置の求め方、把持直前の軌道補正（学習・物理なし） |
+| `loop.py` | 真値を分離した2回補正の計算と、物理確認1,024本（`wrist.chain()` の誤りを訂正） |
 | `verify.py` `verify_report.py` `verify_figure.py` | 学習前の検証：判定、配置、1000 Hzと400 Hz |
 | `bench.py` | 同時実行と単独実行の速度と一致、隣の環境との干渉 |
 | `film3d.py` | 記録した状態をIsaac Simで描画 |
 | `check.py` `check_report.py` `figures.py` `search_labels.py` | 最初の短時間確認（1000 Hz、間隔4 m） |
-| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` `test_detour.py` `test_n2.py` `test_n3.py` `test_edge.py` `test_estimate.py` `test_lidar.py` `test_need.py` `test_drive.py` `test_wrist.py` | 単体試験96項目（シミュレータなし） |
+| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` `test_detour.py` `test_n2.py` `test_n3.py` `test_edge.py` `test_estimate.py` `test_lidar.py` `test_need.py` `test_drive.py` `test_wrist.py` `test_loop.py` | 単体試験106項目（シミュレータなし） |
 
 ```bash
 P=/home/makita/test_ws/env/isaaclab_venv/bin/python

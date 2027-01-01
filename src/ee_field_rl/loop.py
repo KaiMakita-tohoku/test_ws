@@ -12,7 +12,8 @@
 
   python -m ee_field_rl.loop study 0..3   -> results/loop_study_<i>.json    no physics
   python -m ee_field_rl.loop audit        -> results/loop_audit.json        the corrected ways themselves
-  python -m ee_field_rl.loop plans | phys | table  -> 4 x 256 motions in the simulator, once; results/loop_physics.json"""
+  python -m ee_field_rl.loop plans | phys | table  -> 4 x 256 motions in the simulator, once; results/loop_physics.json
+  python -m ee_field_rl.loop why          -> results/loop_why.json          after the trials: what is left of the loss"""
 import json
 import math
 import sys
@@ -423,6 +424,72 @@ def table():
     for k, x in out['groups'].items():
         print(k, x['starts'], {q[0]: {h: round(v[0]) for h, v in x[q].items()} for q in SETS}, {h: [round(y, 1) for y in v] for h, v in x['C_minus_B'].items()})
     print(out['discordant_C_B'])
+
+
+def why():
+    """Looked up AFTER the trials, no new ones: what is left of the loss? Errors ALONG the travel (never corrected) and across it, in the stored trials; and by geometry, 8 sets of errors, what it would bring to take parts of the error away (not a method: the truth is used)."""
+    Z, O = (torch.load(F.CACHE / f'loop_{k}.pt', map_location='cpu', weights_only=False) for k in ('plans', 'rows'))
+    out = dict(note=why.__doc__, trials={}, geometry={})
+    w = World()
+    z, _ = w.lidar()
+    P, k = trial(w, '')
+    go = -ND.left(k['left'])
+    along = (1000 * ((z[0] - w.s['obj'][:, :2]) * go).sum(1)).cpu()
+    for n in SETS[1:3]:
+        o, e = O[n], Z['expected'][n]
+        x, r = e['off'].abs(), o['ran']
+        out['trials'][n] = {f'{a}: {b} .. {c} mm': dict(motions=int(m.sum()), not_grasped=int((m & ~o['grasp']).sum()), fell=int((m & o['fell']).sum()), touched=int((m & o['contact_before']).sum()), no_beam=int((m & ~o['beam']).sum())) for a, v in (('across', x), ('along', along.abs())) for b, c in ((0, 5), (5, 10), (10, 15), (15, 30), (30, 200)) for m in [r & (v >= b) & (v < c)]}
+        both = r & (x < 10)
+        out['trials'][n]['across < 10'] = {f'along {b} .. {c} mm': [int((both & (along.abs() >= b) & (along.abs() < c)).sum()), int((both & (along.abs() >= b) & (along.abs() < c) & ~o['grasp']).sum())] for b, c in ((0, 15), (15, 30), (30, 200))}
+        out['trials'][n]['least_at_most_reached'] = dict(motions=int((r & (e['at_most1'] | e['at_most2'])).sum()), not_grasped=int((r & (e['at_most1'] | e['at_most2']) & ~o['grasp']).sum()))
+    w = World(draws=8)
+    z, top = w.lidar()
+    true = w.s['obj'][:, :2]
+    go = (ND.unit(w.c.P0['grasp'][:, 3] + w.c.P0['alpha']))[w.i]
+    al, ac = (((z - true) * u).sum(-1, keepdim=True) * u for u in (go, ND.left(go)))
+    sees = lambda P, t, j: w.pictures(P, t, j, SET)[0]
+    for n, (Z_, tp) in {'as it is': (z, top), 'no error along': (true + ac, top), 'first plan: no error across': (torch.cat((true[None] + al[:1], z[1:])), top), 'first plan without error, corrections as they are': (torch.cat((true[None], z[1:])), top), 'corrections without error': (torch.cat((z[:1], true[None].expand(2, -1, -1))), top), 'board without error': (z, w.s['top'])}.items():
+        for way in 'LC':
+            r = result(w, *(lambda P, k: (P, k | dict(z=Z_)))(*drive(w.c, w.s, Z_, tp, way, sees)))
+            q = put(r, w)
+            out['geometry'][f'{n}, {way}'] = {h: q[h] for h in ('grasp', 'touched', 'within', 'board_near', 'allowed')}
+            print(n, way, FI.shown(out['geometry'][f'{n}, {way}'], 1), flush=True)
+    a = (1000 * al[0].norm(dim=-1))[...].double()
+    out['first_error_along_50_95_99_mm'] = [float(x) for x in a.quantile(torch.tensor([.5, .95, .99], device=DEV, dtype=DT))]
+    save('why', out)
+    print(out['first_error_along_50_95_99_mm'])
+    for n, x in out['trials'].items():
+        print(n, json.dumps(x))
+
+
+def figure():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({'font.family': 'Noto Sans CJK JP', 'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': '#898781', 'axes.grid': True, 'grid.color': '#e1e0d9', 'grid.linewidth': .6, 'axes.axisbelow': True, 'figure.facecolor': '#fcfcfb', 'axes.facecolor': '#fcfcfb'})
+    d = json.load(open(F.RESULTS / 'loop_physics.json'))
+    fig, ax = plt.subplots(1, 2, figsize=(13, 5), gridspec_kw=dict(width_ratios=(1.55, 1)))
+    keys = {'grasp': '把持', 'taken_in': '正常な取り込み', 'main': '従来の主評価', 'contact_before': 'IR反応前\nの接触', 'pushed_2': '2 mm超の\n押し出し', 'fell': '落下'}
+    a = ax[0]
+    for i, (k, n, c) in enumerate(zip(SETS, ('A 補正なし', 'B LiDARで2回補正', 'C 画像＋LiDARで2回補正', 'D 誤差なし'), ('#898781', '#2a78d6', '#eb6834', '#1baf7a'))):
+        v = [d['rows'][k]['shares'][h] for h in keys]
+        x = [j + (i - 1.5) * .2 for j in range(len(keys))]
+        a.bar(x, [q[0] for q in v], width=.18, color=c, label=n)
+        a.errorbar(x, [q[0] for q in v], yerr=[[max(q[0] - q[1], 0) for q in v], [max(q[2] - q[0], 0) for q in v]], fmt='none', ecolor='#52514e', lw=.9)
+        for u, q in zip(x, v):
+            a.text(u, q[2] + 1.2, f'{q[0]:.0f}', ha='center', fontsize=8, color='#0b0b0b')
+    a.set_xticks(range(len(keys)), keys.values()), a.grid(axis='x', visible=False)
+    a.set(ylim=(0, 118), ylabel='割合 [%]（棒の線は95 %区間）', title='物理試行 256条件 × 4方式'), a.legend(frameon=False, ncol=4, loc='upper center', fontsize=9, columnspacing=1.2)
+    a = ax[1]
+    q = [d['differences']['C - B'][h] for h in keys]
+    y = range(len(keys))
+    a.axvline(0, color='#52514e', lw=1)
+    a.errorbar([v[0] for v in q], y, xerr=[v[1] for v in q], fmt='o', ms=8, color='#eb6834', lw=2)
+    for i, v in enumerate(q):
+        a.text(v[0], i - .2, f'{v[0]:+.1f} ± {v[1]:.1f}', ha='center', va='bottom', fontsize=9, color='#0b0b0b')
+    a.set_yticks(y, keys.values()), a.set(ylim=(len(keys) - .5, -.7), xlim=(-14, 11), xlabel='C − B、同じ開始条件の差 [ポイント]', title='カメラを足した効果')
+    fig.tight_layout(w_pad=2)
+    fig.savefig(F.RESULTS / 'figures' / 'loop.png', dpi=140)
 
 
 if __name__ == '__main__':
