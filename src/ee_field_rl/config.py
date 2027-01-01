@@ -30,6 +30,8 @@ VARIANTS |= dict(V3=dict(form=FREE, field=0., place=EDGE), V4=dict(form=FREE, fi
 # V6, V7: V4 with the leaving drawn in a simpler way (form key LEAVE; missing: knot and slowness as in V1 .. V5). Nothing else differs.
 #   'quick'   both pieces behind the grasp take the shortest time of motion.build, no slowness 1 .. 1.3        'single'  besides no via state: one piece from the grasp to the exit
 VARIANTS |= dict(V6=dict(form=FREE | dict(LEAVE='quick'), field=0., place=EDGE, flow='exit'), V7=dict(form=FREE | dict(LEAVE='single'), field=0., place=EDGE, flow='exit'))
+# V8: V7 with the cost of ways (shortcut.py) in the place of `deep`.   whole   True: every stretch, depth before the grasp too. Nothing else differs from V7
+VARIANTS |= dict(V8=dict(form=FREE | dict(LEAVE='single'), field=0., place=EDGE, flow='exit', short=.4, whole=True, ready=False))      # ready: only after the check on stored motions (n3.py)
 BEFORE, BEHIND = (.05, .040), (.25, .030)                                    # s, m: pitch stands still from a + b / v before to a + b / v behind the planned grasp. From the times beam .. fingers still of the search (99.9 %) and +-15 mm along the way
 HOLD = dict(press='last', gap_ms=0)                                          # what counts as holding on (train.held). This one: the judgement of g1 .. g3; with 400 Hz and near lanes it misjudged none of 3,090 (verify.json)
 HOLD_ALSO = dict(press=.5, gap_ms=0)                                         # counted besides, never paid: both fingers press for half of the 10 ms

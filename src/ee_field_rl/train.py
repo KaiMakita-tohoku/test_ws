@@ -331,7 +331,7 @@ def learn(run, variants, until=25):
                 for i, (l, q, geo, s, o) in enumerate(zip(L, Q_, G_, S_, O_)):
                     j = {k: v[i::m] for k, v in J.items()}
                     said = Q.Field()(q['plan'], s)[:2] if l.conf['field'] else None
-                    way = SC.measure(q['plan'], OL.rectangle(s), s) if l.conf.get('short') else None
+                    way = SC.measure(q['plan'], OL.rectangle(s), s, whole=l.conf.get('whole', False)) if l.conf.get('short') else None
                     r, part = reward(j, q['plan'], geo, l.conf['field'], said, l.conf.get('flow'), way, l.conf.get('short', 0.))
                     assert bool(torch.isfinite(r).all()), 'rewards not finite'
                     cpu = lambda d: {h: v.cpu() for h, v in d.items() if torch.is_tensor(v)}
