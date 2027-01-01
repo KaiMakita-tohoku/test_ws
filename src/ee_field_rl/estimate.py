@@ -323,5 +323,31 @@ def together():
     json.dump(out, open(F.RESULTS / 'told_together.json', 'w'), indent=1)
 
 
+def figure():
+    """What the errors cost (told.json) and what the LiDAR could know at best (lidar.json)."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    J, S = json.load(open(F.RESULTS / 'told.json'))['items'], json.load(open(F.RESULTS / 'lidar.json'))
+    hue = dict(B=('#2a78d6', 'o', 'B: only the observation is wrong'), D=('#eb6834', 's', 'D: observation and curve are wrong'))
+    fig, ax = plt.subplots(1, 4, figsize=(21, 4.6), layout='constrained')
+    for a, n, k, t in ((ax[0], 'object, level place [mm]', 'said', 'expected grasps against no error [points]'), (ax[1], 'object, level place [mm]', 'touched', 'finger touches before the beam, more than without error [points]'), (ax[2], 'height of the board [mm]', 'said', 'expected grasps against no error [points]')):
+        q = sorted(J[n].items(), key=lambda x: float(x[0]))
+        for c, (h, m, l) in hue.items():
+            a.errorbar([float(x) for x, _ in q], [r[c][k][0] for _, r in q], [r[c][k][1] for _, r in q], color=h, marker=m, ms=7, lw=2, label=l)
+        a.set_title(t, fontsize=10), a.set_xlabel(dict(object='error of the place of the object [mm]', height='estimated minus true height of the board [mm]')[n.split()[0].strip(',')])
+    ax[0].legend(frameon=False, loc='lower left')
+    W, a = S['way']['E1'], ax[3]
+    for b, h, m in ((0, '#2a78d6', 'o'), (90, '#1baf7a', 'D')):
+        x = (0, 20, 45, 90)
+        q = [W[f'bearing {b}, heading {k}']['centre_95_mm'] for k in x]
+        a.plot(x, [v[1] for v in q], color=h, marker=m, ms=7, lw=2, label=f'base comes from {"the front of the edge" if b == 0 else "the side (edge 90 deg away)"}')
+    a.axhline(5, color='#374151', lw=1, ls='--'), a.text(91, 5.3, '5 mm', fontsize=9, ha='right'), a.set_ylim(0, 75), a.set_xticks(x)
+    a.set_title('LiDAR, best possible 95 % error of the object after 2.2 s [mm], median', fontsize=10), a.set_xlabel('base looks this far beside the object [deg]'), a.legend(frameon=False)
+    for a in ax:
+        a.grid(alpha=.25), a.spines[['top', 'right']].set_visible(False), a.set_axisbelow(True)
+    fig.savefig(F.RESULTS / 'figures/told.png', dpi=85), plt.close(fig)
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1]](*sys.argv[2:])
