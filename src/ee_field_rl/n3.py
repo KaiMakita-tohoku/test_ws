@@ -130,11 +130,29 @@ def rewards():
     rule = {'1 effect': p(d) - p(a) >= 10 and p(d) >= p(c) and p(d) >= p(b), '2 grasp and speed': e(d, 'grasp') - e(a, 'grasp') >= -1 and e(d, 'fast') - e(a, 'fast') >= -2, '3 failures': d['all']['failure_above_held'][0] - a['all']['failure_above_held'][0] <= .5, '4 depth': e(d, 'beyond_the_object_m') - e(a, 'beyond_the_object_m') < .01, '5 legitimate motions': out['costs']['legitimate']['whole'][2] <= .10, '6 object at the edge': p(d, 'E1') > p(a, 'E1') and e(d, 'grasp', 'E1') - e(a, 'grasp', 'E1') >= -2}
     out['rules'], out['may_be_trained'] = rule, all(rule.values())
     json.dump(out, open(F.RESULTS / 'n3_rewards.json', 'w'), indent=1)
+    sweep(R['R0'] + Y['deep'], Y, good, short, fast, cut, far, legit, above)
     for n, o in out['rewards'].items():
         print(n, json.dumps(o['all']))
     for h in n_[1:]:
         print(h, {n: (o[h]['good_above_short_cut'], o[h]['best_of_eight']['short_cut'], o[h]['best_of_eight']['grasp'], o[h]['best_of_eight']['main']) for n, o in out['rewards'].items()})
     print(json.dumps(out['costs'])), print(rule, 'MAY BE TRAINED', out['may_be_trained'])
+
+
+def sweep(rest, Y, good, short, fast, cut, far, legit, above):
+    """Added AFTER the verdict, to explain it: the cost of ways (whole) with other weights, and what the best of eight becomes in the starts in which R0 takes a fast short cut. Stored motions only."""
+    ok, m = torch.ones(len(rest), dtype=torch.bool, device=DEV), (rest - Y['deep']).argmax(1, keepdim=True)
+    was = short.gather(1, m)[:, 0]
+    out = dict(note=sweep.__doc__, weights={})
+    for w in (0., .1, .15, .2, .25, .3, .4):
+        r = rest - w / .4 * Y['cost'] if w else rest - Y['deep']
+        b = r.argmax(1, keepdim=True)
+        g = lambda x: x.gather(1, b)[:, 0]
+        p = lambda x: round(100 * float(x.float().mean()), 2)
+        out['weights'][f'{w}' if w else 'R0'] = dict(good_above_short_cut=above(r, good, short, ok)[0], slow_above_good=above(r, Y['good'] & ~fast, good, ok)[0], grasp=p(g(Y['good'])), fast=p(g(fast)), good=p(g(good)), main=p(g(good & ~far)), short_cut=p(g(cut & Y['fine'])), legitimate_95=round(float((w / .4 * Y['cost'])[legit].quantile(.95)), 3) if w else 0.,
+                                                 where_R0_takes_a_fast_short_cut=dict(starts=int(was.sum()), still=p(g(short)[was]), good_instead=p(g(good)[was]), slow_instead=p(g(Y['good'] & ~fast)[was]), a_good_one_among_the_eight=p(good.any(1)[was])))
+    json.dump(out, open(F.RESULTS / 'n3_weights.json', 'w'), indent=1)
+    for k, v in out['weights'].items():
+        print('WEIGHT', k, v)
 
 
 # ------------------------------------------------------------------ the object
@@ -153,7 +171,7 @@ def handled(run, v, u, e):
     at = q.gather(1, h.clamp_min(0)[..., None].expand(-1, -1, 3))
     held = (t >= h) & (t <= x) & (h >= 0) & (x >= 0)
     both = torch.where(f, torch.where(j['both'] >= 0, j['both'], j['hold']).long(), -1)
-    return dict(ran=f, grasp=r['grasp'], alpha=c['alpha'].abs() / A.D, pitch=j['pitch_beam'] / A.D, v=j['v_beam'], diameter=1000 * s['d'].cpu(), pushed_mm=torch.where(f, j['pushed_mm'], torch.nan), taken_along_mm=torch.where(f, j['taken_along_mm'], torch.nan), sunk_until_hold_mm=top(1000 * (s['obj'][:, None, 2] - X[..., 2]), until), slip_after_hold_mm=top(1000 * (q - at).norm(dim=-1), held), beam_to_both_s=torch.where(f & (both >= 0), (both - j['beam'].long()) * .01, torch.nan), fell_before=r['fell_before_the_hold'], lost_after=r['why'] == 4, closed_on_nothing=r['why'] == 3, touched_before_beam=f & (j['pushed_mm'] > .2), table=r['contact'])
+    return dict(ran=f, grasp=r['grasp'], alpha=c['alpha'].abs() / A.D, pitch=j['pitch_beam'] / A.D, v=j['v_beam'], diameter=1000 * s['d'].cpu(), pushed_mm=torch.where(f, r['pushed_mm'], torch.nan), taken_along_mm=torch.where(f, r['taken_along_mm'], torch.nan), sunk_until_hold_mm=top(1000 * (s['obj'][:, None, 2] - X[..., 2]), until), slip_after_hold_mm=top(1000 * (q - at).norm(dim=-1), held), beam_to_both_s=torch.where(f & (both >= 0), (both - j['beam'].long()) * .01, torch.nan), fell_before=r['fell_before_the_hold'], lost_after=r['why'] == 4, closed_on_nothing=r['why'] == 3, touched_before_beam=f & (r['pushed_mm'] > .2), table=r['contact'])
 
 
 BINS = dict(alpha=(0, 15, 30, 40, 49, 91), pitch=(-1, 10, 15, 20, 31), v=(0, .75, 1., 1.25, 9), diameter=(0, 35, 40, 45, 99))
