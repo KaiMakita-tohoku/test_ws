@@ -1,6 +1,6 @@
 # ee_field_rl：把持可能領域を使うEE軌道生成（V0・V1・V2）
 
-g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い、グリッパを `v040` に替え、把持の自由度を広げる。`ee_geometry_rl` のコードと g1〜g3 は変更していない。本学習 f1（V0・V1 各25更新）と n1（V3・V4 各25更新）は完了し、**V4を採用**（結果は `knowledge/tasks/ee_field_general.md` 9章）。規則（9章）と結果（10章）、把持後の減速と縁へ寄せた配置（11・12章）は `knowledge/tasks/ee_field_rl.md`。`src/` から実行する。
+g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い、グリッパを `v040` に替え、把持の自由度を広げる。`ee_geometry_rl` のコードと g1〜g3 は変更していない。本学習 f1（V0・V1 各25更新）と n1（V3・V4 各25更新）は完了し、**V4を採用**（結果は `knowledge/tasks/ee_field_general.md` 9章）。n2（V6・V7 各25更新）も完了し、V7は近道の基準を外れて採用はV4のまま（`knowledge/tasks/ee_field_n2.md`）。規則（9章）と結果（10章）、把持後の減速と縁へ寄せた配置（11・12章）は `knowledge/tasks/ee_field_rl.md`。`src/` から実行する。
 
 | ファイル | 内容 |
 |---|---|
@@ -19,11 +19,12 @@ g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い�
 | `study.py` `score.py` `next.sh` | 保存済みデータによる検証とf1の再現、方式・配置ごとの成績表、V3・V4の学習と評価（**要承認**） |
 | `next_report.py` | n1の図、経路の長さと減速箇所の分析、動画（保存済みの記録から） |
 | `detour.py` `leaving_study.py` `after_n1.py` | 必要な回り込みを除いた遠回り、離脱の減速の原因と曲線の変更、n1後の分析（学習・シミュレータなし） |
+| `n2.py` `n2_report.py` | V6・V7（離脱の簡単化）の学習前の検証と合否、n2の集計・原因・図・動画 |
 | `verify.py` `verify_report.py` `verify_figure.py` | 学習前の検証：判定、配置、1000 Hzと400 Hz |
 | `bench.py` | 同時実行と単独実行の速度と一致、隣の環境との干渉 |
 | `film3d.py` | 記録した状態をIsaac Simで描画 |
 | `check.py` `check_report.py` `figures.py` `search_labels.py` | 最初の短時間確認（1000 Hz、間隔4 m） |
-| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` `test_detour.py` | 単体試験34項目（シミュレータなし） |
+| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` `test_detour.py` `test_n2.py` | 単体試験39項目（シミュレータなし） |
 
 ```bash
 P=/home/makita/test_ws/env/isaaclab_venv/bin/python
@@ -40,6 +41,7 @@ APPROVED=1 bash ee_field_rl/next.sh n1 ログの場所     # V3・V4の学習と
 for c in figures ways films; do $P -m ee_field_rl.next_report $c n1 25; done          # n1の図、分析、動画
 for c in why forms; do $P -m ee_field_rl.leaving_study $c; done      # 離脱の減速（シミュレータなし）
 for c in ways rewards starts lead memory views "reach policy" "reach even" "loop 12 0" "loop 12 1" figure; do $P -m ee_field_rl.after_n1 $c; done
+for c in table why figures films; do $P -m ee_field_rl.n2_report $c; done      # n2の集計（filmsだけGPUを単独で使う。figuresの後）
 ```
 
 `cache/`（物理の記録、`verify_*.pt` は各0.5 GB前後）と動画はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_field_rl`）。

@@ -1,7 +1,7 @@
 """Run n2: V6 (V4 without the slowness of the leaving) and V7 (besides without the via state of the leaving) against V4 of n1. Rules fixed before any result: knowledge/tasks/ee_field_n2.md.
 
   python -m ee_field_rl.n2 base            stored motions: main measure of V0, V1, V3, V4, other radii of the yardstick, planned against measured way -> results/n2_base.json
-  python -m ee_field_rl.n2 reach SOURCE    40 draws per start from SOURCE (policy: V4 of n1 | new: the actor the training begins with | even), plans only -> results/n2_reach_SOURCE.json
+  python -m ee_field_rl.n2 reach SOURCE    40 draws per start from SOURCE (policy: V4 of n1 | new: the actor the training begins with | even | trained_V7: V7 of n2, after the training), plans only -> results/n2_reach_SOURCE.json
   python -m ee_field_rl.n2 cands           most likely actions of V4 (n1) read as V6 and V7, E0 .. E3 -> cache/cand_n2pre_*.pt; how far the gripper turns while the fingers close -> results/n2_closing.json
   python -m ee_field_rl.place phys n2pre 0 V6,V7 E0,E1,E2,E3       1,024 trials, once
   python -m ee_field_rl.n2 gate            may V6 and V7 be trained? -> results/n2_gate.json"""
@@ -70,7 +70,9 @@ def reach(source, draws=40):
     from .after_n1 import nominal
     from .train import observe
     forms = dict(V4=('V4', False), V6=('V6', False), V7=('V7', False), V7_straight_exit=('V7', True))
-    a = PO.load(torch.load(F.CACHE / 'n1_V4_u25.pt', map_location=DEV, weights_only=False))[0]
+    if source == 'trained_V7':                                               # after n2: draws of its own policy
+        forms = dict(V7=('V7', False))
+    a = PO.load(torch.load(F.CACHE / ('n2_V7_u25.pt' if source == 'trained_V7' else 'n1_V4_u25.pt'), map_location=DEV, weights_only=False))[0]
     got = {n: [] for n in forms}
     for e in ('E0', 'E1'):
         s = L.scene(e)
@@ -110,6 +112,10 @@ def reach(source, draws=40):
         fast, no = low >= .5, sv < SC.CUT
         M_ = dict(allowed=f, never_below_05=fast, detour_below_05=ex < .5, detour_up_to_1=ex <= 1, no_short_cut=no, fast_and_detour_below_05=fast & (ex < .5), fast_and_detour_up_to_1=fast & (ex <= 1), main_05=fast & no & (ex < .5), main=fast & no & (ex <= 1))
         out['table'][n] = {k: dict(share=round(100 * float((m & f).float().mean()), 1), starts=round(100 * float((m & f).any(1).float().mean()), 1)) for k, m in M_.items()}
+        if source == 'trained_V7':                                           # the same for the conditions in which the most likely motion cuts across the board
+            o = torch.cat([SE.rows('n2', 'V7', 25, e)[0]['short_cut'] for e in ('E0', 'E1')]).to(f.device)
+            out['where_the_most_likely_motion_cuts'] = dict(conditions=int(o.sum()), **{k: int((m & f).any(1)[o].sum()) for k, m in M_.items()})
+            print(out['where_the_most_likely_motion_cuts'])
         print(source, n, {k: (v['share'], v['starts']) for k, v in out['table'][n].items()})
     json.dump(out, open(F.RESULTS / f'n2_reach_{source}.json', 'w'), indent=1)
 

@@ -1,6 +1,7 @@
 """Results of n2 from the stored plans and records, no simulator (except films). Groups, rules of the decision and the choice of the films were written before the training had ended.
 
   python -m ee_field_rl.n2_report table       -> results/n2_result.json: decision, groups, numbers of the motions, memory
+  python -m ee_field_rl.n2_report why         -> results/n2_why.json: new short cuts, what is missing for the main measure, sinking and pushing (written AFTER the result)
   python -m ee_field_rl.n2_report figures     -> results/figures/n2_*.png, cache/n2_films.json
   python -m ee_field_rl.n2_report films       -> results/videos/3d_n2_*.mp4; needs the GPU for itself"""
 import json
@@ -198,6 +199,43 @@ def figures():
     print(json.dumps(C, indent=1))
 
 
+def why():
+    """After the result: where the new short cuts of V7 come from, which part of the main measure is missed, which motions sink or push the object."""
+    from .check_report import WHY
+    V = ('V4', 'V6', 'V7')
+    R = {v: {e: SE.rows(*SETS[v], e) for e in PLACES} for v in V}
+    sh, nu = (lambda v, k: torch.stack([R[v][e][0][k] for e in PLACES])), (lambda v, k: torch.stack([R[v][e][1][k] for e in PLACES]))
+    pc, out, ang = (lambda m: round(100 * float(m.float().mean()), 1)), dict(note=why.__doc__ + ' 4 x 128 motions; 10, 50, 90 %'), {}
+    for v in V:
+        a = []
+        for e in PLACES:                                                     # level travel at the grasp against the way object - exit
+            s, c, p = A.load(SETS[v][0], SETS[v][2], v, e)
+            i, m = torch.arange(128), c['motion']
+            k = (c['t_grasp'].cpu().float() * 100).round().long().clamp(0, m['vref'].shape[1] - 1)
+            w, q = m['vref'].cpu()[i, k, :2], s['region'].cpu() - m['pref'].cpu()[i, k, :2]
+            d = torch.atan2(w[:, 1], w[:, 0]) - torch.atan2(q[:, 1], q[:, 0])
+            a.append(torch.atan2(d.sin(), d.cos()).abs() / A.D)
+        ang[v] = torch.stack(a)
+        kept, fast, near, cut = (sh(v, k) for k in ('held_to_the_exit', 'to_the_exit_0.5', 'held_and_detour_up_to_1', 'short_cut'))
+        bad = (~fast).int() + (~near).int() + cut.int()
+        far = kept & fast & ~near
+        before = nu(v, 'detour_until_the_grasp_m') > nu(v, 'detour_behind_the_grasp_m')
+        o = dict(main=pc(kept & (bad == 0)), not_held=pc(~kept), only_too_slow=pc(kept & ~fast & (bad == 1)), only_detour=pc(kept & ~near & (bad == 1)), only_short_cut=pc(kept & cut & (bad == 1)), two_or_more=pc(kept & (bad > 1)), fast_but_detour_mostly_before_the_grasp=pc(far & before), fast_but_detour_mostly_after_it=pc(far & ~before), travel_at_the_grasp_against_the_exit_deg=q3(ang[v][sh(v, 'grasp')], 0))
+        rec = [A.measured(*A.load(SETS[v][0], SETS[v][2], v, e)) for e in PLACES]
+        f = torch.stack([R[v][e][2] for e in PLACES])
+        al, sunk, push = nu(v, 'alpha_deg'), *(torch.stack([r[k] for r in rec]) for k in ('sunk_mm', 'pushed_mm'))
+        o['alpha_at_the_limit'] = pc(al[f] >= 49)
+        o['object'] = {n: dict(motions=int(b.sum()), starts=int(b.any(0).sum()), grasped=int((b & sh(v, 'grasp')).sum()), alpha_deg=q3(al[b], 0), speed_at_the_beam=q3(nu(v, 'v_beam')[b], 2), most_mm=round(float((sunk if n.startswith('sunk') else push)[b].max()), 1)) for n, b in dict(sunk_more_than_2_mm=f & (sunk > 2), pushed_more_than_2_mm=f & (push > 2), neither=f & (sunk <= 2) & (push <= 2)).items() if bool(b.any())}
+        if v != 'V4':
+            c4, both = sh('V4', 'short_cut'), sh(v, 'grasp') & sh('V4', 'grasp')
+            n = ~c4 & cut & both
+            o['short_cuts'] = dict(new_by_place=(~c4 & cut).sum(1).tolist(), gone_by_place=(c4 & ~cut).sum(1).tolist(), starts_with_a_new_one=int((~c4 & cut).any(0).sum()), angle_of_the_new_ones=dict(V4=q3(ang['V4'][n], 0), now=q3(ang[v][n], 0)), angle_of_the_others=dict(V4=q3(ang['V4'][both & ~n], 0), now=q3(ang[v][both & ~n], 0)))
+            o['lost_but_held_by_V4'] = [dict(place=PLACES[e], start=int(i), why='no allowed plan' if bool(rec[e]['bad_plan'][i]) else WHY[int(rec[e]['why'][i])] or 'not strict') for e, i in (sh('V4', 'grasp') & ~sh(v, 'grasp')).nonzero()]
+        out[v] = o
+        print(v, json.dumps(o))
+    json.dump(out, open(F.RESULTS / 'n2_why.json', 'w'), indent=1)
+
+
 def films():
     from ee_grasp_field import sim as S
     from .film3d import draw
@@ -211,4 +249,4 @@ def films():
 
 
 if __name__ == '__main__':
-    dict(table=table, figures=figures, films=films)[sys.argv[1]]()
+    dict(table=table, why=why, figures=figures, films=films)[sys.argv[1]]()
