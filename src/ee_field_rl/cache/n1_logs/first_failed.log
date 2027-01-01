@@ -1,0 +1,59 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798752112.249523 3480329 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798752112.249583 3480329 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                  Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                   |
++-------+-----------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name      | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+-----------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x     |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y     |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z     |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw   |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | tcp_pitch |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   5   | slide_1   |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |    200.000    |
+|   6   | slide_2   |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |    200.000    |
++-------+-----------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 6)
+READY 8192 lanes 75 s
+Loading user config located at: '/home/makita/test_ws/env/isaaclab_venv/lib/python3.12/site-packages/isaacsim/kit/data/Kit/IsaacLab/3.0/user.config.json'
+2026-12-31T21:21:52Z [0ms] [Warning] [omni.ext.plugin] [ext: isaaclab_visualizers] Extensions config 'extension.toml' doesn't exist '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers' or '/home/makita/test_ws/env/IsaacLab/source/isaaclab_visualizers/config'
+2026-12-31T21:21:52Z [499ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-31T21:22:57Z [65,304ms] [Warning] [usdrt.population.plugin] Last global time was not created. Did you call setEnableUsdNoticeHandling?
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/makita/test_ws-ee-fast/src/ee_field_rl/train.py", line 369, in <module>
+    (learn if sys.argv[1] == 'main' else finished)(sys.argv[2], sys.argv[3].split(','), int(sys.argv[4]) if len(sys.argv) > 4 else 25)
+  File "/home/makita/test_ws-ee-fast/src/ee_field_rl/train.py", line 312, in learn
+    J = {k: v.to(DEV) for k, v in world.run(two, R, woven([q['plan']['ticks'] for q in Q_])).items()}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_field_rl/train.py", line 99, in run
+    j = super().run(s, R, ticks)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_geometry_rl/train.py", line 52, in run
+    return super().run(s, R, ticks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_motion/train5.py", line 115, in run
+    return {q: v.to(DEV) for q, v in judge5.judge(dict(O, end=ticks), s, self.cfg).items()}
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_geometry_rl/train.py", line 38, in judge
+    j = {q: v.to(DEV) for q, v in was(O, *a, **k).items()}
+                                  ^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_field_rl/train.py", line 83, in judge
+    more.update(LV.of_run(O, h['ax'], s, j['beam'], j['hold']))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_field_rl/leave.py", line 52, in of_run
+    out.append(sections(O['v'][i][..., :2], O['obj'][i][..., :2], rad, beam[i].long(), hold[i].long(), O['end'][i].long(), lambda p, r: m.sdf(p) > r, s['region'][i]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/makita/test_ws-ee-fast/src/ee_field_rl/leave.py", line 19, in sections
+    away = off(obj, rad) & (t >= h) & (t < e) & ok[:, None]
+                            ^^^^^^
+RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!

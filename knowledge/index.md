@@ -5,6 +5,8 @@
 
 | 作業 | 追加ファイル |
 |---|---|
+| EE軌道生成器V8を理解する・使う・変える（解説書は `docs/ee_trajectory_guide/`、リポジトリ直下） | `tasks/ee_v8_interface.md` |
+| Git管理外のモデル・データ・動画の場所と読み込み方 | `data_inventory.md` |
 | 実機CAD差し替え・URDF・MJCF | `implementation/environment.md` |
 | 報酬関数 | `decisions/reward_policy.md` `evidence/reward_design.md` `implementation/reward.md` |
 | 時間相関探索 | `tasks/v27.md` `evidence/exploration.md` `implementation/ppo.md` |

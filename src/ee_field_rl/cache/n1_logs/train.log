@@ -1,0 +1,99 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1798784202.848030    9819 descriptor_database.cc:633] File already exists in database: grpc/health/v1/health.proto
+W0000 00:00:1798784202.848204    9819 message.cc:301] Protobuf GeneratedMessageFactory: File is already registered: grpc/health/v1/health.proto
+[ISAACLAB] AppLauncher initialization complete
+[INFO]: Registered backend 'physx' for factory FrameView.
+[INFO]: Registered backend 'physx' for factory Articulation.
+[INFO]: Registered backend 'physx' for factory RigidObject.
+[INFO]: Registered backend 'physx' for factory ContactSensor.
+[INFO]: Physics scene prim path: /physicsScene
+[INFO]: Simulation parameters for joints in /World/envs/env_.*/EE:
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|                                                  Simulation Joint Information (Prim path: /World/envs/env_.*/EE)                                                   |
++-------+-----------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+| Index | Name      | Stiffness | Damping | Armature | Static Friction | Dynamic Friction | Viscous Friction |   Position Limits   | Velocity Limits | Effort Limits |
++-------+-----------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+|   0   | tcp_x     |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   1   | tcp_y     |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |  [-50.000, 50.000]  |     1.0e+06     |     60.000    |
+|   2   | tcp_z     |  6.0e+03  | 200.000 |  0.000   |      0.000      |      0.000       |      0.000       |   [-5.000, 5.000]   |     1.0e+06     |     60.000    |
+|   3   | tcp_yaw   |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   4   | tcp_pitch |  200.000  |  6.000  |  0.000   |      0.000      |      0.000       |      0.000       | [-3.4e+38, 3.4e+38] |     1.7e+04     |     8.000     |
+|   5   | slide_1   |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |    200.000    |
+|   6   | slide_2   |   0.000   |  0.000  |  0.000   |      0.000      |      0.000       |      0.000       |    [0.000, 0.034]   |     1.0e+06     |    200.000    |
++-------+-----------+-----------+---------+----------+-----------------+------------------+------------------+---------------------+-----------------+---------------+
+self check passed (start 6)
+READY 8192 lanes 76 s
+UPDATE V3 2 reward 0.3914 grasp 0.7539 no stop 0.5903 v 0.7635 rear 0.9213 kl 0.10284 alpha [0.8, 1.2, 1.7] pitch [13.8, 14.1, 14.4]
+UPDATE V4 2 reward 0.278 grasp 0.7585 no stop 0.5811 v 0.7344 rear 0.9178 kl 0.10094 alpha [0.6, 1.2, 1.9] pitch [13.8, 14.0, 14.4]
+SECONDS {"update": 1, "all": 169.1, "plans": 0.74, "geometry": 0.04, "physics": 161.14, "judgement": 5.47, "rewards": 0.11, "saving": 0.04, "advantage": 0.02, "ppo": 1.51, "gpu_percent": 52.1, "gpu_memory_gb": 11.5, "cores_percent": [24.5, 27.4, 27.2, 27.3, 40.5, 30.0, 26.0, 27.1]}
+UPDATE V3 3 reward 0.5628 grasp 0.8179 no stop 0.6548 v 0.7809 rear 0.8638 kl 0.10001 alpha [0.2, 1.6, 3.4] pitch [13.7, 14.2, 14.8]
+UPDATE V4 3 reward 0.4082 grasp 0.8074 no stop 0.6191 v 0.7257 rear 0.8625 kl 0.10029 alpha [0.2, 1.8, 3.6] pitch [13.5, 14.1, 14.6]
+SECONDS {"update": 2, "all": 170.5, "plans": 0.7, "geometry": 0.03, "physics": 163.14, "judgement": 5.37, "rewards": 0.08, "saving": 0.04, "advantage": 0.02, "ppo": 1.12, "gpu_percent": 57.9, "gpu_memory_gb": 12.5, "cores_percent": [21.7, 22.2, 21.0, 24.3, 29.4, 21.9, 21.3, 25.2]}
+UPDATE V3 4 reward 0.6412 grasp 0.8406 no stop 0.6855 v 0.7972 rear 0.81 kl 0.10048 alpha [0.2, 1.8, 3.7] pitch [13.7, 14.2, 14.7]
+UPDATE V4 4 reward 0.4627 grasp 0.8218 no stop 0.634 v 0.7374 rear 0.8184 kl 0.10199 alpha [-1.0, 1.7, 4.1] pitch [13.4, 14.2, 15.0]
+SECONDS {"update": 3, "all": 170.7, "plans": 0.69, "geometry": 0.03, "physics": 163.86, "judgement": 5.37, "rewards": 0.07, "saving": 0.03, "advantage": 0.01, "ppo": 0.57, "gpu_percent": 57.7, "gpu_memory_gb": 12.5, "cores_percent": [19.1, 18.2, 20.1, 17.6, 21.9, 19.1, 19.7, 18.9]}
+UPDATE V3 5 reward 0.7469 grasp 0.8733 no stop 0.7424 v 0.8405 rear 0.7856 kl 0.10035 alpha [-0.2, 2.3, 4.7] pitch [13.2, 14.1, 14.9]
+UPDATE V4 5 reward 0.583 grasp 0.865 no stop 0.6917 v 0.7403 rear 0.8027 kl 0.10014 alpha [-1.9, 1.3, 4.6] pitch [13.1, 14.1, 15.1]
+SECONDS {"update": 4, "all": 173.2, "plans": 0.62, "geometry": 0.03, "physics": 165.27, "judgement": 5.39, "rewards": 0.07, "saving": 0.06, "advantage": 0.01, "ppo": 1.72, "gpu_percent": 58.1, "gpu_memory_gb": 13.3, "cores_percent": [18.6, 20.4, 19.1, 18.5, 21.9, 17.0, 20.2, 17.5]}
+UPDATE V3 6 reward 0.7831 grasp 0.8816 no stop 0.7605 v 0.8676 rear 0.7496 kl 0.10033 alpha [-1.4, 2.2, 5.9] pitch [12.9, 13.9, 15.0]
+UPDATE V4 6 reward 0.6411 grasp 0.886 no stop 0.6987 v 0.7301 rear 0.7509 kl 0.10145 alpha [-2.4, 1.6, 6.1] pitch [12.7, 13.8, 15.0]
+SECONDS {"update": 5, "all": 173.7, "plans": 0.76, "geometry": 0.03, "physics": 166.1, "judgement": 5.41, "rewards": 0.07, "saving": 0.04, "advantage": 0.01, "ppo": 1.28, "gpu_percent": 57.7, "gpu_memory_gb": 14.2, "cores_percent": [18.6, 15.6, 17.4, 18.5, 25.5, 20.1, 21.7, 16.0]}
+UPDATE V3 7 reward 0.8355 grasp 0.8921 no stop 0.7981 v 0.9107 rear 0.7323 kl 0.10029 alpha [-0.2, 3.2, 6.6] pitch [12.6, 13.8, 14.8]
+UPDATE V4 7 reward 0.6533 grasp 0.887 no stop 0.7136 v 0.7382 rear 0.7163 kl 0.1022 alpha [-3.8, 1.6, 7.5] pitch [12.4, 13.9, 15.1]
+SECONDS {"update": 6, "all": 174.1, "plans": 0.66, "geometry": 0.03, "physics": 166.26, "judgement": 5.39, "rewards": 0.07, "saving": 0.04, "advantage": 0.01, "ppo": 1.64, "gpu_percent": 57.8, "gpu_memory_gb": 14.7, "cores_percent": [18.7, 17.1, 18.7, 17.7, 20.9, 18.6, 18.9, 23.0]}
+UPDATE V3 8 reward 0.8935 grasp 0.9126 no stop 0.8254 v 0.9303 rear 0.7089 kl 0.10076 alpha [-0.2, 3.5, 8.0] pitch [12.6, 13.9, 15.7]
+UPDATE V4 8 reward 0.709 grasp 0.9075 no stop 0.7129 v 0.7287 rear 0.7008 kl 0.10113 alpha [-3.9, 1.9, 9.0] pitch [12.4, 13.7, 15.2]
+SECONDS {"update": 7, "all": 177.1, "plans": 0.59, "geometry": 0.03, "physics": 168.95, "judgement": 5.44, "rewards": 0.07, "saving": 0.2, "advantage": 0.01, "ppo": 1.77, "gpu_percent": 58.6, "gpu_memory_gb": 15.2, "cores_percent": [18.6, 15.7, 16.1, 17.7, 21.0, 25.2, 16.9, 21.0]}
+UPDATE V3 9 reward 0.8639 grasp 0.8948 no stop 0.822 v 0.963 rear 0.706 kl 0.10032 alpha [-1.7, 3.5, 9.2] pitch [12.0, 14.0, 15.9]
+UPDATE V4 9 reward 0.6929 grasp 0.8958 no stop 0.7158 v 0.7338 rear 0.6714 kl 0.10039 alpha [-5.0, 2.2, 9.4] pitch [12.5, 13.9, 15.6]
+SECONDS {"update": 8, "all": 174.8, "plans": 0.73, "geometry": 0.03, "physics": 167.21, "judgement": 5.38, "rewards": 0.08, "saving": 0.04, "advantage": 0.01, "ppo": 1.25, "gpu_percent": 58.1, "gpu_memory_gb": 15.8, "cores_percent": [18.6, 17.8, 17.4, 18.0, 21.7, 18.5, 17.9, 22.8]}
+UPDATE V3 10 reward 0.9248 grasp 0.9146 no stop 0.8521 v 0.994 rear 0.6888 kl 0.1059 alpha [-1.0, 5.4, 11.3] pitch [11.8, 13.8, 15.8]
+UPDATE V4 10 reward 0.7312 grasp 0.9087 no stop 0.7227 v 0.7269 rear 0.6583 kl 0.10189 alpha [-4.2, 3.5, 11.7] pitch [12.4, 14.1, 15.6]
+SECONDS {"update": 9, "all": 174.2, "plans": 0.57, "geometry": 0.03, "physics": 166.8, "judgement": 5.41, "rewards": 0.08, "saving": 0.06, "advantage": 0.01, "ppo": 1.26, "gpu_percent": 59.1, "gpu_memory_gb": 16.4, "cores_percent": [18.8, 17.6, 18.2, 16.1, 25.9, 19.9, 18.3, 17.8]}
+UPDATE V3 11 reward 0.9755 grasp 0.926 no stop 0.8706 v 1.0371 rear 0.6607 kl 0.10016 alpha [-2.0, 5.4, 11.8] pitch [11.4, 13.5, 16.1]
+UPDATE V4 11 reward 0.7812 grasp 0.9202 no stop 0.7476 v 0.7344 rear 0.6017 kl 0.10378 alpha [-6.0, 2.4, 10.1] pitch [12.3, 14.2, 15.8]
+SECONDS {"update": 10, "all": 176.2, "plans": 0.72, "geometry": 0.03, "physics": 168.58, "judgement": 5.48, "rewards": 0.07, "saving": 0.03, "advantage": 0.01, "ppo": 1.27, "gpu_percent": 58.4, "gpu_memory_gb": 17.0, "cores_percent": [18.7, 18.3, 19.3, 17.9, 22.4, 18.3, 19.2, 17.7]}
+UPDATE V3 12 reward 0.992 grasp 0.927 no stop 0.884 v 1.0572 rear 0.6538 kl 0.10257 alpha [-4.0, 5.9, 14.3] pitch [11.0, 13.6, 15.9]
+UPDATE V4 12 reward 0.8013 grasp 0.9268 no stop 0.772 v 0.7519 rear 0.6139 kl 0.10009 alpha [-7.3, 2.0, 11.3] pitch [11.8, 14.1, 16.4]
+SECONDS {"update": 11, "all": 176.4, "plans": 0.64, "geometry": 0.03, "physics": 168.62, "judgement": 5.45, "rewards": 0.08, "saving": 0.04, "advantage": 0.01, "ppo": 1.48, "gpu_percent": 58.9, "gpu_memory_gb": 17.6, "cores_percent": [18.8, 15.7, 16.0, 18.1, 23.4, 20.2, 20.9, 19.2]}
+UPDATE V3 13 reward 1.0334 grasp 0.9414 no stop 0.9043 v 1.0725 rear 0.6257 kl 0.10103 alpha [-5.1, 6.4, 17.8] pitch [10.5, 12.8, 15.8]
+UPDATE V4 13 reward 0.8249 grasp 0.9355 no stop 0.7625 v 0.7287 rear 0.5851 kl 0.1019 alpha [-8.2, 2.0, 13.0] pitch [11.6, 14.1, 16.3]
+SECONDS {"update": 12, "all": 176.5, "plans": 0.64, "geometry": 0.03, "physics": 168.69, "judgement": 5.39, "rewards": 0.07, "saving": 0.04, "advantage": 0.01, "ppo": 1.6, "gpu_percent": 58.7, "gpu_memory_gb": 18.2, "cores_percent": [18.6, 17.4, 21.3, 18.7, 20.6, 17.3, 20.6, 17.5]}
+UPDATE V3 14 reward 0.9716 grasp 0.9124 no stop 0.8816 v 1.0954 rear 0.5907 kl 0.10407 alpha [-5.6, 8.1, 19.2] pitch [10.3, 13.2, 16.0]
+UPDATE V4 14 reward 0.7885 grasp 0.9141 no stop 0.7634 v 0.7497 rear 0.5587 kl 0.10228 alpha [-8.7, 2.6, 15.0] pitch [11.5, 14.1, 16.4]
+SECONDS {"update": 13, "all": 178.1, "plans": 0.66, "geometry": 0.03, "physics": 170.34, "judgement": 5.4, "rewards": 0.08, "saving": 0.05, "advantage": 0.01, "ppo": 1.46, "gpu_percent": 59.1, "gpu_memory_gb": 18.9, "cores_percent": [18.6, 15.7, 18.2, 21.2, 19.8, 19.1, 19.3, 19.8]}
+UPDATE V3 15 reward 1.0452 grasp 0.9382 no stop 0.9067 v 1.1029 rear 0.5966 kl 0.10332 alpha [-7.9, 6.7, 21.4] pitch [9.7, 13.0, 16.1]
+UPDATE V4 15 reward 0.8405 grasp 0.9346 no stop 0.7849 v 0.7492 rear 0.5705 kl 0.10057 alpha [-9.8, 2.6, 15.6] pitch [11.4, 13.9, 16.5]
+SECONDS {"update": 14, "all": 176.9, "plans": 0.6, "geometry": 0.03, "physics": 169.55, "judgement": 5.4, "rewards": 0.07, "saving": 0.06, "advantage": 0.01, "ppo": 1.18, "gpu_percent": 58.9, "gpu_memory_gb": 18.9, "cores_percent": [18.5, 18.3, 20.5, 18.4, 20.3, 16.3, 20.3, 19.4]}
+UPDATE V3 16 reward 0.9903 grasp 0.9111 no stop 0.8884 v 1.1189 rear 0.5587 kl 0.10113 alpha [-11.8, 7.1, 22.6] pitch [9.5, 12.9, 16.6]
+UPDATE V4 16 reward 0.8011 grasp 0.9094 no stop 0.7661 v 0.7557 rear 0.5226 kl 0.10399 alpha [-11.3, 2.7, 18.1] pitch [10.7, 13.7, 16.2]
+SECONDS {"update": 15, "all": 176.5, "plans": 0.65, "geometry": 0.03, "physics": 168.58, "judgement": 5.39, "rewards": 0.08, "saving": 0.05, "advantage": 0.01, "ppo": 1.72, "gpu_percent": 59.2, "gpu_memory_gb": 19.5, "cores_percent": [18.8, 18.8, 17.0, 19.6, 22.8, 18.8, 17.5, 18.6]}
+UPDATE V3 17 reward 1.0508 grasp 0.9326 no stop 0.9092 v 1.1308 rear 0.5676 kl 0.10127 alpha [-11.5, 7.2, 23.2] pitch [9.6, 12.7, 16.7]
+UPDATE V4 17 reward 0.8673 grasp 0.9385 no stop 0.7808 v 0.7418 rear 0.5199 kl 0.10235 alpha [-13.6, 1.4, 19.3] pitch [10.9, 13.7, 16.9]
+SECONDS {"update": 16, "all": 176.0, "plans": 0.61, "geometry": 0.03, "physics": 168.47, "judgement": 5.45, "rewards": 0.08, "saving": 0.05, "advantage": 0.01, "ppo": 1.28, "gpu_percent": 59.0, "gpu_memory_gb": 20.2, "cores_percent": [18.7, 18.3, 16.1, 21.3, 21.8, 18.9, 19.0, 17.6]}
+UPDATE V3 18 reward 1.0061 grasp 0.9116 no stop 0.8918 v 1.1467 rear 0.5269 kl 0.10006 alpha [-15.6, 7.3, 24.8] pitch [9.5, 12.8, 17.3]
+UPDATE V4 18 reward 0.8182 grasp 0.9099 no stop 0.7705 v 0.7445 rear 0.4999 kl 0.10065 alpha [-14.4, 2.4, 19.0] pitch [10.8, 13.7, 16.7]
+SECONDS {"update": 17, "all": 176.6, "plans": 0.65, "geometry": 0.03, "physics": 168.55, "judgement": 5.45, "rewards": 0.08, "saving": 0.05, "advantage": 0.01, "ppo": 1.73, "gpu_percent": 58.0, "gpu_memory_gb": 20.2, "cores_percent": [18.2, 16.8, 17.5, 18.1, 19.4, 25.2, 20.6, 16.5]}
+UPDATE V3 19 reward 1.0594 grasp 0.9324 no stop 0.9167 v 1.1589 rear 0.5348 kl 0.10756 alpha [-17.6, 6.6, 26.4] pitch [9.3, 13.0, 17.6]
+UPDATE V4 19 reward 0.8685 grasp 0.9282 no stop 0.7949 v 0.7577 rear 0.4929 kl 0.10133 alpha [-18.0, 3.2, 20.5] pitch [10.9, 13.8, 16.9]
+SECONDS {"update": 18, "all": 176.7, "plans": 0.7, "geometry": 0.03, "physics": 169.05, "judgement": 5.41, "rewards": 0.07, "saving": 0.05, "advantage": 0.01, "ppo": 1.32, "gpu_percent": 58.5, "gpu_memory_gb": 20.8, "cores_percent": [18.6, 17.1, 15.3, 20.7, 22.0, 17.0, 19.3, 21.6]}
+UPDATE V3 20 reward 1.0767 grasp 0.9348 no stop 0.9219 v 1.1955 rear 0.5193 kl 0.10236 alpha [-18.7, 8.4, 27.9] pitch [8.5, 12.5, 16.5]
+UPDATE V4 20 reward 0.8793 grasp 0.9321 no stop 0.804 v 0.7653 rear 0.4918 kl 0.10191 alpha [-19.2, 3.8, 21.5] pitch [10.4, 13.7, 16.3]
+SECONDS {"update": 19, "all": 176.9, "plans": 0.64, "geometry": 0.03, "physics": 170.11, "judgement": 5.45, "rewards": 0.07, "saving": 0.04, "advantage": 0.01, "ppo": 0.52, "gpu_percent": 59.5, "gpu_memory_gb": 21.5, "cores_percent": [18.8, 17.4, 17.7, 19.8, 22.7, 21.1, 18.6, 16.5]}
+UPDATE V3 21 reward 1.0963 grasp 0.9438 no stop 0.9285 v 1.1844 rear 0.5002 kl 0.10167 alpha [-17.8, 4.6, 29.8] pitch [8.9, 12.8, 17.4]
+UPDATE V4 21 reward 0.8965 grasp 0.9346 no stop 0.8088 v 0.7638 rear 0.4581 kl 0.10223 alpha [-21.1, 2.2, 21.5] pitch [10.5, 13.8, 16.8]
+SECONDS {"update": 20, "all": 177.6, "plans": 0.62, "geometry": 0.03, "physics": 170.0, "judgement": 5.4, "rewards": 0.07, "saving": 0.05, "advantage": 0.01, "ppo": 1.39, "gpu_percent": 58.9, "gpu_memory_gb": 21.5, "cores_percent": [18.8, 16.6, 20.2, 17.3, 20.7, 19.8, 20.6, 17.6]}
+UPDATE V3 22 reward 1.0675 grasp 0.9268 no stop 0.9187 v 1.1978 rear 0.4968 kl 0.1005 alpha [-21.6, 7.6, 31.8] pitch [8.9, 13.2, 18.7]
+UPDATE V4 22 reward 0.903 grasp 0.9319 no stop 0.8062 v 0.7624 rear 0.4425 kl 0.10291 alpha [-22.9, 2.0, 22.1] pitch [10.4, 14.2, 17.7]
+SECONDS {"update": 21, "all": 176.3, "plans": 0.73, "geometry": 0.03, "physics": 168.5, "judgement": 5.46, "rewards": 0.08, "saving": 0.04, "advantage": 0.01, "ppo": 1.41, "gpu_percent": 58.7, "gpu_memory_gb": 21.5, "cores_percent": [18.4, 16.0, 18.4, 17.0, 22.5, 18.9, 20.6, 20.1]}
+UPDATE V3 23 reward 1.0697 grasp 0.9214 no stop 0.9158 v 1.2229 rear 0.4768 kl 0.1025 alpha [-24.7, 5.4, 34.4] pitch [9.0, 13.6, 18.1]
+UPDATE V4 23 reward 0.8836 grasp 0.9224 no stop 0.8147 v 0.7926 rear 0.4681 kl 0.10111 alpha [-23.2, 3.4, 23.2] pitch [11.2, 14.3, 18.0]
+SECONDS {"update": 22, "all": 177.1, "plans": 0.59, "geometry": 0.03, "physics": 169.3, "judgement": 5.46, "rewards": 0.08, "saving": 0.04, "advantage": 0.01, "ppo": 1.51, "gpu_percent": 59.0, "gpu_memory_gb": 22.2, "cores_percent": [18.6, 19.0, 16.7, 18.4, 20.7, 18.7, 19.4, 20.3]}
+UPDATE V3 24 reward 1.0829 grasp 0.9314 no stop 0.9226 v 1.208 rear 0.4769 kl 0.10117 alpha [-25.0, 3.6, 33.1] pitch [8.5, 13.4, 18.5]
+UPDATE V4 24 reward 0.9094 grasp 0.9321 no stop 0.8276 v 0.8032 rear 0.4611 kl 0.10305 alpha [-25.6, 1.2, 20.9] pitch [11.3, 14.4, 17.6]
+SECONDS {"update": 23, "all": 177.7, "plans": 0.65, "geometry": 0.03, "physics": 169.78, "judgement": 5.41, "rewards": 0.07, "saving": 0.04, "advantage": 0.01, "ppo": 1.67, "gpu_percent": 59.4, "gpu_memory_gb": 22.2, "cores_percent": [18.6, 17.2, 18.3, 16.3, 21.5, 19.2, 21.7, 18.3]}
+UPDATE V3 25 reward 1.0855 grasp 0.9294 no stop 0.9197 v 1.2101 rear 0.4627 kl 0.10011 alpha [-27.5, 7.2, 35.7] pitch [8.9, 13.3, 18.6]
+UPDATE V4 25 reward 0.9167 grasp 0.937 no stop 0.8398 v 0.8073 rear 0.4419 kl 0.10119 alpha [-27.4, 1.2, 22.4] pitch [11.4, 14.3, 17.8]
+SECONDS {"update": 24, "all": 177.7, "plans": 0.53, "geometry": 0.03, "physics": 169.96, "judgement": 5.42, "rewards": 0.07, "saving": 0.06, "advantage": 0.01, "ppo": 1.54, "gpu_percent": 59.3, "gpu_memory_gb": 22.2, "cores_percent": [18.5, 16.8, 18.3, 22.5, 21.7, 19.2, 17.8, 17.2]}
+DONE 25
+FINISHED n1 ['V3', 'V4'] 25
