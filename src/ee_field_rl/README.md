@@ -1,6 +1,6 @@
 # ee_field_rl：把持可能領域を使うEE軌道生成（V0・V1・V2）
 
-g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い、グリッパを `v040` に替え、把持の自由度を広げる。`ee_geometry_rl` のコードと g1〜g3 は変更していない。本学習 f1（V0・V1 各25更新）は完了。規則（9章）と結果（10章）、把持後の減速と縁へ寄せた配置（11・12章）は `knowledge/tasks/ee_field_rl.md`。`src/` から実行する。
+g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い、グリッパを `v040` に替え、把持の自由度を広げる。`ee_geometry_rl` のコードと g1〜g3 は変更していない。本学習 f1（V0・V1 各25更新）と n1（V3・V4 各25更新）は完了し、**V4を採用**（結果は `knowledge/tasks/ee_field_general.md` 9章）。規則（9章）と結果（10章）、把持後の減速と縁へ寄せた配置（11・12章）は `knowledge/tasks/ee_field_rl.md`。`src/` から実行する。
 
 | ファイル | 内容 |
 |---|---|
@@ -17,6 +17,7 @@ g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い�
 | `leave.py` `shortcut.py` | 出口までの速度と報酬（V4）、机上の近道で節約した距離（V5、設計のみ） |
 | `outline.py` `sense.py` | 任意形状の机の共通幾何、LiDARの推定を前提にした観測（独立した設定） |
 | `study.py` `score.py` `next.sh` | 保存済みデータによる検証とf1の再現、方式・配置ごとの成績表、V3・V4の学習と評価（**要承認**） |
+| `next_report.py` | n1の図、経路の長さと減速箇所の分析、動画（保存済みの記録から） |
 | `verify.py` `verify_report.py` `verify_figure.py` | 学習前の検証：判定、配置、1000 Hzと400 Hz |
 | `bench.py` | 同時実行と単独実行の速度と一致、隣の環境との干渉 |
 | `film3d.py` | 記録した状態をIsaac Simで描画 |
@@ -35,6 +36,7 @@ $P -m ee_field_rl.place starts; for c in cands phys; do $P -m ee_field_rl.place 
 for c in plan report film; do $P -m ee_field_rl.passage $c f1 25; done         # 原因分析、比較、動画
 for c in again leave shortcut sense board; do $P -m ee_field_rl.study $c; done      # 保存済みデータによる検証（シミュレータなし）
 APPROVED=1 bash ee_field_rl/next.sh n1 ログの場所     # V3・V4の学習と評価。承認後だけ
+for c in figures ways films; do $P -m ee_field_rl.next_report $c n1 25; done          # n1の図、分析、動画
 ```
 
 `cache/`（物理の記録、`verify_*.pt` は各0.5 GB前後）と動画はGit管理外（この端末の `/home/makita/test_ws-ee-fast/src/ee_field_rl`）。
