@@ -2,6 +2,8 @@
 
   python -m ee_field_rl.n3 cases      made-up paths: what `deep` and both versions of shortcut.cost ask for them -> results/n3_cases.json
   python -m ee_field_rl.n3 rewards    R0 .. R3 on the eight motions of the same start from the rounds of V7, and may V8 be trained? -> results/n3_rewards.json
+  python -m ee_field_rl.n3 terms      are saved and before the same thing paid twice, is half .3 m right; rules in chapter 8 -> results/n3_terms.json
+  python -m ee_field_rl.n3 agree      stored results of V4 and V7 come out as before; the reward of the training = R2 of this file -> results/n3_agree.json
   python -m ee_field_rl.n3 objects    what V4 and V7 do to the object, by alpha, pitch, speed, diameter, place -> results/n3_objects.json
 No training and no simulator in this file."""
 import json
@@ -88,7 +90,7 @@ def stored_round(u):
     rest = sum(v for k, v in pt.items() if k != 'deep')
     r = {'R0': rest + pt['deep'], 'R1': rest + 2 * pt['deep'], **{f'{n}{t}': rest - on(w * SC.cost(m)) for n, w in (('R2', .2), ('R3', .4)) for t, m in (('', b), (' first', a))}}
     k = L.places(K.STARTS, F.EDGE, u)[0].repeat_interleave(K.GROUP).to(DEV)
-    return dict(r=r, good=f & j['held_after'].bool(), fine=f, low=LV.slowest(j), saved=a['saved'], saved_whole=b['saved'], excess=d['excess'], beyond=(g['depth'] - g['object_depth']).clamp_min(0), over=g['over_before'] + g['over_behind'], before=b['before'], behind=b['behind'], cost=on(.4 * SC.cost(b)), cost_first=on(.4 * SC.cost(a)), stretches=b['stretches'], sunk=j['sunk_mm'], pushed=j['pushed_mm'], alpha=z['alpha'].to(DEV).abs() / A.D, v=j['v_beam'], place=k, side=z['side'].to(DEV), deep=-pt['deep'])
+    return dict(r=r, good=f & j['held_after'].bool(), fine=f, low=LV.slowest(j), saved=a['saved'], saved_whole=b['saved'], excess=d['excess'], beyond=(g['depth'] - g['object_depth']).clamp_min(0), over=g['over_before'] + g['over_behind'], before=b['before'], behind=b['behind'], same=b['before_while_saving'], need=b['need'], rest=rest, cost=on(.4 * SC.cost(b)), cost_first=on(.4 * SC.cost(a)), stretches=b['stretches'], sunk=j['sunk_mm'], pushed=j['pushed_mm'], alpha=z['alpha'].to(DEV).abs() / A.D, v=j['v_beam'], place=k, side=z['side'].to(DEV), deep=-pt['deep'])
 
 
 def rewards():
@@ -153,6 +155,83 @@ def sweep(rest, Y, good, short, fast, cut, far, legit, above):
     json.dump(out, open(F.RESULTS / 'n3_weights.json', 'w'), indent=1)
     for k, v in out['weights'].items():
         print('WEIGHT', k, v)
+
+
+# ------------------------------------------------------------------ double counting and saturation (weight .2)
+WEIGHT, HALF, HALVES = .2, .3, (.15, .3, .6, 1.)
+
+
+def terms():
+    X = [stored_round(u) for u in ROUNDS]
+    Y = {k: torch.cat([q[k] for q in X]).view(-1, K.GROUP) for k in X[0] if k != 'r'}
+    f, sv, be, bh = Y['fine'], Y['saved_whole'], Y['before'], Y['behind']
+    fast, cut, far = Y['good'] & (Y['low'] >= .5), Y['saved'] > SC.CUT, Y['excess'] > 1
+    good, short = fast & ~cut, fast & cut
+    legit = good & (be + bh <= 0)
+    slight = good & (be + bh > 0) & (Y['beyond'] < .10)
+    qs = lambda x, m: dict(mean=round(float(x[m].mean()), 4), q50_90_95_99=[round(float(v), 3) for v in x[m].quantile(torch.tensor([.5, .9, .95, .99], device=DEV))]) if bool(m.any()) else None
+    pc = lambda x, m: round(100 * float(x[m].float().mean()), 2)
+    C = {'all that were run': f, 'good': good, 'legitimate (good, never deeper than the object + 5 cm)': legit, 'fast with a short cut': short}
+    inner = lambda x: x - x.mean(1, keepdim=True)
+    full = Y['good'].all(1)
+    rank = lambda a, b, m: round(float(torch.corrcoef(torch.stack((a[m], b[m])))[0, 1]), 3)
+    out = dict(note='stored rounds of V7, weight .2; eight motions of one start side by side', parts={n: dict(motions=int(m.sum()), saved=qs(sv, m), before=qs(be, m), behind=qs(bh, m), saved_over_5_cm=pc(sv > .05, m), before_over_5_cm=pc(be > .05, m), behind_over_5_cm=pc(bh > .05, m), saved_and_before=pc((sv > .05) & (be > .05), m), before_without_saved=pc((sv <= .05) & (be > .05), m), saved_without_before=pc((sv > .05) & (be <= .05), m), cost=qs(WEIGHT * (sv + be + bh) / (sv + be + bh + HALF), m)) for n, m in C.items()})
+    out['correlation'] = {f'{a} ~ {b}': dict(all=rank(x, y, f), within_a_start=rank(inner(x), inner(y), full[:, None].expand_as(f))) for a, b, x, y in (('saved', 'before', sv, be), ('saved', 'behind', sv, bh), ('before', 'behind', be, bh))}
+    out['share_of_before_on_stretches_that_save_over_5_cm'] = round(100 * float(Y['same'][f].sum() / be[f].sum()), 1)
+    m = f & (be > .05)
+    out['same_stretch'] = dict(motions_with_before=int(m.sum()), mostly_on_saving_stretches=pc(Y['same'] > .5 * be, m))
+    i, k = torch.triu_indices(K.GROUP, K.GROUP, 1, device=DEV)
+
+    def above(r, a, b):
+        d = r[:, i] - r[:, k]
+        p, q = a[:, i] & b[:, k], b[:, i] & a[:, k]
+        return round(100 * float(((d > 0) & p).sum() + ((d < 0) & q).sum()) / max(int(p.sum() + q.sum()), 1), 2)
+
+    def judged(c, n=None):
+        """c: cost [starts, 8], positive, weight included."""
+        r = Y['rest'] - c
+        b = r.argmax(1, keepdim=True)
+        g = lambda x: x.gather(1, b)[:, 0].float()
+        at = g(Y['good']) > 0
+        return dict(good_above_short_cut=above(r, good, short), slow_above_good=above(r, Y['good'] & ~fast, good), failure_above_held=above(r, f & ~Y['good'], Y['good']), deep_above_shallow=above(r, good & (Y['beyond'] > .15), good & (Y['beyond'] < .05)), best=dict(grasp=round(100 * float(g(Y['good']).mean()), 2), fast=round(100 * float(g(fast).mean()), 2), good=round(100 * float(g(good).mean()), 2), main=round(100 * float(g(good & ~far).mean()), 2), short_cut=round(100 * float(g(cut & f).mean()), 2), held_but_slow=round(100 * float(g(Y['good'] & ~fast).mean()), 2), beyond_the_object_m=round(float(g(Y['beyond'])[at].mean()), 4), detour_m=round(float(g(Y['excess'])[at].mean()), 3)),
+                    cost=dict(legitimate=qs(c, legit), slightly_deep=qs(c, slight), short_cut=qs(c, short), short_cut_over_1_m=qs(c, short & (sv > 1))),
+                    spread_within_a_start=dict(cost=round(float(c[full].var(1).mean().sqrt()), 4), reward=round(float(r[full].var(1).mean().sqrt()), 4), all_starts_cost=round(float(c.var(1).mean().sqrt()), 4), all_starts_reward=round(float(r.var(1).mean().sqrt()), 4)))
+    on = lambda x, h=HALF: torch.where(f, WEIGHT * x / (x + h), 0.)
+    forms = dict(C0=sv + be + bh, C1=torch.maximum(sv, be) + bh, C2=sv + bh, C3=be + bh)
+    out['R0'] = judged(Y['deep'])
+    out['forms'], out['halves'] = {n: judged(on(x)) for n, x in forms.items()}, {str(h): judged(on(forms['C0'], h)) for h in HALVES}
+    a, b, c = out['R0']['best'], out['forms']['C0'], out['forms']['C1']
+    w = out['halves'][str(HALF)]
+    rule = {'1 both parts on legitimate motions up to 5 %': out['parts']['legitimate (good, never deeper than the object + 5 cm)']['saved_and_before'] <= 5, '1 C0 not over 1 point behind C1': b['best']['fast'] >= c['best']['fast'] - 1 and b['best']['main'] >= c['best']['main'] - 1, '2 fast motions': w['best']['fast'] >= a['fast'] - 2, '2 legitimate motions': w['cost']['legitimate']['q50_90_95_99'][2] <= .10, '2 fewer short cuts': w['best']['short_cut'] <= a['short_cut'] - 3, '2 signal': w['spread_within_a_start']['cost'] >= .05 * w['spread_within_a_start']['reward']}
+    out['rules'], out['passed'] = rule, all(rule.values())
+    json.dump(out, open(F.RESULTS / 'n3_terms.json', 'w'), indent=1)
+    for n in ('parts', 'correlation', 'same_stretch', 'forms', 'halves'):
+        for q, v in out[n].items():
+            print(n, q, json.dumps(v))
+    print('share of before on saving stretches', out['share_of_before_on_stretches_that_save_over_5_cm'], 'R0', json.dumps(out['R0'])), print(rule, 'PASSED', out['passed'])
+
+
+def agree():
+    """Stored evaluation of n2 again, number by number, and the reward the training would give V8 on a stored round against R2 of `rewards`."""
+    from . import score as SE
+    from .after_n1 import round_of
+    from .n2 import est
+    from .reward import reward
+    was, c = json.load(open(F.RESULTS / 'n2_result.json')), F.VARIANTS['V8']
+    out = dict(evaluation={}, reward={})
+    for v, r in dict(V4='n1', V7='n2').items():
+        R = [SE.rows(r, v, 25, e) for e in PLACES]
+        now = {k: est(torch.stack([q[0][k].float() for q in R]).mean(0)) for k in was['shares'][v]}
+        num = {k: q3(torch.cat([q[1][k][q[0]['held_to_the_exit']] for q in R]), 3) for k in was['motions'][v]}
+        out['evaluation'][v] = dict(shares_equal=now == was['shares'][v], numbers_equal=num == was['motions'][v], compared=len(now) + len(num))
+    for u in (0, 12, 24):
+        z, s, P, _ = round_of(u, 'n2', 'V7')
+        j, x = {k: v.to(DEV) for k, v in z['judged'].items()}, stored_round(u)
+        r, part = reward(j, P, GE.costs(P, s), 0., None, c['flow'], SC.measure(P, O.rectangle(s), s, whole=c['whole']), c['short'])
+        out['reward'][u] = dict(largest_difference_to_R2=float((r - x['r']['R2']).abs().max()), parts=sorted(part), not_allowed_unchanged=bool(torch.equal(r[~P['fine']].cpu(), z['r'][~z['fine']])), least_reward_of_a_grasp=round(float(r[x['good']].min()), 3), most_of_a_failure=round(float(r[P['fine'] & ~x['good']].max()), 3))
+    out['passed'] = all(q['shares_equal'] and q['numbers_equal'] for q in out['evaluation'].values()) and all(q['largest_difference_to_R2'] < 1e-6 and q['not_allowed_unchanged'] for q in out['reward'].values())
+    json.dump(out, open(F.RESULTS / 'n3_agree.json', 'w'), indent=1)
+    print(json.dumps(out, indent=1))
 
 
 # ------------------------------------------------------------------ the object

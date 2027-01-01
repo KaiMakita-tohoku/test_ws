@@ -34,7 +34,8 @@ def measure(plan, outline, s, part=512, whole=False):
         into = m & ~torch.nn.functional.pad(m[:, :-1], (1, 0))               # first tick of every stretch; at most MOST of them, the last ones
         end = m & ~torch.nn.functional.pad(m[:, 1:], (0, 1))
         way = (step * m).cumsum(1)
-        saved, last = torch.zeros(len(i), device=p.device), torch.zeros(len(i), device=p.device)
+        saved, last, same = (torch.zeros(len(i), device=p.device) for _ in range(3))
+        sunk = (step * deeper * m).cumsum(1)                                 # `before` up to each tick
         a, b = (torch.where(x, k + 1, 0).topk(max(int(into.sum(1).max()), 1) if whole else min(MOST, T), 1).values - 1 for x in (into, end))      # latest first
         g = lambda x, j: x.gather(1, j.clamp_min(0))
         at = lambda j: o.nearest(torch.stack((g(q[..., 0], j), g(q[..., 1], j)), -1))['along']
@@ -49,10 +50,12 @@ def measure(plan, outline, s, part=512, whole=False):
                 y = o.shorter_way_round(u[:, h], w['along'][:, 0]) + need - length[:, h]
                 x = torch.where(goes_on, y, x) if whole else y
             saved = saved + torch.where(is_, x.clamp_min(0), 0.)
+            same = same + torch.where(is_ & (x > .05), g(sunk, b)[:, h] - g(sunk, a)[:, h], 0.)
             last = torch.where(is_ & (h == 0), length[:, h], last)
         x = lambda m: (step * deeper * (over & m)).sum(1)
         out.append(dict(need=need, way=(step * m).sum(1), last_way=last, saved=saved, before=x(before), behind=x(~before), stretches=into.sum(1)))
         if whole:
+            out[-1]['before_while_saving'] = same                            # part of `before` on stretches that save more than 5 cm (report)
             out[-1]['paid_m'] = saved + out[-1]['before'] + out[-1]['behind']
     return {n: torch.cat([o[n] for o in out]) for n in out[0]}
 

@@ -4,6 +4,7 @@
   The variants share nothing but the physics: own actor, optimiser, random numbers, reward, advantage, update, files. Lane i of a round is start i // 8, draw i % 8 for every variant; in the simulator the variants take turns, so all lie equally far from the origin.
 Rounds without any update of the weights (short check): check.py"""
 import json
+import math
 import sys
 import time
 
@@ -259,6 +260,17 @@ def spread(q, j):
     return o
 
 
+def ways_of(way, part, x, j, alpha, alone):
+    """V8: what the cost of ways was made of in a round, which share every term has in the differences between the motions of one start, alpha at its limit, held until the exit. Reports only. alone: the first version of the measure, for the label of the reports."""
+    f = part['not_allowed'] == 0
+    qs = lambda v, w=f: [round(float(z), 4) for z in v[w].float().quantile(torch.tensor([.25, .5, .75, .9, .95], device=DEV))] if bool(w.any()) else None
+    share = lambda v: round(float(v[f].float().mean()), 4)
+    got = f & j['held_after'].bool()
+    inside = lambda v: round(float(v.view(-1, K.GROUP).var(1).mean().sqrt()), 4)
+    return dict(**{k: dict(mean=round(float(way[k][f].mean()), 4), quantiles=qs(way[k]), over_5_cm=share(way[k] > .05)) for k in ('saved', 'before', 'behind', 'paid_m')}, cost=qs(-part['deep']), short_cut=share(alone['saved'] > SC.CUT), short_cut_whole=share(way['saved'] > SC.CUT), spread_within_a_start={k: inside(v) for k, v in part.items()} | dict(reward=inside(sum(part.values()))),
+                alpha_at_the_limit=share(alpha.abs() >= 49 * math.pi / 180), held_to_the_exit=round(float((got & (j['exit'] >= 0) & (j['gap'] <= LV.GAP)).float().mean()), 4), v_beam=qs(j['v_beam'], got), pushed_over_2_mm=share(j['pushed_mm'] > 2), sunk_over_2_mm=share(j['sunk_mm'] > 2))
+
+
 def by_place(shares, u, fine, j, r):
     """The motions of a round by the place of the object."""
     k = PL.places(K.STARTS, shares, u)[0].repeat_interleave(K.GROUP).to(DEV)
@@ -343,6 +355,8 @@ def learn(run, variants, until=25):
                     if l.conf.get('place'):
                         fig['places'] = by_place(l.conf['place'], u, q['plan']['fine'], j, r)
                     fig |= dict(largest_share_of_the_limits=top, distribution=spread(q, j))
+                    if l.conf.get('whole'):
+                        fig['ways'] = ways_of(way, part, q['x'], j, q['plan']['alpha'], SC.measure(q['plan'], OL.rectangle(s), s))
                     Z[l.variant] = dict(update=u, starts=(f'main_starts_{u // 25}.pt', u % 25), variant=l.variant, form=l.conf['form'], kind=q['k'].cpu(), part_of_the_mixture=q['c'].cpu(), action=q['x'].cpu(), r=r.cpu(), part=cpu(part), judged=cpu(j), geo=cpu(geo), fine=q['plan']['fine'].cpu(), tg=q['plan']['tg'].cpu(), ticks=q['plan']['ticks'].cpu(), grasp=q['plan']['grasp'].cpu(), alpha=q['plan']['alpha'].cpu(), side=side.cpu(), gen=q['gen'], figures=fig)
                 clock('rewards')
                 store(dict(variants=list(variants), rounds=Z), f)

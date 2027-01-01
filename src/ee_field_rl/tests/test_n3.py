@@ -64,9 +64,29 @@ def test_only_deep_is_replaced():
     way = SC.measure(P, O.rectangle(s), s, whole=True)
     (ra, a), (rb, b) = reward(j, P, g, flow='exit'), reward(j, P, g, flow='exit', short=way, weight=c8['short'])
     assert torch.equal(ra.cpu(), z['r']) and set(a) == set(b) and all(torch.equal(a[k], b[k]) for k in a if k != 'deep')
-    assert torch.equal(b['deep'], torch.where(P['fine'], -.4 * SC.cost(way), 0.).float()) and (b['deep'] <= 0).all() and (b['deep'] >= -.4).all() and torch.equal(ra[~P['fine']], rb[~P['fine']])
+    assert torch.equal(b['deep'], torch.where(P['fine'], -.2 * SC.cost(way), 0.).float()) and (b['deep'] <= 0).all() and (b['deep'] >= -.2).all() and c8['short'] == .2 and c8['whole'] is True and torch.equal(ra[~P['fine']], rb[~P['fine']])
+    lost = {k: torch.zeros_like(v) if k in ('held_after', 'success') else v for k, v in j.items()}      # the same motions, all lost: the cost stays
+    _, c = reward(lost, P, g, flow='exit', short=way, weight=c8['short'])
+    assert torch.equal(c['deep'], b['deep']) and float((c['grasp'] + c['flow']).abs().max()) == 0
     first = SC.measure(P, O.rectangle(s), s)
+    assert all(torch.equal(way[k], SC.measure(P, O.rectangle(s), s, part=300, whole=True)[k]) for k in way) and (way['before_while_saving'] <= way['before'] + 1e-4).all()
     assert 'paid_m' not in first and (way['paid_m'] >= 0).all() and torch.equal(first['behind'], way['behind'])
+
+
+def test_policy_is_that_of_V7():
+    """Same mask, log pi, entropy, KL and first weights."""
+    from ee_field_rl import policy as PO
+    s, k, x = T2.some(512 * 8)
+    from ee_field_rl.train import observe
+    o = {v: observe(F.VARIANTS[v], s) for v in ('V7', 'V8')}
+    a, b = (PO.actor(F.VARIANTS[v]['form'], o[v].shape[1], K.SEED) for v in ('V7', 'V8'))
+    assert torch.equal(o['V7'], o['V8']) and torch.equal(a.use, b.use) and all(torch.equal(p, q) for p, q in zip(a.parameters(), b.parameters()))
+    with torch.no_grad():
+        d, e, c = a.dist(o['V7']), b.dist(o['V8']), torch.zeros_like(k)
+        f = {q: v + .01 * torch.sin(torch.arange(v.numel(), device=DEV).view(v.shape)) if q == 'mean' else v for q, v in d.items()}
+        assert torch.equal(a.log_prob(d, k, c, x), b.log_prob(e, k, c, x)) and all(torch.equal(p, q) for p, q in zip(a.head.entropies(d), b.head.entropies(e))) and all(torch.equal(p, q) for p, q in zip(a.kl(d, f, (k, c, x)), b.kl(e, f, (k, c, x))))
+    P, Q = (T.plans(s, k, x, F.VARIANTS[v]['form']) for v in ('V7', 'V8'))
+    assert all(torch.equal(p, q) for p, q in zip(P['R'], Q['R']))
 
 
 def test_V7_learns_the_same():
@@ -99,6 +119,8 @@ def test_learning():
             assert torch.equal(a['action'], c['action']) and a['starts'] == c['starts'] and all(torch.equal(a['part'][k], c['part'][k]) for k in a['part'] if k != 'deep') and not torch.equal(a['part']['deep'], c['part']['deep'])
             m = [json.loads(q)['memory_gb'] for q in open(l.d / 'a_rounds/seconds.jsonl')]
             assert all(q['after_reserved'] < .5 for q in m)
+            w = json.loads(open(l.d / 'a_V8/log.jsonl').readline())['ways']
+            assert {'saved', 'before', 'behind', 'cost', 'short_cut', 'spread_within_a_start', 'alpha_at_the_limit', 'held_to_the_exit'} <= set(w) and 'ways' not in json.loads(open(l.d / 'c_V7/log.jsonl').readline())
     finally:
         F.VARIANTS['V8'] = was
 
