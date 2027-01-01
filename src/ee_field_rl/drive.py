@@ -278,7 +278,8 @@ def height(n=256, draws=6):
     s, c = starts(n)
     W, g = Way('B', s), torch.Generator().manual_seed(3)
     _, _, hz, ez, ok = W.at(1., 1.)
-    out = dict(note=height.__doc__, rows={})
+    out = dict(note=height.__doc__, without_error=dict(board_near_or_hit=100 * float(near(c.a).double().mean()), beam_missed=100 * float((~c.a['beam'] & c.a['fine']).double().mean())), rows={})
+    print(out['without_error'])
     sd = {k: (hz.square() + (ez.square() * levels(k).square()).sum(1)).sqrt().float() for k in GRADES} | {'4 mm': torch.full((n,), .004, device=DEV), '7.5 mm': torch.full((n,), .0075, device=DEV)}
     z = torch.randn(draws, n, generator=g).to(DEV)
     base = c.a
@@ -291,6 +292,15 @@ def height(n=256, draws=6):
             r[m] = dict(grasp=f(lambda o: o['said'] * ~near(o)), against_no_error=f(lambda o: o['said'] * ~near(o)) - 100 * float((base['said'] * ~near(base)).double().mean()), board_near_or_hit=f(near), beam_missed=f(lambda o: ~o['beam'] & o['fine']), plan_not_allowed=f(lambda o: ~o['fine']))
         print(k, {a: {q: round(b, 1) for q, b in v.items()} if isinstance(v, dict) else round(v, 2) for a, v in r.items()}, flush=True)
     json.dump(out, open(F.RESULTS / 'drive_height.json', 'w'), indent=1)
+
+
+def limits():
+    """From drive.json: the largest tried error that takes at most 5 points from the share within 10 mm (and within 4 mm), each alone. None: already the smallest one takes more."""
+    d = json.load(open(F.RESULTS / 'drive.json'))
+    d['limits'] = {k: dict(within_10_without_error=a['no_error']['10'], **{n: [UNIT[n]] + [max([float(l) for l, x in a[n][m].items() if x >= a['no_error'][m] - 5], default=None) for m in ('10', '4')] for n in NAMES}) for k, a in d['allowed'].items()}
+    json.dump(d, open(F.RESULTS / 'drive.json', 'w'), indent=1)
+    for k, v in d['limits'].items():
+        print(k, {a: round(b, 1) if isinstance(b, float) else b[1:] for a, b in v.items()})
 
 
 def near(o):

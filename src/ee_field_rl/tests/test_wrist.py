@@ -134,6 +134,15 @@ def test_aim_is_kept():
     assert float((off(Q) - off(C.P0))[f].abs().median()) < .001 and float(off(C.P0)[f].abs().max()) > .02
 
 
+def test_two_corrections():
+    """1.0 s before by 10 mm, complete 0.5 s before; then -4 mm: together 6 mm at the grasp, 10 mm at 0.5 s before."""
+    P, left, f = C.P0, C.way['travel']['left'], C.P0['fine']
+    Q = WR.over(WR.over(P, .01 * left, 1., .5), -.004 * left, .5)
+    for t, want in ((0., .006), (-.5, .01), (-1., 0.)):
+        d = (WR.at(Q, P['tg'][:, None] + t)[0] - WR.at(P, P['tg'][:, None] + t)[0])[:, 0, :2]
+        assert float((d - want * left)[f].abs().max()) < 4e-4, t
+
+
 def test_asked_again():
     P, t = WR.again(C, C.P0, ES.estimated(C.s, {}), 1.)
     n, i = torch.arange(128, device=DEV), ((C.P0['tg'] - 1.) / .01).round().long()

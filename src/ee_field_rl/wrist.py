@@ -9,6 +9,7 @@
   python -m ee_field_rl.wrist fix      -> results/wrist_fix.json       place of the object from pictures: ways A .. D, pixel errors, delay
   python -m ee_field_rl.wrist mend     -> results/wrist_mend.json      late corrections of the way: A .. D
   python -m ee_field_rl.wrist chain    -> results/wrist_chain.json     LiDAR, camera and correction together
+  python -m ee_field_rl.wrist wide     -> results/wrist_wide.json      half width that the picture would need
   python -m ee_field_rl.wrist figure   -> results/figures/wrist.png"""
 import json
 import math
@@ -378,7 +379,7 @@ def measured(c, o, tau, delay, grade, g, draws, how='B', top=.005):
         Q = torch.linalg.inv(torch.einsum('nai,nab,nbj->nij', Wd, S, Wd))
         A, B = A + Q, B + torch.einsum('nij,dnj->dni', Q, world(eL).double())
     good = torch.linalg.eigvalsh(A)[:, 0] > 1.
-    X = torch.linalg.solve(torch.where(good[:, None, None], A, torch.eye(2, device=DEV, dtype=torch.double)), B[..., None])[..., 0] if False else torch.einsum('nij,dnj->dni', torch.linalg.inv(torch.where(good[:, None, None], A, torch.eye(2, device=DEV, dtype=torch.double))), B)
+    X = torch.einsum('nij,dnj->dni', torch.linalg.inv(torch.where(good[:, None, None], A, torch.eye(2, device=DEV, dtype=torch.double))), B)
     return back(X.float()), good & w.any(1)
 
 
@@ -428,12 +429,12 @@ def blend(t, a, b):
     return x ** 3 * (10 - 15 * x + 6 * x * x), on * 30 * x * x * (1 - x) ** 2 / T_, on * 60 * x * (1 - x) * (1 - 2 * x) / T_ ** 2, on * 60 * (1 - 6 * x + 6 * x * x) / T_ ** 3
 
 
-def over(P, move, tau):
+def over(P, move, tau, until=SETTLE):
     """D: the shift `move` [N, 2] laid over the way: begins tau before the grasp, is whole 0.05 s before it, kept until 0.25 s after it, gone again within at most 1 s and before the exit."""
     L = P['R'][0].shape[1]
     t = (torch.arange(1, L + 1, device=DEV) * .01)[None]
     tg, end = P['tg'][:, None], P['ticks'][:, None] * .01
-    a = blend(t, tg - tau, tg - SETTLE)
+    a = blend(t, tg - tau, tg - until)
     b0 = tg + KEEP
     b = blend(t, b0, torch.minimum(b0 + 1., torch.maximum(end - .02, b0 + .2)))
     on = (t <= end)[..., None]
@@ -535,47 +536,112 @@ def mend():
     print(FI.shown(out['most'], 1)), print('ms', out['seconds'])
 
 
+MOST = {1.: .04, .75: .04, .5: .02, .3: .0025}                               # m: what 95 % of the plans can still be moved (wrist_mend.json)
+
+
 def chain(draws=3, delay=.05):
-    """From the first plan to the grasp. Plan: object from the LiDAR 3.6 s before the grasp (way B, 1 m/s, `usual`), board from it + 5 mm. Then once, tau before the grasp, over(): none | LiDAR again | picture (direction) with the distance of the LiDAR, where there is a good picture, else nothing | else LiDAR again. Only across the travel, at most what the limits allow (here: at most 30 mm). Delay 50 ms."""
+    """From the first plan to the grasp. Plan: object from the LiDAR 3.6 s before the grasp (way B, 1 m/s, `usual`), board from it + 5 mm: height through the mounting or against the floor in the same points. Then over(), never more than MOST: LiDAR = place from the LiDAR again | picture = direction from the picture, distance from the LiDAR, nothing without a good picture | picture or LiDAR. Only across the travel. Delay 50 ms. Two times: the second correction starts when the first is complete (that one then ends 0.05 s before the second)."""
     c = ND.Case()
     M = mask(torch.cat(list(meshes().values())))
     N, f, s = len(c.s['top']), c.P0['fine'], c.s
     o, W = frames(c.P0, c.s, M), c.way['travel']
     g = torch.Generator(device=DEV).manual_seed(29)
     S0, h0 = lidar_errors(3.6)
-    G, out = sides(c), dict(note=chain.__doc__, rows={})
-    J = {}
+    w_ = _ways[('B', 256)][0]
+    _, _, hz, ez, _ = w_.at(1., 3.6)
+    some = DR.levels('usual') * torch.tensor([k in ('range', 'clock') for k in DR.NAMES], device=DEV)
+    hf = (hz.square() + (ez.square() * some.square()).sum(1) + (.002 / 1.96) ** 2).sqrt()
+    G, J = sides(c), {}
+    out = dict(note=chain.__doc__, most_mm={str(k): 1000 * v for k, v in MOST.items()}, board_sd_mm=dict(mounting=1000 * float(h0.median()), floor=1000 * float(hf.median())), rows={})
+    L_, P_, PL = 'LiDAR', 'picture', 'picture or LiDAR'
+    todo = [('mounting', 'usual', ()), ('mounting', 'usual', ((.5, PL),)), ('floor', 'usual', ())] + [('floor', gr, x) for gr, x in [('usual', ((a, h),)) for a in (1., .75, .5) for h in (L_, P_, PL)] + [('good', ((.75, PL),)), ('rough', ((.75, PL),)), ('usual', ((1., L_), (.5, P_))), ('usual', ((1., PL), (.5, PL))), ('usual', ((1., L_), (.5, L_)))]]
     for d in range(draws):
         e0 = drawn(like(S0, N), g, 1)[0].clamp(-.1, .1)
-        top = (like(h0[:, None, None], N)[:, 0, 0] * torch.randn(N, generator=g, device=DEV, dtype=torch.double)).float() + .005
-        w = c.plan(dict(obj=e0[:, :1] * W['travel'] + e0[:, 1:] * W['left'], top=top))
-        for name, tau, how, gr in [('no correction', None, None, None), ('no error of the object', None, 0, None)] + [(f'{n}, {t} s, {q}', t, h, q) for t in (.5, .3) for n, h, qs in (('LiDAR again', 'A', ('usual',)), ('picture or nothing', 'B', tuple(CAM)), ('picture or LiDAR', 'BA', ('usual',))) for q in qs]:
-            if how == 0:
-                P, left_over, ok = c.plan(dict(top=top)), torch.zeros(N, device=DEV), torch.ones(N, dtype=torch.bool, device=DEV)
-            elif how is None:
-                P, left_over, ok = w, e0[:, 1], torch.ones(N, dtype=torch.bool, device=DEV)
-            else:
-                e, ok = measured(c, o, tau, delay, gr, g, 1, how[0])
-                new = e[0, :, 1]
-                if how == 'A':
-                    new = torch.where(new.abs() < 9, new, e0[:, 1])
-                if how == 'BA':
-                    new = torch.where(ok, new, measured(c, o, tau, delay, gr, g, 1, 'A')[0][0, :, 1])
-                    ok = torch.ones_like(ok)
-                move = torch.where(ok, new - e0[:, 1], 0.).clamp(-.03, .03)
-                left_over = e0[:, 1] + move
-                P = over(w, move[:, None] * W['left'], tau)
-            j = c.judge(P)
-            near = DR.near(j)
-            x = strain(P, s['v_max'], (w['tg'] - (tau or .5) - .01)).amax(1)
-            J.setdefault(name, []).append(dict(said=j['said'].double() * ~near, touched=j['touched'] & f, near=near, off=left_over.abs() * 1000, fine=P['fine'], lim=x <= 1.001, ok=ok))
+        n01 = torch.randn(N, generator=g, device=DEV, dtype=torch.double)
+        tops = {k: (like(h[:, None, None], N)[:, 0, 0] * n01).float() + .005 for k, h in dict(mounting=h0, floor=hf).items()}
+        first = {k: c.plan(dict(obj=e0[:, :1] * W['travel'] + e0[:, 1:] * W['left'], top=x)) for k, x in tops.items()}
+        for k, x in tops.items():
+            todo_ = [(k, None, None)] + [q for q in todo if q[0] == k]
+            for _, gr, steps in todo_:
+                name = f'board from the {k}, ' + ('no error of the object' if steps is None else 'no correction' if not steps else ', then '.join(f'{h} {a} s' for a, h in steps) + f' ({gr})')
+                err, ok, lim = e0[:, 1].clone(), torch.ones(N, dtype=torch.bool, device=DEV), torch.ones(N, dtype=torch.bool, device=DEV)
+                P = first[k]
+                if steps is None:
+                    P, err = c.plan(dict(top=x)), 0 * err
+                for j, (tau, how) in enumerate(steps or ()):
+                    e, ok = measured(c, o, tau, delay, gr, g, 1, 'A' if how == L_ else 'B')
+                    new = e[0, :, 1]
+                    if how == PL:
+                        new = torch.where(ok, new, measured(c, o, tau, delay, gr, g, 1, 'A')[0][0, :, 1])
+                        ok = torch.ones_like(ok)
+                    move = torch.where(ok, new - err, 0.).clamp(-MOST[tau], MOST[tau])
+                    until = .05 if j == len(steps) - 1 else steps[j + 1][0] + .0
+                    P = over(P, move[:, None] * W['left'], tau, until)
+                    err = err + move
+                if steps:
+                    lim = strain(P, s['v_max'], P['tg'] - steps[0][0] - .01).amax(1) <= 1.001
+                r = c.judge(P)
+                near = DR.near(r)
+                J.setdefault(name, []).append(dict(said=r['said'].double() * ~near, touched=r['touched'] & f, near=near, off=err.abs() * 1000, fine=P['fine'], lim=lim, ok=ok))
     for name, q in J.items():
         y = {k: torch.stack([x[k] for x in q]) for k in q[0]}
         h = y['fine']
         r = out['rows'][name] = dict(corrected=pct(y['ok'][h]), expected_grasp=100 * float(y['said'].mean()), touched=pct(y['touched']), board_near_or_hit=pct(y['near']), within_the_limits=pct(y['lim'][h]), across={str(a): 100 * float((y['off'] <= a)[h].double().mean()) for a in (*WITHIN, 15)}, across_50_90_95_99_mm=[float(v) for v in y['off'][h].double().quantile(torch.tensor([.5, .9, .95, .99], device=DEV, dtype=torch.double))],
                                      by_alpha={k: dict(grasp=100 * float(y['said'][:, m].mean()), within_10=100 * float((y['off'] <= 10)[:, m].double().mean())) for k, m in G.items() if k.startswith('alpha')})
-        print(name, FI.shown({k: v for k, v in r.items()}, 1), flush=True)
+        print(name, FI.shown({k: v for k, v in r.items() if k != 'by_alpha'}, 1), [round(v['grasp']) for v in r['by_alpha'].values()], flush=True)
     save('chain', out)
+
+
+def wide():
+    """Half width of the picture that would be needed: both sides of the object inside, height not asked. Share of the plans, by half angle."""
+    c = ND.Case()
+    G, out = sides(c), {}
+    for a in (1., .75, .5, .3):
+        p = at(c.P0, c.P0['tg'][:, None] - a)[0]
+        r = c.s['obj'][:, None, :2] - eye_of(p)[..., :2]
+        x = ((T.wrap(torch.atan2(r[..., 1], r[..., 0]) - p[..., 3]).abs() + torch.asin((c.s['d'][:, None] / 2 / r.norm(dim=-1)).clamp_max(1))) / D)[:, 0]
+        out[str(a)] = {k: {str(h): pct(x[m] <= h) for h in (24.4, 30, 35, 45, 60, 75, 90)} for k, m in G.items() if k == 'all' or k.startswith('alpha')}
+        print(a, FI.shown(out[str(a)], 0))
+    save('wide', out)
+
+
+def figure():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({'font.family': 'Noto Sans CJK JP', 'font.size': 9.5, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.edgecolor': '#898781', 'axes.grid': True, 'grid.color': '#e1e0d9', 'grid.linewidth': .6, 'axes.axisbelow': True, 'figure.facecolor': '#fcfcfb', 'axes.facecolor': '#fcfcfb'})
+    get = lambda n: json.load(open(F.RESULTS / n))
+    d, si, me, ch = get('drive.json'), get('wrist_sight.json'), get('wrist_mend.json'), get('wrist_chain.json')
+    col, ink = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'], '#52514e'
+    fig, ax = plt.subplots(2, 2, figsize=(12.4, 8.4))
+    a, x = ax[0, 0], [float(t) for t in DR.TAUS]
+    for (w, v, n), k in zip((('B', '1.0', '縁と平行 1 m/s'), ('E', '1.0', '裏から回り込む 1 m/s'), ('D', '1.0', '円弧 1 m/s'), ('A', '1.0', '直進 1 m/s')), col):
+        a.plot(x, [d['ways'][w][v][str(t)]['usual']['across']['within']['10'] for t in DR.TAUS], color=k, lw=2, marker='o', ms=5, label=n)
+    a.axhline(95, color=ink, lw=1, ls=':'), a.text(3.55, 96, '必要 95 %', color=ink, va='bottom')
+    a.set(xlim=(3.7, 0), ylim=(0, 104), xlabel='把持までの残り時間 [s]', ylabel='横方向の誤差が10 mm以内の割合 [%]', title='LiDARだけ（仮定した誤差の等級 usual）')
+    a.legend(frameon=False, loc='lower right')
+    a = ax[0, 1]
+    for (k, n), c_ in zip((('alpha 0 .. 15', '|α| 0〜15°'), ('alpha 15 .. 30', '15〜30°'), ('alpha 30 .. 45', '30〜45°'), ('alpha 45 .. 51', '45〜50°')), col):
+        a.plot(TIMES, [si['groups'][k][f'a_good_one_{t}_s_before_or_earlier'] for t in TIMES], color=c_, lw=2, marker='o', ms=5, label=n)
+    a.set(xlim=(1.03, .15), ylim=(0, 104), xlabel='把持までの残り時間 [s]', ylabel='使える画像が1枚以上ある割合 [%]', title='手首カメラ（今の取り付け、30 fps）')
+    a.legend(frameon=False, loc='lower center', ncol=4, columnspacing=1.2, handlelength=1.4)
+    a = ax[1, 0]
+    for t, c_ in zip((.75, .5, .3, .2), col):
+        a.plot((2, 5, 10, 15, 20), [me['cases'][f'{m} mm, {t} s']['D']['within_the_limits'] for m in (2, 5, 10, 15, 20)], color=c_, lw=2, marker='o', ms=5, label=f'{t} 秒前に開始')
+    a.axhline(95, color=ink, lw=1, ls=':')
+    a.set(ylim=(-2, 104), xlabel='横方向の補正量 [mm]', ylabel='運動の上限を守る割合 [%]', title='補正曲線を足す方式（D）')
+    a.legend(frameon=False, loc='center right')
+    a = ax[1, 1]
+    rows = [('board from the mounting, no correction', '補正なし、天板は取付角から'), ('board from the floor, no correction', '補正なし、天板は床基準'), ('board from the floor, LiDAR 0.75 s (usual)', 'LiDARで補正 0.75秒前'), ('board from the floor, picture 0.75 s (usual)', '画像だけで補正 0.75秒前'), ('board from the floor, picture or LiDAR 0.75 s (usual)', '画像、なければLiDAR 0.75秒前'), ('board from the floor, picture or LiDAR 1.0 s, then picture or LiDAR 0.5 s (usual)', '同 1.0秒前と0.5秒前の2回'), ('board from the floor, no error of the object', '対象物の誤差なし')]
+    v = [ch['rows'][k]['expected_grasp'] for k, _ in rows]
+    a.barh(range(len(rows)), v, color=col[0], height=.62), a.set_yticks(range(len(rows)), [n for _, n in rows]), a.invert_yaxis(), a.grid(axis='y', visible=False)
+    for i, q in enumerate(v):
+        a.text(q + 1, i, f'{q:.0f}', va='center', color='#0b0b0b')
+    a.set(xlim=(0, 108), xlabel='幾何計算で見込まれる把持率 [%]（物理試行ではない）', title='最初の計画から把持まで')
+    for q in ax.flat:
+        q.title.set_fontsize(11), q.tick_params(colors=ink)
+    fig.tight_layout(h_pad=2.2, w_pad=2)
+    fig.savefig(F.RESULTS / 'figures' / 'wrist.png', dpi=140)
 
 
 if __name__ == '__main__':

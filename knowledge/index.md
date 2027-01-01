@@ -40,6 +40,8 @@
 | 縁に正接・近傍を主条件とする分析、対象物の沈みとα 50°の原因、2,048条件の最終評価の結果、今の観測とLiDAR・任意形状への移行案 | `tasks/ee_field_edge.md` |
 | 真値と推定値の分離（A〜D）、V8の観測誤差への感度と必要な認識精度、LiDAR・カメラの取り付けと見え方 | `tasks/ee_field_estimate.md` |
 | 必要な認識精度（誤差の方向、P1〜P3）、誤差つきの物理確認、天板の高さの余裕、最小のセンサ構成 | `tasks/ee_field_need.md` |
+| センサ構成（LiDAR＋手首RGB＋IR）、走れる軌道でのLiDARの誤差、カメラの見え方、把持直前の補正方式 | `tasks/ee_sensing.md` |
+| Mid-360と手首カメラの実機測定手順 | `tasks/ee_sensor_measurement.md` |
 | Pitchを含むEE軌道の学習（g3）、全身の標準評価B-F、g2の新しい基準値 | `tasks/ee_pitch.md` |
 | 前進だけの全身動作、連続走行の範囲、Pitch付き把持の速度限界、到達可能性の評価関数 | `tasks/ee_forward.md` |
 | 机と平行な走行、車輪の摩擦、Pitchの到達可能性 | `tasks/ee_parallel.md` `tasks/ee_whole_body.md` |
