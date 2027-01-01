@@ -30,7 +30,7 @@ from . import wrist as WR
 from .passage import DEV
 
 D, DT, N, K = math.pi / 180, torch.double, 256, len(DR.NAMES)
-TAUS, MOST = (1., .5), (.04, .02)                                            # s before the planned grasp; m
+TAUS, MOST, MOST_Z = (1., .5), (.04, .02), (.03, .015)                       # s before the planned grasp; m across, m up or down
 MARGIN, LAT_L, OLD, SPEED = .005, .05, .25, 1.                               # m; s of the LiDAR; s; m/s of the base
 SIZE_KNOWN = .001                                                            # m, sd of the radius as the LiDAR's fit takes it
 CAMERA = ('roll', 'pitch', 'yaw', 'ahead', 'beside', 'above', 'focal', 'clock')
@@ -81,7 +81,7 @@ class World:
         self.tg0 = self.c.P0['tg'][i]                                        # when the gripper starts, in s before the grasp: where the base is then
         self.radius_off = .0005 * r(self.B)
 
-    def lidar(self, grade='usual'):
+    def lidar(self, grade='usual', compute=0.):
         """-> place of the object as the LiDAR says it, at the start and at the two corrections [3, B, 2]; height of the board at the start [B]"""
         W, i, v = self.way, self.i, SPEED
         sd = DR.levels(grade)
@@ -89,7 +89,7 @@ class World:
         scale[DR.NAMES.index('clock')] = v
         pri = torch.diag(torch.tensor([1e-9, 1e-9, SIZE_KNOWN ** -2], device=DEV, dtype=DT))
         A0, G, out = 0., 0., []
-        for j, tau in enumerate((self.tg0, *(t + LAT_L for t in TAUS))):
+        for j, tau in enumerate((self.tg0, *(t + LAT_L + compute for t in TAUS))):
             tau = tau if torch.is_tensor(tau) else torch.full((self.B,), tau, device=DEV)
             on = ((W.S[None] >= v * tau[:, None]) * W.step / v).double()
             A = torch.einsum('bm,bmij->bij', on, W.I[i])
@@ -165,32 +165,73 @@ def seen_by(P, z, place, q):
     return (place[:, None] + x[..., None] * n)[k, i], good.any(1), i, torch.where(good.any(1), 0, why[:, 0])
 
 
-def corrected(P, move, tau, until, most, v_max):
-    """Shift across the own travel, at most `most`, and as much of it as the limits of the motion allow (tried on the own plan)."""
+def raised(P, dz, tau, until):
+    """Shift of the height, same curve as over(), but kept to the end: the way out was planned over the old board, so going back to it could touch a board that is higher than believed. Place and speed of the exit in the plane stay; its height is no command."""
+    L = P['R'][0].shape[1]
+    t, tg = (torch.arange(1, L + 1, device=dz.device) * .01)[None], P['tg'][:, None]
+    on = t <= P['ticks'][:, None] * .01
+    return dict(P, R=[torch.cat((R[..., :2], (R[..., 2] + x * dz[:, None] * on)[..., None], R[..., 3:]), -1) for R, x in zip(P['R'], WR.blend(t, tg - tau, tg - until))])
+
+
+def both(P, v_max):
+    """Largest share of speed, acceleration and jerk in three dimensions [B, 3]: root of (level / limit)^2 + (height / limit)^2. Stricter than the limits of V8, which are kept one by one: a plan of V8 may be above 1 here."""
+    import motion as M
+    on = (torch.arange(1, P['R'][0].shape[1] + 1, device=v_max.device) * .01)[None] <= P['ticks'][:, None] * .01
+    lim = M.limits(v_max)
+    return torch.stack([((M.groups(x)[..., :2] / lim[:, i, None, :2]).norm(dim=-1) * on).amax(1) for i, x in enumerate(P['R'][1:])], 1)
+
+
+def corrected(P, move, tau, until, most, v_max, dz=None, most_z=0., first='height', space=True):
+    """Shift across the own travel, at most `most`, and as much of it as the limits of the motion allow (tried on the own plan). dz: besides a shift of the height. first: 'height' or 'across', which of the two is tried first; the other gets what is left of the limits. space: then the three-dimensional share must not pass 1 either, or, where the plan was above 1 already, not grow."""
+    left, more = across(P), {}
+    top = both(P, v_max).clamp_min(1.) + .001 if dz is not None and space else None
+
+    def fits(Q):
+        ok = WR.strain(Q, v_max, 0 * move).amax(1) <= 1.001
+        return ok if top is None else ok & (both(Q, v_max) <= top).all(1)
+
+    def most_of(P, put, want):
+        share = torch.zeros_like(move)
+        for f in (1., .75, .5, .25):
+            share = torch.where((share == 0) & fits(put(P, f * want)), f, share)
+        return put(P, share * want), share
+    level, height = (lambda P, x: WR.over(P, x[:, None] * left, tau, until)), (lambda P, x: raised(P, x, tau, until))
     want = move.clamp(-most, most)
-    share, left = torch.zeros_like(move), across(P)
-    for f in (1., .75, .5, .25):
-        ok = WR.strain(WR.over(P, (f * want)[:, None] * left, tau, until), v_max, 0 * move).amax(1) <= 1.001
-        share = torch.where((share == 0) & ok, f, share)
-    done = share * want
-    return WR.over(P, done[:, None] * left, tau, until), dict(asked=move, done=done, at_most=move.abs() > most, by_the_limits=share < 1)
+    if dz is not None and first == 'height':
+        P, s = most_of(P, height, dz.clamp(-most_z, most_z))
+    P, share = most_of(P, level, want)
+    if dz is not None and first == 'across':
+        P, s = most_of(P, height, dz.clamp(-most_z, most_z))
+    if dz is not None:
+        more = dict(asked_z=dz, done_z=s * dz.clamp(-most_z, most_z), z_cut=(dz.abs() > most_z) | (s < 1))
+    return P, dict(asked=move, done=share * want, at_most=move.abs() > most, by_the_limits=share < 1) | more
 
 
-def drive(c, m, z, top, way, looks=None):
-    """One trial of the robot. z [3, B, 2], top [B]: LiDAR. way: '' none | 'L' LiDAR | 'C' picture, else LiDAR. looks(P, t, stage) -> pictures. -> plan, notes"""
-    est = told(m, z[0], top + MARGIN)
+def drive(c, m, z, top, way, looks=None, tall=(False, False), margin=MARGIN, **how):
+    """One trial of the robot. z [3, B, 2]: LiDAR. top: height of the board from the LiDAR, [B] at the start or [3, B] also at the two corrections. way: '' none | 'L' LiDAR | 'C' picture, else LiDAR. tall: take a new height at the first, second correction. how: first, space of corrected(). looks(P, t, stage) -> pictures. -> plan, notes
+    Two heights, never mixed up: `know` is the best estimate (for the picture), the way is planned over it + margin."""
+    top = top if top.dim() == 2 else top[None].expand(3, -1)
+    est = told(m, z[0], top[0] + margin)
     P0 = P = ES.planned(c.actor, c.form, est, est)
-    aim, left, notes = z[0], across(P), []
+    aim, left, notes, know, over_ = z[0], across(P), [], top[0], top[0]      # over_: height the way is made for, without margin
     for j, tau in enumerate(TAUS if way else ()):
-        place, cam, why = z[j + 1], torch.zeros(len(top), dtype=torch.bool, device=DEV), torch.zeros(len(top), dtype=torch.long, device=DEV)
+        place, cam, why = z[j + 1], torch.zeros(len(know), dtype=torch.bool, device=DEV), torch.zeros(len(know), dtype=torch.long, device=DEV)
+        know = top[j + 1] if tall[j] else know
+        apart = 0 * know
         if way == 'C':
             q = looks(P, P['tg'] - tau, j + 1)
-            new, cam, i, why = seen_by(P, dict(top=top, d=m['d'], h=m['h']), place, q)      # the height as measured, without the margin
+            new, cam, i, why = seen_by(P, dict(top=know, d=m['d'], h=m['h']), place, q)      # the height as measured, without the margin
+            apart = torch.where(cam, ((new - place) * left).sum(1), 0.)
             place = torch.where(cam[:, None], new, place)
-        P, k = corrected(P, ((place - aim) * left).sum(1), tau, TAUS[1] if j == 0 else WR.SETTLE, MOST[j], m['v_max'])
+        until = WR.SETTLE if j == 1 else TAUS[1]
+        if tall[j]:
+            P, k = corrected(P, ((place - aim) * left).sum(1), tau, until, MOST[j], m['v_max'], know - over_, MOST_Z[j], **how)
+            over_ = over_ + k['done_z']
+        else:
+            P, k = corrected(P, ((place - aim) * left).sum(1), tau, until, MOST[j], m['v_max'])
         aim = aim + k['done'][:, None] * left
-        notes.append(k | dict(cam=cam, why=why, place=place))
-    return P, dict(first=P0, aim=aim, left=left, steps=notes)
+        notes.append(k | dict(cam=cam, why=why, place=place, apart=apart))
+    return P, dict(first=P0, aim=aim, left=left, steps=notes, over=over_, know=know)
 
 
 def trial(w, way, **o):

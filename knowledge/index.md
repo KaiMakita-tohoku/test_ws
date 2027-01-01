@@ -42,6 +42,7 @@
 | 必要な認識精度（誤差の方向、P1〜P3）、誤差つきの物理確認、天板の高さの余裕、最小のセンサ構成 | `tasks/ee_field_need.md` |
 | センサ構成（LiDAR＋手首RGB＋IR）、走れる軌道でのLiDARの誤差、カメラの見え方、把持直前の補正方式 | `tasks/ee_sensing.md` |
 | Mid-360と手首カメラの実機測定手順 | `tasks/ee_sensor_measurement.md` |
+| V8と把持直前の補正の入出力、仮定した誤差を実測値に差し替える手順 | `tasks/ee_v8_interface.md` |
 | Pitchを含むEE軌道の学習（g3）、全身の標準評価B-F、g2の新しい基準値 | `tasks/ee_pitch.md` |
 | 前進だけの全身動作、連続走行の範囲、Pitch付き把持の速度限界、到達可能性の評価関数 | `tasks/ee_forward.md` |
 | 机と平行な走行、車輪の摩擦、Pitchの到達可能性 | `tasks/ee_parallel.md` `tasks/ee_whole_body.md` |
