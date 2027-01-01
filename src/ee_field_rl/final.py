@@ -292,7 +292,7 @@ def plans():
     C = planned(T5.ready(s))
     for i, f in enumerate(files):
         k = slice(PART * i, PART * (i + 1))
-        store({q: {h: (rows(dict(x, top=s['top']), k) if h in ('motion', 'scene') else x[k] if torch.is_tensor(x) else x) for h, x in c.items()} for q, c in C.items()}, f)
+        store({q: {h: (rows(dict(x, top=s['top']), k) if h in ('motion', 'scene') else x[k].clone() if torch.is_tensor(x) else x) for h, x in c.items()} for q, c in C.items()}, f)
     print('PLANS within the limits', {' '.join(q): int(c['some'].sum()) for q, c in C.items()}, 'places that are not valid', {q[1]: int((~c['valid']).sum()) for q, c in C.items() if q[0] == 'V8'})
 
 

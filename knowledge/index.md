@@ -37,7 +37,7 @@
 | V4採用後の分析：離脱の減速、遠回り、報酬候補、GPUメモリ、凹形の観測、n2の提案 | `tasks/ee_field_leaving.md` |
 | 離脱の簡単化 V6・V7の本学習 n2、遠回りを含む主評価、近道の増加の原因、n3の提案 | `tasks/ee_field_n2.md` |
 | V8（V7＋近道の費用0.2、採用）の事前検証・本学習 n3・評価、費用の式の欠陥、対象物の押しと沈み | `tasks/ee_field_n3.md` |
-| 縁に正接・近傍を主条件とする分析、対象物の沈みとα 50°の原因、2,048条件の評価設計、今の観測とLiDAR・任意形状への移行案 | `tasks/ee_field_edge.md` |
+| 縁に正接・近傍を主条件とする分析、対象物の沈みとα 50°の原因、2,048条件の最終評価の結果、今の観測とLiDAR・任意形状への移行案 | `tasks/ee_field_edge.md` |
 | Pitchを含むEE軌道の学習（g3）、全身の標準評価B-F、g2の新しい基準値 | `tasks/ee_pitch.md` |
 | 前進だけの全身動作、連続走行の範囲、Pitch付き把持の速度限界、到達可能性の評価関数 | `tasks/ee_forward.md` |
 | 机と平行な走行、車輪の摩擦、Pitchの到達可能性 | `tasks/ee_parallel.md` `tasks/ee_whole_body.md` |
