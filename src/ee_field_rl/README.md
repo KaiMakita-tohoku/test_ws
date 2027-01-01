@@ -22,11 +22,13 @@ g2（`ee_geometry_rl`）の軌道・報酬・PPO・判定をそのまま使い�
 | `n2.py` `n2_report.py` | V6・V7（離脱の簡単化）の学習前の検証と合否、n2の集計・原因・図・動画 |
 | `n3.py` | V8（V7＋近道の費用）の学習前の検証、対象物への影響 |
 | `n3_report.py` | n3の集計・採否・対象物の事象・図・動画（3つを並べ、上面図つき） |
+| `near_edge.py` | 任意の輪郭での隙間の定義、縁付近の追加分析（保存済みデータだけ） |
+| `final.py` | 未使用の2,048条件の評価（準備だけ。承認前は鍵で停止） |
 | `verify.py` `verify_report.py` `verify_figure.py` | 学習前の検証：判定、配置、1000 Hzと400 Hz |
 | `bench.py` | 同時実行と単独実行の速度と一致、隣の環境との干渉 |
 | `film3d.py` | 記録した状態をIsaac Simで描画 |
 | `check.py` `check_report.py` `figures.py` `search_labels.py` | 最初の短時間確認（1000 Hz、間隔4 m） |
-| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` `test_detour.py` `test_n2.py` `test_n3.py` | 単体試験45項目（シミュレータなし） |
+| `tests/test_all.py` `test_place.py` `test_outline.py` `test_next.py` `test_detour.py` `test_n2.py` `test_n3.py` `test_edge.py` | 単体試験52項目（シミュレータなし） |
 
 ```bash
 P=/home/makita/test_ws/env/isaaclab_venv/bin/python

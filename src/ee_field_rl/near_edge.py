@@ -143,7 +143,7 @@ def support(v, e):
     s, c, p = A.load(r, u, w, e)
     Z, S, j, f = R.events_of(v, e), p['series'], p['judged'], c['some']
     o, X, P, V = O.rectangle(s), S['obj'].to(DEV).float(), S['p'].to(DEV).float(), S['v'].to(DEV).float()
-    N, t = torch.arange(128, device=DEV), torch.arange(X.shape[1], device=DEV)[None]
+    N, t = torch.arange(len(X), device=DEV), torch.arange(X.shape[1], device=DEV)[None]
     b = torch.where(f, j['beam'].long(), -1).to(DEV)
     both = torch.where(f, torch.where(j['both'] >= 0, j['both'], j['hold']).long(), -1).to(DEV)
     out = (o.sdf(X[..., :2]) > 0) & (t < c['ticks'].to(DEV)[:, None])        # middle of the object beyond the edge: nothing carries it but the gripper
@@ -314,6 +314,35 @@ def sense():
         out['told'][n] = dict(allowed=int(P['fine'].sum()), other_number_of_vias=int((kind != k0).sum()), grasp_moved_mm=q3(1000 * (g - g0)[f, :2].norm(dim=-1), 2), yaw_deg=q3(T.wrap(g - g0)[f, 3].abs() / A.D, 2), alpha_deg=q3((P['alpha'] - P0['alpha'])[f].abs() / A.D, 2))
         print(n, json.dumps(out['told'][n]))
     json.dump(out, open(F.RESULTS / 'edge_sense.json', 'w'), indent=1)
+
+
+def figure():
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from .n3_report import COL, MARK
+    J, B = json.load(open(F.RESULTS / 'edge_table.json')), json.load(open(F.RESULTS / 'edge_object.json'))
+    bare = lambda a: (a.grid(alpha=.25), a.spines[['top', 'right']].set_visible(False), a.set_axisbelow(True))
+    z = ('E1', 'E2', 'E3a', 'E3b', 'E0')
+    fig, ax = plt.subplots(1, 4, figsize=(19, 4.3), layout='constrained')
+    for a, (k, t) in zip(ax, dict(main='main measure', taken_in='normally taken in', sunk_more_than_2_mm='sank over 2 mm before both fingers', short_cut='short cut across the board').items()):
+        for i, v in enumerate(COL):
+            q = [J['zones'][e][v]['shares'][k] for e in z]
+            a.errorbar([h + .2 * (i - 1) for h in range(5)], [x[0] for x in q], [x[1] for x in q], fmt=MARK[v], color=COL[v], ms=7, lw=1.5, label=v)
+        a.set_xticks(range(5), [f'{e}\n{w}' for e, w in zip(z, ('0', '5', '5-10', '10-20', 'as drawn'))]), a.set_title(t, fontsize=11), a.set_ylim(-2, 103 if k in ('taken_in', 'main') else 50), a.set_xlabel('gap between object and edge [mm]'), bare(a)
+    ax[0].set_ylabel('of the starts [%]'), ax[0].legend(frameon=False)
+    fig.savefig(F.RESULTS / 'figures/edge_places.png', dpi=100), plt.close(fig)
+    fig, ax = plt.subplots(1, 4, figsize=(19, 4.3), layout='constrained', sharey=True)
+    hue = dict(sunk=('#2a78d6', 'o', 'sank over 2 mm'), pushed=('#eb6834', 's', 'moved over 2 mm before the beam'))
+    names = dict(outwards_deg='travel against the outward normal [deg]\n0: off the board, 180: onto it', speed='speed at the beam [m/s]', diameter='diameter [mm]', alpha='size of alpha [deg]')
+    for a, (k, t) in zip(ax, names.items()):
+        g = B['training_V8']['E1']['by'][k]
+        for s, (c, m, l) in hue.items():
+            a.plot(range(len(g)), [x[s] for x in g.values()], color=c, marker=m, ms=8, lw=2, label=l)
+        ends = lambda b: b.replace(' .. ', ' to ').replace('181', '180').replace('to 91', 'to 50').replace('to 99', 'and more').replace('to 9', 'and more') if k != 'outwards_deg' else b.replace(' .. ', ' to ').replace('181', '180')
+        a.set_xticks(range(len(g)), [f"{ends(b)}\n({x['motions']})" for b, x in g.items()], fontsize=8), a.set_xlabel(t), a.set_ylim(0, 45), bare(a)
+    ax[0].set_ylabel('E1, last 5 rounds of the training of V8 [%]'), ax[0].legend(frameon=False)
+    fig.savefig(F.RESULTS / 'figures/edge_object.png', dpi=100), plt.close(fig)
 
 
 if __name__ == '__main__':
